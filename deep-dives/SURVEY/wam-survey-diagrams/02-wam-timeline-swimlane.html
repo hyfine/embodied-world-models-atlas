@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WAM 发展时间泳道图 (2023–2026.06) · 交互演进台</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #cbd5e1;
+    --soft: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --rd: #2563eb; --rd-bg: #eff6ff; --rd-bd: #93c5fd;
+    --lo: #0d9488; --lo-bg: #f0fdfa; --lo-bd: #5eead4;
+    --gf: #7c3aed; --gf-bg: #f5f3ff; --gf-bd: #c4b5fd;
+    --accent: #ea580c;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden; line-height: 1.5;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--soft);
+    padding: 14px 24px;
+    position: sticky; top: 0; z-index: 20;
+  }
+  .wrap { max-width: 1600px; margin: 0 auto; }
+  .head-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  h1 { margin: 0; font-size: 20px; font-weight: 700; }
+  .sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    margin-top: 10px;
+  }
+  button.btn {
+    appearance: none; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font-size: 12px; font-weight: 600;
+    padding: 6px 12px; border-radius: 8px; cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  button.btn:hover { border-color: #64748b; }
+  button.btn:focus-visible { outline: 2px solid var(--rd); outline-offset: 2px; }
+  button.btn.primary { background: #0f172a; color: #fff; border-color: #0f172a; }
+  button.btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  button.btn.active[data-lane="rd"] { background: var(--rd); border-color: var(--rd); }
+  button.btn.active[data-lane="lo"] { background: var(--lo); border-color: var(--lo); }
+  button.btn.active[data-lane="gf"] { background: var(--gf); border-color: var(--gf); }
+  .sep { width: 1px; height: 22px; background: var(--soft); margin: 0 4px; }
+
+  main { max-width: 1600px; margin: 16px auto 32px; padding: 0 24px; }
+
+  .era-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 16px;
+    align-items: center;
+  }
+  @media (max-width: 1020px) { .era-banner { grid-template-columns: 1fr; } }
+  .era-tag {
+    display: inline-block; font-size: 11.5px; font-weight: 700;
+    background: #fff7ed; color: #c2410c; border: 1px solid #fdba74;
+    padding: 2px 9px; border-radius: 999px; margin-bottom: 4px;
+  }
+  .era-headline { margin: 0; font-size: 16px; font-weight: 700; }
+  .era-desc { margin: 4px 0 0; font-size: 12.8px; color: var(--muted); }
+  .ratio-bar {
+    height: 24px; border-radius: 7px; overflow: hidden; display: flex;
+    background: #e2e8f0; margin-top: 6px;
+  }
+  .ratio-seg {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #fff;
+    transition: width 0.25s ease;
+    white-space: nowrap; overflow: hidden;
+  }
+  .ratio-seg.rd { background: var(--rd); }
+  .ratio-seg.lo { background: var(--lo); }
+  .ratio-seg.gf { background: var(--gf); }
+  .ratio-caption { font-size: 11.5px; color: var(--muted); margin-top: 4px; display: flex; justify-content: space-between; }
+
+  .swim-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    overflow-x: auto;
+  }
+  .swim-grid {
+    display: grid;
+    grid-template-columns: 150px repeat(6, minmax(175px, 1fr));
+    gap: 10px;
+    min-width: 1220px;
+  }
+  .col-head {
+    background: #f8fafc;
+    border: 1.5px solid var(--soft);
+    border-radius: 9px;
+    padding: 8px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .col-head:hover { border-color: #64748b; }
+  .col-head.active { background: #fff7ed; border-color: var(--accent); }
+  .col-head strong { display: block; font-size: 13px; }
+  .col-head span { font-size: 11px; color: var(--muted); }
+
+  .lane-label {
+    border-radius: 10px; padding: 12px 10px; color: #fff;
+    display: flex; flex-direction: column; justify-content: center; text-align: center;
+  }
+  .lane-label.rd { background: var(--rd); }
+  .lane-label.lo { background: var(--lo); }
+  .lane-label.gf { background: var(--gf); }
+  .lane-label strong { font-size: 13.5px; }
+  .lane-label span { font-size: 11px; opacity: 0.92; margin-top: 3px; }
+
+  .cell {
+    border-radius: 10px;
+    padding: 9px;
+    border: 1.5px solid var(--soft);
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: opacity 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .cell.rd { background: var(--rd-bg); border-color: #bfdbfe; }
+  .cell.lo { background: var(--lo-bg); border-color: #99f6e4; }
+  .cell.gf { background: var(--gf-bg); border-color: #ddd6fe; }
+  .cell.future { opacity: 0.28; }
+  .cell.current { box-shadow: 0 0 0 2px var(--accent); border-color: var(--accent); }
+  .cell.empty { justify-content: center; align-items: center; color: #94a3b8; font-size: 11.5px; font-style: italic; background: #f8fafc; border-style: dashed; }
+
+  .row-hidden { display: none !important; }
+
+  .m-card {
+    appearance: none; text-align: left; width: 100%;
+    background: var(--surface); border: 1px solid var(--border-soft);
+    border-radius: 7px; padding: 6px 8px; cursor: pointer;
+    transition: border-color 0.12s, transform 0.12s;
+  }
+  .m-card:hover { border-color: #475569; transform: translateY(-1px); }
+  .m-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .m-card.selected { border-color: var(--accent); background: #fff7ed; }
+  .m-card-name { font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; gap: 4px; }
+  .m-card-date { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+  .m-card-note { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .drawer {
+    margin-top: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .drawer { grid-template-columns: 1fr; } }
+  .drawer h3 { margin: 4px 0; font-size: 17px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-right: 4px; }
+  .badge.rd { background: var(--rd-bg); color: #1d4ed8; }
+  .badge.lo { background: var(--lo-bg); color: #0f766e; }
+  .badge.gf { background: var(--gf-bg); color: #6d28d9; }
+  .meta-line { font-size: 12px; color: var(--muted); }
+  .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .detail-box { background: var(--bg); border: 1px solid var(--soft); border-radius: 8px; padding: 9px 12px; }
+  .detail-box strong { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+  .detail-box p { margin: 0; font-size: 12.6px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="head-row">
+      <div>
+        <h1>WAM 发展时间泳道图 (2023.02 – 2026.06) · 交互演进台</h1>
+        <p class="sub">依据 Shen et al. (arXiv:2606.20781v1, Fig. 3 &amp; Tables 1–2, N = 109) · 快捷键：Space 播放/暂停，←/→ 单步，R 重置</p>
+      </div>
+    </div>
+    <div class="controls" role="toolbar" aria-label="播放与筛选控制">
+      <button id="playBtn" class="btn primary" aria-label="播放或暂停时间演进">▶ 播放演进</button>
+      <button id="prevBtn" class="btn" aria-label="上一阶段">◀ 上一阶段</button>
+      <button id="nextBtn" class="btn" aria-label="下一阶段">下一阶段 ▶</button>
+      <button id="resetBtn" class="btn" aria-label="重置到全部阶段">↺ 全部展开</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button class="btn active" data-lane="all">全部泳道 (109)</button>
+      <button class="btn" data-lane="rd">① Render-and-Decode (58)</button>
+      <button class="btn" data-lane="lo">② Latent-Only (38)</button>
+      <button class="btn" data-lane="gf">③ Video-Gen-Free (13)</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="era-banner" aria-live="polite">
+    <div>
+      <span id="eraTag" class="era-tag">全周期总览 (2023.02 – 2026.06)</span>
+      <h2 id="eraTitle" class="era-headline">从「逐帧像素渲染」到「Dream Less, Act More」的三年范式大迁移</h2>
+      <p id="eraDesc" class="era-desc">早期 WAM (2023) 100% 走像素渲染级联路线；2024 年 VPP 与光流方法打破像素绑定；2025 年 FLARE/DUST 开启无视频主干线；到 2026 年上半年，非像素渲染路线占比跃升至 51.6% (33/64)，首次反超像素渲染！</p>
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:700;">当前阶段设计哲学占比</div>
+      <div class="ratio-bar" id="ratioBar"></div>
+      <div class="ratio-caption" id="ratioCaption"></div>
+    </div>
+  </section>
+
+  <section class="swim-container">
+    <div id="swimGrid" class="swim-grid"></div>
+  </section>
+
+  <section class="drawer" id="detailDrawer" aria-live="polite"></section>
+</main>
+
+<script>
+const ERAS = [
+  {
+    id: 0, label: '2023', title: '2023 · 像素规划奠基期', counts: { rd: 4, lo: 0, gf: 0 },
+    desc: '全部 4 篇普查成员均属 Render-and-Decode。UniPi / AVDC / VLP 确立“视频即计划 + 动作恢复”范式，年底 GR-1 开启自回归联合图像-动作 Token 预训练。'
+  },
+  {
+    id: 1, label: '2024', title: '2024 · 潜空间破冰期', counts: { rd: 6, lo: 3, gf: 0 },
+    desc: 'Latent-Only 路线破冰占 1/3 (3/9)：ARDuP、Im2Flow2Act 与里程碑工作 VPP 证明绕过像素解码仍能继承视频动力学先验；Render-and-Decode 侧则由 PAD 确立单 DiT 联合去噪。'
+  },
+  {
+    id: 2, label: '2025 H1', title: '2025 H1 · 三大哲学成形期', counts: { rd: 5, lo: 4, gf: 1 },
+    desc: 'FLARE (2025.05) 以冻结教师 JEPA 特征对齐成为首个 Video-Generation-Free 锚点；UVA / UWM 确立“联合训练、推理跳过视频头”；WorldVLA 提出防未来泄露的动作块因果掩码。'
+  },
+  {
+    id: 3, label: '2025 H2', title: '2025 H2 · MoT 联合与多模态爆发', counts: { rd: 12, lo: 6, gf: 4 },
+    desc: '下半年产出 22 篇：F1 / Motus / RynnVLA-002 推动 Mixture-of-Transformers；Genie Envisioner 与 mimic-video 深化去噪中间态截断；DUST / HiF-VLA / DexWM / Audio-WM 丰富无视频路线。'
+  },
+  {
+    id: 4, label: '2026 Q1', title: '2026 Q1 · 非像素路线首次强势反超 (63.3%)', counts: { rd: 11, lo: 13, gf: 6 },
+    desc: '单季 30 篇中 Latent-Only (13) + Gen-Free (6) 高达 63.3%！Fast-WAM、S-VAM、GigaWorld-Policy 验证“推理免渲染”，PointWorld / LDA-1B / FRAPPE 成熟；DreamZero 以 14B 达 7Hz 实时闭环。'
+  },
+  {
+    id: 5, label: '2026 Q2', title: '2026 Q2 (Apr–Jun) · 算力按需化与闭环自适应', counts: { rd: 20, lo: 12, gf: 2 },
+    desc: '无论渲染派还是潜空间派均全面拥抱“按需想象”：π0.7 (4s 异步子目标)、DreamAvoid (关键阶段触发)、NoiseGate (逐潜门控)、FFDC-WAM (置信度校验)、τ0-WM / WALL-WM 与 ALAM 代数潜动作齐发。'
+  }
+];
+
+const CARDS = [
+  // Render-and-Decode
+  { era:0, lane:'rd', name:'UniPi / AVDC', date:'2023.02–10', note:'视频即计划 + IDM / 稠密光流', tuple:'Pixel(dec) · Diff · Post-head · Open', mech:'开创“文本条件视频扩散 + 逆动力学/稠密对应恢复动作”模板，证明无动作视频也可支持策略学习。', gain:'概念清晰、视觉规划直观可检视，奠定整个 WAM 领域起点。' },
+  { era:0, lane:'rd', name:'GR-1', date:'2023.12', note:'GPT 联合预测帧与动作 Token', tuple:'Pixel(lat) · AR · Joint · Single', mech:'首个在统一因果自回归流中联合预测未来图像与机器人动作的模型，开辟 Joint WAM 主线。', gain:'验证大规模视频生成预训练能直接迁移至机器人操作微调。' },
+  { era:1, lane:'rd', name:'Gen2Act / Dreamitate', date:'2024.06–09', note:'人类视频生成 + 追踪重定向', tuple:'Pixel(dec) · Diff · Post-head · Open', mech:'用生成的人类操作/立体视频条件化机器人策略或追踪工具轨迹，打通跨本体视频先验。', gain:'降低真机演示采集依赖，探索视觉条件化跨场景泛化。' },
+  { era:1, lane:'rd', name:'GR-2 / PAD', date:'2024.10–11', note:'大规模视频预训练；单 DiT 联合去噪', tuple:'Pixel(lat) · AR/Diff · Joint · Chunk/Single', mech:'GR-2 扩展自回归视频-动作预训练规模；PAD 确立单一 DiT 同步去噪图像与动作的标准架构。', gain:'相比级联方案大幅缓解误差累积，成为后续众多联合扩散模型基线。' },
+  { era:2, lane:'rd', name:'CoT-VLA / TesserAct', date:'2025.03–04', note:'视觉思维链；4D RGB-D-Normal', tuple:'VLM-tok/Geo · VLM/Diff · Post-head · Chunk', mech:'CoT-VLA 在动作前生成关键帧视觉思维链；TesserAct 扩展至 RGB-D-Normal 4D 几何视频。', gain:'分别从“稀疏关键帧降本”与“显式 4D 几何增准”两条路径升级。' },
+  { era:2, lane:'rd', name:'DreamGen / WorldVLA', date:'2025.05–06', note:'合成神经轨迹；动作块防泄露掩码', tuple:'Pixel · Diff/AR · Post/Joint · Open/Single', mech:'DreamGen 将生成视频转为伪动作训练策略；WorldVLA 在 Chameleon 上引入动作块因果掩码。', gain:'解决数据扩展与自回归动作误差传播两大基础难题。' },
+  { era:3, lane:'rd', name:'F1 / Motus / UD-VLA', date:'2025.09–12', note:'MoT 混合专家；4× 离散扩散加速', tuple:'Pixel(lat) · Hybrid/Diff · Joint · Chunk', mech:'F1 与 Motus 采用 MoT 解耦视觉与动作专家；UD-VLA 同步离散去噪较自回归提速约 4 倍。', gain:'缓解联合训练梯度冲突并突破自回归串行速度瓶颈。' },
+  { era:3, lane:'rd', name:'VideoVLA / Dream2Flow', date:'2025.12', note:'联合视频-动作去噪；3D 物体流蒸馏', tuple:'Pixel/Geo · Diff · Joint/Post · Chunk/Open', mech:'VideoVLA 绑定大视频先验至联合去噪；NovaFlow/Dream2Flow 从视频提炼 3D 对象流驱动零样本操作。', gain:'新物体与开放世界操作泛化大幅跃升。' },
+  { era:4, lane:'rd', name:'DreamZero', date:'2026.02', note:'14B 自回归视频扩散达 7Hz 闭环', tuple:'Pixel(lat) · AR/Diff · Joint · Single', mech:'以真实观测替换 KV 缓存阻断长程漂移，结合异步流水线将 14B 大型视频模型推进 7Hz 实机闭环。', gain:'证明强视频先验模型通过系统级重锚定同样可实现实时闭环。' },
+  { era:4, lane:'rd', name:'BagelVLA / EVA', date:'2026.02–03', note:'交织推理；IDM 奖励 GRPO 对齐', tuple:'Pixel · Hybrid/Diff · Joint/Post · Chunk', mech:'BagelVLA 交织语言子任务、关键帧与动作；EVA 用冻结 IDM 可执行性奖励强化对齐视频规划器。', gain:'让视觉想象真正对齐机器人运动学可执行边界。' },
+  { era:5, lane:'rd', name:'π0.7 / X-WAM', date:'2026.04', note:'4s 异步子目标；动作先行异步去噪', tuple:'Pixel · Hybrid · Post/Joint · Chunk', mech:'π0.7 用轻量 BAGEL 世界模型每 4s 刷新多视角子目标喂给流匹配 VLA；X-WAM 让动作先于视频完成去噪。', gain:'慢速视觉想象与高频精准执行的工程典范。' },
+  { era:5, lane:'rd', name:'NoiseGate / DreamAvoid', date:'2026.05', note:'逐潜噪声门控；关键风险阶段触发', tuple:'Pixel · Hybrid/Diff · Joint/Rollout · Chunk', mech:'NoiseGate 动态缩减非关键潜变量去噪步；DreamAvoid 仅在高风险接触阶段唤醒视频想象评估候选。', gain:'迈向按期望动作价值动态分配想象算力的新范式。' },
+
+  // Latent-Only
+  { era:1, lane:'lo', name:'Im2Flow2Act / ARDuP', date:'2024.06–07', note:'2D 物体光流接口；活动区域潜扩散', tuple:'Geo/Pixel(lat) · Diff · Post-head · Chunk/Open', mech:'放弃全图外观像素渲染，聚焦局部活动区域潜态或 2D 对象光流作为控制接口。', gain:'大幅削弱纹理背景干扰，开启跨人-机与仿-真迁移捷径。' },
+  { era:1, lane:'lo', name:'VPP (里程碑)', date:'2024.12', note:'直取 SVD 中间表征跳过像素解码', tuple:'Feature(tap) · Diff · Post-head · Single', mech:'在视频扩散模型中间去噪层截断提取预测视觉表征驱动逆动力学，免除昂贵 VAE 渲染。', gain:'确立 Latent-Only 主线：保视频先验、去像素渲染代价。' },
+  { era:2, lane:'lo', name:'UVA / UWM', date:'2025.03–04', note:'共享潜空间训练 · 推理折叠视频头', tuple:'Pixel(lat) · Hybrid · Joint · Chunk', mech:'UVA 共享视频-动作潜态并支持推理免视频；UWM 用独立扩散时间步实现按需关闭视觉分支。', gain:'单模型同时获得视频预训练增益与轻量化推理速度。' },
+  { era:2, lane:'lo', name:'3DFlowAction', date:'2025.06', note:'3D 对象光流世界模型跨本体操作', tuple:'Geometric · Diff · Post-head · Chunk', mech:'将光流预测升维至 3D 空间，解耦物体三维运动规律与具体机械臂形态。', gain:'提升立体空间操作精度与跨本体迁移效率。' },
+  { era:3, lane:'lo', name:'Genie Envisioner', date:'2025.08', note:'多视角 DiT + 单步潜缓存流匹配动作', tuple:'Feature(tap) · Diff · Post-head · Chunk', mech:'GE-Base 提供统一世界底座，GE-Act 从单步去噪潜缓存经流匹配快速输出动作块。', gain:'成功在多视角通用世界模型中实现高效分块闭环。' },
+  { era:3, lane:'lo', name:'mimic-video / Act2Goal', date:'2025.12', note:'截断 Cosmos ODE；多尺度时间哈希', tuple:'Feature(tap) · Diff · Post-head · Chunk', mech:'mimic-video 截取冻结视频主干中间 ODE 态；Act2Goal 用多尺度哈希控内存保长程目标一致。', gain:'系统性解决尾步去噪浪费与长视野显存膨胀。' },
+  { era:4, lane:'lo', name:'CosmosPolicy / LingBot-VA', date:'2026.01', note:'本体潜帧共模；唯一交互式异步 WAM', tuple:'Pixel(lat) · Diff/Hybrid · Joint/Post · Chunk/Inter', mech:'CosmosPolicy 联合建模动作与未来本体潜帧；LingBot-VA 以 MoT + 异步流水实现持续交互控制。', gain:'推动 Latent-Only 走向本体强一致与持续交互部署。' },
+  { era:4, lane:'lo', name:'Fast-WAM / S-VAM', date:'2026.03', note:'推理零视频前向；单步自蒸馏前瞻', tuple:'Feature(enc/tap) · Diff · Post-head · Chunk', mech:'Fast-WAM 训练共训视频、推理屏蔽未来分支；S-VAM 将多步扩散自蒸馏为单步几何/语义前瞻。', gain:'与 GigaWorld-Policy 共同将“Dream Less”推向极致实时性。' },
+  { era:4, lane:'lo', name:'OmniVTA / VTAM', date:'2026.03', note:'视触觉多模态潜空间与快慢反射闭环', tuple:'Pixel(lat) · Diff/Hybrid · Post/Joint · Single/Chunk', mech:'将 GelSight 触觉引入可解码潜空间，OmniVTA 配对高频触觉反射控制器纠正接触滑移。', gain:'补齐纯视觉 WAM 在接触力与细粒度抓握上的物理短板。' },
+  { era:5, lane:'lo', name:'AIM / MWM / CLWM', date:'2026.04', note:'价值图瓶颈；语义掩码；TTT 有界记忆', tuple:'Aff/Feat · Diff/Hybrid · Joint/Post · Chunk', mech:'AIM 用空间价值图作因果瓶颈；MWM 仅预测语义掩码；CLWM 用双态 TTT 替代增长 KV 缓存。', gain:'从任务信号提纯与有界长程记忆两翼提升鲁棒性。' },
+  { era:5, lane:'lo', name:'τ0-WM / FFDC-WAM / WALL-WM', date:'2026.05–06', note:'按需视频校验；置信度重规划；事件切块', tuple:'Pixel(lat) · Hybrid · Joint · Chunk', mech:'FFDC-WAM 用因果验证器监测漂移决定何时重规划；τ0-WM 独立流时间步支持按需唤醒视频评分；WALL-WM 逐层深度耦合。', gain:'代表 2026 年中 Latent-Only 演进的最高工程形态。' },
+
+  // Video-Generation-Free
+  { era:2, lane:'gf', name:'FLARE (无视频锚点)', date:'2025.05', note:'确定性 JEPA 对齐冻结教师未来嵌入', tuple:'Feature(teacher) · JEPA · Post-head · Chunk', mech:'完全移除像素视频生成器，将额外 DiT 策略 Token 对齐至冻结视觉教师的未来帧嵌入。', gain:'开创 Video-Generation-Free 哲学：极轻推理、零像素重建开销。' },
+  { era:3, lane:'gf', name:'DUST / HiF-VLA', date:'2025.10–12', note:'VLM 双流嵌入扩散；MPEG-4 运动向量', tuple:'VLM-tok/Geo · Hybrid/VLM · Joint · Chunk', mech:'DUST 在 Eagle-2 VLM 上双流扩散未来嵌入与动作；HiF-VLA 借 MPEG-4 运动向量作极简前瞻。', gain:'证明不靠视频扩散也能高效消化无动作视频与运动先验。' },
+  { era:3, lane:'gf', name:'DexWM / Audio-WM', date:'2025.12', note:'900h 灵巧手有界记忆；声学 Mel 潜谱', tuple:'Teacher/Audio · Hybrid/Diff · Post-head · Chunk', mech:'DexWM 在 900h 交互上做手指级特征回归与手部运动学约束；Audio-WM 预测接触声学潜谱控动。', gain:'拓展无视频路线至灵巧手长程记忆与非视觉物理模态。' },
+  { era:4, lane:'gf', name:'PointWorld / PALM', date:'2026.01', note:'3D 点流 + MPPI；Affordance 进度束', tuple:'Geo/Aff · Hybrid/VLM · Rollout/Post · Open/Chunk', mech:'PointWorld 用 Point Transformer 预测 3D 点流供 MPPI 规划；PALM 预测 Affordance 与进度图。', gain:'用紧凑物理/任务结构直连控制与长程规划。' },
+  { era:4, lane:'gf', name:'LDA-1B / FRAPPE / ICLR-VR', date:'2026.02–03', note:'Qwen3-VL+DINO；多VFM对齐；五点折线', tuple:'Teacher/Geo · VLM/Hybrid · Post/Joint · Chunk', mech:'LDA-1B 在 DINO 潜域统一吞吐多源数据；FRAPPE 对齐多视觉基础模型；ICLR-VR 输出五点夹爪折线。', gain:'确立 VLM + 基础特征/极简几何的大规模无视频扩展方案。' },
+  { era:5, lane:'gf', name:'ALAM / Feedback-WM', date:'2026.05', note:'代数一致潜动作；在线潜状态纠偏器', tuple:'VLM-tok/Teacher · VLM/Hybrid · Joint/Rollout · Chunk', mech:'ALAM 对无动作潜转移施加组合与可逆代数正则；Feedback-WM 以轻量潜观测器在线纠偏扩散策略。', gain:'在无视频主干下推进抽象动作结构化与闭环实时纠偏。' }
+];
+
+let activeEra = -1; // -1 means all expanded
+let laneFilter = 'all';
+let selectedCard = CARDS.find(c => c.name === 'DreamZero');
+let timer = null;
+
+function getStatsForView() {
+  if (activeEra === -1) return { rd: 58, lo: 38, gf: 13 };
+  return ERAS[activeEra].counts;
+}
+
+function renderBanner() {
+  const tag = document.getElementById('eraTag');
+  const title = document.getElementById('eraTitle');
+  const desc = document.getElementById('eraDesc');
+  const stats = getStatsForView();
+  const tot = stats.rd + stats.lo + stats.gf;
+  const pRd = (stats.rd / tot * 100).toFixed(1);
+  const pLo = (stats.lo / tot * 100).toFixed(1);
+  const pGf = (stats.gf / tot * 100).toFixed(1);
+
+  if (activeEra === -1) {
+    tag.textContent = '全周期总览 (2023.02 – 2026.06 · N = 109)';
+    title.textContent = '从「逐帧像素渲染」到「Dream Less, Act More」的三年范式大迁移';
+    desc.textContent = '早期 WAM (2023) 100% 走像素渲染级联路线；2024 年 VPP 与光流破冰；2025 年 FLARE/DUST 开辟无视频主干线；到 2026 年上半年非像素路线首超半数 (51.6%, 33/64)，点击「播放演进」逐步回放。';
+  } else {
+    const e = ERAS[activeEra];
+    tag.textContent = `阶段 ${activeEra + 1} / ${ERAS.length} · ${e.label} (N = ${tot})`;
+    title.textContent = e.title;
+    desc.textContent = e.desc;
+  }
+
+  const bar = document.getElementById('ratioBar');
+  bar.innerHTML = `
+    ${stats.rd ? `<div class="ratio-seg rd" style="width:${pRd}%">${pRd}%</div>` : ''}
+    ${stats.lo ? `<div class="ratio-seg lo" style="width:${pLo}%">${pLo}%</div>` : ''}
+    ${stats.gf ? `<div class="ratio-seg gf" style="width:${pGf}%">${pGf}%</div>` : ''}
+  `;
+  document.getElementById('ratioCaption').innerHTML = `
+    <span>R&amp;D: ${stats.rd} (${pRd}%)</span>
+    <span>Latent: ${stats.lo} (${pLo}%)</span>
+    <span>Free: ${stats.gf} (${pGf}%)</span>
+  `;
+}
+
+function renderGrid() {
+  const grid = document.getElementById('swimGrid');
+  grid.innerHTML = '';
+
+  // Corner cell
+  const corner = document.createElement('div');
+  corner.className = 'col-head';
+  corner.innerHTML = '<strong>设计哲学泳道</strong><span>点击列头聚焦阶段</span>';
+  corner.addEventListener('click', () => { stopPlay(); activeEra = -1; renderAll(); });
+  grid.appendChild(corner);
+
+  // Era column headers
+  ERAS.forEach((e, idx) => {
+    const tot = e.counts.rd + e.counts.lo + e.counts.gf;
+    const h = document.createElement('div');
+    h.className = 'col-head' + (activeEra === idx ? ' active' : '');
+    h.tabIndex = 0;
+    h.innerHTML = `<strong>${e.label}</strong><span>${tot} 篇 (${e.counts.rd}/${e.counts.lo}/${e.counts.gf})</span>`;
+    h.addEventListener('click', () => { stopPlay(); activeEra = idx; renderAll(); });
+    h.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); stopPlay(); activeEra = idx; renderAll(); } });
+    grid.appendChild(h);
+  });
+
+  const lanes = [
+    { id:'rd', name:'① Render-and-Decode', sub:'像素渲染再解码 · 58 篇' },
+    { id:'lo', name:'② Latent-Only', sub:'视频先验免渲染 · 38 篇' },
+    { id:'gf', name:'③ Video-Gen-Free', sub:'无像素视频主干 · 13 篇' }
+  ];
+
+  lanes.forEach(ln => {
+    const hidden = laneFilter !== 'all' && laneFilter !== ln.id;
+    const lbl = document.createElement('div');
+    lbl.className = `lane-label ${ln.id}` + (hidden ? ' row-hidden' : '');
+    lbl.innerHTML = `<strong>${ln.name}</strong><span>${ln.sub}</span>`;
+    grid.appendChild(lbl);
+
+    ERAS.forEach((e, idx) => {
+      const cell = document.createElement('div');
+      const items = CARDS.filter(c => c.lane === ln.id && c.era === idx);
+      let cls = `cell ${ln.id}`;
+      if (items.length === 0) cls += ' empty';
+      if (activeEra !== -1 && idx > activeEra) cls += ' future';
+      if (activeEra === idx) cls += ' current';
+      if (hidden) cls += ' row-hidden';
+      cell.className = cls;
+
+      if (items.length === 0) {
+        cell.textContent = idx === 0 && ln.id === 'lo' ? '尚未出现' : (ln.id === 'gf' ? '前置酝酿期' : '—');
+      } else {
+        items.forEach(c => {
+          const btn = document.createElement('button');
+          btn.className = 'm-card' + (selectedCard && selectedCard.name === c.name ? ' selected' : '');
+          btn.innerHTML = `
+            <div class="m-card-name"><span>${c.name}</span><span class="m-card-date">${c.date}</span></div>
+            <div class="m-card-note">${c.note}</div>
+          `;
+          btn.addEventListener('click', () => { selectedCard = c; renderGrid(); renderDrawer(); });
+          cell.appendChild(btn);
+        });
+      }
+      grid.appendChild(cell);
+    });
+  });
+}
+
+function renderDrawer() {
+  const c = selectedCard;
+  const box = document.getElementById('detailDrawer');
+  if (!c) return;
+  const pName = c.lane === 'rd' ? 'Render-and-Decode' : (c.lane === 'lo' ? 'Latent-Only' : 'Video-Generation-Free');
+  box.innerHTML = `
+    <div>
+      <span class="badge ${c.lane}">${pName}</span>
+      <span class="badge" style="background:#f1f5f9;color:#334155;">${c.date}</span>
+      <h3>${c.name}</h3>
+      <div class="meta-line">4-Tuple (Φ · B · F · D)：<br><strong>${c.tuple}</strong></div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-box"><strong>核心架构与机制（论文事实）</strong><p>${c.mech}</p></div>
+      <div class="detail-box"><strong>演进意义与工程收益</strong><p>${c.gain}</p></div>
+    </div>
+  `;
+}
+
+function renderAll() {
+  renderBanner();
+  renderGrid();
+  renderDrawer();
+}
+
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.getElementById('playBtn').textContent = '▶ 播放演进';
+}
+
+function togglePlay() {
+  if (timer) { stopPlay(); return; }
+  if (activeEra === -1 || activeEra >= ERAS.length - 1) activeEra = 0;
+  else activeEra++;
+  renderAll();
+  document.getElementById('playBtn').textContent = '⏸ 暂停播放';
+  timer = setInterval(() => {
+    if (activeEra >= ERAS.length - 1) { stopPlay(); return; }
+    activeEra++;
+    renderAll();
+  }, 2400);
+}
+
+document.getElementById('playBtn').addEventListener('click', togglePlay);
+document.getElementById('prevBtn').addEventListener('click', () => {
+  stopPlay();
+  activeEra = activeEra <= 0 ? ERAS.length - 1 : activeEra - 1;
+  renderAll();
+});
+document.getElementById('nextBtn').addEventListener('click', () => {
+  stopPlay();
+  activeEra = activeEra >= ERAS.length - 1 ? 0 : activeEra + 1;
+  renderAll();
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  stopPlay();
+  activeEra = -1;
+  laneFilter = 'all';
+  document.querySelectorAll('button.btn[data-lane]').forEach(b => b.classList.toggle('active', b.dataset.lane === 'all'));
+  renderAll();
+});
+document.querySelectorAll('button.btn[data-lane]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('button.btn[data-lane]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    laneFilter = btn.dataset.lane;
+    renderGrid();
+  });
+});
+
+document.addEventListener('keydown', ev => {
+  if (ev.target.tagName === 'INPUT') return;
+  if (ev.code === 'Space') { ev.preventDefault(); togglePlay(); }
+  else if (ev.key === 'ArrowRight') { ev.preventDefault(); document.getElementById('nextBtn').click(); }
+  else if (ev.key === 'ArrowLeft') { ev.preventDefault(); document.getElementById('prevBtn').click(); }
+  else if (ev.key === 'r' || ev.key === 'R') { document.getElementById('resetBtn').click(); }
+});
+
+renderAll();
+</script>
+</body>
+</html>

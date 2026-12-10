@@ -16,7 +16,18 @@ Imagine a robot opening a drawer. A predictor can show the drawer opening withou
 
 **[Start with the reading guide →](https://hyfine.github.io/embodied-world-models-atlas/research.html#contract)** Identify the inputs and outputs, [compare what actually runs](https://hyfine.github.io/embodied-world-models-atlas/research.html#coupling), then [design a test that could disprove the claim](https://hyfine.github.io/embodied-world-models-atlas/research.html#claim-test). Use the map and source index when you need a specific method or edition.
 
-**[Explore the decision routes ↗](https://hyfine.github.io/embodied-world-models-atlas/#family-tree)**　·　[Compare nine survey perspectives](https://hyfine.github.io/embodied-world-models-atlas/perspectives.html)　·　[Trace a system](https://hyfine.github.io/embodied-world-models-atlas/#system-studio)
+**[Explore the decision routes ↗](https://hyfine.github.io/embodied-world-models-atlas/#family-tree)**　·　[Browse 28+ Deep Dives (Surveys + VLA/WM/WAM)](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.html)　·　[Explore 69 Open Repos](https://hyfine.github.io/embodied-world-models-atlas/repos.html)　·　[Compare nine survey perspectives](https://hyfine.github.io/embodied-world-models-atlas/perspectives.html)
+
+### Deep Dives & Open-Source Library (Scalable Edition · 2026-12)
+
+Beyond the introductory map, this repository hosts a continuously growing library of full-paper & code deep dives plus curated open-source ecosystem benchmarks:
+
+| Library | Interactive Web Portal | GitHub Directory & Downloads | Highlights |
+|---|---|---|---|
+| **Deep Dives (`deep-dives/`)** | [Deep Dives Hub](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.html) · [中文版](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.zh.html) | [deep-dives/README.md](deep-dives/README.md) · [TEMPLATE.md](deep-dives/TEMPLATE.md) | **3 flagship 2026 Survey Deep Dives** (VLA Life-Cycle `2611.18372`, WM P→C→A `2609.16697`, WAM Dream Less Act More `2606.20781`) + **25 model/code deep dives** across `VLA/`, `WM/` (incl. World Labs **Atlas** `2612.12474`), and `WAM/`, complete with cropped paper figures and offline interactive SVG/HTML diagrams. |
+| **Open-Source Repos (`open-repos/`)** | [Open Repos Explorer](https://hyfine.github.io/embodied-world-models-atlas/repos.html) · [中文版](https://hyfine.github.io/embodied-world-models-atlas/repos.zh.html) | [open-repos/README.md](open-repos/README.md) · [VLA Excel](open-repos/VLA_OpenSource_Repos_2026.xlsx) · [WM Excel](open-repos/WM_OpenSource_Repos_2026.xlsx) · [WAM Excel](open-repos/WAM_OpenSource_Repos_2026.xlsx) | **69 open-source repositories** ranked by GitHub Stars & recency + **15 high-impact closed-source dossiers** (`open-repos/closed-source/`), linked 1-to-1 with deep dives. |
+
+> **Scalable repo architecture:** Drop any new deep dive into `deep-dives/<CATEGORY>/<Model>_Deep_Dive.md` (see [TEMPLATE.md](deep-dives/TEMPLATE.md) and [CONTRIBUTING.md](CONTRIBUTING.md)) and run `node scripts/build.mjs` — the registry (`data/deep-dives-registry.json`), catalog pages, and in-browser Markdown reader update automatically with zero external build dependencies.
 
 ### Research desk · expanded edition
 

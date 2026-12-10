@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VLA 架构内核交互实验台与 7 轴工程优化演进链路（arXiv:2611.18372v2）</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --indigo: #4f46e5;
+    --indigo-bg: #eef2ff;
+    --teal: #0d9488;
+    --teal-bg: #f0fdfa;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --rose: #e11d48;
+    --rose-bg: #fff1f2;
+    --emerald: #059669;
+    --emerald-bg: #ecfdf5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 18px 20px 36px; }
+  header {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  h1 { margin: 0 0 4px; font-size: 20px; }
+  .sub { margin: 0; font-size: 12.8px; color: var(--muted); }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-head h2 { margin: 0; font-size: 16px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button {
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: var(--text);
+    cursor: pointer;
+  }
+  button:hover { background: #f1f5f9; }
+  button:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+  button.active { background: var(--indigo); color: #ffffff; border-color: var(--indigo); }
+  button.play-btn { background: var(--teal); color: #ffffff; border-color: var(--teal); }
+
+  /* Panel A: Architecture interactive grid */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 960px) { .arch-grid { grid-template-columns: 1fr; } }
+  .svg-stage {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .svg-stage svg { width: 100%; height: auto; display: block; }
+  .arch-info h3 { margin: 0 0 6px; font-size: 15.5px; }
+  .arch-info .eq {
+    background: #f1f5f9;
+    border-left: 3px solid var(--indigo);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    margin: 8px 0 10px;
+    color: #0f172a;
+    overflow-wrap: anywhere;
+  }
+  .arch-info ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: #1e293b; }
+  .arch-info li { margin-bottom: 5px; }
+  .hw-box {
+    margin-top: 10px;
+    background: var(--amber-bg);
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12.2px;
+    color: #92400e;
+  }
+
+  /* Animated dash for flow lines */
+  .flow-line {
+    stroke-dasharray: 7 5;
+    animation: dashflow 1.4s linear infinite;
+  }
+  @keyframes dashflow {
+    to { stroke-dashoffset: -24; }
+  }
+
+  /* Panel B: 7-Axis Optimization Chain Stepper */
+  .chain-focus {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0 16px;
+  }
+  @media (max-width: 960px) { .chain-focus { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .chain-focus { grid-template-columns: 1fr; } }
+  .stage-box {
+    border-radius: 10px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    background: #ffffff;
+  }
+  .st-1 { border-color: #fecdd3; background: var(--rose-bg); }
+  .st-2 { border-color: #c7d2fe; background: var(--indigo-bg); }
+  .st-3 { border-color: #a7f3d0; background: var(--emerald-bg); }
+  .st-4 { border-color: #fde68a; background: var(--amber-bg); }
+  .st-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.02em; margin-bottom: 6px; }
+  .st-1 .st-label { color: #be123c; }
+  .st-2 .st-label { color: #3730a3; }
+  .st-3 .st-label { color: #047857; }
+  .st-4 .st-label { color: #b45309; }
+  .stage-box p { margin: 0; font-size: 12.8px; color: #0f172a; }
+
+  .chain-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .chain-row {
+    width: 100%;
+    text-align: left;
+    display: grid;
+    grid-template-columns: 145px minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    font-weight: 400;
+    align-items: center;
+  }
+  @media (max-width: 960px) {
+    .chain-row { grid-template-columns: 1fr; }
+  }
+  .chain-row:hover { border-color: var(--indigo); background: #f8fafc; }
+  .chain-row.active-row {
+    border: 2px solid var(--indigo);
+    background: #f5f7ff;
+  }
+  .cr-axis { font-weight: 700; font-size: 12.5px; color: var(--text); }
+  .cr-axis small { display: block; font-weight: 500; font-size: 11px; color: var(--muted); }
+  .cr-cell { font-size: 12px; color: #334155; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flow-line { animation: none !important; stroke-dasharray: none !important; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>VLA 模型结构内核拆解与 7 轴工程优化演进实验台</h1>
+    <p class="sub">依据 arXiv:2611.18372v2（§3, §8, Fig. 3, Fig. 6, Tables 1–3, Appendix A）· 交互切换三种架构范式与分块执行时序，步进浏览 7 条 Bottleneck → Fix → Gain → Tradeoff 演化链路</p>
+  </header>
+
+  <!-- PANEL A: ARCHITECTURE & CHUNKING -->
+  <section class="panel" aria-label="架构与分块执行交互对比">
+    <div class="panel-head">
+      <h2>A. 架构内核数据流（Fig. 3）与动作分块时序（Fig. 6）</h2>
+      <div class="btn-row" id="archTabs" role="tablist">
+        <button data-arch="mono" class="active" role="tab" type="button">1. Monolithic 单体式</button>
+        <button data-arch="dual" role="tab" type="button">2. Dual-System 双系统</button>
+        <button data-arch="hier" role="tab" type="button">3. Hierarchical 分层式</button>
+        <button data-arch="chunk" role="tab" type="button">4. Sync vs Async vs RTC</button>
+      </div>
+    </div>
+    <div class="arch-grid">
+      <div class="svg-stage" id="archSvgHost"></div>
+      <div class="arch-info">
+        <h3 id="archTitle"></h3>
+        <div class="eq" id="archEq"></div>
+        <ul id="archBullets"></ul>
+        <div class="hw-box" id="archHw"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL B: 7-AXIS EVOLUTION STEPPER -->
+  <section class="panel" aria-label="7轴工程优化演进链路">
+    <div class="panel-head">
+      <h2>B. 核心算法 7 轴优化演进链路（Bottleneck → Modification → Gain → Tradeoff）</h2>
+      <div class="btn-row">
+        <button id="evPlay" class="play-btn" type="button">▶ 自动演进 (Play)</button>
+        <button id="evPrev" type="button">◀ 上一轴</button>
+        <button id="evNext" type="button">下一轴 ▶</button>
+        <button id="evReset" type="button">↺ 重置 (Reset)</button>
+      </div>
+    </div>
+
+    <div class="btn-row" id="axisFilters" style="margin-bottom:10px;"></div>
+
+    <div id="focusHeader" style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+      <strong id="focusTitle" style="font-size:15px;color:#3730a3;"></strong>
+      <span id="focusCite" style="font-size:12px;color:#475569;"></span>
+    </div>
+
+    <div class="chain-focus" aria-live="polite">
+      <div class="stage-box st-1">
+        <div class="st-label">① BOTTLENECK · 核心瓶颈</div>
+        <p id="fBot"></p>
+      </div>
+      <div class="stage-box st-2">
+        <div class="st-label">② MODIFICATION · 关键改进</div>
+        <p id="fFix"></p>
+      </div>
+      <div class="stage-box st-3">
+        <div class="st-label">③ VERIFIED GAIN · 论文实证收益</div>
+        <p id="fGain"></p>
+      </div>
+      <div class="stage-box st-4">
+        <div class="st-label">④ NEW TRADEOFF · 引入的新权衡</div>
+        <p id="fTrade"></p>
+      </div>
+    </div>
+
+    <div class="chain-list" id="chainList"></div>
+  </section>
+</div>
+
+<script>
+const ARCHS = {
+  mono: {
+    title: "单体式架构（Monolithic · Fig. 3a, §3.2）",
+    eq: "π(A_t | o_t),  o_t = [I_t, l_t, q_t],  A_t = [a_t, ..., a_{t+H-1}]",
+    bullets: [
+      "<strong>统一前向管线：</strong>单一神经网络直接完成视觉语言理解与动作块输出（代表：RT-2, OpenVLA, π0, π0.5, SmolVLA, X-VLA, Qwen-VLA）。",
+      "<strong>π0 的归类细节（PDF p.6）：</strong>虽然 π0 的流匹配动作专家拥有独立权重，但它嵌入在同一 Transformer 中并在每一层注意力交互，因此综述明确归入单体式而非双系统。",
+      "<strong>知识隔离（π0.5-KI）：</strong>阻断流匹配动作专家反向传入 VLM 主干的梯度，同时让主干从离散动作 Token 学习，防止破坏预训练语义。",
+      "<strong>内部层次化（π0.5）：</strong>单网络先自回归输出文本子任务，再由流匹配专家生成连续动作。"
+    ],
+    hw: "典型实测（Table 2）：OpenVLA 7B 在单张 RTX 4090 上约 6Hz（15GB bf16）；π0 3.3B 板载 4090 单块 73ms，最高 50Hz 控制；VLA-Adapter 0.5B 在 H100 达 219.2Hz。",
+    svg: `<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="620" height="220" rx="10" fill="#ffffff" stroke="#c7d2fe"/>
+      <rect x="28" y="68" width="136" height="96" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+      <text x="96" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">观测输入 o_t</text>
+      <text x="96" y="128" text-anchor="middle" font-size="11.5" fill="#475569">多相机 RGB I_t</text>
+      <text x="96" y="146" text-anchor="middle" font-size="11.5" fill="#475569">语言 l_t + 本体 q_t</text>
+      <line x1="164" y1="116" x2="218" y2="116" stroke="#4f46e5" stroke-width="2.5" class="flow-line"/>
+      <rect x="220" y="42" width="218" height="148" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+      <text x="329" y="68" text-anchor="middle" font-size="13.5" font-weight="700" fill="#3730a3">单一 Transformer 网络</text>
+      <rect x="236" y="82" width="186" height="40" rx="6" fill="#ffffff" stroke="#818cf8"/>
+      <text x="329" y="106" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">预训练 VLM 骨干（逐层共享注意力）</text>
+      <rect x="236" y="132" width="186" height="44" rx="6" fill="#e0e7ff" stroke="#4f46e5"/>
+      <text x="329" y="151" text-anchor="middle" font-size="12" font-weight="700" fill="#312e81">动作头 / 流匹配专家</text>
+      <text x="329" y="168" text-anchor="middle" font-size="10.5" fill="#4338ca">Knowledge Insulation 护梯度</text>
+      <line x1="438" y1="116" x2="486" y2="116" stroke="#4f46e5" stroke-width="2.5" class="flow-line"/>
+      <rect x="488" y="76" width="124" height="80" rx="8" fill="#4f46e5"/>
+      <text x="550" y="110" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">动作块 A_t</text>
+      <text x="550" y="132" text-anchor="middle" font-size="11" fill="#e0e7ff">离散 / FM / L1 回归</text>
+    </svg>`
+  },
+  dual: {
+    title: "双系统架构（Dual-System · Fig. 3b, §3.2）",
+    eq: "h_t = VLM_slow(I_t, l_t)  →  A_t = DiT_fast(h_t, q_t)   [端到端联合训练]",
+    bullets: [
+      "<strong>快慢双脑耦合：</strong>慢速 System 2（大 VLM）负责高层语义推理，将单个/压缩隐特征向量传递给快速 System 1（独立 DiT 扩散或流匹配动作模块），两者联合训练。",
+      "<strong>与单体式的本质区别：</strong>双系统跨独立网络传递隐特征，而非每层全注意力交互；因而支持天然的异频运行。",
+      "<strong>GR00T 系列演进（Table 4）：</strong>N1（2.2B，Eagle-2 10Hz + DiT 120Hz）→ N1.5（加入 FLARE 隐特征对齐）→ N1.6（解冻 VLM 顶 4 层+相对动作）→ N1.7（3B，Cosmos-Reason2-2B + 20kh EgoScale）。",
+      "<strong>实证参考：</strong>OpenHelix 提供了双系统耦合方式与频率配比的系统实证对比。"
+    ],
+    hw: "典型实测（Table 2）：GR00T N1 (2.2B) 在单张 L40 上每 16 步动作块 63.9ms（VLM 10Hz / 动作 120Hz）；Gemini Robotics 云端骨干 <160ms + 机载解码器 50Hz 有效控制。",
+    svg: `<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="620" height="220" rx="10" fill="#ffffff" stroke="#99f6e4"/>
+      <rect x="26" y="72" width="110" height="88" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+      <text x="81" y="110" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">视觉+语言</text>
+      <text x="81" y="130" text-anchor="middle" font-size="11" fill="#475569">I_t, l_t, q_t</text>
+      <line x1="136" y1="116" x2="176" y2="116" stroke="#0d9488" stroke-width="2.4" class="flow-line"/>
+      <rect x="178" y="54" width="144" height="124" rx="9" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.8"/>
+      <text x="250" y="88" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f766e">System 2 (慢)</text>
+      <text x="250" y="112" text-anchor="middle" font-size="12" fill="#134e4a">VLM 语义理解</text>
+      <text x="250" y="134" text-anchor="middle" font-size="11" fill="#0f766e">~10 Hz 推理</text>
+      <text x="250" y="158" text-anchor="middle" font-size="10.5" fill="#115e59">Eagle-2 / Cosmos</text>
+      <line x1="322" y1="116" x2="378" y2="116" stroke="#0d9488" stroke-width="2.8" class="flow-line"/>
+      <text x="350" y="104" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">隐特征</text>
+      <rect x="380" y="54" width="136" height="124" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+      <text x="448" y="88" text-anchor="middle" font-size="13.5" font-weight="700" fill="#b45309">System 1 (快)</text>
+      <text x="448" y="112" text-anchor="middle" font-size="12" fill="#78350f">DiT 扩散/流匹配</text>
+      <text x="448" y="134" text-anchor="middle" font-size="11" fill="#b45309">~120 Hz 动作</text>
+      <text x="448" y="158" text-anchor="middle" font-size="10.5" fill="#92400e">与 Sys2 联合训练</text>
+      <line x1="516" y1="116" x2="544" y2="116" stroke="#d97706" stroke-width="2.4" class="flow-line"/>
+      <rect x="546" y="76" width="70" height="80" rx="8" fill="#0d9488"/>
+      <text x="581" y="112" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">高频</text>
+      <text x="581" y="132" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">动作块</text>
+    </svg>`
+  },
+  hier: {
+    title: "分层式架构（Hierarchical · Fig. 3c, Eq. 2, §3.2）",
+    eq: "π(A_t | o_{0:t}) = π_low(A_t | I_t, q_t, z_t) · π_high(z_t | I_{0:t}, l_t)",
+    bullets: [
+      "<strong>显式可解释中间量 z_t：</strong>高层 VLM 输出人类可读/可编辑的中间表示（语言子任务、2D 末端路径、目标图像帧或中层运动指令），交给独立训练的低层策略执行。",
+      "<strong>解耦长程记忆与快速控制：</strong>MemER 将数分钟关键帧记忆放在 ~1Hz 高层 VLM 中，低层 π0.5 策略专注 ~2Hz 局部控制，避免长历史污染低层策略。",
+      "<strong>解锁廉价域外与跨模态数据：</strong>HAMSTER 让高层预测易标注的 2D 末端路径；Mobility VLA 甚至零策略训练（目标帧 + 拓扑图）；NaVILA 用中层语言指令接驳足式 RL 步态。",
+      "<strong>支持实时人机纠错：</strong>Hi Robot 可直接解析运行期人类口头纠错并重规划子任务。"
+    ],
+    hw: "典型实测（Table 2 & §3.7）：MemER 高层 ~1Hz / 低层 ~2Hz；NaVILA 8B 在 RTX 4090 上约 1 FPS 下发中层语言指令驱动高频 RL 运动控制。",
+    svg: `<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="620" height="220" rx="10" fill="#ffffff" stroke="#fecdd3"/>
+      <rect x="30" y="34" width="220" height="66" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.6"/>
+      <text x="140" y="60" text-anchor="middle" font-size="13" font-weight="700" fill="#9f1239">高层 VLM · π_high（慢频）</text>
+      <text x="140" y="82" text-anchor="middle" font-size="11.5" fill="#881337">输入：视频历史 I_{0:t} + 开放指令/纠错</text>
+      <line x1="250" y1="67" x2="314" y2="67" stroke="#e11d48" stroke-width="2.5" class="flow-line"/>
+      <rect x="316" y="38" width="290" height="58" rx="28" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+      <text x="461" y="63" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">显式可解释中间量 z_t</text>
+      <text x="461" y="82" text-anchor="middle" font-size="11" fill="#78350f">语言子任务 / 2D路径 / 目标帧 / 运动指令</text>
+      <line x1="461" y1="96" x2="461" y2="136" stroke="#d97706" stroke-width="2.5" class="flow-line"/>
+      <rect x="30" y="140" width="220" height="62" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+      <text x="140" y="166" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">实时局部观测 I_t, q_t</text>
+      <text x="140" y="186" text-anchor="middle" font-size="11" fill="#475569">无历史负担 · 低延迟闭环</text>
+      <line x1="250" y1="171" x2="314" y2="171" stroke="#4f46e5" stroke-width="2.5" class="flow-line"/>
+      <rect x="316" y="138" width="290" height="66" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.6"/>
+      <text x="461" y="165" text-anchor="middle" font-size="13" font-weight="700" fill="#312e81">独立训练低层策略 · π_low → 动作块 A_t</text>
+      <text x="461" y="186" text-anchor="middle" font-size="11" fill="#3730a3">π0/π0.5 控制器 · RL 全身/足式策略 · 拓扑图</text>
+    </svg>`
+  },
+  chunk: {
+    title: "动作分块执行时序：Sync vs Async vs RTC（Fig. 6, §3.7）",
+    eq: "RTC:  A_next = Inpaint(A_next | fixed_prefix = committed_tail(A_curr))",
+    bullets: [
+      "<strong>(a) 同步执行（Synchronous）：</strong>每次执行完一个 Chunk 必须停下机械臂等待大模型完成下一次推理，导致明显的周期性停顿。",
+      "<strong>(b) 简单异步（Asynchronous · SmolVLA）：</strong>执行当前块同时后台推理下一块，消除了停顿；但若新块规划了不同轨迹，切换瞬间会出现突变与抖动。",
+      "<strong>(c) Real-Time Chunking（RTC · NeurIPS 2025）：</strong>在计算 Chunk 2 期间，Chunk 1 末尾即将执行的动作已“承诺”无法更改（图中斜线冻结区）。RTC 冻结该前缀并对 Chunk 2 其余段进行条件修补（Inpainting），无缝平滑衔接。",
+      "<strong>工程优势：</strong>RTC 属于纯推理期方法，无需重训练即可直接挂载到现有扩散或流匹配 VLA 上（如 π0.5）。"
+    ],
+    hw: "云边异步补充（AsyncVLA-Nav）：远程 RTX 4090 运行大 VLA + 车端 Jetson Orin 运行轻量适配器，可抗高达 6 秒网络延迟，人群无碰撞到达率 85%（+40%）。",
+    svg: `<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="ht" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#b45309" stroke-width="2.2"/>
+        </pattern>
+      </defs>
+      <rect x="10" y="10" width="620" height="220" rx="10" fill="#ffffff" stroke="#fde68a"/>
+      <text x="26" y="34" font-size="12.5" font-weight="700" fill="#1e293b">(a) 同步 Sync：块间强制停顿</text>
+      <rect x="26" y="42" width="70" height="22" rx="4" fill="#c7d2fe"/><text x="61" y="57" text-anchor="middle" font-size="11" fill="#1e1b4b">推理 1</text>
+      <rect x="96" y="42" width="140" height="22" rx="4" fill="#4f46e5"/><text x="166" y="57" text-anchor="middle" font-size="11" fill="#fff">执行 Chunk 1</text>
+      <rect x="236" y="42" width="70" height="22" rx="4" fill="#fecdd3" stroke="#e11d48"/><text x="271" y="57" text-anchor="middle" font-size="11" font-weight="700" fill="#be123c">停顿等待</text>
+      <rect x="306" y="42" width="140" height="22" rx="4" fill="#4f46e5"/><text x="376" y="57" text-anchor="middle" font-size="11" fill="#fff">执行 Chunk 2</text>
+      <rect x="446" y="42" width="70" height="22" rx="4" fill="#fecdd3" stroke="#e11d48"/><text x="481" y="57" text-anchor="middle" font-size="11" font-weight="700" fill="#be123c">停顿等待</text>
+
+      <text x="26" y="96" font-size="12.5" font-weight="700" fill="#1e293b">(b) 异步 Async：无停顿但切换处可能跳变</text>
+      <rect x="26" y="104" width="210" height="22" rx="4" fill="#0d9488"/><text x="131" y="119" text-anchor="middle" font-size="11" fill="#fff">执行 Chunk 1</text>
+      <rect x="166" y="129" width="70" height="18" rx="4" fill="#ccfbf1" stroke="#0d9488"/><text x="201" y="142" text-anchor="middle" font-size="10" fill="#0f766e">并行推理 2</text>
+      <rect x="238" y="104" width="210" height="22" rx="4" fill="#0d9488"/><text x="343" y="119" text-anchor="middle" font-size="11" fill="#fff">执行 Chunk 2</text>
+      <line x1="237" y1="99" x2="237" y2="132" stroke="#e11d48" stroke-width="2.5"/>
+      <text x="458" y="119" font-size="11" font-weight="700" fill="#be123c">← 轨迹突变抖动风险</text>
+
+      <text x="26" y="172" font-size="12.5" font-weight="700" fill="#b45309">(c) Real-Time Chunking (RTC)：冻结已承诺尾部 + 修补新块 ★</text>
+      <rect x="26" y="182" width="160" height="26" rx="4" fill="#d97706"/><text x="106" y="199" text-anchor="middle" font-size="11" fill="#fff">执行 Chunk 1</text>
+      <rect x="186" y="182" width="76" height="26" rx="4" fill="url(#ht)" stroke="#b45309" stroke-width="1.5"/>
+      <rect x="262" y="182" width="286" height="26" rx="4" fill="#f59e0b"/><text x="405" y="199" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">以冻结段为条件修补（Inpaint）Chunk 2 剩余动作</text>
+      <text x="26" y="222" font-size="11" fill="#64748b">斜线区 = 推理期间已承诺执行的 Chunk 1 尾部（固定不可变），引导 Chunk 2 平滑连续接轨</text>
+    </svg>`
+  }
+};
+
+const CHAINS = [
+  {
+    id: "action", short: "1. 动作表示", axis: "1. 动作表示演进", cite: "§3.3, §3.6, Table 1 (PDF pp. 7, 9)",
+    bot: "RT-2 / OpenVLA 采用逐维离散分箱，在高频灵巧控制（50Hz）下 Token 序列冗长、自回归解码慢且丢失连续精度。",
+    fix: "Binning → DCT 频域压缩（FAST）/ 自适应网格（SpatialVLA）→ 扩散与流匹配专家（π0, GR00T N1）→ 并行解码连续 L1（OpenVLA-OFT）+ 知识隔离（π0.5-KI）。",
+    gain: "FAST 训练提速最高 5× 且追平扩散；π0 实现 50Hz 平滑灵巧操作；OpenVLA-OFT 将 LIBERO 均值从 76.5% 推至 97.1%、吞吐暴增 26×。",
+    trade: "外挂未训练连续专家易破坏 VLM 预训练语义（须配合 Knowledge Insulation）；扩散/流匹配需迭代去噪；L1 回归最快但在多模态动作分布上弱于流匹配。"
+  },
+  {
+    id: "latency", short: "2. 推理延迟", axis: "2. 实时执行与延迟隐藏", cite: "§3.7, Fig. 6, Table 2 (PDF pp. 9–12)",
+    bot: "7B–55B 单体 VLA 仅 1–6Hz，同步分块导致机械臂在每块边界反复停顿，且嵌入式车端算力无法直接运行大模型。",
+    fix: "单体同步 → 双系统异频（GR00T N1 10Hz/120Hz）→ 异步推理栈（SmolVLA 0.45B）→ 零重训练实时修补（RTC）→ 云边拆分（AsyncVLA-Nav 4090+Orin）。",
+    gain: "RTC 零重训练消除块间停顿与切换抖动；AsyncVLA-Nav 可抗高达 6 秒网络延迟，人群无碰撞到达率 85%（+40%）；亚十亿新族群跑上消费卡/CPU。",
+    trade: "简单异步在轨迹重规划时易抖动；Table 2 中所有全量大模型仍依赖桌面/数据中心 GPU，无损压缩至端侧原生运行仍是 §10.3 开放问题。"
+  },
+  {
+    id: "memory", short: "3. 视觉与记忆", axis: "3. 空间感知与压缩长程记忆", cite: "§3.1, §10.1 (PDF pp. 6, 25)",
+    bot: "多数 VLA 仅看单步 RGB（马尔可夫假设）无法记忆历史；但直接拼接原始长视频会导致显存与延迟爆炸，并引发模仿学习因果混淆（Causal Confusion）。",
+    fix: "单帧 RGB → 3D/深度表示（SpatialVLA Ego3D, MolmoAct 深度 Token）→ 压缩情景记忆（MemER 关键帧 1D 聚类）/ 慢快 3D 剪枝 + KV 复用（StreamVLN）/ 语言记忆（VLingNav）。",
+    gain: "MemER 使机械臂具备数分钟长程回溯能力；StreamVLN 复用 KV 锁住流式推理延迟；VLingNav 有效避免室内导航重复探索。",
+    trade: "Table 3 中 22 模型仅少数引入记忆（且多集中于导航）；当前记忆上限仅达“分钟级”，向小时级空间地图+情景回忆融合扩展仍未突破。"
+  },
+  {
+    id: "reason", short: "4. 中间推理", axis: "4. 具身思维链与显式中间规划", cite: "§3.2, §3.4 (PDF pp. 6–8)",
+    bot: "观测直接映射动作的黑盒策略在开放指令、长程多阶段任务及人机实时纠错下泛化能力与可解释性严重不足。",
+    fix: "直接映射 → 具身思维链（ECoT：规划/子任务/边界框/夹爪坐标）→ 内部子任务（π0.5）/ 交错思考（Gemini Robotics 1.5）→ 按需自适应 CoT（VLingNav）/ 2D 路径（HAMSTER）。",
+    gain: "ECoT 不增加任何机器人数据使 OpenVLA 绝对成功率提升 28%；π0.5 实现从未见真实家居环境的端到端长程清洁。",
+    trade: "生成文本推理 Token 显著增加推理延迟，必须借助自适应触发（VLingNav）或分层异频执行（Hi Robot / MemER）才能避免拖垮控制环。"
+  },
+  {
+    id: "data", short: "5. 预训练数据", axis: "5. 5 层数据金字塔与跨本体统一", cite: "§3.5, Fig. 5, Fig. 7, §10.4 (PDF pp. 8–10, 17, 26)",
+    bot: "目标机遥操作成本极高（尤其人形机器人），而跨机构数据集动作空间、相机视角和本体构型高度异构。",
+    fix: "单机遥操作 → OXE 跨本体（1M+）→ 万小时级实机（π0 10kh / LingBot 20kh）+ 人类视频（GR00T N1.7 20kh EgoScale）+ 仿真/神经轨迹（Qwen-VLA 7.2M）+ 本体软提示/统一空间。",
+    gain: "LingBot-VLA 实证 3k→20k 小时持续增益；Qwen-VLA 跨本体混训无显著性能损失；DreamGen 凭单任务示教合成神经轨迹学得 22 种新行为。",
+    trade: "混合配比仍靠启发式（如 π0 的 n^0.43）；Web 共训在 π0.5 中对总成功率提升不显著；43 篇操作文献仅 16 篇报单一 episode 数，统计口径极度混乱。"
+  },
+  {
+    id: "post", short: "6. 后训练RL", axis: "6. 从纯 SFT 迈向部署期 RL 与失败复用", cite: "§3.6, §6, §10.2 (PDF pp. 9, 19, 25)",
+    bot: "纯监督模仿学习（SFT）被示教专家质量锁死天花板，且大量低质/失败自主运行轨迹无法利用甚至拉低策略性能。",
+    fix: "纯 SFT → OpenVLA-OFT 微调配方 → 优势条件离线 RL（π*0.6 RECAP）→ 在线专家引导 RL（VLingNav）→ 质量元数据条件化（π0.7）与冻结权重谱隐空间 RL（HAF）。",
+    gain: "π*0.6 在叠衣/咖啡/装盒最难任务中吞吐翻倍以上、失败率约减半；π0.7 让失败与低质数据反哺正向性能提升。",
+    trade: "Table 3 仅 7/22 模型有独特后训练；RECAP 仍需人类专家在环介入，如何在极少人工监督下安全开展多任务多机自主 RL 仍是难题。"
+  },
+  {
+    id: "wam", short: "7. VLA↔WAM", axis: "7. 融合未来预测与世界动作模型（WAM）", cite: "§3.4, §8, Fig. 9, Table 8 (PDF pp. 8, 21–23)",
+    bot: "纯动作监督的 VLA 缺乏物理动力学先验，对场景微小扰动脆弱（LIBERO-PRO 上 90%+ 模型可跌至 0%），且高度依赖动作标注。",
+    fix: "纯动作 VLA → 隐嵌入未来预测（VLA-JEPA, LeWAM 0.4B）+ 轻量世界模型子图（π0.7）+ 视频生成联合预测动作（DreamZero 14B, Cosmos Policy）+ 物理推理器融合（UniWAM）。",
+    gain: "DreamZero (7Hz) 在未见任务上进度超顶尖 VLA 2 倍以上、30 分钟数据适配新机；Cosmos Policy 达 98.5% LIBERO；LeWAM 0.4B 达 RoboTwin 2.0 92.3%。",
+    trade: "视频骨干极其昂贵（DreamZero 14B 需 38× 优化才达 7Hz），且 WAM 的语言/语义推理弱于 VLM；未来预测的算力投入产出比缺乏严格控制变量对照。"
+  }
+];
+
+function renderArch(key) {
+  const a = ARCHS[key];
+  document.getElementById("archSvgHost").innerHTML = a.svg;
+  document.getElementById("archTitle").textContent = a.title;
+  document.getElementById("archEq").textContent = a.eq;
+  document.getElementById("archBullets").innerHTML = a.bullets.map(b => `<li>${b}</li>`).join("");
+  document.getElementById("archHw").innerHTML = "<strong>硬件与实测佐证：</strong>" + a.hw;
+  document.querySelectorAll("#archTabs button").forEach(b => b.classList.toggle("active", b.dataset.arch === key));
+}
+
+document.querySelectorAll("#archTabs button").forEach(btn => {
+  btn.addEventListener("click", () => renderArch(btn.dataset.arch));
+});
+
+let evIdx = 0;
+let evFilter = "all";
+let evTimer = null;
+
+function renderAxisFilters() {
+  const host = document.getElementById("axisFilters");
+  host.innerHTML = "";
+  const allBtn = document.createElement("button");
+  allBtn.type = "button";
+  allBtn.textContent = "全部 7 轴";
+  allBtn.className = evFilter === "all" ? "active" : "";
+  allBtn.addEventListener("click", () => { stopEv(); evFilter = "all"; renderEvolution(); });
+  host.appendChild(allBtn);
+
+  CHAINS.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = c.short;
+    b.className = evFilter === c.id ? "active" : "";
+    b.addEventListener("click", () => { stopEv(); evFilter = c.id; evIdx = i; renderEvolution(); });
+    host.appendChild(b);
+  });
+}
+
+function renderEvolution() {
+  renderAxisFilters();
+  const cur = CHAINS[evIdx];
+  document.getElementById("focusTitle").textContent = `${cur.axis}（第 ${evIdx + 1} / ${CHAINS.length} 轴）`;
+  document.getElementById("focusCite").textContent = "论文依据：arXiv:2611.18372v2 · " + cur.cite;
+  document.getElementById("fBot").textContent = cur.bot;
+  document.getElementById("fFix").textContent = cur.fix;
+  document.getElementById("fGain").textContent = cur.gain;
+  document.getElementById("fTrade").textContent = cur.trade;
+
+  const list = document.getElementById("chainList");
+  list.innerHTML = "";
+  CHAINS.forEach((c, idx) => {
+    if (evFilter !== "all" && evFilter !== c.id) return;
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "chain-row" + (idx === evIdx ? " active-row" : "");
+    row.innerHTML = `
+      <div class="cr-axis">${c.short}<small>${c.cite.split("(")[0].trim()}</small></div>
+      <div class="cr-cell"><strong>痛点：</strong>${c.bot}</div>
+      <div class="cr-cell"><strong>改进：</strong>${c.fix}</div>
+      <div class="cr-cell"><strong>收益：</strong>${c.gain}</div>
+      <div class="cr-cell"><strong>权衡：</strong>${c.trade}</div>
+    `;
+    row.addEventListener("click", () => { stopEv(); evIdx = idx; renderEvolution(); });
+    list.appendChild(row);
+  });
+}
+
+function stopEv() {
+  if (evTimer) { clearInterval(evTimer); evTimer = null; }
+  document.getElementById("evPlay").textContent = "▶ 自动演进 (Play)";
+}
+
+document.getElementById("evPlay").addEventListener("click", () => {
+  if (evTimer) { stopEv(); return; }
+  evFilter = "all";
+  document.getElementById("evPlay").textContent = "⏸ 暂停 (Pause)";
+  renderEvolution();
+  evTimer = setInterval(() => {
+    evIdx = (evIdx + 1) % CHAINS.length;
+    renderEvolution();
+  }, 2400);
+});
+document.getElementById("evNext").addEventListener("click", () => {
+  stopEv(); evFilter = "all"; evIdx = (evIdx + 1) % CHAINS.length; renderEvolution();
+});
+document.getElementById("evPrev").addEventListener("click", () => {
+  stopEv(); evFilter = "all"; evIdx = (evIdx - 1 + CHAINS.length) % CHAINS.length; renderEvolution();
+});
+document.getElementById("evReset").addEventListener("click", () => {
+  stopEv(); evFilter = "all"; evIdx = 0; renderEvolution();
+});
+
+renderArch("mono");
+renderEvolution();
+</script>
+</body>
+</html>

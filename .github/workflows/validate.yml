@@ -15,3 +15,5 @@ jobs:
       - run: node --check assets/atlas.js
       - run: node --check assets/maps.js
       - run: node --check assets/research.js
+      - run: node --check assets/reader.js
+      - run: node --check scripts/knowledge.mjs

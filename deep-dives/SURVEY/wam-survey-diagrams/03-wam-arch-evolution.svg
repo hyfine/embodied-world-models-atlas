@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1000" width="1440" height="1000" role="img" aria-labelledby="title desc">
+  <title id="title">WAM 四元件统一解剖与六大「Dream Less, Act More」优化演进脉络</title>
+  <desc id="desc">上半部分展示 WAM ≅ (Φ, F, B, D) 四元件形式化解剖及三种动作耦合族 (Action-Conditioned Rollout / Joint Generation / Post-Prediction Head)；下半部分展示 6 条 Bottleneck → Fix → Gain → Tradeoff 核心工程优化链。</desc>
+  <defs>
+    <style>
+      .font-sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .title { font-size: 24px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 13.5px; fill: #475569; }
+      .sec-title { font-size: 15.5px; font-weight: 700; fill: #0f172a; }
+      .box-title { font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .box-text { font-size: 11.8px; fill: #334155; }
+      .eq-text { font-size: 11.8px; font-weight: 700; fill: #1e293b; }
+      .tag { font-size: 11px; font-weight: 700; }
+      .chain-title { font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .chain-label { font-size: 11.5px; font-weight: 700; }
+      .chain-body { font-size: 11.6px; fill: #334155; }
+    </style>
+    <filter id="sh" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1440" height="1000" fill="#f8fafc"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1440" height="86" fill="#ffffff"/>
+  <line x1="0" y1="86" x2="1440" y2="86" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="32" y="39" class="font-sans title">WAM 四元件统一解剖与六大「Dream Less, Act More」优化演进主线</text>
+  <text x="32" y="64" class="font-sans subtitle">基于 arXiv:2606.20781v1 (§4 形式化解剖 + §5–§7 核心性质与瓶颈权衡) · 统一条件联合分布与工程化演进全图</text>
+
+  <!-- ==================== PART I: ANATOMY & COUPLING (y=102..474) ==================== -->
+  <!-- Left Card: Four-Ingredient Anatomy -->
+  <rect x="32" y="102" width="668" height="368" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="52" y="130" class="font-sans sec-title">Part I-A · 四元件统一形式化解剖：WAM ≅ (Φ, F, B, D)  (§4.1 &amp; Eq. 8, 37)</text>
+
+  <!-- Unified Equation Banner -->
+  <rect x="52" y="144" width="628" height="44" rx="8" fill="#0f172a"/>
+  <text x="366" y="164" text-anchor="middle" class="font-mono" font-size="13.5" font-weight="700" fill="#ffffff">p_Θ(s_{t+1:t+H}, a_{t:t+H-1} | c),   c ≡ (o_{≤t}, a_{&lt;t}, l)</text>
+  <text x="366" y="181" text-anchor="middle" class="font-sans" font-size="11.2" fill="#cbd5e1">Φ 和 B 多在训练期固化（决定表征与先验上限），F 和 D 在推理期高度演化（决定控制延迟与闭环鲁棒性）</text>
+
+  <!-- 2x2 Ingredient Grid -->
+  <!-- Phi -->
+  <rect x="52" y="202" width="306" height="120" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="66" y="224" class="font-sans box-title" fill="#1d4ed8">Φ · Predictive Substrate 预测基底 (§4.2)</text>
+  <text x="66" y="244" class="font-sans box-text">• Pixel-grounded (67)：解码帧 / VAE·VQ 潜码</text>
+  <text x="66" y="262" class="font-sans box-text">• Feature (23)：Tap / Teacher / VLM Token</text>
+  <text x="66" y="280" class="font-sans box-text">• Geometric (16+4联合)：光流 / 点轨 / 4D</text>
+  <text x="66" y="298" class="font-sans box-text">• Affordance (3+2联合)：价值图 / 掩码 / 热图</text>
+
+  <!-- F -->
+  <rect x="374" y="202" width="306" height="120" rx="10" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="388" y="224" class="font-sans box-title" fill="#c2410c">F · Action Coupling 动作耦合 (§4.3)</text>
+  <text x="388" y="244" class="font-sans box-text">• Post-prediction Head (63, 57.8%)：先预测后解码</text>
+  <text x="388" y="262" class="font-sans box-text">• Joint Generation (41, 37.6%)：单主干联合生成</text>
+  <text x="388" y="280" class="font-sans box-text">• Action-Cond. Rollout (5, 4.6%)：反事实评分</text>
+  <text x="388" y="298" class="font-sans box-text">动作表征：连续控制 / 离散码本 / 潜动作 (dz≪da)</text>
+
+  <!-- B -->
+  <rect x="52" y="334" width="306" height="120" rx="10" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="66" y="356" class="font-sans box-title" fill="#0f766e">B · Architectural Backbone 主干族 (§4.4)</text>
+  <text x="66" y="376" class="font-sans box-text">• Diffusion / Flow-Matching (62, 56.9%)</text>
+  <text x="66" y="394" class="font-sans box-text">• Hybrid 混合专家 MoT (35, 32.1%)</text>
+  <text x="66" y="412" class="font-sans box-text">• LLM / VLM (6) · Autoregressive (4)</text>
+  <text x="66" y="430" class="font-sans box-text">• AR/Diff 混合 (1, DreamZero) · JEPA (1, FLARE)</text>
+
+  <!-- D -->
+  <rect x="374" y="334" width="306" height="120" rx="10" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="388" y="356" class="font-sans box-title" fill="#6d28d9">D · Deployment Regime 部署机制 (§4.5)</text>
+  <text x="388" y="376" class="font-sans box-text">• Chunked Closed-Loop (80, 73.4% · 主流)</text>
+  <text x="388" y="394" class="font-sans box-text">• Open-Loop Rollout (18, 16.5% · 离线规划)</text>
+  <text x="388" y="412" class="font-sans box-text">• Single-Step (8) · Open/Chunked (2)</text>
+  <text x="388" y="430" class="font-sans box-text">• Interactive 交互式长程缓存 (1, LingBot-VA)</text>
+
+  <!-- Right Card: Three Action-Coupling Families -->
+  <rect x="716" y="102" width="692" height="368" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="736" y="130" class="font-sans sec-title">Part I-B · 三大动作耦合分解族：动作如何进入与离开预测链路 (§4.3, Fig. 6)</text>
+
+  <!-- Coupling A -->
+  <rect x="736" y="148" width="208" height="304" rx="10" fill="#fff7ed" stroke="#fed7aa"/>
+  <text x="840" y="172" text-anchor="middle" class="font-sans box-title" fill="#c2410c">(a) Action-Cond. Rollout</text>
+  <text x="840" y="190" text-anchor="middle" class="font-sans" font-size="11" fill="#9a3412">先提动作候选 → 预测后果评分</text>
+  <rect x="752" y="202" width="176" height="30" rx="6" fill="#ffffff" stroke="#fdba74"/>
+  <text x="840" y="221" text-anchor="middle" class="font-mono" font-size="11" font-weight="700" fill="#9a3412">q_ψ(a|c) · p_θ(s|c, a)</text>
+  <rect x="760" y="246" width="160" height="28" rx="6" fill="#ffedd5" stroke="#fb923c"/>
+  <text x="840" y="264" text-anchor="middle" class="font-sans box-text" font-weight="700">MPPI / MCTS / 策略采样</text>
+  <line x1="840" y1="274" x2="840" y2="294" stroke="#ea580c" stroke-width="2" marker-end="url(#arrow-orange)"/>
+  <rect x="760" y="298" width="160" height="30" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="840" y="317" text-anchor="middle" class="font-sans box-text">动作条件世界模型推演</text>
+  <line x1="840" y1="328" x2="840" y2="348" stroke="#ea580c" stroke-width="2" marker-end="url(#arrow-orange)"/>
+  <rect x="760" y="352" width="160" height="28" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="840" y="370" text-anchor="middle" class="font-sans box-text">反事实打分择优执行</text>
+  <text x="748" y="402" class="font-sans" font-size="11" font-weight="700" fill="#c2410c">代表 (5 篇)：</text>
+  <text x="748" y="418" class="font-sans" font-size="11" fill="#334155">PointWorld · 3D-ALP · DreamAvoid</text>
+  <text x="748" y="434" class="font-sans" font-size="11" fill="#334155">EgoExo-WM · Feedback-WM</text>
+
+  <!-- Coupling B -->
+  <rect x="958" y="148" width="208" height="304" rx="10" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="1062" y="172" text-anchor="middle" class="font-sans box-title" fill="#0f766e">(b) Joint Generation</text>
+  <text x="1062" y="190" text-anchor="middle" class="font-sans" font-size="11" fill="#115e59">单主干 / MoT 联合生成未来与动作</text>
+  <rect x="974" y="202" width="176" height="30" rx="6" fill="#ffffff" stroke="#5eead4"/>
+  <text x="1062" y="221" text-anchor="middle" class="font-mono" font-size="11" font-weight="700" fill="#115e59">p_θ(s_{t+1:H}, a_{t:H-1} | c)</text>
+  <rect x="982" y="246" width="160" height="28" rx="6" fill="#ccfbf1" stroke="#2dd4bf"/>
+  <text x="1062" y="264" text-anchor="middle" class="font-sans box-text" font-weight="700">观测 + 指令 + 噪声状态</text>
+  <line x1="1062" y1="274" x2="1062" y2="294" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <rect x="982" y="298" width="160" height="30" rx="6" fill="#0d9488"/>
+  <text x="1062" y="317" text-anchor="middle" class="font-sans" font-size="11.8" font-weight="700" fill="#ffffff">共享 DiT / AR / MoT 主干</text>
+  <path d="M 1030 328 L 1015 348 M 1094 328 L 1109 348" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <rect x="972" y="352" width="84" height="28" rx="6" fill="#ffffff" stroke="#5eead4"/>
+  <text x="1014" y="370" text-anchor="middle" class="font-sans box-text">未来基底 s</text>
+  <rect x="1068" y="352" width="84" height="28" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="1110" y="370" text-anchor="middle" class="font-sans box-text" font-weight="700">动作块 a</text>
+  <text x="970" y="402" class="font-sans" font-size="11" font-weight="700" fill="#0f766e">代表 (41 篇 · 强一致性)：</text>
+  <text x="970" y="418" class="font-sans" font-size="11" fill="#334155">WorldVLA · UWM · PAD · Motus</text>
+  <text x="970" y="434" class="font-sans" font-size="11" fill="#334155">CosmosPolicy · DreamZero · τ0-WM</text>
+
+  <!-- Coupling C -->
+  <rect x="1180" y="148" width="208" height="304" rx="10" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="1284" y="172" text-anchor="middle" class="font-sans box-title" fill="#1d4ed8">(c) Post-Prediction Head</text>
+  <text x="1284" y="190" text-anchor="middle" class="font-sans" font-size="11" fill="#1e40af">先预测未来基底 → 独立专家解码</text>
+  <rect x="1196" y="202" width="176" height="30" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="1284" y="221" text-anchor="middle" class="font-mono" font-size="11" font-weight="700" fill="#1e40af">p_θ(s|c) · q_ψ(a|s, c)</text>
+  <rect x="1204" y="246" width="160" height="28" rx="6" fill="#dbeafe" stroke="#60a5fa"/>
+  <text x="1284" y="264" text-anchor="middle" class="font-sans box-text" font-weight="700">世界预测器 (冻结/共训)</text>
+  <line x1="1284" y1="274" x2="1284" y2="294" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <rect x="1204" y="298" width="160" height="30" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="1284" y="317" text-anchor="middle" class="font-sans box-text">帧 / 特征 / 光流 / 掩码</text>
+  <line x1="1284" y1="328" x2="1284" y2="348" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <rect x="1204" y="352" width="160" height="28" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="1284" y="370" text-anchor="middle" class="font-sans box-text" font-weight="700">轻动作头 / IDM / 策略 q_ψ</text>
+  <text x="1192" y="402" class="font-sans" font-size="11" font-weight="700" fill="#1d4ed8">代表 (63 篇 · 跨本体易复用)：</text>
+  <text x="1192" y="418" class="font-sans" font-size="11" fill="#334155">UniPi · VPP · Genie Envisioner</text>
+  <text x="1192" y="434" class="font-sans" font-size="11" fill="#334155">FLARE · Fast-WAM · π0.7 · LDA-1B</text>
+
+  <!-- ==================== PART II: 6 OPTIMIZATION EVOLUTION CHAINS (y=490..976) ==================== -->
+  <rect x="32" y="488" width="1376" height="492" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="52" y="518" class="font-sans sec-title">Part II · 六大「Dream Less, Act More」核心算法优化演进主线 (Bottleneck → Fix → Gain → New Tradeoff)</text>
+
+  <!-- Row 1: Cards 1, 2, 3 (y=534..742, h=208, w=434, gap=17) -->
+  <!-- Chain 1 -->
+  <rect x="52" y="534" width="434" height="208" rx="10" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.3"/>
+  <rect x="52" y="534" width="434" height="34" rx="10" fill="#2563eb"/>
+  <text x="68" y="556" class="font-sans" font-size="13" font-weight="700" fill="#ffffff">演进线 1 · 算力与渲染延迟瓶颈 (像素 → 潜捷径)</text>
+  <text x="66" y="588" class="font-sans chain-label" fill="#dc2626">瓶颈：</text>
+  <text x="108" y="588" class="font-sans chain-body">视频全步去噪 + VAE 解码拖慢实时控制回路。</text>
+  <text x="66" y="612" class="font-sans chain-label" fill="#2563eb">改进：</text>
+  <text x="108" y="612" class="font-sans chain-body">截断中间特征 (VPP/mimic-video)、单步自蒸馏 (S-VAM)、</text>
+  <text x="108" y="629" class="font-sans chain-body">推理期屏蔽未来分支 (Fast-WAM / GigaWorld-Policy)。</text>
+  <text x="66" y="653" class="font-sans chain-label" fill="#0d9488">收益：</text>
+  <text x="108" y="653" class="font-sans chain-body">保留视频预训练动力学先验，推理速度跃升至实时闭环。</text>
+  <text x="66" y="677" class="font-sans chain-label" fill="#d97706">代价：</text>
+  <text x="108" y="677" class="font-sans chain-body">失去直观像素可检视性，视觉指标失效，依赖闭环实测。</text>
+  <text x="66" y="726" class="font-sans" font-size="11" font-weight="700" fill="#1d4ed8">锚点：UniPi → VPP → mimic-video → S-VAM / Fast-WAM</text>
+
+  <!-- Chain 2 -->
+  <rect x="503" y="534" width="434" height="208" rx="10" fill="#f8fafc" stroke="#5eead4" stroke-width="1.3"/>
+  <rect x="503" y="534" width="434" height="34" rx="10" fill="#0d9488"/>
+  <text x="519" y="556" class="font-sans" font-size="13" font-weight="700" fill="#ffffff">演进线 2 · 预测与动作脱节/泄露 (级联 → 因果联合)</text>
+  <text x="517" y="588" class="font-sans chain-label" fill="#dc2626">瓶颈：</text>
+  <text x="559" y="588" class="font-sans chain-body">级联误差累积；双向视频扩散导致未来帧泄露至当前动作。</text>
+  <text x="517" y="612" class="font-sans chain-label" fill="#2563eb">改进：</text>
+  <text x="559" y="612" class="font-sans chain-body">动作块因果掩码 (WorldVLA)、同步离散去噪 (UD-VLA 4×)、</text>
+  <text x="559" y="629" class="font-sans chain-body">动作先行异步去噪 (X-WAM) 与逐潜变量噪声门控 (NoiseGate)。</text>
+  <text x="517" y="653" class="font-sans chain-label" fill="#0d9488">收益：</text>
+  <text x="559" y="653" class="font-sans chain-body">消除未来信息偷窥，强化世界-动作一致性并省去尾步去噪。</text>
+  <text x="517" y="677" class="font-sans chain-label" fill="#d97706">代价：</text>
+  <text x="559" y="677" class="font-sans chain-body">联合训练 L_gen + λL_act 易冲突，需分阶段预训练与 λ 调度。</text>
+  <text x="517" y="726" class="font-sans" font-size="11" font-weight="700" fill="#0f766e">锚点：UniPi → PAD/WorldVLA → UD-VLA → X-WAM / τ0-WM</text>
+
+  <!-- Chain 3 -->
+  <rect x="954" y="534" width="434" height="208" rx="10" fill="#f8fafc" stroke="#c4b5fd" stroke-width="1.3"/>
+  <rect x="954" y="534" width="434" height="34" rx="10" fill="#7c3aed"/>
+  <text x="970" y="556" class="font-sans" font-size="13" font-weight="700" fill="#ffffff">演进线 3 · 视觉幻觉与物理失真 (RGB → 几何/触觉/掩码)</text>
+  <text x="968" y="588" class="font-sans chain-label" fill="#dc2626">瓶颈：</text>
+  <text x="1010" y="588" class="font-sans chain-body">RGB 高画质不等于可执行；易穿模、违背关节限位、缺接触力。</text>
+  <text x="968" y="612" class="font-sans chain-label" fill="#2563eb">改进：</text>
+  <text x="1010" y="612" class="font-sans chain-body">沿抽象阶梯下探：4D RGB-D (TesserAct) → 3D流/点轨 (PointWorld)</text>
+  <text x="1010" y="629" class="font-sans chain-body">→ 语义掩码/价值图 (MWM/AIM) + 视触/力预测 (OmniVTA/AdaWorld)。</text>
+  <text x="968" y="653" class="font-sans chain-label" fill="#0d9488">收益：</text>
+  <text x="1010" y="653" class="font-sans chain-body">剥离外观干扰，提升接触操作成功率与物理本体一致性。</text>
+  <text x="968" y="677" class="font-sans chain-label" fill="#d97706">代价：</text>
+  <text x="1010" y="677" class="font-sans chain-body">上游追踪/深度估计器误差会传导；力代理尚未完全物理标定。</text>
+  <text x="968" y="726" class="font-sans" font-size="11" font-weight="700" fill="#6d28d9">锚点：RGB → TesserAct → 3DFlowAction/PointWorld → MWM/OmniVTA</text>
+
+  <!-- Row 2: Cards 4, 5, 6 (y=756..964, h=208, w=434, gap=17) -->
+  <!-- Chain 4 -->
+  <rect x="52" y="756" width="434" height="208" rx="10" fill="#f8fafc" stroke="#fdba74" stroke-width="1.3"/>
+  <rect x="52" y="756" width="434" height="34" rx="10" fill="#ea580c"/>
+  <text x="68" y="778" class="font-sans" font-size="13" font-weight="700" fill="#ffffff">演进线 4 · 闭环高频控制受限 (全量推演 → 异步与按需触发)</text>
+  <text x="66" y="810" class="font-sans chain-label" fill="#dc2626">瓶颈：</text>
+  <text x="108" y="810" class="font-sans chain-body">大模型单次前向耗时高，固定每步推演无法满足高频控制。</text>
+  <text x="66" y="834" class="font-sans chain-label" fill="#2563eb">改进：</text>
+  <text x="108" y="834" class="font-sans chain-body">Chunk 分摊 (73.4%)、推理-执行流水线重叠 (LingBot-VA/DreamZero)、</text>
+  <text x="108" y="851" class="font-sans chain-body">置信度校验重规划 (FFDC-WAM)、关键阶段按需想象 (DreamAvoid)。</text>
+  <text x="66" y="875" class="font-sans chain-label" fill="#0d9488">收益：</text>
+  <text x="108" y="875" class="font-sans chain-body">DreamZero 以 14B 达 7Hz 闭环；算力按动作期望价值动态分配。</text>
+  <text x="66" y="899" class="font-sans chain-label" fill="#d97706">代价：</text>
+  <text x="108" y="899" class="font-sans chain-body">长 Chunk 面对环境突变易过时；二元触发难动态调节生成视野。</text>
+  <text x="66" y="948" class="font-sans" font-size="11" font-weight="700" fill="#c2410c">锚点：Open-loop → Chunked → LingBot-VA/DreamZero → FFDC-WAM</text>
+
+  <!-- Chain 5 -->
+  <rect x="503" y="756" width="434" height="208" rx="10" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.3"/>
+  <rect x="503" y="756" width="434" height="34" rx="10" fill="#0284c7"/>
+  <text x="519" y="778" class="font-sans" font-size="13" font-weight="700" fill="#ffffff">演进线 5 · 动作标注稀缺瓶颈 (纯遥操作 → 潜动作与人类视频)</text>
+  <text x="517" y="810" class="font-sans chain-label" fill="#dc2626">瓶颈：</text>
+  <text x="559" y="810" class="font-sans chain-body">机器人遥操作采集昂贵且跨本体异构，难以单独支撑大模型扩展。</text>
+  <text x="517" y="834" class="font-sans chain-label" fill="#2563eb">改进：</text>
+  <text x="559" y="834" class="font-sans chain-body">从无动作视频学习潜动作与代数转移 (LAPA/Motus/ALAM/LDA-1B)、</text>
+  <text x="559" y="851" class="font-sans chain-body">便携第一视角人类采集 (EgoDex/EgoScale) + 神经合成轨迹 (DreamGen)。</text>
+  <text x="517" y="875" class="font-sans chain-label" fill="#0d9488">收益：</text>
+  <text x="559" y="875" class="font-sans chain-body">打通互联网视频规模红利，实现少样本跨本体与人-机迁移。</text>
+  <text x="517" y="899" class="font-sans chain-label" fill="#d97706">代价：</text>
+  <text x="559" y="899" class="font-sans chain-body">潜动作缺乏物理力/接触解释，落地仍需本体专属解码与标定。</text>
+  <text x="517" y="948" class="font-sans" font-size="11" font-weight="700" fill="#0369a1">锚点：OXE 遥操作 → LAPA/DreamGen → DUST/LDA-1B → ALAM</text>
+
+  <!-- Chain 6 -->
+  <rect x="954" y="756" width="434" height="208" rx="10" fill="#f8fafc" stroke="#5eead4" stroke-width="1.3"/>
+  <rect x="954" y="756" width="434" height="34" rx="10" fill="#059669"/>
+  <text x="970" y="778" class="font-sans" font-size="13" font-weight="700" fill="#ffffff">演进线 6 · 长程漂移与记忆爆炸 (全历史 → 替换与有界记忆)</text>
+  <text x="968" y="810" class="font-sans chain-label" fill="#dc2626">瓶颈：</text>
+  <text x="1010" y="810" class="font-sans chain-body">自回归滚动漂移、KV 缓存随步长二次增长、滑窗截断导致物体遗忘。</text>
+  <text x="968" y="834" class="font-sans chain-label" fill="#2563eb">改进：</text>
+  <text x="1010" y="834" class="font-sans chain-body">真实观测替换 KV 缓存 (DreamZero/LingBot-VA)、多尺度时间哈希</text>
+  <text x="1010" y="851" class="font-sans chain-body">(Act2Goal)、测试时双态训练记忆 (CLWM) 与有界状态 (DexWM 900h)。</text>
+  <text x="968" y="875" class="font-sans chain-label" fill="#0d9488">收益：</text>
+  <text x="1010" y="875" class="font-sans chain-body">阻断误差累积，使长程交互成本受控于有界内存而非无限增长。</text>
+  <text x="968" y="899" class="font-sans chain-label" fill="#d97706">代价：</text>
+  <text x="1010" y="899" class="font-sans chain-body">有界压缩与动态场景长程空间保真仍难两全，尚缺小时级持久方案。</text>
+  <text x="968" y="948" class="font-sans" font-size="11" font-weight="700" fill="#047857">锚点：IRASim 漂移 → Act2Goal/DexWM → DreamZero → CLWM/3D-ALP</text>
+</svg>

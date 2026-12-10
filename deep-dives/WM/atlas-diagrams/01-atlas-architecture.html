@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>World Labs Atlas (14B / 5B) 与 Atlas-3D 交互式架构图解</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --blue-bd: #93c5fd;
+    --orange: #ea580c;
+    --orange-bg: #fff7ed;
+    --orange-bd: #fdba74;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --green-bd: #6ee7b7;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --purple-bd: #c4b5fd;
+    --slate-bg: #f1f5f9;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 18px 22px 28px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .sub {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .seg {
+    display: inline-flex;
+    background: #e2e8f0;
+    padding: 3px;
+    border-radius: 8px;
+    gap: 3px;
+  }
+  .btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+  .btn:hover { color: var(--text); }
+  .btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+  }
+  .btn:focus-visible, .module:focus-visible {
+    outline: 2.5px solid var(--blue);
+    outline-offset: 2px;
+  }
+  .metrics-bar {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 11px;
+  }
+  .metric-k {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .metric-v {
+    font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 2px;
+  }
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 16px;
+    align-items: start;
+  }
+  .arch-board {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 265px minmax(0, 1fr) 265px;
+    gap: 14px;
+    align-items: stretch;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .col-hd {
+    background: #1e293b;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 11px;
+    border-radius: 8px;
+  }
+  .module {
+    border-radius: 9px;
+    padding: 10px 11px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+  }
+  .module:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+  }
+  .module.selected {
+    box-shadow: 0 0 0 2.5px #0f172a;
+  }
+  .m-blue { background: var(--blue-bg); border-color: var(--blue-bd); }
+  .m-orange { background: var(--orange-bg); border-color: var(--orange-bd); }
+  .m-green { background: var(--green-bg); border-color: var(--green-bd); }
+  .m-purple { background: var(--purple-bg); border-color: var(--purple-bd); }
+  .m-slate { background: var(--slate-bg); border-color: #94a3b8; }
+  .m-dim { opacity: 0.42; }
+  .badge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .bg-blue { background: var(--blue); }
+  .bg-orange { background: var(--orange); }
+  .bg-green { background: var(--green); }
+  .bg-purple { background: var(--purple); }
+  .bg-slate { background: #475569; }
+  .m-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0 0 3px;
+  }
+  .m-desc {
+    font-size: 11.2px;
+    color: #334155;
+    margin: 0;
+  }
+  .mono {
+    font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 11px;
+    background: rgba(15, 23, 42, 0.06);
+    padding: 2px 5px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-top: 4px;
+  }
+  .layer-strip {
+    display: flex;
+    gap: 5px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: #fff;
+  }
+  .ch-bar {
+    display: flex;
+    height: 22px;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-top: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .ch-bar > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .sub-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .inspector {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    position: sticky;
+    top: 14px;
+  }
+  .ins-hd {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .ins-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .ins-ref {
+    font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: var(--blue);
+    background: var(--blue-bg);
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+  .ins-formula {
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    padding: 9px 11px;
+    border-radius: 7px;
+    margin: 9px 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .ins-list {
+    margin: 8px 0 0;
+    padding-left: 17px;
+    font-size: 12.5px;
+    color: #334155;
+  }
+  .ins-list li { margin-bottom: 6px; }
+  .hint {
+    margin-top: 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+    background: var(--slate-bg);
+    padding: 7px 10px;
+    border-radius: 7px;
+  }
+  @media (max-width: 1180px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .metrics-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .arch-board { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>World Labs Atlas (14B / 5B) 与 Atlas-3D 统一架构图解</h1>
+      <p class="sub">依据 arXiv:2612.12474v1 (§3.1–§3.4, App. A, App. B, App. C, App. G) | 点击任意模块查看论文精确公式、张量维度与页码来源</p>
+    </div>
+    <div class="controls" role="toolbar" aria-label="模型规格与模式切换">
+      <div class="seg" role="group" aria-label="模型尺寸切换">
+        <button class="btn active" id="btn14b" type="button" aria-pressed="true">Atlas-14B (最终模型)</button>
+        <button class="btn" id="btn5b" type="button" aria-pressed="false">Atlas-5B (消融模型)</button>
+      </div>
+      <div class="seg" role="group" aria-label="任务模式切换">
+        <button class="btn active" id="btnBase" type="button" aria-pressed="true">视图合成 (Atlas)</button>
+        <button class="btn" id="btn3d" type="button" aria-pressed="false">显式 3D (Atlas-3D)</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="metrics-bar" aria-label="当前选中模型的关键架构参数">
+    <div class="metric"><div class="metric-k">层数 L / 隐维 d</div><div class="metric-v" id="mLayers">32 / 6,144</div></div>
+    <div class="metric"><div class="metric-k">GQA 头数 (Q / KV)</div><div class="metric-v" id="mGqa">48 / 8 (6× 省缓存)</div></div>
+    <div class="metric"><div class="metric-k">SwiGLU 隐宽 (3d)</div><div class="metric-v" id="mFfn">18,432</div></div>
+    <div class="metric"><div class="metric-k">主干参数量</div><div class="metric-v" id="mParams">13.7B (428M/层)</div></div>
+    <div class="metric"><div class="metric-k">原生推理上下文</div><div class="metric-v">460K (128×720p)</div></div>
+    <div class="metric"><div class="metric-k">每头条件切分</div><div class="metric-v">RoPE 108 + RICE 20</div></div>
+  </section>
+
+  <div class="main-grid">
+    <main class="arch-board" aria-label="Atlas 架构模块图">
+      <!-- Column 1: Inputs & Tokenization -->
+      <div class="col">
+        <div class="col-hd">1. 单流多模态序列词元化 (App. A.2)</div>
+
+        <button class="module m-blue" data-mod="text" type="button">
+          <span class="badge bg-blue">b1 文本块</span>
+          <div class="m-title">Qwen3-4B-FP8 (冻结)</div>
+          <p class="m-desc">取第 35/36 层隐状态 (≤1024 tokens, 2560维) → Bias + RMSNorm + 2-Layer MLP → d</p>
+          <span class="mono">Flags: 无调制 / 无 RoPE / 无 RICE</span>
+        </button>
+
+        <button class="module m-purple" data-mod="anchors" type="button">
+          <span class="badge bg-purple">b2 尺度锚点</span>
+          <div class="m-title">Scale Anchors (可选)</div>
+          <p class="m-desc">最远点采样 1–16 个像素 (u, v, log z)，64维正弦编码 + MLP；消除单视图尺度歧义</p>
+          <span class="mono">log₂(λ) ~ U(-3, 3) (64× 尺度增强)</span>
+        </button>
+
+        <button class="module m-blue" data-mod="vae" type="button">
+          <span class="badge bg-blue">b3..bN 观测视图</span>
+          <div class="m-title">冻结 FLUX.2 VAE (t = 0)</div>
+          <p class="m-desc">H×W → H/16×W/16×128ch；720×1280 为 3600 tokens/帧，512² 为 1024 tokens/帧</p>
+          <span class="mono">支持原始畸变 / 鱼眼内参</span>
+        </button>
+
+        <button class="module m-orange" data-mod="noisy" type="button">
+          <span class="badge bg-orange">b̃i 目标视图</span>
+          <div class="m-title">Rectified Flow 噪声块</div>
+          <p class="m-desc">z_t = (1-t)x + tε，每块独立噪声级 t；训练 logit-normal 偏移 μ(n) + 10% 纯噪声 t=1</p>
+          <span class="mono">推理从 t=1 积分至 t=0</span>
+        </button>
+
+        <button class="module m-slate" data-mod="flags" type="button">
+          <span class="badge bg-slate">编译优化</span>
+          <div class="m-title">无分支位标记 + 序列打包</div>
+          <p class="m-desc">4 bit 标记 (MOD/ROPE/CAM/NULL) + torch.where，单 torch.compile 图混排异构序列</p>
+        </button>
+      </div>
+
+      <!-- Column 2: DiT Backbone -->
+      <div class="col">
+        <div class="col-hd" id="backboneHd">2. Atlas-14B 单流 DiT 主干 (32 层交替全局/局部并行块)</div>
+
+        <button class="module m-slate" data-mod="alt" type="button">
+          <div class="m-title">交替全局 / 局部注意力层 (App. A.1)</div>
+          <p class="m-desc">首层全局；局部层仅块内注意，在 128 帧 720p 下仅占前向 FLOPs 的 12.6%</p>
+          <div class="layer-strip" aria-hidden="true">
+            <span class="chip bg-blue">L1 全局 (KV)</span>
+            <span class="chip bg-slate">L2 局部</span>
+            <span class="chip bg-blue">L3 全局 (KV)</span>
+            <span class="chip bg-slate">L4 局部</span>
+            <span class="chip bg-green">仅 L/2 全局层缓存 KV</span>
+          </div>
+        </button>
+
+        <div class="sub-grid-2">
+          <button class="module m-slate" data-mod="parallel" type="button">
+            <span class="badge bg-slate">Eq. A1</span>
+            <div class="m-title">并行 Attention + SwiGLU</div>
+            <p class="m-desc">共享全层 adaLN-single (γ,β,α)；SwiGLU 与 Ulysses all-to-all 通信重叠 (-5% 步时)</p>
+            <span class="mono">h'=√(1-2/L)h+√(2/L)α⊙RMSNorm(o)</span>
+          </button>
+
+          <button class="module m-green selected" data-mod="rice" type="button">
+            <span class="badge bg-green">核心创新 §3.2</span>
+            <div class="m-title">RICE 相机编码 + RoPE</div>
+            <p class="m-desc">逐 Patch SE(3) 射线标架，全局刚体不变 + 支持任意非针孔镜头 + FA4 兼容</p>
+            <div class="ch-bar" aria-label="128通道分配：时间28、行40、列40、RICE 20">
+              <div style="width:21.9%;background:#0284c7">时间28</div>
+              <div style="width:31.25%;background:#2563eb">行40</div>
+              <div style="width:31.25%;background:#4f46e5">列40</div>
+              <div style="width:15.6%;background:#059669">20</div>
+            </div>
+          </button>
+        </div>
+
+        <button class="module m-green" data-mod="nullcam" type="button">
+          <span class="badge bg-green">Theorem A3</span>
+          <div class="m-title">缺失相机反射算子 S = diag(1, 1, 1, −1)</div>
+          <p class="m-desc">无位姿训练与相机 CFG 丢弃 10% 时仅对 K/V 乘以 S；det(S)=−1，与所有真实 SE(3) 变换保持 Frobenius 距离 ≥ 2√m 且保范数/保梯度</p>
+        </button>
+
+        <button class="module m-blue" data-mod="kvcache" type="button">
+          <span class="badge bg-blue">推理加速</span>
+          <div class="m-title">块因果 KV Cache + GQA 压缩</div>
+          <p class="m-desc">去噪完成后以 t=0 再前向一次缓存 (经 QK-Norm/RoPE/RICE 的 K,V)；仅 2048 数值/token/全局层</p>
+          <span class="mono" id="kvSpec">Atlas-14B: 48Q / 8KV → 缓存缩减 6×</span>
+        </button>
+
+        <button class="module m-slate" data-mod="sys" type="button">
+          <span class="badge bg-slate">App. C 系统工程</span>
+          <div class="m-title">HSDP + Ulysses + MXFP8 + Range-FA4</div>
+          <p class="m-desc">Phase 3 24 GPUs/pack (921.6K tokens), B200 MFU 47%, 145 GiB/GPU；MXFP8 GEMM 提速 1.6–1.8×；Range-FA4 省去 114 GiB 掩码转换表</p>
+        </button>
+      </div>
+
+      <!-- Column 3: Outputs & Atlas-3D -->
+      <div class="col">
+        <div class="col-hd">3. 解码输出与 Atlas-3D (App. G)</div>
+
+        <button class="module m-orange" data-mod="xpred" type="button">
+          <span class="badge bg-orange">基础输出 §3.1</span>
+          <div class="m-title">x-Prediction + 8 步 SGF 蒸馏</div>
+          <p class="m-desc">无偏置线性层直接预测干净潜变量 x̂ → FLUX.2 VAE 解码 RGB；SGF+DMD+对抗蒸馏至 8 步并烘焙 CFG=2.5</p>
+          <span class="mono">Orbia: 85.8 | Mip-NeRF 360: .149</span>
+        </button>
+
+        <button class="module m-purple" id="modDepth" data-mod="depth" type="button">
+          <span class="badge bg-purple">Atlas-3D 分支 ①</span>
+          <div class="m-title">单步像素空间对数深度头</div>
+          <p class="m-desc">无 VAE，16×16 切块，从 t=1 单步回归 log ẑ 与置信度 c；2-pass Scheduled Sampling + 缓存前滤除天空与 c&lt;5</p>
+          <span class="mono">7 基准均 AbsRel: 25.5×10⁻³</span>
+        </button>
+
+        <button class="module m-purple" id="mod3dgs" data-mod="gs" type="button">
+          <span class="badge bg-purple">Atlas-3D 分支 ②</span>
+          <div class="m-title">3D Gaussian Splats + 视图加密</div>
+          <p class="m-desc">反投影预测深度 → 逐像素高斯属性 + 84k 参数 5 层 CNN 精修 + 体素合并；先生成新视角再重建 (2× 加密)</p>
+          <span class="mono">6 数据集 LPIPS: .293 → .284</span>
+        </button>
+
+        <button class="module m-purple" id="modD2v" data-mod="d2v" type="button">
+          <span class="badge bg-purple">Atlas-3D 分支 ③</span>
+          <div class="m-title">Depth-to-Views 深度条件生成</div>
+          <p class="m-desc">零额外参数复用深度输入头：输入文本 + 位姿深度图，自回归扩散生成风格化多视角 RGB</p>
+          <span class="mono">δ1 .849 | 重投影 PSNR 26.6 dB</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Right Inspector Panel -->
+    <aside class="inspector" aria-live="polite" aria-label="模块详情面板">
+      <div class="ins-hd">
+        <h2 class="ins-title" id="insTitle">RICE: Rigid Invariant Camera Encoding</h2>
+        <span class="ins-ref" id="insRef">§3.2 / App. A.3</span>
+      </div>
+      <div class="ins-formula" id="insFormula"></div>
+      <ul class="ins-list" id="insList"></ul>
+      <div class="hint">提示：点击左侧任意模块可切换详细规格；顶部可切换 <strong>Atlas-14B / 5B</strong> 参数与 <strong>Atlas / Atlas-3D</strong> 高亮视图。</div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  const SPECS = {
+    "14b": {
+      layers: "32 / 6,144",
+      gqa: "48 / 8 (6× 省缓存)",
+      ffn: "18,432",
+      params: "13.7B (428M/层)",
+      hd: "2. Atlas-14B 单流 DiT 主干 (32 层交替全局/局部并行块)",
+      kv: "Atlas-14B: 48Q / 8KV → 缓存缩减 6×"
+    },
+    "5b": {
+      layers: "28 / 4,096",
+      gqa: "32 / 8 (4× 省缓存)",
+      ffn: "12,288",
+      params: "5.40B (193M/层)",
+      hd: "2. Atlas-5B 单流 DiT 主干 (28 层交替全局/局部并行块)",
+      kv: "Atlas-5B: 32Q / 8KV → 缓存缩减 4×"
+    }
+  };
+
+  const MODULES = {
+    text: {
+      title: "文本编码块 (Qwen3-4B-FP8)",
+      ref: "App. A.2, Tab. A1 (PDF p.24)",
+      formula: "Text → Qwen3-4B-FP8 (Layer 35/36, ≤1024×2560)\n     → +Bias → RMSNorm → 2-Layer MLP → d",
+      points: [
+        "文本编码器全程冻结；训练时通过独立 Sidecar 进程异步计算文本特征 (§3.4)。",
+        "文本 token 不附加任何位置/时间/相机属性，因为 Qwen3 隐状态已编码词序。",
+        "训练中以 10% 概率随机丢弃字幕 (Caption Dropout = 0.1) 以支持分类器自由引导。"
+      ]
+    },
+    anchors: {
+      title: "尺度锚点 (Scale Anchors)",
+      ref: "§3.2, App. A.4, Tab. 7 & H6 (PDF p.27–28, 57)",
+      formula: "Anchor = (u, v, z) → Sinusoidal_64(log z) → 2-Layer MLP\nScale Aug: c_i ← λc_i,  z ← λz,  log₂λ ~ U(-3, 3)",
+      points: [
+        "单张图像天然存在尺度歧义（3cm 玩具屋与 3m 真实房屋像素等价）；尺度锚点在像素级显式钉死场景单位。",
+        "训练时从 SfM 过滤低方差关键点 (inv-depth var ≤ 10⁻²)，用图像空间最远点采样 1–16 个锚点，并做 64× 范围随机缩放。",
+        "单视图评测中，尺度锚点将 DL3DV 尺度失败率从 50% 骤降至 2%，平移误差降 4× (Tab. 7 & H6)；多视图时视差已能定标。"
+      ]
+    },
+    vae: {
+      title: "图像词元化 (冻结 FLUX.2 VAE)",
+      ref: "§3.4, App. A.2, Tab. A1 (PDF p.24)",
+      formula: "Image (H×W×3) → FLUX.2 VAE → Latent (H/16 × W/16 × 128)\nTokens/view: 256 (256²) | 1024 (512²) | 3600 (720×1280)",
+      points: [
+        "每个潜空间像素即一个 token（无额外时空压缩），使任意帧顺序、单图/多图/视频可无缝混排。",
+        "直接保留相机原始内参（Kannala–Brandt 鱼眼与 Brown–Conrady 径向畸变），无需去畸变裁剪。",
+        "代价：论文 Limitations (§5, PDF p.9) 坦承采用图像 VAE 而非视频 VAE 可能是高帧率视频存在轻微帧间闪烁的原因。"
+      ]
+    },
+    noisy: {
+      title: "Rectified Flow 与独立块噪声级",
+      ref: "§3.1, App. B.1, Tab. H5 (PDF p.3, 30, 57)",
+      formula: "z_t = (1 - t)x + tε,   v̂ = (z_t - x̂)/t\nt_i = sigmoid(μ(n_i) + s_i),  μ(n) = 1.1 + 0.5·ln(n/256)",
+      points: [
+        "不同于标准 DiT 全序列共用一个时间步，Atlas 给每个块分配独立噪声级 t（输入块与已生成块恒为 t=0）。",
+        "分辨率自适应偏移：256² 为 μ=1.10，512² 为 1.79，720×1280 为 2.42，同一序列混排分辨率时各自取对应 μ(n)。",
+        "10% 概率强制设为纯噪声 t=1，使推理起点 z_1 获得直接监督，将 t=1 验证损失降低 13.6% (Tab. H5)。"
+      ]
+    },
+    flags: {
+      title: "无分支位标记与序列打包",
+      ref: "App. B.2, Fig. B2, Tab. B2 (PDF p.31–32)",
+      formula: "Flags: MODULATION(1) | ROPE(2) | CAMERA(4) | NULL_CAMERA(8)\nParam = torch.where(has_flag, real_param, neutral_param)",
+      points: [
+        "将不同任务、帧数、分辨率的样本扁平拼接为固定长度 Pack（无 batch 维），用掩码隔离不同样本。",
+        "所有 token 通过完全一致的计算图执行，通过 4-bit 标记以中性参数屏蔽不适用算子（如文本的 RoPE 置零角度）。",
+        "消除 torch.compile 动态重编译，并确保分布式各 GPU 通信调用严格一致。"
+      ]
+    },
+    alt: {
+      title: "交替全局 / 局部注意力层",
+      ref: "§3.1, App. A.1, App. C (PDF p.22, 34)",
+      formula: "Odd layers: Block-Causal Global Attention (跨块交互)\nEven layers: Block-Diagonal Local Attention (仅块内交互)",
+      points: [
+        "块因果全局注意随视图数呈二次增长；交替插入局部层使跨块计算减半且对画质影响极小。",
+        "在 128 帧 720×1280 (460K tokens) 下，全部 L/2 个局部层仅占前向 FLOPs 的 12.6%。",
+        "训练 Phase 3 仅对局部层开启激活检查点 (Activation Checkpointing)，以仅 +4.2% FLOPs 换取显存减半、GPU 需求从 48 降至 24。"
+      ]
+    },
+    parallel: {
+      title: "并行 Transformer 块与共享 adaLN",
+      ref: "App. A.1, Fig. A2, Eq. A1 (PDF p.22–23)",
+      formula: "h̄ = RMSNorm(h)⊙γ + β\no = Attn(q,k,u)W_out^a + (f1⊙SiLU(f2))W_out^f\nh' = √(1-2/L)·h + √(2/L)·α⊙RMSNorm(o)",
+      points: [
+        "Attention 与 SwiGLU 并行读取同一归一化隐状态，在 Ulysses 序列并行时将 SwiGLU 矩阵乘与 all-to-all 通信重叠，降低步时达 5% (App. C)。",
+        "adaLN-single 全 L 层共享调制投影，避免每层新增 3d²=113M 参数（省去约 1/4 层参数）。",
+        "残差权重平方和为 1，稳定深层方差；采用 μP 超参迁移并零初始化 Q、调制输出和最终输出层。"
+      ]
+    },
+    rice: {
+      title: "RICE: Rigid Invariant Camera Encoding",
+      ref: "§3.2, Fig. 5, App. A.3.1–A.3.3, Tab. 6 & H2 (PDF p.4, 24–27, 55)",
+      formula: "q̃_i = q_i T_i⁻¹,   k̃_j = k_j T_jᵀ\ns_ij = (τ / d_h) · q_i (T_i⁻¹ T_j) k_jᵀ\nUnder G∈SE(3): (GT_i)⁻¹(GT_j) = T_i⁻¹ T_j (全局刚体不变)",
+      points: [
+        "每个图像 patch 绑定独立射线标架 T_i∈SE(3)：z 轴沿 patch 中心射线 d_i，x 轴沿 y×d_i（y 指向图像下方）。",
+        "128 维注意力头中 108 维分配给中心原点 RoPE (28 时间 + 40 行 + 40 列)，20 维分配给 5 组 4 通道 RICE (Tab. A2)。",
+        "逐 token 可分解 (Proposition A2) → 支持 KV Cache 与标准 FlashAttention-4 (FA4)；相比 MeRoPE 避免 2.5–11× 减速。",
+        "逐 patch 射线构造天然泛化至任意非针孔/畸变/鱼眼镜头的零样本测试 (Tab. H2 全面第一)；14B 为简洁省略 v-transform。"
+      ]
+    },
+    nullcam: {
+      title: "缺失相机反射算子 S 与相机 CFG",
+      ref: "§3.2, App. A.3.4, Theorem A3, Lemma A4, Prop. A5 (PDF p.25–27)",
+      formula: "S = diag(1, 1, 1, -1),  det(S) = -1\nq̃ = q,  k̃ = k·S,  ũ = u·S  ⇒  q̃ k̃ᵀ = q S kᵀ\ninf_{M∈SE(3)} ‖M - S‖_F = 2√m  (严格不可达边界)",
+      points: [
+        "普通相对编码把无相机当作单位阵 I₄，无法与静态相机/长焦同向射线区分；置零又会掐断梯度。",
+        "单边乘以正交反射矩阵 S 后，det(S)=-1 使其与所有真实 SE(3) 刚体变换 (det=+1) 保持 ≥2 的最小 Frobenius 距离。",
+        "因 SᵀS=I，完全保持 K/V 范数与完整梯度回传；训练丢弃 10% 相机即可在推理时做相机 CFG（旋转误差从 9.71° 降至 6.29°, Tab. 6）。"
+      ]
+    },
+    kvcache: {
+      title: "块因果 KV Cache 与 GQA 压缩",
+      ref: "§3.1, App. A.1 (PDF p.3, 23)",
+      formula: "KV Cache size = 2 × 8 (KV heads) × 128 (d_h) = 2,048 floats / token / global layer",
+      points: [
+        "仅需缓存 L/2 个全局层的 K, V（局部层不跨块注意，无需缓存）。",
+        "由于 QK-Norm、RoPE 与 RICE 均只依赖键 token 自身，缓存直接存放变换后的 k̃ 与 u，后续查询零重复变换。",
+        "每个目标块去噪完毕后，以 t=0 再跑一次前向并追加进 KV Cache；Atlas-14B 的 6:1 GQA 将缓存体积压缩 6 倍。"
+      ]
+    },
+    sys: {
+      title: "训练效率与底层内核优化",
+      ref: "§3.4, App. C, Tab. C1 (PDF p.5, 34)",
+      formula: "Phase 3 (128v @ 720p): N_tok = 921,600 tokens / pack\n24× B200 GPUs/pack | MFU 47% (vs BF16 peak) | 145 GiB/GPU",
+      points: [
+        "HSDP + Ulysses 沿分片维度切分长序列，配合并行层实现 SwiGLU 与 all-to-all 通信重叠。",
+        "权重矩阵乘全面采用 CUTLASS 定制 MXFP8 GEMM（融合量化与 SwiGLU 重计算），提速 1.6–1.8×，MFU 从 35% 提至 45%，训练损失偏差 ≤0.2%。",
+        "Range-FA4 直接读取合并后的 R=3V 区间掩码（2.6 GiB），省去 MagiAttention 式 114 GiB tile 转换表与 CPU 同步。"
+      ]
+    },
+    xpred: {
+      title: "x-Prediction 与 8 步自梯度强制蒸馏",
+      ref: "§3.1, App. B.5, Tab. K1–K2 (PDF p.3, 33, 72–73)",
+      formula: "x̂ = f_θ(z_t, t, b_{1:i-1})  (无偏置 Linear)\nL_G = L_DMD + 0.003 · L_adv  (8-step consistency + baked CFG=2.5)",
+      points: [
+        "采用 JiT 风格的 x-prediction 并计算速度 MSE 损失（t_min=0.05），无任何辅助损失。",
+        "蒸馏采用改进的 Self-Gradient Forcing (SGF)：8 步一致性采样 + 因果教师/评论家 + 烘焙 CFG=2.5 + 序列级对抗头 + 渐进 rollout 长度 (16→32→48→64)。",
+        "蒸馏后推理提速大幅提升，Orbia 总分还从 83.4 跃升至 85.8 (Tab. K2)，重建 LPIPS 仅微增 0.004–0.007 (Tab. K1)。"
+      ]
+    },
+    depth: {
+      title: "Atlas-3D：像素空间单步对数深度头",
+      ref: "§3.3, §4.3, App. G.1.1, G.1.4, Tab. 2 & G2–G5 (PDF p.6, 44–49)",
+      formula: "L_conf = (1/|V|) Σ (c_i |r_i| - 0.2 log c_i),  r_i = log ẑ_i - log z_i\nL_grad = (1/|P|) Σ ((c_i+c_j)/2) |r_i - r_j|\nL_depth = 0.15 · (L_conf + L_grad)",
+      points: [
+        "刻意绕过 VAE 直接在像素空间对稀疏传感器/MVS 深度做 16×16 切块，避免无效深度像素污染潜变量。",
+        "单步从纯噪声 t=1 回归优于 4 步/10 步去噪（AbsRel 44.2 vs 45.2 vs 48.7, Tab. G5）。",
+        "两阶段 Scheduled Sampling (-8.4% AbsRel) + 推理时过滤天空与 c<5 像素 (26.8→25.5×10⁻³)，在 7 大基准全面领先 π3X/DA3/VGGT-Ω。"
+      ]
+    },
+    gs: {
+      title: "Atlas-3D：3D Gaussian Splats 与视图加密",
+      ref: "§3.3, §4.3, App. G.1.2, Tab. 3 & G6 (PDF p.6–7, 44–45, 49–52)",
+      formula: "L_GS = 0.1·(0.5 L_img^held + 0.5 L_img^in + 0.1 L_scale + 10⁴ L_vol)\n每项施加上限截断 τ (stop-grad 保持梯度方向); 主干梯度缩至 0.1×",
+      points: [
+        "由预测深度反投影得到 3D 位置，预测逐像素高斯属性后经 84k 参数 5 层 3×3 CNN 全分辨率精修，并在 0.002 体素内加权合并。",
+        "View Densification：利用 Atlas 原生生成能力先补拍 N 张新视角，再由 2N 视角共同建 3DGS，将 6 数据集均 LPIPS 从 .293 降至 .284。",
+        "有趣对照：直接用 Atlas 生成新视角的 LPIPS (.188) 远优于所有 3DGS 渲染（含 Atlas-3D .284），凸显隐式视图合成与显式 3D 的质量-速度权衡。"
+      ]
+    },
+    d2v: {
+      title: "Atlas-3D：Depth-to-Views 双向模态统一",
+      ref: "App. G.1.3 & G.2.4, Tab. G7, Fig. G7–G8 (PDF p.45, 51, 53)",
+      formula: "Sequence: [Text, Posed Depth Maps b_{1:K}] → Autoregressive RGB Views",
+      points: [
+        "不增加任何新参数，直接复用重建用的深度输入头，把位姿深度图作为条件前缀输入。",
+        "在 50 场景多视角深度引导评测中，AbsRel .128、δ1 .849、重投影 PSNR 26.6 dB，显著击败 Cosmos3-Super/Nano、Wan2.2-VACE-Fun 与 UGG。",
+        "同时保住了原有视图合成能力：Orbia 总分不降反微升 (+0.30±0.08, Tab. G8)。"
+      ]
+    }
+  };
+
+  let curSize = "14b";
+  let curMode = "base";
+  let curMod = "rice";
+
+  const els = {
+    btn14b: document.getElementById("btn14b"),
+    btn5b: document.getElementById("btn5b"),
+    btnBase: document.getElementById("btnBase"),
+    btn3d: document.getElementById("btn3d"),
+    mLayers: document.getElementById("mLayers"),
+    mGqa: document.getElementById("mGqa"),
+    mFfn: document.getElementById("mFfn"),
+    mParams: document.getElementById("mParams"),
+    backboneHd: document.getElementById("backboneHd"),
+    kvSpec: document.getElementById("kvSpec"),
+    insTitle: document.getElementById("insTitle"),
+    insRef: document.getElementById("insRef"),
+    insFormula: document.getElementById("insFormula"),
+    insList: document.getElementById("insList"),
+    modDepth: document.getElementById("modDepth"),
+    mod3dgs: document.getElementById("mod3dgs"),
+    modD2v: document.getElementById("modD2v")
+  };
+
+  function renderSize() {
+    const s = SPECS[curSize];
+    els.mLayers.textContent = s.layers;
+    els.mGqa.textContent = s.gqa;
+    els.mFfn.textContent = s.ffn;
+    els.mParams.textContent = s.params;
+    els.backboneHd.textContent = s.hd;
+    els.kvSpec.textContent = s.kv;
+    els.btn14b.classList.toggle("active", curSize === "14b");
+    els.btn5b.classList.toggle("active", curSize === "5b");
+    els.btn14b.setAttribute("aria-pressed", String(curSize === "14b"));
+    els.btn5b.setAttribute("aria-pressed", String(curSize === "5b"));
+  }
+
+  function renderMode() {
+    const is3d = curMode === "3d";
+    els.btnBase.classList.toggle("active", !is3d);
+    els.btn3d.classList.toggle("active", is3d);
+    els.btnBase.setAttribute("aria-pressed", String(!is3d));
+    els.btn3d.setAttribute("aria-pressed", String(is3d));
+    [els.modDepth, els.mod3dgs, els.modD2v].forEach(el => {
+      el.classList.toggle("m-dim", !is3d);
+    });
+  }
+
+  function renderInspector(key) {
+    curMod = key;
+    const m = MODULES[key];
+    if (!m) return;
+    document.querySelectorAll(".module").forEach(btn => {
+      btn.classList.toggle("selected", btn.dataset.mod === key);
+    });
+    els.insTitle.textContent = m.title;
+    els.insRef.textContent = m.ref;
+    els.insFormula.textContent = m.formula;
+    els.insList.innerHTML = "";
+    m.points.forEach(p => {
+      const li = document.createElement("li");
+      li.textContent = p;
+      els.insList.appendChild(li);
+    });
+  }
+
+  els.btn14b.addEventListener("click", () => { curSize = "14b"; renderSize(); });
+  els.btn5b.addEventListener("click", () => { curSize = "5b"; renderSize(); });
+  els.btnBase.addEventListener("click", () => { curMode = "base"; renderMode(); });
+  els.btn3d.addEventListener("click", () => { curMode = "3d"; renderMode(); renderInspector("depth"); });
+
+  document.querySelectorAll(".module").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (["depth", "gs", "d2v"].includes(btn.dataset.mod) && curMode !== "3d") {
+        curMode = "3d";
+        renderMode();
+      }
+      renderInspector(btn.dataset.mod);
+    });
+  });
+
+  renderSize();
+  renderMode();
+  renderInspector(curMod);
+})();
+</script>
+</body>
+</html>

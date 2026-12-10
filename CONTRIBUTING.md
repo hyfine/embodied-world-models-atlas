@@ -35,3 +35,27 @@ Keep the bilingual module and signal definitions in [the system schematics](data
 For a new introductory work, assign one primary map address and add a [coordinate profile](data/survey-coordinates.mjs). Overlapping roles are allowed; time lanes count primary addresses, not tag memberships. Keep signal format separate from output horizon, and distinguish an unknown value from an inapplicable one. Survey lenses must cite the exact local shelf edition and describe an editorial comparison, not attribute atlas labels to survey authors.
 
 The [convergence chapter and overview artwork](scripts/convergence.mjs) generate both Markdown and Pages from the same cited history, research routes, glossary and dated frontier judgments. Use catalog IDs or a versioned survey with a locator for every block. Keep mechanism dates separate from the dates of names and surveys; label a forecast and what would disconfirm it.
+
+## Adding New Deep Dives & Syncing Open Repos (Scalable Library)
+
+The repository separates curated long-form analyses and ecosystem indexes into two auto-indexed directories so new deep dives can be added continuously without editing HTML or site templates by hand:
+
+- `deep-dives/<CATEGORY>/<ModelSlug>_Deep_Dive.md` (`SURVEY` / `VLA` / `WM` / `WAM`, or any new track subfolder)
+- `deep-dives/figures/<slug>/` for cropped primary-paper figures (with explicit `Author et al., arXiv:ID, Fig. X, PDF p. Y` attribution)
+- `deep-dives/<CATEGORY>/<slug>-diagrams/` for optional offline interactive `.html` + static `.svg` diagrams
+- `open-repos/` for curated Excel summaries, `README.md`, and `closed-source/<CATEGORY>/<Model>/README.md` dossiers (never commit cloned third-party source trees or model weights)
+
+### Fast 3-step workflow to add a new Deep Dive
+
+1. Copy [deep-dives/TEMPLATE.md](deep-dives/TEMPLATE.md) into `deep-dives/<CATEGORY>/<ModelSlug>_Deep_Dive.md` (or sync from the parent research workspace via `python3 scripts/sync-from-workspace.py`).
+2. Add cropped figures under `deep-dives/figures/<slug>/` and link upstream papers via `https://arxiv.org/pdf/<id>#page=N` (never commit local copyrighted PDFs).
+3. Rebuild and verify with pure Node.js:
+
+   ```sh
+   node scripts/build.mjs
+   node scripts/build.mjs --check
+   node scripts/check-links.mjs
+   ```
+
+`scripts/knowledge.mjs` automatically scans `deep-dives/` and updates `data/deep-dives-registry.json`, `deep-dives.html`, `deep-dives.zh.html`, `reader.html`, `reader.zh.html`, `repos.html`, and `repos.zh.html`.
+

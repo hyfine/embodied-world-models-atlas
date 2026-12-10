@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P→C→A 闭环架构、3×4 矩阵与六条优化演进链 | 交互工作台</title>
+<style>
+  :root {
+    --bg: #f8fafc; --surface: #ffffff; --border: #e2e8f0;
+    --text: #0f172a; --muted: #475569; --subtle: #64748b;
+    --indigo: #3730a3; --teal: #0f766e; --rose: #9f1239; --amber: #92400e; --emerald: #065f46;
+    --radius: 12px; --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.55; overflow-x: hidden;
+  }
+  .wrap { max-width: 1540px; margin: 0 auto; padding: 18px 22px 34px; }
+  header {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 20px; box-shadow: var(--shadow); margin-bottom: 14px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  h1 { margin: 0; font-size: 21px; }
+  .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px 14px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .btn {
+    cursor: pointer; border: 1px solid #cbd5e1; background: #fff; color: #1e293b;
+    padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: #f1f5f9; border-color: #64748b; }
+  .btn.primary { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .btn.tab.active { background: #3730a3; color: #fff; border-color: #3730a3; }
+  .sep { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
+  .step-badge {
+    margin-left: auto; font-size: 12.5px; font-weight: 700; background: #f1f5f9;
+    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+  }
+
+  .grid-main { display: grid; grid-template-columns: minmax(0, 1fr) 365px; gap: 16px; align-items: start; }
+  @media (max-width: 1150px) { .grid-main { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px; box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+  /* P->C->A Pipeline */
+  .pipe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 980px) { .pipe { grid-template-columns: 1fr; } }
+  .stage {
+    border: 1.5px solid var(--border); border-radius: 10px; padding: 12px;
+    background: #fcfdff; cursor: pointer; transition: all 0.16s ease; text-align: left;
+  }
+  .stage:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(15,23,42,0.08); }
+  .stage.active { border-color: #0f172a; box-shadow: 0 0 0 2.5px rgba(15,23,42,0.16); background: #fff; }
+  .stage-num { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .stage-t { font-size: 14px; font-weight: 700; margin: 4px 0; color: var(--text); }
+  .stage-eq {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px; background: #f1f5f9; padding: 4px 6px; border-radius: 6px;
+    margin: 6px 0; color: #0f172a; overflow-wrap: anywhere;
+  }
+  .stage-d { font-size: 11.5px; color: var(--muted); }
+  .s0 { border-top: 4px solid #64748b; }
+  .s1 { border-top: 4px solid var(--indigo); }
+  .s2 { border-top: 4px solid var(--teal); }
+  .s3 { border-top: 4px solid var(--rose); }
+  .s4 { border-top: 4px solid #d97706; }
+
+  /* 3x4 Matrix */
+  .matrix-wrap { overflow-x: auto; }
+  table.matrix { width: 100%; border-collapse: separate; border-spacing: 6px; table-layout: fixed; min-width: 760px; }
+  table.matrix th {
+    padding: 9px 8px; border-radius: 8px; color: #fff; font-size: 12px; font-weight: 700; text-align: center;
+  }
+  .th-corner { background: #0f172a; width: 118px; }
+  .th-data { background: #1d4ed8; }
+  .th-reward { background: #0f766e; }
+  .th-policy { background: #b45309; }
+  .th-self { background: #9f1239; }
+  .row-hdr {
+    border-radius: 8px; padding: 10px 8px; font-size: 12.5px; font-weight: 700; text-align: center;
+  }
+  .rh-G { background: #eef2ff; color: var(--indigo); border: 1px solid #a5b4fc; }
+  .rh-P { background: #ecfdf5; color: var(--emerald); border: 1px solid #6ee7b7; }
+  .rh-A { background: #fffbeb; color: var(--amber); border: 1px solid #fcd34d; }
+
+  .mcell {
+    background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 9px 10px;
+    font-size: 11.5px; color: #1e293b; cursor: pointer; vertical-align: top;
+    transition: all 0.15s ease;
+  }
+  .mcell:hover { border-color: #3730a3; background: #fff; }
+  .mcell.selected { border-color: #0f172a; background: #fff; box-shadow: 0 0 0 2px rgba(15,23,42,0.16); }
+  .mcell.dim { opacity: 0.28; }
+  .mcell-rep { margin-top: 5px; font-size: 10.5px; font-weight: 700; color: #475569; }
+  .risk-row td {
+    background: #fff1f2; border: 1px solid #fecdd3; border-radius: 7px;
+    padding: 7px 8px; font-size: 11px; color: #be123c; font-weight: 600;
+  }
+
+  /* 6 Chains */
+  .chains { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 900px) { .chains { grid-template-columns: 1fr; } }
+  .chain {
+    border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    background: #fcfdff; cursor: pointer; text-align: left; transition: all 0.15s ease;
+  }
+  .chain:hover { border-color: #3730a3; background: #fff; }
+  .chain.selected { border-color: #0f172a; box-shadow: 0 0 0 2px rgba(15,23,42,0.15); background: #fff; }
+  .chain h3 { margin: 0 0 6px; font-size: 13.5px; color: var(--text); }
+  .chain-line { font-size: 12px; color: #334155; margin: 3px 0; }
+  .chain-line strong { color: #0f172a; }
+
+  aside.inspector {
+    position: sticky; top: 16px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+  }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #eef2ff; color: var(--indigo); }
+  .inspector h3 { margin: 8px 0 6px; font-size: 17px; }
+  .isec { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .isec h4 { margin: 0 0 5px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--subtle); }
+  .isec p { margin: 0; font-size: 13px; color: #1e293b; }
+  .eq-big {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 8px 10px;
+    border-radius: 8px; color: #0f172a; overflow-x: auto;
+  }
+  .warn-box { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; }
+  .hidden { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>P → C → A 闭环架构、3×4 锚定-改进矩阵与六条优化演进链</h1>
+      <p class="subtitle">交互式拆解 Yao et al. (arXiv:2609.16697v1) Eq. (1)–(4)、Table 2–3 与 §4–§10 核心演进逻辑</p>
+    </div>
+    <div style="font-size:12px;color:#475569;">点击任意阶段、矩阵单元或演进链卡片，右侧实时联动展示判据、失效风险与结算指标</div>
+  </header>
+
+  <div class="controls" role="toolbar" aria-label="视图与演进控制栏">
+    <button class="btn primary" id="playBtn">▶ 播放 P→C→A 闭环</button>
+    <button class="btn" id="prevBtn">⏮ 上一步</button>
+    <button class="btn" id="nextBtn">⏭ 下一步</button>
+    <button class="btn" id="resetBtn">↺ 重置</button>
+    <span class="sep"></span>
+    <button class="btn tab active" data-view="all">全景视图</button>
+    <button class="btn tab" data-view="arch">仅架构</button>
+    <button class="btn tab" data-view="matrix">仅 3×4 矩阵</button>
+    <button class="btn tab" data-view="chains">仅 6 条演进链</button>
+    <span class="sep"></span>
+    <span style="font-size:12px;font-weight:700;color:#64748b;">矩阵高亮:</span>
+    <button class="btn" data-gfilter="all" style="background:#0f172a;color:#fff;border-color:#0f172a;">全维度</button>
+    <button class="btn" data-gfilter="G">Geometry</button>
+    <button class="btn" data-gfilter="P">Physics</button>
+    <button class="btn" data-gfilter="A">Action</button>
+    <span class="step-badge" id="stepBadge">步骤 1/5：交互历史与信念压缩</span>
+  </div>
+
+  <div class="grid-main">
+    <main>
+      <section class="card" id="secArch">
+        <h2><span>A. P → C → A 三阶递进架构与四大改进闭环</span><span style="font-size:12px;color:#64748b;font-weight:500;">点击或步进切换</span></h2>
+        <div class="pipe" id="pipeContainer"></div>
+      </section>
+
+      <section class="card" id="secMatrix">
+        <h2><span>B. 3 × 4 锚定-改进矩阵（Table 2 &amp; Table 3）</span><span style="font-size:12px;color:#64748b;font-weight:500;">12 个预测-改进接口</span></h2>
+        <div class="matrix-wrap" id="matrixContainer"></div>
+      </section>
+
+      <section class="card" id="secChains">
+        <h2><span>C. 六条核心算法优化演进脉络（Bottleneck → Fix → Gain → Tradeoff）</span><span style="font-size:12px;color:#64748b;font-weight:500;">点击查看详情</span></h2>
+        <div class="chains" id="chainsContainer"></div>
+      </section>
+    </main>
+
+    <aside class="inspector" id="inspector" aria-live="polite"></aside>
+  </div>
+</div>
+
+<script>
+const STAGES = [
+  {
+    id:"st0", num:"Step 1 · Observe", title:"交互历史与信念状态", cls:"s0",
+    eq:"h_t = (o_{1:t}, a_{1:t-1}, r_{1:t-1}, g);  s_t = f_φ(h_t)",
+    short:"压缩多模态历史，表征与能力解耦，像素解码可选。",
+    detail:"世界模型接收观测序列、历史动作、奖励与任务指令 g，并将其压缩为内部信念状态 s_t。论文 §2.2–§2.3 强调：z 可以是像素、潜变量、3D 占据、物理变量或价值等价表征，解码为图像并非必需。",
+    risk:"若仅依赖当前单帧或短窗口而缺少持久信念，在遮挡与部分可观测场景下必然退化。",
+    settlement:"能否在后续推演中支撑可测的任务相关状态保持。"
+  },
+  {
+    id:"st1", num:"Step 2 · Plausible (§4)", title:"状态一致性预测", cls:"s1",
+    eq:"E[d_g(ẑ_{t+h}, z_{t+h})],  Pr[C_g(ẑ_{t+1:t+H}) = 1]",
+    short:"对象恒常、3D/4D 米制一致、物理可行与持久记忆。",
+    detail:"Plausible 远高于视觉逼真度（FVD/LPIPS）。它要求随预测时域 h 报告几何/物理误差曲线与约束满足概率，使漂移和穿模显性可见，而不被单一平均分掩盖。",
+    risk:"画面清晰但物体消失、墙体偏移、穿模浮空或重访遗忘。",
+    settlement:"Held-out 推演误差随 horizon 曲线、记忆消融与 Hide-and-Reveal 测试（Table 4）。"
+  },
+  {
+    id:"st2", num:"Step 3 · Controllable (§5)", title:"因果干预保真度", cls:"s2",
+    eq:"p_θ(z'_g | h_t, do(a)) ≠ p_θ(z'_g | h_t, do(a'))",
+    short:"同起点施加不同动作，诱导准确差异且无关区不动。",
+    detail:"“输入了动作条件”不等于“服从动作指令”。Controllable 要求通过同起点分支干预对比（do(a) vs do(a')），验证动作身份、时机、幅度与力学效果是否真实兑现。",
+    risk:"演示数据混杂导致模型忽略动作，只靠场景视频先验生成平滑但错误的画面。",
+    settlement:"Masked / Shuffled / Wrong-Action 对照测试、反事实排序与未改动区域不变性（ACT-Bench, MiraBench）。"
+  },
+  {
+    id:"st3", num:"Step 4 · Actionable (§6)", title:"可测量决策效用", cls:"s3",
+    eq:"D(h_t, p_θ) ≠ D(h_t, ∅)  ∧  E[U(D(h_t, p_θ))] > E[U(D(h_t, ∅))]",
+    short:"规划、解码、仿真训练评测、运行时验证与恢复。",
+    detail:"预测必须真正改变下游模块 D 的决策或更新，且在等算力、等数据与等控制器预算下带来可测量的闭环收益（成功率↑、风险↓、恢复率↑或真实样本效率↑）。",
+    risk:"推理过慢错过控制周期；或依赖特权状态/更多模型调用造成不公平对比。",
+    settlement:"与无 WM 基线、Oracle 模型在同预算下的闭环成功率、Regret、延迟截止错过率。"
+  },
+  {
+    id:"st4", num:"Step 5 · 4 Loops (§7)", title:"四大闭环持续改进", cls:"s4",
+    eq:"D_{k+1} = D_k ∪ C(M_{θ_k}, C_{ψ_k}, π_{φ_k});  (θ,ψ,φ)_{k+1} = U(D_{k+1})",
+    short:"真实执行残差驱动数据、奖励、策略与模型自身多轮演进。",
+    detail:"真实执行与想象之间的残差/惊喜度驱动第 k→k+1 轮更新：Data Loop 补充高信息转换，Reward Loop 供给密集评判，Policy Loop 想象训练，Model-Self Loop 定向修复动力学。",
+    risk:"自强化失效：合成数据教模型学自己的伪影、奖励黑客、模型利用与罕见动力学遗忘。",
+    settlement:"多轮迭代后的独立审计集回归测试、真实交互单位收益与策略生成动作上的预测一致性（Table 3）。"
+  }
+];
+
+const LOOPS = [
+  { key:"data", label:"Data Loop (§7.1)", circulate:"合成或新采集的高信息/难解释转换", failure:"分布向模型已擅长渲染的区域坍缩", metric:"单位真实交互带来的 held-out 能力增益（对比均匀采集）" },
+  { key:"reward", label:"Reward/Critic Loop (§7.2)", circulate:"想象或真实结果的标量进度/风险评分", failure:"奖励黑客：策略满足打分器而非真实任务", metric:"策略生成动作上预测评分与真实结果的排序一致性" },
+  { key:"policy", label:"Policy Loop (§7.3)", circulate:"用于训练或规划的想象推演轨迹", failure:"模型利用：想象分数上升但真机性能下降", metric:"等样本与等算力预算下的目标环境真实回报" },
+  { key:"self", label:"Model-Self Loop (§7.4)", circulate:"真实观测误差与验证失败反馈", failure:"遗忘罕见动力学并吸收当前策略偏差", metric:"已诊断故障上的修复收益 + 固定审计集无回归" }
+];
+
+const MATRIX = {
+  G: {
+    name:"Geometry 几何",
+    data:{ text:"采集多视角、遮挡重现与拓扑变化，消除空间歧义。", reps:"GigaWorld-0 [190], Persistent WM [270]" },
+    reward:{ text:"对碰撞、可见性、可达性与空间进度打分。", reps:"VISTAv2 [89], WorldArena [179]" },
+    policy:{ text:"选择/学习保持可行路径与物体空间关系的动作。", reps:"DINO-WM [267], WSA1 [100], OccWorld [262]" },
+    self:{ text:"观测失配后修正地图、实体身份与持久场景状态。", reps:"PEGS [1], Feedback WM [3]" }
+  },
+  P: {
+    name:"Physics 物理",
+    data:{ text:"采集接触、滑移、形变、力矩与罕见失败转换。", reps:"Dream2Fix [116], RH20T [47]" },
+    reward:{ text:"评估稳定性、物理可行性、能耗与力矩上限。", reps:"SafeDreamer [87], FAWAM [76]" },
+    policy:{ text:"选择/学习规避不安全或无物理支撑后果的动作。", reps:"PIN-WM [123], OmniVTA [263], ParticleFormer [86]" },
+    self:{ text:"修复局部动力学与接触行为并做防回归审计。", reps:"ReDRAW [113], EmbodieDreamer [195]" }
+  },
+  A: {
+    name:"Action 动作",
+    data:{ text:"采集改变指令、时机、幅度、组合或本体的成对干预。", reps:"DreamGen [93], V-JEPA 2 [6], WorldSimProbe [39]" },
+    reward:{ text:"评估指令遵循度、任务进度、价值与执行风险。", reps:"GE-Sim 2.0 [171], RISE [223], WCM [48]" },
+    policy:{ text:"从受支持的反事实结果中择优或强化学习策略。", reps:"Cosmos Policy [109], WoVR [104], GigaBrain-0.5M* [189]" },
+    self:{ text:"修复动作语义、通信延迟与动作条件转移偏差。", reps:"RLVR-World [214], World Action Verifier [139], World-VLA-Loop [137]" }
+  }
+};
+
+const CHAINS = [
+  { id:"c1", title:"① 长时序误差累积与实体漂移", sec:"§4.4 / §10.1",
+    bottleneck:"短上下文自回归滚雪球式漂移，物体遮挡重现后身份/位姿错乱。",
+    fix:"外置 3D 空间记忆检索（Persistent WM [270], Long-term Spatial Memory [216]）+ 块级 SSM 长扫描（[168]）+ 跨粒度蒸馏（LongDWM [202]）。",
+    gain:"支持分钟级与多视角重访的场景持久性保持。",
+    tradeoff:"记忆检索成本上升，且“局部纠偏而不篡改一致历史”仍属开放难题（Hide-and-Reveal 协议）。" },
+  { id:"c2", title:"② 3D 几何与接触物理失真", sec:"§4.2–4.3 / §5.3",
+    bottleneck:"2D 像素预测常出现穿模、无支撑悬空，且视觉无法分辨抓握力/摩擦失配。",
+    fix:"4D 占据与点流（OccWorld [262], PointWorld [88]）→ 3DGS+可微物理（PIN-WM [123], PEGS [1]）→ 视触觉与末端力矩预测（OmniVTA [263], FAWAM [76]）。",
+    gain:"几何误差可直接以米制衡量，接触失败在力矩残差中显性可检。",
+    tradeoff:"强依赖相机标定、3D 重建或触觉/力传感硬件，跨材质泛化成本高。" },
+  { id:"c3", title:"③ 动作条件忽略与反事实失效", sec:"§5.1–5.2 / §10.2",
+    bottleneck:"演示数据中场景已暗示最优动作，视频先验忽略动作条件也能产出看似合理的视频。",
+    fix:"帧级动作注入（IRASim [272]）→ 逆动力学奖励对齐（EVA [200]）→ 因果分支诊断协议（ACT-Bench [4], WorldSimProbe [39], MiraBench [225]）。",
+    gain:"将“动作是否真正起效”从画面质量中剥离量化。",
+    tradeoff:"需要大量同起点多分支及失败干预数据，单靠成功演示无法消除混杂。" },
+  { id:"c4", title:"④ 跨本体与多视角迁移瓶颈", sec:"§5.2 / §8.5",
+    bottleneck:"低层电机向量绑定特定机器人运动学与控制频率，人类视频缺少电机标签。",
+    fix:"无标注潜动作发现（Genie [18], LAPA [233], AdaWorld [56], LDA-1B [146]）+ 本体无关物体 3D 流接口（3DFlowAction [265], [238]）。",
+    gain:"释放互联网视频与异构机器人数据的规模红利。",
+    tradeoff:"潜动作难直接物理校验，真实迁移仍需统一报告冻结模块与真机适应样本数。" },
+  { id:"c5", title:"⑤ 开环幻想 → 运行时验证、降延迟与恢复", sec:"§6.2 / §6.4 / §10.3",
+    bottleneck:"像素视频生成过慢错过控制周期；开环执行动作块遇扰动时缺乏检测与止损。",
+    fix:"无像素解码隐式 WAM（FLARE [261], ForeWAM [83], Fast-WAM [243]）+ 异步节奏解耦（AHA-WAM [19], FutureRTC [99]）+ 运行时验证回溯（CheckVLA [140], CycleVLA [148], B2FF [183]）。",
+    gain:"兼顾实时控制频率与长程扰动自愈能力。",
+    tradeoff:"需平衡误报中断成本与漏报风险，且跨频层次间缺少标准时序/取消契约。" },
+  { id:"c6", title:"⑥ 视觉拟真指标陷阱 → 能力对齐评测", sec:"§6.3 / §9.2–9.3",
+    bottleneck:"FVD/PSNR/SSIM/LPIPS 高分不代表因果可控，更不代表闭环任务成功率提升。",
+    fix:"真机相关性对齐（SIMPLER [125]）→ 神经闭环评测器（WorldEval [126], WorldGym [173], RoboWorld [95]）→ 统一闭环决策基准（WorldArena [179], World-in-World [250]）。",
+    gain:"使世界模型声称的能力可证伪、可跨模型公平对比。",
+    tradeoff:"训练策略的神经仿真器不能自证该策略，必须引入独立真实环境审计与等预算报告。" }
+];
+
+let stepIdx = 0;
+let gFilter = "all";
+let currentView = "all";
+let inspectorData = { kind:"stage", id:"st0" };
+let timer = null;
+
+function renderPipe() {
+  const el = document.getElementById("pipeContainer");
+  el.innerHTML = STAGES.map((s, i) => `
+    <button class="stage ${s.cls} ${inspectorData.kind==='stage' && inspectorData.id===s.id ? 'active' : ''}" data-st="${i}">
+      <div class="stage-num">${s.num}</div>
+      <div class="stage-t">${s.title}</div>
+      <div class="stage-eq">${s.eq}</div>
+      <div class="stage-d">${s.short}</div>
+    </button>`).join("");
+  el.querySelectorAll(".stage").forEach(b => b.addEventListener("click", () => {
+    stopPlay();
+    stepIdx = Number(b.dataset.st);
+    inspectorData = { kind:"stage", id:STAGES[stepIdx].id };
+    updateUI();
+  }));
+}
+
+function renderMatrix() {
+  const el = document.getElementById("matrixContainer");
+  const rows = ["G", "P", "A"].map(g => {
+    const dim = gFilter !== "all" && gFilter !== g ? "dim" : "";
+    const cells = LOOPS.map(lp => {
+      const cell = MATRIX[g][lp.key];
+      const cid = `${g}-${lp.key}`;
+      const sel = inspectorData.kind === "cell" && inspectorData.id === cid ? "selected" : "";
+      return `<td class="mcell ${dim} ${sel}" tabindex="0" role="button" data-cid="${cid}">
+        <div>${cell.text}</div>
+        <div class="mcell-rep">${cell.reps}</div>
+      </td>`;
+    }).join("");
+    return `<tr><td class="row-hdr rh-${g} ${dim}">${MATRIX[g].name}</td>${cells}</tr>`;
+  }).join("");
+
+  const riskCells = LOOPS.map(lp => `<td>⚠ ${lp.failure}</td>`).join("");
+  el.innerHTML = `
+    <table class="matrix">
+      <thead>
+        <tr>
+          <th class="th-corner">锚定 \\ 改进环</th>
+          <th class="th-data">Data Loop (§7.1)</th>
+          <th class="th-reward">Reward Loop (§7.2)</th>
+          <th class="th-policy">Policy Loop (§7.3)</th>
+          <th class="th-self">Model-Self Loop (§7.4)</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows}
+        <tr class="risk-row">
+          <td style="text-align:center;background:#ffe4e6;">自强化失效风险</td>
+          ${riskCells}
+        </tr>
+      </tbody>
+    </table>`;
+
+  el.querySelectorAll(".mcell").forEach(td => {
+    const pick = () => { stopPlay(); inspectorData = { kind:"cell", id:td.dataset.cid }; updateUI(); };
+    td.addEventListener("click", pick);
+    td.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+  });
+}
+
+function renderChains() {
+  const el = document.getElementById("chainsContainer");
+  el.innerHTML = CHAINS.map(c => `
+    <button class="chain ${inspectorData.kind==='chain' && inspectorData.id===c.id ? 'selected' : ''}" data-chain="${c.id}">
+      <h3>${c.title} <span style="font-size:11.5px;color:#64748b;font-weight:600;">(${c.sec})</span></h3>
+      <div class="chain-line"><strong>瓶颈：</strong>${c.bottleneck}</div>
+      <div class="chain-line"><strong>演进：</strong>${c.fix}</div>
+      <div class="chain-line" style="color:#0f766e;"><strong>收益：</strong>${c.gain}</div>
+    </button>`).join("");
+  el.querySelectorAll(".chain").forEach(b => b.addEventListener("click", () => {
+    stopPlay(); inspectorData = { kind:"chain", id:b.dataset.chain }; updateUI();
+  }));
+}
+
+function renderInspector() {
+  const el = document.getElementById("inspector");
+  if (inspectorData.kind === "stage") {
+    const s = STAGES.find(x => x.id === inspectorData.id) || STAGES[0];
+    el.innerHTML = `
+      <span class="tag">P→C→A 闭环架构 · ${s.num}</span>
+      <h3>${s.title}</h3>
+      <div class="isec"><h4>核心数学判据</h4><div class="eq-big">${s.eq}</div></div>
+      <div class="isec"><h4>机制与能力边界</h4><p>${s.detail}</p></div>
+      <div class="isec"><h4>典型失效模式</h4><div class="warn-box">⚠ ${s.risk}</div></div>
+      <div class="isec"><h4>验证与结算标准</h4><p>${s.settlement}</p></div>`;
+  } else if (inspectorData.kind === "cell") {
+    const [g, lkey] = inspectorData.id.split("-");
+    const lp = LOOPS.find(x => x.key === lkey);
+    const cell = MATRIX[g][lkey];
+    el.innerHTML = `
+      <span class="tag">3×4 矩阵接口 · ${MATRIX[g].name} × ${lp.label}</span>
+      <h3>${MATRIX[g].name} 驱动 ${lp.label}</h3>
+      <div class="isec"><h4>接口职责（Table 2）</h4><p>${cell.text}</p></div>
+      <div class="isec"><h4>环内流转信号（Table 3）</h4><p>${lp.circulate}</p></div>
+      <div class="isec"><h4>代表系统</h4><p><strong>${cell.reps}</strong></p></div>
+      <div class="isec"><h4>自强化失效警告</h4><div class="warn-box">⚠ ${lp.failure}</div></div>
+      <div class="isec"><h4>结算指标（Settlement Metric）</h4><p style="color:#0f766e;font-weight:500;">${lp.metric}</p></div>`;
+  } else {
+    const c = CHAINS.find(x => x.id === inspectorData.id) || CHAINS[0];
+    el.innerHTML = `
+      <span class="tag">核心优化演进链 · ${c.sec}</span>
+      <h3>${c.title}</h3>
+      <div class="isec"><h4>初始瓶颈 (Bottleneck)</h4><p>${c.bottleneck}</p></div>
+      <div class="isec"><h4>代表改进路径 (Fix)</h4><p>${c.fix}</p></div>
+      <div class="isec"><h4>核心收益 (Gain)</h4><p style="color:#0f766e;font-weight:500;">${c.gain}</p></div>
+      <div class="isec"><h4>遗留权衡与开放问题 (New Tradeoff)</h4><div class="warn-box">${c.tradeoff}</div></div>`;
+  }
+}
+
+function updateUI() {
+  document.getElementById("stepBadge").textContent = `步骤 ${stepIdx + 1}/5：${STAGES[stepIdx].title}`;
+  document.getElementById("secArch").classList.toggle("hidden", currentView !== "all" && currentView !== "arch");
+  document.getElementById("secMatrix").classList.toggle("hidden", currentView !== "all" && currentView !== "matrix");
+  document.getElementById("secChains").classList.toggle("hidden", currentView !== "all" && currentView !== "chains");
+  renderPipe(); renderMatrix(); renderChains(); renderInspector();
+}
+
+function step(delta) {
+  stepIdx = (stepIdx + delta + STAGES.length) % STAGES.length;
+  inspectorData = { kind:"stage", id:STAGES[stepIdx].id };
+  updateUI();
+}
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.getElementById("playBtn").textContent = "▶ 播放 P→C→A 闭环";
+}
+function togglePlay() {
+  if (timer) { stopPlay(); return; }
+  document.getElementById("playBtn").textContent = "⏸ 暂停播放";
+  timer = setInterval(() => step(1), 2300);
+}
+
+document.getElementById("playBtn").addEventListener("click", togglePlay);
+document.getElementById("prevBtn").addEventListener("click", () => { stopPlay(); step(-1); });
+document.getElementById("nextBtn").addEventListener("click", () => { stopPlay(); step(1); });
+document.getElementById("resetBtn").addEventListener("click", () => { stopPlay(); stepIdx = 0; gFilter = "all"; currentView = "all"; inspectorData = { kind:"stage", id:"st0" }; updateUI(); });
+
+document.querySelectorAll("[data-view]").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll("[data-view]").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  currentView = btn.dataset.view;
+  updateUI();
+}));
+document.querySelectorAll("[data-gfilter]").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll("[data-gfilter]").forEach(b => { b.style.background="#fff"; b.style.color="#1e293b"; b.style.borderColor="#cbd5e1"; });
+  btn.style.background="#0f172a"; btn.style.color="#fff"; btn.style.borderColor="#0f172a";
+  gFilter = btn.dataset.gfilter;
+  updateUI();
+}));
+
+document.addEventListener("keydown", e => {
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  else if (e.key === "ArrowRight") { stopPlay(); step(1); }
+  else if (e.key === "ArrowLeft") { stopPlay(); step(-1); }
+  else if (e.key.toLowerCase() === "r") { stopPlay(); stepIdx = 0; inspectorData = { kind:"stage", id:"st0" }; updateUI(); }
+});
+
+updateUI();
+</script>
+</body>
+</html>

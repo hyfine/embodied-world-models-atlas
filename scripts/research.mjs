@@ -27,11 +27,11 @@ const titles={
   SURVEY:['综述与资源地图','Survey lenses'],
 };
 const levels={full:['指定版本全文','Full version'],sections:['正文选节','Selected sections'],abstract:['摘要','Abstract'],repo:['仓库或项目资料','Repository / project'],unresolved:['待核实','Unresolved']};
-const labels={index:['图谱','Overview'],convergence:['WAM：起源与前沿','WAM: origins & frontier'],research:['阅读导览','Reading guide'],runtime:['运行架构','Runtime plates'],perspectives:['综述视角','Survey perspectives'],evidence:['逐项证据','Evidence ledger'],shelf:['论文书架','PDF shelf']};
+const labels={index:['图谱','Overview'],convergence:['WAM：起源与前沿','WAM: origins & frontier'],'deep-dives':['深度精读','Deep dives'],repos:['开源仓库','Open repos'],research:['阅读导览','Reading guide'],runtime:['运行架构','Runtime plates'],perspectives:['综述视角','Survey perspectives'],evidence:['逐项证据','Evidence ledger'],shelf:['论文书架','PDF shelf']};
 const root='https://github.com/hyfine/embodied-world-models-atlas';
 const read=p=>JSON.parse(readFileSync(p,'utf8'));
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const local=(page,en)=>page==='index'?(en?'index.html':'zh.html'):`${page}${en?'':'.zh'}.html`;
+export const local=(page,en)=>page==='index'?(en?'index.html':'zh.html'):`${page}${en?'':'.zh'}.html`;
 const key=r=>`${r.sheet}-${r.no}`;
 const http=s=>typeof s==='string'&&/^https?:\/\/[^\s<>]+$/.test(s);
 const link=(text,url)=>{assert(http(url),`Invalid URL: ${url}`);return `<a href="${esc(url)}">${esc(text)}</a>`;};

@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VLA 四大赛道交互式演进时间泳道图（2022.12–2026.10）</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --manip: #4f46e5;
+    --manip-bg: #eef2ff;
+    --nav: #0d9488;
+    --nav-bg: #f0fdfa;
+    --hum: #e11d48;
+    --hum-bg: #fff1f2;
+    --wam: #d97706;
+    --wam-bg: #fffbeb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 18px 20px 34px; }
+  header {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  h1 { margin: 0 0 4px; font-size: 20px; }
+  .sub { margin: 0; font-size: 12.8px; color: var(--muted); }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+  }
+  .grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button {
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: var(--text);
+    cursor: pointer;
+  }
+  button:hover { background: #f1f5f9; }
+  button:focus-visible { outline: 2px solid var(--manip); outline-offset: 2px; }
+  button.primary { background: var(--manip); color: #fff; border-color: var(--manip); }
+  button.f-all.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+  button.f-manip.active { background: var(--manip); color: #fff; border-color: var(--manip); }
+  button.f-nav.active { background: var(--nav); color: #fff; border-color: var(--nav); }
+  button.f-hum.active { background: var(--hum); color: #fff; border-color: var(--hum); }
+  button.f-wam.active { background: var(--wam); color: #fff; border-color: var(--wam); }
+
+  .progress-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+  }
+  .pbar {
+    flex: 1;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .pbar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--manip), var(--nav), var(--wam));
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 1020px) { .layout { grid-template-columns: 1fr; } }
+
+  .swimlanes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .era-header {
+    display: grid;
+    grid-template-columns: 126px repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .era-pill {
+    background: #1e293b;
+    color: #fff;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .era-pill small { display: block; font-weight: 400; font-size: 10.5px; color: #cbd5e1; margin-top: 1px; }
+
+  .lane {
+    display: grid;
+    grid-template-columns: 126px repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    padding: 8px;
+    background: var(--card);
+  }
+  .lane.lane-manip { border-color: #c7d2fe; background: #f8faff; }
+  .lane.lane-nav { border-color: #99f6e4; background: #f5fdfc; }
+  .lane.lane-hum { border-color: #fecdd3; background: #fff8f9; }
+  .lane.lane-wam { border-color: #fde68a; background: #fffdf5; }
+
+  .lane-head {
+    border-radius: 8px;
+    padding: 10px 8px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+  .lane-manip .lane-head { background: var(--manip); }
+  .lane-nav .lane-head { background: var(--nav); }
+  .lane-hum .lane-head { background: var(--hum); }
+  .lane-wam .lane-head { background: var(--wam); }
+  .lane-head strong { font-size: 13px; }
+  .lane-head span { font-size: 11px; opacity: 0.9; margin-top: 3px; }
+
+  .year-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 70px;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 7px;
+    padding: 6px;
+    border: 1px dashed #e2e8f0;
+  }
+  .m-node {
+    width: 100%;
+    text-align: left;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-weight: 400;
+    transition: transform 0.12s, box-shadow 0.12s, opacity 0.2s;
+  }
+  .m-node:hover { border-color: #64748b; }
+  .m-node.future { opacity: 0.28; }
+  .m-node.active-step {
+    border-width: 2px;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.22);
+    transform: translateY(-1px);
+  }
+  .lane-manip .m-node.active-step { border-color: var(--manip); background: var(--manip-bg); }
+  .lane-nav .m-node.active-step { border-color: var(--nav); background: var(--nav-bg); }
+  .lane-hum .m-node.active-step { border-color: var(--hum); background: var(--hum-bg); }
+  .lane-wam .m-node.active-step { border-color: var(--wam); background: var(--wam-bg); }
+  .m-top { display: flex; justify-content: space-between; gap: 4px; align-items: baseline; }
+  .m-name { font-size: 12px; font-weight: 700; color: var(--text); }
+  .m-date { font-size: 10.5px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .m-tag { font-size: 10.8px; color: var(--muted); margin-top: 2px; display: block; }
+
+  .drawer {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    position: sticky;
+    top: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .b-manip { background: var(--manip-bg); color: var(--manip); }
+  .b-nav { background: var(--nav-bg); color: var(--nav); }
+  .b-hum { background: var(--hum-bg); color: var(--hum); }
+  .b-wam { background: var(--wam-bg); color: var(--wam); }
+  .drawer h2 { margin: 0 0 4px; font-size: 17px; }
+  .drawer .meta { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+  .kv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .kv {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 9px;
+  }
+  .kv small { display: block; font-size: 10.5px; color: var(--muted); }
+  .kv strong { font-size: 12px; color: var(--text); }
+  .d-sec { margin-bottom: 10px; }
+  .d-sec h4 { margin: 0 0 3px; font-size: 12px; color: var(--muted); }
+  .d-sec p { margin: 0; font-size: 12.8px; color: #1e293b; }
+  .hidden { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>VLA 四大赛道演进时间泳道图（2022.12 – 2026.10）</h1>
+    <p class="sub">依据 arXiv:2611.18372v2（Fig. 1, Fig. 8, Tables 4–8, §§4–8）· 支持按时间回放（Play/Pause/Step/Reset）、赛道过滤与点击节点查看论文实证细节</p>
+  </header>
+
+  <div class="controls" role="toolbar" aria-label="时间回放与赛道过滤控制">
+    <div class="grp">
+      <button id="btnPlay" class="primary" type="button" aria-label="播放或暂停时间线">▶ 播放 (Play)</button>
+      <button id="btnPrev" type="button" aria-label="上一步">◀ 上一步</button>
+      <button id="btnNext" type="button" aria-label="下一步">下一步 ▶</button>
+      <button id="btnReset" type="button" aria-label="重置显示全部">↺ 全部展开 (Reset)</button>
+    </div>
+    <div class="grp" id="laneFilters" role="group" aria-label="按赛道过滤">
+      <button data-lane="all" class="f-all active" type="button">全部四轨</button>
+      <button data-lane="manip" class="f-manip" type="button">操作 Manipulation</button>
+      <button data-lane="nav" class="f-nav" type="button">导航 Navigation</button>
+      <button data-lane="hum" class="f-hum" type="button">人形全身 Humanoid</button>
+      <button data-lane="wam" class="f-wam" type="button">世界动作 WAM</button>
+    </div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <strong id="stepCounter">全部 36 个关键里程碑</strong>
+    <div class="pbar"><div class="pbar-fill" id="pbarFill" style="width:100%;"></div></div>
+    <span id="eraStatus" style="color:#475569;font-size:12px;">快捷键：Space 播放/暂停 · ←/→ 步进 · R 重置</span>
+  </div>
+
+  <div class="layout">
+    <div class="swimlanes">
+      <div class="era-header" aria-hidden="true">
+        <div class="era-pill" style="background:#334155;">赛道 / 时期</div>
+        <div class="era-pill">2022.12–2023<small>萌芽与动作词元化</small></div>
+        <div class="era-pill" style="background:#4f46e5;">2024<small>开源通才与流匹配</small></div>
+        <div class="era-pill" style="background:#0d9488;">2025<small>效率分化、分层与 RL</small></div>
+        <div class="era-pill" style="background:#d97706;">2026<small>可控性、合流与 WAM</small></div>
+      </div>
+      <div id="lanesRoot"></div>
+    </div>
+
+    <aside class="drawer" aria-live="polite">
+      <span id="dBadge" class="badge b-manip">操作 Manipulation</span>
+      <h2 id="dName">RT-2</h2>
+      <p id="dMeta" class="meta">首次发布：2023-07 · 论文出处：§1, §4, Table 2–3, Table 5 (PDF pp. 1, 12–14)</p>
+      <div class="kv-grid">
+        <div class="kv"><small>参数量 / 构型</small><strong id="dParams">55B (5B)</strong></div>
+        <div class="kv"><small>训练数据</small><strong id="dData">RT-1 + Web VQA 共训</strong></div>
+      </div>
+      <div class="d-sec">
+        <h4>核心突破与论文实证</h4>
+        <p id="dKey"></p>
+      </div>
+      <div class="d-sec">
+        <h4>推理速度 / 硬件与历史定位</h4>
+        <p id="dImpact"></p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const MILESTONES = [
+  // Chronologically sorted (0..35)
+  { id:"rt1", date:"2022-12", col:0, lane:"manip", name:"RT-1 (先驱)", short:"35M · 130k 多样性", params:"35M", data:"~130k episodes, 700+ tasks, 13 robots", cite:"§2.2, Table 5 (PDF pp. 5, 14)", key:"将图像与语言 Token 输入 Transformer 进行端到端控制；消融实验首次证明数据多样性比单纯数据量更关键。", impact:"确立后续 VLA 的机器人数据规模化基础，成为 RT-2 的直接动作数据来源。" },
+  { id:"palme", date:"2023-03", col:0, lane:"manip", name:"PaLM-E / DiffPolicy", short:"562B规划 / 扩散+46.9%", params:"562B / 任务级", data:"Web VL + TAMP / 90–210 实机演示", cite:"§2.2, Table 5 (PDF pp. 5, 14)", key:"PaLM-E 将连续传感编码注入 562B 语言模型作高层规划；Diffusion Policy 将视觉运动控制建模为条件去噪，较前代平均提升 46.9%。", impact:"分别奠定了多模态具身共训与多模态连续动作分布建模两大核心基石。" },
+  { id:"act", date:"2023-04", col:0, lane:"manip", name:"ACT (先驱)", short:"ALOHA 动作分块", params:"轻量 CVAE Transformer", data:"50 demos / task (ALOHA)", cite:"§2.1–2.2, Table 5 (PDF pp. 4–5, 14)", key:"在低成本双臂 ALOHA 上提出 Action Chunking（动作分块）与 CVAE，仅用 50 条演示学得精细双臂技能。", impact:"动作分块显著缓解误差累积，成为几乎所有现代操作 VLA 的标准输出形式。" },
+  { id:"vint", date:"2023-06", col:0, lane:"nav", name:"ViNT", short:"8平台 · 100+h 导航基座", params:"基础 Transformer", data:"100+h 实机轨迹，8 种机器人平台", cite:"§5, Fig. 8, Table 6 (PDF pp. 16–19)", key:"视觉导航基础模型（Berkeley 血脉起点）：跨 8 种实机平台训练，通过替换目标编码器即可适配新目标模态。", impact:"开启了以实机数据、航点输出、边缘部署为特征的第一条导航 VLA 血脉。" },
+  { id:"rt2", date:"2023-07", col:0, lane:"manip", name:"RT-2 ★", short:"55B · 首提“VLA”", params:"55B (5B)", data:"RT-1 数据 + Web VQA 共微调", cite:"§1, §4, Tables 2–3, 5 (PDF pp. 1, 12–14)", key:"正式提出“VLA”概念：将机器人动作离散为文本 Token，与互联网 VQA 联合微调，涌现出未见语义泛化能力。", impact:"云端多 TPU 服务 1–3Hz（5B 约 5Hz）；奠定从预训练 VLM 迁移到物理控制的范式。" },
+  { id:"oxe", date:"2023-10", col:0, lane:"manip", name:"Open X-Embodiment", short:"1M+轨迹 · 22本体", params:"数据集 + RT-X", data:"1M+ trajectories, 22 embodiments, 21 机构", cite:"§2.2, Table 5 (PDF pp. 5, 14)", key:"将 21 家机构、22 种机器人本体的百万级轨迹统一成标准格式，RT-X 验证了跨本体正迁移效应。", impact:"成为学术界开源 VLA（Octo、OpenVLA、SpatialVLA 等）最核心的共同预训练语料。" },
+  { id:"nomad", date:"2023-10", col:0, lane:"nav", name:"NoMaD", short:"目标掩码扩散导航", params:"扩散策略", data:"GNM + SACSoN (100+h)", cite:"§5, Fig. 8, Table 6 (PDF pp. 16–19)", key:"引入目标掩码（Goal Masking），让单一扩散策略同时胜任无目标自由探索与定向目标到达。", impact:"承接 ViNT，将多模态扩散引入真实边缘视觉导航。" },
+  { id:"unipi", date:"2023-12", col:0, lane:"wam", name:"UniPi", short:"文本生成视频+逆动力学", params:"视频扩散 + IDM", data:"文本-视频-动作轨迹", cite:"§8, Fig. 1, Table 8 (PDF pp. 3, 21–22)", key:"将决策建模为文本条件视频生成，先合成规划视频，再用逆动力学模型（IDM）从帧间恢复机器人动作。", impact:"WAM 赛道早期代表，证明视频生成先验可转化为通用决策规划器。" },
+  { id:"navid", date:"2024-02", col:1, lane:"nav", name:"NaVid", short:"单目RGB视频VLM导航", params:"7B LLM", data:"510k VLN-CE + 763k Web VQA", cite:"§3.1, §5, Table 2–3, 6 (PDF pp. 6, 12–13, 17)", key:"证明仅靠单目 RGB 视频历史即可无图、无里程计、无深度传感器完成连续环境视觉语言导航（VLN-CE）。", impact:"开启视频 VLM 导航血脉（Habitat 仿真训练、输出下一步动作、远程 A100 推理）。" },
+  { id:"octo", date:"2024-05", col:1, lane:"manip", name:"Octo", short:"93M 开源扩散通才", params:"93M", data:"800k episodes (25 OXE 数据集)", cite:"§4, Table 5 (PDF pp. 11, 15)", key:"开源 93M 扩散通才策略，支持快速适配新传感器与新动作空间。", impact:"标志着开源跨本体通才策略进入实用阶段。" },
+  { id:"openvla", date:"2024-06", col:1, lane:"manip", name:"OpenVLA", short:"7B 胜 RT-2-X (55B)", params:"7B (15GB bf16)", data:"970k 精选 OXE episodes", cite:"§4, Tables 2–3, 5 (PDF pp. 11–13, 15)", key:"开源 7B VLA，参数量仅为 RT-2-X 的 1/7 却表现更优，支持 LoRA 高效微调与量化部署（单张 RTX 4090 ~6Hz）。", impact:"成为 2024–2025 学术界最广泛使用的开源 VLA 基座与改进基线。" },
+  { id:"ecot", date:"2024-07", col:1, lane:"manip", name:"ECoT", short:"具身思维链 +28%", params:"7B (基于 OpenVLA)", data:"BridgeData V2 (60k) + 合成推理链", cite:"§3.4, Table 3, 5 (PDF pp. 8, 13, 15)", key:"动作前输出规划、子任务、运动意图、边界框与夹爪坐标；不增加任何机器人数据使 OpenVLA 绝对成功率提升 28%。", impact:"奠定“先思考再行动”的中间文本推理范式。" },
+  { id:"mobvla", date:"2024-07", col:1, lane:"nav", name:"Mobility VLA", short:"零策略训练+拓扑图", params:"长上下文 VLM", data:"无策略训练（依赖演示漫游视频）", cite:"§5, Table 3, 6 (PDF pp. 13, 17–18)", key:"长上下文 VLM 在漫游视频中定位目标帧，交由拓扑图控制器执行导航，全程无需策略训练。", impact:"分层式导航 VLA 的代表，绕开低层端到端数据瓶颈。" },
+  { id:"pi0", date:"2024-10", col:1, lane:"manip", name:"π0 ★", short:"3.3B · FM · 10kh · 50Hz", params:"3.3B (PaliGemma + FM)", data:"~10kh 自采 (7构型) + OXE", cite:"§3.3, §4, Tables 2–3, 5 (PDF pp. 11–13, 15)", key:"结合 PaliGemma VLM 与流匹配（Flow Matching）动作专家，在万小时多机灵巧数据上训练，实现高达 50Hz 的平滑控制。", impact:"板载 RTX 4090 单块延迟 73ms（Wi-Fi 86ms）；将流匹配确立为前沿 VLA 的默认动作头。" },
+  { id:"rdtlapa", date:"2024-10", col:1, lane:"manip", name:"RDT-1B / LAPA / GR-2", short:"统一双臂 / 隐动作 / 38M视频", params:"1.2B / VQ-VAE / 视频生成", data:"1M+ 轨迹 / 无动作视频 / 38M 网络视频", cite:"§3.5, Table 5 (PDF pp. 8, 15)", key:"RDT-1B 构建物理可解释统一动作空间；LAPA 用 VQ-VAE 从无动作视频学隐动作；GR-2 先做 38M 视频生成预训练再联合预测动作。", impact:"三条并行创新分别突破双臂统一、无标签视频预训练与视频生成先验。" },
+  { id:"lelan", date:"2024-10", col:1, lane:"nav", name:"LeLaN", short:"130h 野外视频 VLM 标注", params:"视觉导航策略", data:"~130h 无动作视频（机器人/YouTube/步行）", cite:"§5, Fig. 8, Table 6 (PDF pp. 16–19)", key:"用 VLM 自动标注 YouTube 漫游与人类第一视角步行视频，低成本扩充语言条件物体导航数据。", impact:"在视觉导航基础模型血脉中打通无动作人类视频的数据来源。" },
+  { id:"cogact", date:"2024-11", col:1, lane:"manip", name:"CogACT", short:"双系统认知+扩散动作", params:"VLM + DiT", data:"OXE (~1M 轨迹) + 400 实机微调", cite:"§3.2, Table 5 (PDF pp. 6, 15)", key:"由 VLM 认知特征条件化独立的扩散动作 Transformer，将语义理解与动作去噪解耦并联合训练。", impact:"双系统（Dual-System）VLA 架构的早期代表作。" },
+  { id:"navila", date:"2024-12", col:1, lane:"nav", name:"NaVILA / Uni-NaVid", short:"足式RL导航 / 3.6M四任务", params:"8B / 7B 视频 VLM", data:"R2R-CE/RxR-CE / 3.6M Habitat", cite:"§5, Tables 2–3, 6 (PDF pp. 12–13, 17–18)", key:"NaVILA 输出中层语言指令驱动 Unitree Go2 的 RL 运动控制器（~1 FPS）；Uni-NaVid 用 3.6M 仿真样本单模型统一 4 类导航任务。", impact:"分别拓展了足式分层导航与多任务统一视频导航。" },
+  { id:"fast", date:"2025-01", col:2, lane:"manip", name:"FAST / SpatialVLA", short:"DCT 5×提速 / Ego3D网格", params:"自回归 / 3D 编码", data:"DROID 75k + π 10kh / 1.1M OXE+RH20T", cite:"§3.3, Table 1, 5 (PDF pp. 7, 15)", key:"FAST 用离散余弦变换（DCT）压缩高频动作块，自回归训练提速 5× 追平扩散；SpatialVLA 引入 Ego3D 编码与自适应动作网格。", impact:"让纯自回归动作词元化重回高频灵巧操作第一梯队。" },
+  { id:"oft", date:"2025-02", col:2, lane:"manip", name:"OpenVLA-OFT / Hi Robot", short:"97.1% 26× / 实时纠错分层", params:"7B / 分层 π0", data:"LIBERO/ALOHA/Bridge / 遥操作+合成提示", cite:"§3.2, §3.6, Tables 2–3, 5 (PDF pp. 7, 9, 12–15)", key:"OFT 通过并行解码+分块+连续 L1 将 OpenVLA LIBERO 均分从 76.5% 升至 97.1%、吞吐 26×（71.4Hz）；Hi Robot 实现开放指令与现场口头纠错。", impact:"OFT 成为微调配方标杆；Hi Robot 与同期 HAMSTER 确立分层可解释范式。" },
+  { id:"humvla", date:"2025-02", col:2, lane:"hum", name:"Humanoid-VLA", short:"人动预对齐+第一视角视频", params:"分层全身控制", data:"带文本的人类动作数据 + 第一视角视频 + 自生QA", cite:"§6, Table 7 (PDF pp. 18, 20)", key:"先用人类动作与文本做语言-运动预对齐，再通过参数高效微调融入第一视角视频，对接底层全身控制器。", impact:"开启人形全身控制 VLA 赛道，应对人形遥操作极端稀缺的痛点。" },
+  { id:"groot1", date:"2025-03", col:2, lane:"manip", name:"GR00T N1 / Gemini Rob.", short:"2.2B双系统 / 云端+机载", params:"2.2B (L40) / 未披露", data:"人视+780k仿+300k生成+真机 / 千小时 ALOHA 2", cite:"§3.2, §4, Tables 2–5 (PDF pp. 6, 11–15)", key:"GR00T N1 开源双系统人形基础模型（VLM 10Hz / DiT 120Hz，63.9ms/16步）并引入神经轨迹；Gemini Robotics 采用云端骨干(<160ms)+机载解码器(50Hz)。", impact:"GR00T 系列后续通过代码发布迭代至 N1.5/N1.6/N1.7（3B + 20kh EgoScale）。" },
+  { id:"pi05", date:"2025-04", col:2, lane:"manip", name:"π0.5 / π0.5-KI ★", short:"未见家居清洁 / 知识隔离", params:"单体 FM + 内部子任务", data:"约 100 家庭 + 跨本体 + Web + 子任务", cite:"§3.2–3.3, §3.5, Tables 3, 5 (PDF pp. 6–8, 13, 15)", key:"单网络先预测文本子任务再生成动作，实现从未见过真实家庭环境的端到端长程清洁；π0.5-KI 提出知识隔离阻断动作专家梯度保护 VLM。", impact:"证明跨机器人/跨环境共训是真实开放世界泛化的关键驱动力。" },
+  { id:"univla", date:"2025-05", col:2, lane:"manip", name:"UniVLA", short:"DINOv2隐动作·操作+导航", params:"隐动作统一架构", data:"OXE 子集 + GNM 导航 + Ego4D", cite:"§7, Table 5 (PDF pp. 15, 20)", key:"在 DINOv2 表征空间学习任务中心隐动作，跨操作数据、导航数据与 Ego4D 人类视频联合训练，同时报告操作与 R2R 导航成绩。", impact:"操作与导航两大割裂社区走向合流的早期标志。" },
+  { id:"smolrtc", date:"2025-06", col:2, lane:"manip", name:"SmolVLA / RTC ★", short:"0.45B异步 / 零重训修补", params:"0.45B / 推理算法", data:"22.9k 社区 SO-100 / 应用于 π0.5", cite:"§3.7, Fig. 6, Tables 2–3, 5 (PDF pp. 9–13, 16)", key:"SmolVLA 开创亚十亿消费级 GPU/CPU 异步部署路线；RTC 在执行当前块同时冻结即将执行段并修补下一块，零重训练消除块间停顿与抖动。", impact:"分别代表轻量化普惠与实时平滑控制的两大工程里程碑。" },
+  { id:"leverb", date:"2025-06", col:2, lane:"hum", name:"LeVERB", short:"隐“动词”+RL · 7.8×基线", params:"分层视觉语言+RL", data:"17.1h 渲染合成轨迹 + 2.7h 纯语言", cite:"§6, Table 7 (PDF pp. 18, 20)", key:"高层发射隐式“动词”驱动 RL 全身控制器，避免固定动作接口把人形局限在准静态任务；在 150 项闭环任务中达 58.5%（普通分层基线的 7.8 倍）。", impact:"证明隐式动态语义接口对人形高动态全身控制的必要性。" },
+  { id:"vppuva", date:"2025-06", col:2, lane:"wam", name:"VPP / UVA / WorldVLA", short:"视频隐特征 / 联合表征 / 互促", params:"视频扩散 / 自回归", data:"视频 + 机器人轨迹", cite:"§8, Table 8 (PDF pp. 21–22)", key:"VPP 直接用视频扩散内部特征驱动逆动力学（CALVIN ABC→D 相对 +18.6%）；UVA 共享视频/动作表征可跳过生成直接推动作；WorldVLA 单自回归模型合并 VLA 与世界模型并验证二者互促。", impact:"WAM 从“先画视频再解动作”迈向共享表征与双向互促。" },
+  { id:"streamvln", date:"2025-07", col:2, lane:"nav", name:"StreamVLN", short:"慢快记忆 + KV 缓存复用", params:"流式视频 VLM", data:"450k MP3D + 300k ScaleVLN + 240k DAgger + 248k QA", cite:"§3.1, §5, Tables 2–3, 6 (PDF pp. 6, 12–13, 18)", key:"结合快滑动窗口与慢速 3D 感知剪枝记忆，复用 Transformer KV Cache 在远程 4090 上锁定流式导航延迟。", impact:"解决视频 VLM 导航随历史增长导致的延迟爆炸难题。" },
+  { id:"navfom", date:"2025-09", col:2, lane:"nav", name:"NavFoM / OmniVLA", short:"8.02M四本体 / 10kh全目标", params:"视频基座 / 7B (3Hz)", data:"8.02M导航+4.76M QA / ~10kh 实机导航", cite:"§5, Fig. 4, Tables 2–3, 6 (PDF pp. 9, 12–13, 17–18)", key:"NavFoM 通过相机视角与时间 Token 横跨足式、无人机、轮式与汽车；OmniVLA 以约 10k 小时导航数据支持 2D 位姿、图像、语言及组合目标。", impact:"将导航 VLA 推向跨载具、全模态目标的大规模基础模型阶段。" },
+  { id:"xvlamem", date:"2025-10", col:2, lane:"manip", name:"X-VLA / VLA-0 / MemER", short:"0.9B软提示 / 纯文本 / 分钟记忆", params:"0.9B / 3B (4Hz) / 7B+π0.5", data:"290k / 无机器人预训 / 50 demos", cite:"§3.1, §4, Tables 2–3, 5 (PDF pp. 6, 11–13, 16)", key:"X-VLA 用每源软提示统一多数据集；VLA-0 零改造输出文本数字；MemER 通过关键帧 1D 聚类情景记忆支持数分钟长程操作（高层 1Hz/低层 2Hz）。", impact:"同期 Gemini Robotics 1.5 实现跨 ALOHA/Franka/Apollo 人形的 Motion Transfer。" },
+  { id:"pistar06", date:"2025-11", col:2, lane:"manip", name:"π*0.6 (RECAP) ★", short:"部署期优势条件离线 RL", params:"FM + FAST + 价值头", data:"数万小时演示 + 自主 rollout + 专家纠错", cite:"§3.6, §4, Tables 3, 5 (PDF pp. 9, 11–13, 16)", key:"提出 RECAP：联合示教、自主运行与人类介入训练价值函数与优势条件策略；在叠衣、浓缩咖啡、装盒中最难任务吞吐翻倍以上、失败率约减半。", impact:"证明 VLA 可在大规模真实部署中通过强化学习持续突破模仿学习天花板。" },
+  { id:"sonicsent", date:"2025-11", col:2, lane:"hum", name:"SONIC / SENTINEL / WholeBodyVLA", short:"700h动捕 / 端到端G1 / 78.0%", params:"42M控制器 / 端到端FM / 隐VLA+RL", data:"700h MoCap / 仿真追踪人动 / 人视+X2遥操作", cite:"§6, Table 7 (PDF pp. 18–20)", key:"SONIC 以 21k GPU 时训出 42M 运动追踪基础控制器；SENTINEL 端到端流匹配+残差 RL 上真机 G1；WholeBodyVLA 在 AgiBot X2 达 78.0%（超 OpenVLA-OFT 21.3pt）。", impact:"GR00T N1.7 已直接采用 SONIC 风格全身控制接口。" },
+  { id:"vlingling", date:"2026-01", col:3, lane:"nav", name:"VLingNav / LingBot-VLA", short:"自适应CoT+在线RL / 20kh双臂", params:"7B (<300ms) / 开源20kh", data:"4.5M 含 AdaCoT-2.9M / ~20kh (9双臂)", cite:"§3.5–3.6, §4–5, Tables 2–3, 5–6 (PDF pp. 8–9, 12–13, 16–18)", key:"VLingNav 结合自适应思维链、语言记忆与在线 RL，500 帧下每步 <300ms；同期 LingBot-VLA 开源实证操作预训练从 3k 扩至 20k 小时的持续下游增益。", impact:"推动导航进入在线 RL 阶段，并用公开消融量化了操作数据规模效应。" },
+  { id:"asyncnav", date:"2026-02", col:3, lane:"nav", name:"AsyncVLA-Nav ★", short:"远程4090+端侧Orin·抗6s延迟", params:"远程 VLA + 轻量适配器", data:"GNM + SACSoN + LeLaN", cite:"§3.7, §5, Fig. 8, Tables 2–3, 6 (PDF pp. 9, 12–13, 18–19)", key:"将大 VLA 放远程 4090、轻量动作精修适配器放机载 Jetson Orin，3Hz 控制并容忍高达 6 秒网络延迟；人群中无碰撞到达率 85%（较最强基线 +40%）。", impact:"树立边缘受限机器人运行大 VLA 的云边协同工程范本。" },
+  { id:"dreamzero", date:"2026-02", col:3, lane:"wam", name:"DreamZero / Cosmos / GE ★", short:"14B 7Hz 2×+进度 / 98.5% LIBERO", params:"14B (DreamZero) / 视频扩散", data:"~500h 非重复多样实机数据", cite:"§8, Table 8 (PDF pp. 22–23)", key:"DreamZero 通过 38× 优化达 7Hz 闭环，每块后用真实帧替换预测帧防误差累积，未见任务进度超顶尖 VLA 2 倍以上，30 分钟玩耍数据即适配新机；Cosmos Policy 达 98.5% LIBERO 且支持测试时规划；Genie Envisioner 提供 GE-Sim 神经仿真。", impact:"证明动力学优先的 WAM 在零样本泛化与少量数据跨机迁移上的巨大潜力。" },
+  { id:"pi07qwen", date:"2026-05", col:3, lane:"manip", name:"π0.7 / Qwen-VLA / GR00T N1.7 ★", short:"7轴全占可控 / 操作+导航统一 / 20kh人视", params:"VLA+WM / 统一DiT / 3B", data:"含失败轨迹+人视 / 7.2M仿+真机+VLN / 20kh EgoScale", cite:"§3.8, §4, §7, Tables 3–5 (PDF pp. 10–14, 16, 20)", key:"π0.7 唯一在全部 7 轴均有独特设计（元数据+子图世界模型），实现零样本跨本体叠衣；Qwen-VLA 单模型统一操作与导航（LIBERO 97.9% & RxR 59.6%）；GR00T N1.7 接入 20kh EgoScale 视频并开源 Apache-2.0。", impact:"同期 VLA-JEPA 与 SimVLA(0.5B 对照基线) 分别推动隐世界预训练与公平评测规范。" },
+  { id:"wolfhaf", date:"2026-08", col:3, lane:"hum", name:"WOLF-VLA / HAF", short:"277h最优控制 / 三阶段流+谱RL", params:"端到端RH5 / 冻结VLA适配", data:"277h 最优控制轨迹 / 7 实机任务+在线RL", cite:"§6, Table 7 (PDF pp. 19–20)", key:"WOLF-VLA 用最优控制合成 277h 动力学可行轨迹；HAF 不改已有流匹配 VLA 权重，按腿→腰→臂三阶段生成动作并仅在紧凑噪声子空间做在线 RL。", impact:"开辟无需重训大底座的人形全身适配新路径。" },
+  { id:"lewam", date:"2026-10", col:3, lane:"wam", name:"LeWAM / UniWAM ★", short:"0.4B JEPA 92.3% / 物理推理器", params:"0.4B 可训 / 统一视频+推理+动作", data:"人机共训对数线性规模律", cite:"§8, Table 8 (PDF pp. 22–23)", key:"LeWAM 用 JEPA 隐预测替代昂贵视频扩散，仅 0.4B 可训参数达 RoboTwin 2.0 92.3%；UniWAM 在视频生成器与动作预测器旁加入“物理推理器”，验证人机共训对数线性扩展律。", impact:"标志着 VLA（理解优先）与 WAM（动力学优先）进入深度融合期。" }
+];
+
+const LANES = [
+  { id: "manip", label: "轨道 1 · 操作", sub: "Manipulation", badge: "b-manip" },
+  { id: "nav", label: "轨道 2 · 导航", sub: "Navigation", badge: "b-nav" },
+  { id: "hum", label: "轨道 3 · 人形", sub: "Humanoid WBC", badge: "b-hum" },
+  { id: "wam", label: "轨道 4 · WAM", sub: "World-Action", badge: "b-wam" }
+];
+
+let activeLane = "all";
+let currentIndex = MILESTONES.length - 1; // default show all, last highlighted
+let playbackAll = true;
+let timer = null;
+
+function visibleList() {
+  return MILESTONES.filter(m => activeLane === "all" || m.lane === activeLane);
+}
+
+function renderLanes() {
+  const root = document.getElementById("lanesRoot");
+  root.innerHTML = "";
+  const vis = visibleList();
+  const activeItem = vis[Math.min(currentIndex, vis.length - 1)] || vis[0];
+
+  LANES.forEach(lane => {
+    if (activeLane !== "all" && activeLane !== lane.id) return;
+    const laneEl = document.createElement("div");
+    laneEl.className = "lane lane-" + lane.id;
+
+    const head = document.createElement("div");
+    head.className = "lane-head";
+    head.innerHTML = `<strong>${lane.label}</strong><span>${lane.sub}</span>`;
+    laneEl.appendChild(head);
+
+    for (let c = 0; c < 4; c++) {
+      const cell = document.createElement("div");
+      cell.className = "year-cell";
+      const items = MILESTONES.filter(m => m.lane === lane.id && m.col === c);
+      items.forEach(item => {
+        const idxInVis = vis.findIndex(v => v.id === item.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        let cls = "m-node";
+        if (!playbackAll && idxInVis > currentIndex) cls += " future";
+        if (activeItem && item.id === activeItem.id) cls += " active-step";
+        btn.className = cls;
+        btn.innerHTML = `<div class="m-top"><span class="m-name">${item.name}</span><span class="m-date">${item.date}</span></div><span class="m-tag">${item.short}</span>`;
+        btn.addEventListener("click", () => {
+          stopPlay();
+          playbackAll = true;
+          currentIndex = idxInVis;
+          renderLanes();
+          updateDrawer(item);
+        });
+        cell.appendChild(btn);
+      });
+      laneEl.appendChild(cell);
+    }
+    root.appendChild(laneEl);
+  });
+
+  if (activeItem) updateDrawer(activeItem);
+  const pct = vis.length > 0 ? Math.round(((Math.min(currentIndex, vis.length - 1) + 1) / vis.length) * 100) : 100;
+  document.getElementById("pbarFill").style.width = (playbackAll ? 100 : pct) + "%";
+  document.getElementById("stepCounter").textContent = playbackAll
+    ? `全部展开（${vis.length} 里程碑 · 当前选中：${activeItem ? activeItem.name : ""}）`
+    : `时间步进：${Math.min(currentIndex + 1, vis.length)} / ${vis.length}（${activeItem ? activeItem.date + " · " + activeItem.name : ""}）`;
+}
+
+function updateDrawer(m) {
+  const laneInfo = LANES.find(l => l.id === m.lane);
+  const badge = document.getElementById("dBadge");
+  badge.className = "badge " + laneInfo.badge;
+  badge.textContent = laneInfo.label + " · " + laneInfo.sub;
+  document.getElementById("dName").textContent = m.name;
+  document.getElementById("dMeta").textContent = `首次发布：${m.date} · 论文出处：arXiv:2611.18372v2 ${m.cite}`;
+  document.getElementById("dParams").textContent = m.params;
+  document.getElementById("dData").textContent = m.data;
+  document.getElementById("dKey").textContent = m.key;
+  document.getElementById("dImpact").textContent = m.impact;
+}
+
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.getElementById("btnPlay").textContent = "▶ 播放 (Play)";
+}
+
+function togglePlay() {
+  const vis = visibleList();
+  if (timer) {
+    stopPlay();
+    return;
+  }
+  if (playbackAll || currentIndex >= vis.length - 1) {
+    playbackAll = false;
+    currentIndex = 0;
+  }
+  document.getElementById("btnPlay").textContent = "⏸ 暂停 (Pause)";
+  renderLanes();
+  timer = setInterval(() => {
+    const v = visibleList();
+    if (currentIndex < v.length - 1) {
+      currentIndex++;
+      renderLanes();
+    } else {
+      stopPlay();
+    }
+  }, 1500);
+}
+
+document.getElementById("btnPlay").addEventListener("click", togglePlay);
+document.getElementById("btnNext").addEventListener("click", () => {
+  stopPlay();
+  const vis = visibleList();
+  if (playbackAll) { playbackAll = false; currentIndex = 0; }
+  else currentIndex = Math.min(currentIndex + 1, vis.length - 1);
+  renderLanes();
+});
+document.getElementById("btnPrev").addEventListener("click", () => {
+  stopPlay();
+  const vis = visibleList();
+  playbackAll = false;
+  currentIndex = Math.max(currentIndex - 1, 0);
+  renderLanes();
+});
+document.getElementById("btnReset").addEventListener("click", () => {
+  stopPlay();
+  playbackAll = true;
+  currentIndex = visibleList().length - 1;
+  renderLanes();
+});
+
+document.querySelectorAll("#laneFilters button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    stopPlay();
+    activeLane = btn.dataset.lane;
+    document.querySelectorAll("#laneFilters button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    playbackAll = true;
+    currentIndex = visibleList().length - 1;
+    renderLanes();
+  });
+});
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  else if (e.code === "ArrowRight") { document.getElementById("btnNext").click(); }
+  else if (e.code === "ArrowLeft") { document.getElementById("btnPrev").click(); }
+  else if (e.key === "r" || e.key === "R") { document.getElementById("btnReset").click(); }
+});
+
+// Start highlighting RT-2 initially with all visible
+currentIndex = 4;
+renderLanes();
+</script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 790" width="1320" height="790" role="img" aria-labelledby="title desc">
+  <title id="title">Atlas 14B/5B 与 Atlas-3D 统一架构总览</title>
+  <desc id="desc">基于 World Labs Atlas (arXiv:2612.12474v1, §3.1-§3.4, App. A, App. G) 绘制的单流自回归扩散 Transformer 完整架构图，展示多模态词元化、交替全局/局部并行层、RICE 相机编码、Scale Anchors 以及 Atlas-3D 深度与 3DGS 分支。</desc>
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font: 700 21px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 12.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #475569; }
+      .sec-title { font: 700 13.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #1e293b; }
+      .box-title { font: 700 12.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #0f172a; }
+      .box-text { font: 400 11px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #334155; }
+      .mono { font: 600 11px "SFMono-Regular", Menlo, Consolas, monospace; fill: #0f172a; }
+      .mono-sm { font: 500 10px "SFMono-Regular", Menlo, Consolas, monospace; fill: #334155; }
+      .badge { font: 700 10px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; fill: #ffffff; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.4; rx: 10; }
+      .panel-blue { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.4; rx: 10; }
+      .panel-orange { fill: #fff7ed; stroke: #fdba74; stroke-width: 1.4; rx: 10; }
+      .panel-green { fill: #ecfdf5; stroke: #6ee7b7; stroke-width: 1.4; rx: 10; }
+      .panel-purple { fill: #f5f3ff; stroke: #c4b5fd; stroke-width: 1.4; rx: 10; }
+      .panel-slate { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.4; rx: 10; }
+      .arrow { stroke: #475569; stroke-width: 1.8; fill: none; marker-end: url(#arr); }
+      .arrow-blue { stroke: #2563eb; stroke-width: 1.8; fill: none; marker-end: url(#arr-blue); }
+      .arrow-orange { stroke: #ea580c; stroke-width: 1.8; fill: none; marker-end: url(#arr-orange); }
+      .arrow-purple { stroke: #7c3aed; stroke-width: 1.8; fill: none; marker-end: url(#arr-purple); }
+      .arrow-dash { stroke: #64748b; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; marker-end: url(#arr); }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect class="bg" x="0" y="0" width="1320" height="790" rx="12"/>
+
+  <!-- Header -->
+  <text class="title" x="28" y="36">World Labs Atlas (14B / 5B) 与 Atlas-3D 单流自回归扩散架构总览</text>
+  <text class="subtitle" x="28" y="57">依据 arXiv:2612.12474v1 (§3.1–§3.4, App. A.1–A.4, App. G.1) 绘制 | 原生上下文 460K tokens (128 帧 @ 1280×720) | 蓝=输入/干净块，橙=待去噪目标块，紫=Atlas-3D 后训练分支</text>
+
+  <!-- Column 1: Multimodal Sequence Tokenization -->
+  <rect class="card" x="24" y="76" width="290" height="548"/>
+  <rect x="24" y="76" width="290" height="32" rx="10" fill="#1e293b"/>
+  <rect x="24" y="94" width="290" height="14" fill="#1e293b"/>
+  <text x="38" y="97" font-family="-apple-system, PingFang SC, sans-serif" font-size="13" font-weight="700" fill="#ffffff">1. 单流多模态序列词元化 (App. A.2)</text>
+
+  <!-- Text block -->
+  <rect class="panel-blue" x="40" y="122" width="258" height="82"/>
+  <rect x="48" y="130" width="44" height="18" rx="4" fill="#2563eb"/>
+  <text class="badge" x="55" y="143">b1 文本</text>
+  <text class="box-title" x="100" y="143">Qwen3-4B-FP8 (冻结)</text>
+  <text class="box-text" x="48" y="164">• 第 35/36 层隐状态，最多 1024 tokens (2560维)</text>
+  <text class="box-text" x="48" y="180">• Learned Bias → RMSNorm → 2-Layer MLP → d</text>
+  <text class="mono-sm" x="48" y="196">Flags: 无调制 / 无 RoPE / 无 RICE</text>
+
+  <!-- Scale anchors block -->
+  <rect class="panel-purple" x="40" y="216" width="258" height="96"/>
+  <rect x="48" y="224" width="76" height="18" rx="4" fill="#7c3aed"/>
+  <text class="badge" x="54" y="237">b2 尺度锚点</text>
+  <text class="box-title" x="132" y="237">Scale Anchors (可选)</text>
+  <text class="box-text" x="48" y="257">• 1–16 个最远点采样像素 (u, v, log z)</text>
+  <text class="box-text" x="48" y="273">• 64维正弦编码 log z → 2-Layer MLP → d</text>
+  <text class="box-text" x="48" y="289">• 携带像素时间戳 + 位置 + 射线标架 T</text>
+  <text class="mono-sm" x="48" y="305">训练尺度增强: log2(λ) ~ U(-3, 3) (64×)</text>
+
+  <!-- Clean input views -->
+  <rect class="panel-blue" x="40" y="324" width="258" height="96"/>
+  <rect x="48" y="332" width="76" height="18" rx="4" fill="#2563eb"/>
+  <text class="badge" x="54" y="345">b3..bN 输入</text>
+  <text class="box-title" x="132" y="345">干净观测视图 (t = 0)</text>
+  <text class="box-text" x="48" y="365">• 冻结 FLUX.2 VAE: H/16 × W/16 × 128ch</text>
+  <text class="box-text" x="48" y="381">• 720×1280 → 3600 tokens/帧; 512² → 1024</text>
+  <text class="box-text" x="48" y="397">• Linear(128→d); 支持原始畸变/鱼眼内参</text>
+  <text class="mono-sm" x="48" y="413">Attributes: (t=0, row, col, time, ray T)</text>
+
+  <!-- Noisy target view -->
+  <rect class="panel-orange" x="40" y="432" width="258" height="92"/>
+  <rect x="48" y="440" width="76" height="18" rx="4" fill="#ea580c"/>
+  <text class="badge" x="54" y="453">b̃i 目标块</text>
+  <text class="box-title" x="132" y="453">待去噪视图 (t ∈ (0,1])</text>
+  <text class="box-text" x="48" y="473">• Rectified Flow: z_t = (1-t)x + tε</text>
+  <text class="box-text" x="48" y="489">• 每块独立噪声级 t; 推理从 t=1 积分至 0</text>
+  <text class="mono-sm" x="48" y="505">训练: logit-normal μ(n) + 10% 纯噪声 t=1</text>
+
+  <!-- Branchless flags -->
+  <rect class="panel-slate" x="40" y="536" width="258" height="74"/>
+  <text class="box-title" x="50" y="555">无分支位标记 + 序列打包 (App. B.2)</text>
+  <text class="mono-sm" x="50" y="573">Flags: MOD | ROPE | CAMERA | NULL_CAM</text>
+  <text class="box-text" x="50" y="591">用 torch.where 替换分支 → 单一 torch.compile 图</text>
+  <text class="box-text" x="50" y="604">混排不同帧数/分辨率/任务，训练双序列达 920K tokens</text>
+
+  <!-- Column 2: Single-Stream DiT Backbone -->
+  <rect class="card" x="342" y="76" width="596" height="548"/>
+  <rect x="342" y="76" width="596" height="32" rx="10" fill="#1e293b"/>
+  <rect x="342" y="94" width="596" height="14" fill="#1e293b"/>
+  <text x="356" y="97" font-family="-apple-system, PingFang SC, sans-serif" font-size="13" font-weight="700" fill="#ffffff">2. Atlas 单流 DiT 主干：L 层交替全局/局部并行块 (14B: L=32, d=6144 | 5B: L=28, d=4096)</text>
+
+  <!-- Alternating layers strip -->
+  <rect x="358" y="120" width="564" height="54" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text class="box-title" x="370" y="138">交替层级结构（首层为全局层；每两层仅一层跨块交互，局部层仅占 128 帧前向 FLOPs 的 12.6%）</text>
+  <rect x="370" y="146" width="84" height="20" rx="4" fill="#2563eb"/>
+  <text class="badge" x="380" y="160">Layer 1 全局</text>
+  <rect x="462" y="146" width="84" height="20" rx="4" fill="#64748b"/>
+  <text class="badge" x="472" y="160">Layer 2 局部</text>
+  <rect x="554" y="146" width="84" height="20" rx="4" fill="#2563eb"/>
+  <text class="badge" x="564" y="160">Layer 3 全局</text>
+  <rect x="646" y="146" width="84" height="20" rx="4" fill="#64748b"/>
+  <text class="badge" x="656" y="160">Layer 4 局部</text>
+  <text class="mono" x="742" y="160">···</text>
+  <rect x="772" y="146" width="138" height="20" rx="4" fill="#0f766e"/>
+  <text class="badge" x="780" y="160">仅全局层写入 KV Cache</text>
+
+  <!-- Parallel Layer Detail (Left half of Column 2) -->
+  <rect x="358" y="186" width="276" height="264" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <text class="sec-title" x="370" y="206">并行层计算 (GPT-J/PaLM 风格, Eq. A1)</text>
+
+  <!-- Shared adaLN -->
+  <rect x="370" y="216" width="252" height="34" rx="6" fill="#fff7ed" stroke="#fdba74"/>
+  <text class="mono-sm" x="378" y="231">adaLN-single (全 L 层共享 γ, β, α):</text>
+  <text class="mono-sm" x="378" y="244">h̄ = RMSNorm(h) ⊙ γ(t) + β(t)</text>
+
+  <!-- Split into Attention + SwiGLU -->
+  <path class="arrow" d="M 496 250 L 496 264"/>
+  <rect x="370" y="266" width="252" height="26" rx="5" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text class="mono-sm" x="378" y="283">并行投影 W_in = [W_attn, W_ff] → q,k,u,f1,f2</text>
+
+  <path class="arrow-blue" d="M 432 292 L 432 308"/>
+  <path class="arrow" d="M 560 292 L 560 308"/>
+
+  <!-- Attention Box -->
+  <rect x="370" y="310" width="122" height="68" rx="6" fill="#eff6ff" stroke="#60a5fa"/>
+  <text class="box-title" x="380" y="328">GQA + QK-Norm</text>
+  <text class="box-text" x="378" y="344">14B: 48Q / 8KV (6×)</text>
+  <text class="box-text" x="378" y="358">d_h=128; RoPE+RICE</text>
+  <text class="mono-sm" x="378" y="372">BF16 Range-FA4</text>
+
+  <!-- SwiGLU Box -->
+  <rect x="500" y="310" width="122" height="68" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+  <text class="box-title" x="514" y="328">SwiGLU FFN</text>
+  <text class="box-text" x="508" y="344">隐宽 3d (18432)</text>
+  <text class="box-text" x="508" y="358">MXFP8 GEMM</text>
+  <text class="mono-sm" x="508" y="372">与通信重叠 (-5%)</text>
+
+  <!-- Add & Residual -->
+  <path class="arrow" d="M 432 378 L 432 394 L 490 394"/>
+  <path class="arrow" d="M 560 378 L 560 394 L 502 394"/>
+  <rect x="370" y="396" width="252" height="44" rx="6" fill="#f1f5f9" stroke="#64748b"/>
+  <text class="mono-sm" x="378" y="413">o = Attn(q,k,u)W_out^a + (f1⊙SiLU(f2))W_out^f</text>
+  <text class="mono-sm" x="378" y="430">h' = √(1-2/L)·h + √(2/L)·α ⊙ RMSNorm(o)</text>
+
+  <!-- RICE + RoPE Channel Split (Right half of Column 2) -->
+  <rect class="panel-green" x="646" y="186" width="276" height="264"/>
+  <text class="sec-title" x="658" y="206">注意力条件注入：RICE + RoPE (App. A.3)</text>
+
+  <!-- Head Channel Bar (128 ch) -->
+  <text class="box-text" x="658" y="226">每个注意力头 128 通道正交切分（Tab. A1 &amp; A2）：</text>
+  <rect x="658" y="234" width="55" height="24" rx="4" fill="#0284c7"/>
+  <text class="badge" x="665" y="250">时间 28</text>
+  <rect x="716" y="234" width="76" height="24" rx="4" fill="#2563eb"/>
+  <text class="badge" x="729" y="250">行 RoPE 40</text>
+  <rect x="795" y="234" width="76" height="24" rx="4" fill="#4f46e5"/>
+  <text class="badge" x="808" y="250">列 RoPE 40</text>
+  <rect x="874" y="234" width="38" height="24" rx="4" fill="#059669"/>
+  <text class="badge" x="878" y="250">20</text>
+  <text class="mono-sm" x="658" y="272">←── 108ch 中心原点 RoPE ──→   ↑ RICE (5×4ch)</text>
+
+  <!-- RICE Formula Box -->
+  <rect x="658" y="282" width="252" height="84" rx="6" fill="#ffffff" stroke="#10b981"/>
+  <text class="box-title" x="668" y="299">RICE: 逐 Patch SE(3) 相对射线标架</text>
+  <text class="mono" x="668" y="317">q̃_i = q_i T_i⁻¹ ,   k̃_j = k_j T_jᵀ</text>
+  <text class="mono" x="668" y="335">s_ij = (τ/d_h) · q_i (T_i⁻¹ T_j) k_jᵀ</text>
+  <text class="box-text" x="668" y="354">• z 轴沿 patch 射线 d_i，全局刚体 SE(3) 不变</text>
+  <text class="box-text" x="668" y="364"/>
+
+  <!-- Missing Camera & FA4 Box -->
+  <rect x="658" y="374" width="252" height="66" rx="6" fill="#ffffff" stroke="#059669"/>
+  <text class="box-title" x="668" y="391">缺失相机反射算子 (App. A.3.4) &amp; FA4 兼容</text>
+  <text class="mono-sm" x="668" y="408">无相机时: q̃=q, k̃=k·S, S=diag(1,1,1,-1)</text>
+  <text class="box-text" x="668" y="424">• det(S)=-1，与所有真实 SE(3) 保持 Frobenius 距 ≥2</text>
+  <text class="box-text" x="668" y="436">• 单边分解 → 可直接 KV Cache 并调用标准 FA4</text>
+
+  <!-- KV Cache + Distributed Systems Bar inside Column 2 -->
+  <rect class="panel-blue" x="358" y="462" width="564" height="72"/>
+  <text class="sec-title" x="370" y="482">推理 KV Cache 闭环（仅缓存全局层经 QK-Norm / RoPE / RICE 后的 K, V）</text>
+  <text class="box-text" x="370" y="500">• GQA (8 KV heads) 使缓存仅 2×8×128 = 2048 数值/token/全局层（14B 相比 MHA 省 6× 显存）</text>
+  <text class="box-text" x="370" y="517">• 去噪完成后以 t=0 再前向一次写入 KV Cache，供后续块条件化；支持 Sequential / Bit-Reversal / Hierarchical 顺序</text>
+
+  <rect class="panel-slate" x="358" y="544" width="564" height="66"/>
+  <text class="sec-title" x="370" y="563">训练基础设施与稳定性 (App. B.4 &amp; App. C)</text>
+  <text class="box-text" x="370" y="581">• 分布式: HSDP + Ulysses 序列并行 (Phase 3: 24 GPUs/pack, 921.6K tokens, B200 MFU 47%, 145 GiB/GPU)</text>
+  <text class="box-text" x="370" y="597">• 精度与超参: BF16 Attention + MXFP8 GEMM (提速 1.6–1.8×) + SwiGLU 重计算 + μP 迁移 + 零初始化 Q/Mod/Out</text>
+
+  <!-- Column 3: Outputs (Base Atlas + Atlas-3D) -->
+  <rect class="card" x="964" y="76" width="332" height="548"/>
+  <rect x="964" y="76" width="332" height="32" rx="10" fill="#1e293b"/>
+  <rect x="964" y="94" width="332" height="14" fill="#1e293b"/>
+  <text x="978" y="97" font-family="-apple-system, PingFang SC, sans-serif" font-size="13" font-weight="700" fill="#ffffff">3. 解码输出与 Atlas-3D 后训练 (§3.3, App. G)</text>
+
+  <!-- Base Atlas RGB Output -->
+  <rect class="panel-orange" x="980" y="122" width="300" height="162"/>
+  <rect x="988" y="130" width="96" height="18" rx="4" fill="#ea580c"/>
+  <text class="badge" x="995" y="143">Atlas 视图合成</text>
+  <text class="box-title" x="1092" y="143">x-Prediction + 8 步蒸馏</text>
+  <text class="box-text" x="988" y="164">• 无偏置 Linear(d→128) 直接预测干净潜变量 x̂</text>
+  <text class="mono-sm" x="988" y="182">• 速度场: v̂ = (z_t - x̂) / t (Velocity MSE, t_min=.05)</text>
+  <text class="box-text" x="988" y="200">• 少步蒸馏 (SGF + DMD + Logistic 对抗损失):</text>
+  <text class="box-text" x="998" y="216">8 步一致性采样 + 烘焙 CFG=2.5（免双倍前向）</text>
+  <text class="box-text" x="988" y="234">• 冻结 FLUX.2 VAE Decoder → RGB 新视角帧</text>
+  <text class="mono-sm" x="988" y="252">Orbia 总分: 85.8 | Mip-NeRF 360 (128v): .149</text>
+  <text class="mono-sm" x="988" y="268">支持静态 3D 与动态 4D (独立控制相机与时间戳)</text>
+
+  <!-- Atlas-3D Post-Training Branch -->
+  <rect class="panel-purple" x="980" y="298" width="300" height="312"/>
+  <rect x="988" y="306" width="98" height="18" rx="4" fill="#7c3aed"/>
+  <text class="badge" x="995" y="319">Atlas-3D 扩展</text>
+  <text class="box-title" x="1094" y="319">像素空间深度 + 3DGS</text>
+
+  <rect x="990" y="334" width="280" height="84" rx="6" fill="#ffffff" stroke="#a78bfa"/>
+  <text class="box-title" x="1000" y="351">① 单步对数深度头 (无 VAE, 16×16 切块)</text>
+  <text class="box-text" x="1000" y="367">• 纯噪声 t=1 输入 → 1 步回归 log ẑ 与置信度 c</text>
+  <text class="box-text" x="1000" y="383">• 训练: 2-pass Scheduled Sampling + 置信加权 L1</text>
+  <text class="box-text" x="1000" y="399">• 推理缓存前过滤天空及低置信 (c&lt;5) 像素</text>
+  <text class="mono-sm" x="1000" y="413">7 基准均 AbsRel: 25.5×10⁻³ (领先 π3X / DA3)</text>
+
+  <rect x="990" y="428" width="280" height="96" rx="6" fill="#ffffff" stroke="#a78bfa"/>
+  <text class="box-title" x="1000" y="445">② 3D Gaussian Splats 分支 + 视图加密</text>
+  <text class="box-text" x="1000" y="461">• 反投影深度至 3D → 预测每像素色/透明度/尺度/旋转</text>
+  <text class="box-text" x="1000" y="477">• 84k 参数 5 层 3×3 CNN 全分辨率精修 + 体素合并</text>
+  <text class="box-text" x="1000" y="493">• View Densification: 先生成新视角再建 3DGS</text>
+  <text class="mono-sm" x="1000" y="509">6 数据集均 LPIPS: .293 → 2×加密 .284</text>
+
+  <rect x="990" y="534" width="280" height="64" rx="6" fill="#ffffff" stroke="#a78bfa"/>
+  <text class="box-title" x="1000" y="551">③ Depth-to-Views 双向模态组合</text>
+  <text class="box-text" x="1000" y="567">• 复用深度输入头：输入文本 + 位姿深度图 → RGB</text>
+  <text class="mono-sm" x="1000" y="584">AbsRel .128 / δ1 .849 / 重投影 PSNR 26.6 dB</text>
+
+  <!-- Main Connecting Arrows -->
+  <path class="arrow-blue" d="M 314 350 L 340 350"/>
+  <path class="arrow-orange" d="M 938 205 L 978 205"/>
+  <path class="arrow-purple" d="M 938 410 L 978 410"/>
+
+  <!-- Autoregressive Feedback Loop at bottom -->
+  <rect class="card" x="24" y="642" width="1272" height="128"/>
+  <text class="sec-title" x="40" y="666">端到端自回归闭环与 14B vs 5B 核心规格对照 (Tab. A1, App. B.3, App. C)</text>
+
+  <!-- Feedback Loop diagram -->
+  <rect x="40" y="680" width="540" height="74" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text class="box-title" x="52" y="700">自回归生成步进循环：p(b_{N+1:N+M} | b_{1:N}) = ∏ p(b_i | b_{1:i-1})</text>
+  <text class="box-text" x="52" y="718">① 输入块 b_{1:N} 一次性预填充至全局层 KV Cache (t=0)</text>
+  <text class="box-text" x="52" y="734">② 目标块 b̃_i 从 z_1~N(0,I) 经 8 步去噪 → 干净 b_i → 以 t=0 追加 KV Cache → 约束后续块</text>
+  <text class="box-text" x="52" y="748">③ 按 Bit-Reversal / Hierarchical 顺序生成，使上千帧轨迹始终被关键帧钳制而不超出 128 帧窗口</text>
+
+  <!-- Spec Table -->
+  <rect x="600" y="680" width="680" height="74" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <line x1="600" y1="704" x2="1280" y2="704" stroke="#cbd5e1"/>
+  <line x1="600" y1="728" x2="1280" y2="728" stroke="#cbd5e1"/>
+  <line x1="710" y1="680" x2="710" y2="754" stroke="#cbd5e1"/>
+  <line x1="800" y1="680" x2="800" y2="754" stroke="#cbd5e1"/>
+  <line x1="895" y1="680" x2="895" y2="754" stroke="#cbd5e1"/>
+  <line x1="995" y1="680" x2="995" y2="754" stroke="#cbd5e1"/>
+  <line x1="1120" y1="680" x2="1120" y2="754" stroke="#cbd5e1"/>
+
+  <text class="box-title" x="612" y="697">模型规格</text>
+  <text class="box-title" x="720" y="697">层数 L / 宽度 d</text>
+  <text class="box-title" x="812" y="697">Q/KV 头数</text>
+  <text class="box-title" x="908" y="697">FFN 宽 (3d)</text>
+  <text class="box-title" x="1008" y="697">主干总参数量</text>
+  <text class="box-title" x="1132" y="697">用途与坐标差异</text>
+
+  <text class="mono" x="612" y="721">Atlas-14B</text>
+  <text class="mono-sm" x="720" y="721">32 / 6144</text>
+  <text class="mono-sm" x="812" y="721">48 / 8 (6×)</text>
+  <text class="mono-sm" x="908" y="721">18,432</text>
+  <text class="mono-sm" x="1008" y="721">13.7B (428M/层)</text>
+  <text class="box-text" x="1132" y="721">最终模型，Phase 3 中心 RoPE</text>
+
+  <text class="mono" x="612" y="746">Atlas-5B</text>
+  <text class="mono-sm" x="720" y="746">28 / 4096</text>
+  <text class="mono-sm" x="812" y="746">32 / 8 (4×)</text>
+  <text class="mono-sm" x="908" y="746">12,288</text>
+  <text class="mono-sm" x="1008" y="746">5.40B (193M/层)</text>
+  <text class="box-text" x="1132" y="746">消融实验，全程左上角 RoPE</text>
+
+  <!-- Feedback curved dashed arrow from Output back to Input KV cache -->
+  <path class="arrow-dash" d="M 1130 284 L 1130 293 L 950 293 L 950 500 L 924 500"/>
+</svg>

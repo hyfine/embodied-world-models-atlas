@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>具身世界模型算法家族树交互浏览器 | Yao et al. (2026) PCA Survey</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --indigo: #3730a3;
+    --indigo-soft: #eef2ff;
+    --indigo-line: #a5b4fc;
+    --teal: #0f766e;
+    --teal-soft: #f0fdfa;
+    --teal-line: #5eead4;
+    --rose: #9f1239;
+    --rose-soft: #fff1f2;
+    --rose-line: #fda4af;
+    --amber: #92400e;
+    --amber-soft: #fffbeb;
+    --emerald: #065f46;
+    --emerald-soft: #ecfdf5;
+    --radius: 12px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 1540px; margin: 0 auto; padding: 20px 24px 36px; }
+  header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .hdr-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  .subtitle { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stat-pill {
+    font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+    background: #f1f5f9; color: #334155; border: 1px solid var(--border);
+  }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .search-box {
+    flex: 1 1 240px; min-width: 200px; padding: 8px 12px;
+    border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px;
+    color: var(--text); background: #f8fafc;
+  }
+  .search-box:focus { outline: 2px solid #6366f1; background: #fff; border-color: #6366f1; }
+  .filter-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .filter-label { font-size: 12px; font-weight: 700; color: var(--subtle); margin-right: 2px; }
+  button.pill {
+    cursor: pointer; border: 1px solid #cbd5e1; background: #fff; color: #334155;
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    transition: all 0.15s ease;
+  }
+  button.pill:hover { border-color: #64748b; background: #f1f5f9; }
+  button.pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  button.pill.active[data-rung="plausible"] { background: var(--indigo); border-color: var(--indigo); }
+  button.pill.active[data-rung="controllable"] { background: var(--teal); border-color: var(--teal); }
+  button.pill.active[data-rung="actionable"] { background: var(--rose); border-color: var(--rose); }
+  button.pill.active[data-g="G"] { background: var(--indigo); border-color: var(--indigo); }
+  button.pill.active[data-g="P"] { background: var(--emerald); border-color: var(--emerald); }
+  button.pill.active[data-g="A"] { background: var(--amber); border-color: var(--amber); }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 16px; align-items: start; }
+  @media (max-width: 1120px) { .layout { grid-template-columns: 1fr; } }
+
+  .tree-pane { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .rung-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+  }
+  .rung-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 14px 18px; color: #fff; cursor: pointer; user-select: none;
+  }
+  .rung-card.plausible .rung-header { background: var(--indigo); }
+  .rung-card.controllable .rung-header { background: var(--teal); }
+  .rung-card.actionable .rung-header { background: var(--rose); }
+  .rung-header h2 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .rung-meta { font-size: 12px; opacity: 0.92; margin-top: 3px; }
+  .rung-body { padding: 14px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 900px) { .rung-body { grid-template-columns: 1fr; } }
+  .rung-card.collapsed .rung-body { display: none; }
+
+  .sub-card {
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    background: #fcfdff; transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .plausible .sub-card { border-left: 4px solid var(--indigo); }
+  .controllable .sub-card { border-left: 4px solid var(--teal); }
+  .actionable .sub-card { border-left: 4px solid var(--rose); }
+  .sub-hdr {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    margin-bottom: 8px; cursor: pointer;
+  }
+  .sub-title { font-size: 14px; font-weight: 700; color: var(--text); }
+  .sub-count { font-size: 11.5px; font-weight: 600; color: var(--subtle); white-space: nowrap; }
+
+  .group-item {
+    border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 11px; margin-top: 8px;
+    background: #fff; cursor: pointer; transition: all 0.15s ease;
+  }
+  .group-item:hover, .group-item:focus-visible { border-color: #6366f1; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.12); outline: none; }
+  .group-item.selected { border-color: #0f172a; background: #f8fafc; box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.14); }
+  .group-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .group-name { font-size: 12.5px; font-weight: 700; color: #1e293b; }
+  .g-badges { display: flex; gap: 4px; flex-shrink: 0; }
+  .g-badge {
+    font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px;
+  }
+  .g-G { background: var(--indigo-soft); color: var(--indigo); }
+  .g-P { background: var(--emerald-soft); color: var(--emerald); }
+  .g-A { background: var(--amber-soft); color: var(--amber); }
+
+  .model-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    font-size: 11.5px; padding: 2px 7px; border-radius: 6px;
+    background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0;
+  }
+  .chip.hit { background: #fef08a; border-color: #eab308; color: #713f12; font-weight: 600; }
+
+  aside.detail {
+    position: sticky; top: 16px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+  }
+  .detail-tag {
+    display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px;
+    border-radius: 999px; margin-bottom: 8px;
+  }
+  .detail h3 { margin: 0 0 6px; font-size: 17px; }
+  .detail-sub { font-size: 12.5px; color: var(--subtle); margin-bottom: 12px; }
+  .detail-sec { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .detail-sec h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--subtle); }
+  .detail-sec p { margin: 0; font-size: 13px; color: #1e293b; }
+  .eq-box {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; background: #f8fafc; border: 1px solid #cbd5e1;
+    border-radius: 8px; padding: 8px 10px; color: #0f172a; margin-top: 6px;
+    overflow-x: auto;
+  }
+  .detail-list { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; color: #334155; }
+  .detail-list li { margin-bottom: 4px; }
+  .empty-state {
+    background: #fff; border: 1px dashed #cbd5e1; border-radius: 12px;
+    padding: 36px; text-align: center; color: var(--subtle); font-size: 14px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hdr-top">
+      <div>
+        <h1>具身世界模型算法家族树（Interactive Grounded WM Taxonomy）</h1>
+        <p class="subtitle">严格对应 Yao et al. (arXiv:2609.16697v1, Fig. 2, PDF 第 9 页) · 点击任意分组卡片查看数学判据、代表作拆解与跃迁瓶颈</p>
+      </div>
+      <div class="stats">
+        <span class="stat-pill">3 级能力阶梯 (P ⊂ C ⊂ A)</span>
+        <span class="stat-pill">12 个技术子阶段 (§4.1–§6.4)</span>
+        <span class="stat-pill">24 个主题分组</span>
+        <span class="stat-pill" id="matchCount">179 篇主谱系工作</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar" role="region" aria-label="筛选与搜索控制栏">
+    <input id="searchInput" class="search-box" type="search" placeholder="搜索模型名、技术关键词或引用号（如 V-JEPA、OccWorld、DreamZero、FAWAM、[262]）…" aria-label="搜索模型或分类">
+    <div class="filter-group" role="group" aria-label="按能力阶梯筛选">
+      <span class="filter-label">能力阶梯:</span>
+      <button class="pill active" data-rung="all">全部 (3)</button>
+      <button class="pill" data-rung="plausible">Plausible (§4 · 42)</button>
+      <button class="pill" data-rung="controllable">Controllable (§5 · 50)</button>
+      <button class="pill" data-rung="actionable">Actionable (§6 · 87)</button>
+    </div>
+    <div class="filter-group" role="group" aria-label="按锚定维度筛选">
+      <span class="filter-label">锚定维度:</span>
+      <button class="pill active" data-g="all">全部</button>
+      <button class="pill" data-g="G">G · 几何</button>
+      <button class="pill" data-g="P">P · 物理</button>
+      <button class="pill" data-g="A">A · 动作</button>
+    </div>
+    <button class="pill" id="toggleAllBtn">折叠/展开全部</button>
+  </div>
+
+  <div class="layout">
+    <main class="tree-pane" id="treeContainer" aria-live="polite"></main>
+    <aside class="detail" id="detailPane" aria-label="节点详情面板"></aside>
+  </div>
+</div>
+
+<script>
+const TAXONOMY = [
+  {
+    id: "plausible",
+    title: "第一阶 · Plausible（状态一致性 · §4）",
+    subtitle: "要求模型在时间推演中保留任务相关的几何、物体与物理结构，超越单纯的像素清晰度。",
+    count: 42,
+    eq: "E[d_g(ẑ_{t+h}, z_{t+h})],  Pr[C_g(ẑ_{t+1:t+H}) = 1],  h = 1..H   (Eq. 1)",
+    subsections: [
+      {
+        id: "s41", code: "§4.1", title: "紧凑潜变量与对象中心状态 (Compact Latent & Object-Centric)",
+        groups: [
+          {
+            id: "g41a", name: "对象槽与实体图 (Object Slots)", grounding: ["G", "P"],
+            models: ["C-SWM [110]", "SlotFormer [217]", "Hindsight for Foresight [161]"],
+            summary: "将观测分解为实体槽位并利用图网络或自回归 Transformer 建模物体间关系，用对比损失替代逐像素重建。",
+            bottleneck: "槽位索引本身不包含场景物理坐标，难以直接度量物体漂移距离或墙壁位移（引向 §4.2）。"
+          },
+          {
+            id: "g41b", name: "联合嵌入预测架构 (Joint Embeddings / JEPA)", grounding: ["G", "P"],
+            models: ["I-JEPA [5]", "V-JEPA [13]", "V-JEPA 2.1 [160]", "LeWorldModel [150]"],
+            summary: "放弃显式对象拆分与像素解码，在抽象表征空间直接预测未来特征；LeWorldModel 用潜分布正则项实现端到端防坍缩训练。",
+            bottleneck: "纯特征空间缺乏米制几何锚定，需要额外头或动作条件化后训才能服务精确操作。"
+          }
+        ]
+      },
+      {
+        id: "s42", code: "§4.2", title: "度量场景状态：占据、点云与渲染 (Metric Scene State)",
+        groups: [
+          {
+            id: "g42a", name: "3D/4D 占据与 BEV (Occupancy & BEV)", grounding: ["G"],
+            models: ["OccWorld [262]", "MUVO [16]", "DriveWorld [159]", "BEVWorld [256]", "DynamicCity [15]", "OccSora [197]", "Occupancy WM for Robots [257]"],
+            summary: "将 3D 语义占据或鸟瞰图潜空间提升为世界状态本身，使误差可直接以米制占据精度衡量，并支持扩散式 4D 长时生成。",
+            bottleneck: "体素/占据计算随空间范围与推演步长快速膨胀，且对细粒度接触摩擦建模不足。"
+          },
+          {
+            id: "g42b", name: "点云、3DGS 与几何对齐渲染 (Points & Rendering)", grounding: ["G"],
+            models: ["ViDAR [227]", "RenderWorld [222]", "GaussianWorld [275]", "Geometry Forcing [210]", "Geometry-aware 4D Video [141]", "Aether [274]", "TesserAct [260]", "PointWorld [88]"],
+            summary: "利用点云预测、4D 高斯泼溅或将视频扩散中间特征对齐几何基础模型，将跨视角 3D 一致性写入训练约束。",
+            bottleneck: "邻近视角几何一致不等于离开再返回后的持久记忆，也不阻止物理穿模。"
+          }
+        ]
+      },
+      {
+        id: "s43", code: "§4.3", title: "物理锚定动力学与交互保真 (Physics-Grounded Dynamics)",
+        groups: [
+          {
+            id: "g43a", name: "直觉物理基准 (Intuitive Physics Benchmarks)", grounding: ["P"],
+            models: ["IntPhys [174]", "PHYRE [10]", "CLEVRER [237]", "Physion [14]"],
+            summary: "专门评测支撑、碰撞、遮挡持久性与因果事件预测，将物理合理性从视觉清晰度指标中剥离。",
+            bottleneck: "多为简化或合成场景，与真实机器人复杂接触操纵仍有差距。"
+          },
+          {
+            id: "g43b", name: "物理约束与结构化预测器 (Structured Predictors)", grounding: ["P", "G"],
+            models: ["PhyDNet [61]", "OP3 [193]", "DrivePhysica [228]", "FOLIAGE [138]", "ParticleFormer [86]", "RoboScape [178]", "PhysWorld [151]", "WoW [37]", "ABot-PhysWorld [29]", "Cosmos WFM [2]"],
+            summary: "通过 PDE 物理分支、粒子动力学、联合深度/物理任务或大规模机器人交互数据，把接触、形变与可执行性注入动力学预测。",
+            bottleneck: "短片段物理合理性难以在长程多步滚动中自然维持，需要显式记忆机制（§4.4）。"
+          }
+        ]
+      },
+      {
+        id: "s44", code: "§4.4", title: "持久记忆与长时序稳定性 (Persistent Memory & Long-Horizon)",
+        groups: [
+          {
+            id: "g44a", name: "空间记忆检索与长上下文架构 (Persistent Memory)", grounding: ["G", "P"],
+            models: ["Persistent Embodied WM [270]", "Long-term Spatial Memory [216]", "InfinityDrive [64]", "Long-Context State-Space Video WM [168]", "LongDWM [202]", "WorldDreamer [204]"],
+            summary: "通过外置 3D 空间记忆库检索、块级状态空间扫描（SSM）与跨粒度蒸馏，在分钟级长推演或场景重访时保留同一物体身份与位姿。",
+            bottleneck: "当前仍难做到“局部纠偏而不覆写一致历史”，且未在遮挡期间输出随时间增长的校准不确定性。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "controllable",
+    title: "第二阶 · Controllable（干预保真度 · §5）",
+    subtitle: "同一初始状态下施加不同动作/干预，必须产生与真实因果匹配的差异，同时保持无关区域一致。",
+    count: 50,
+    eq: "p_θ(z'_g | h_t, do(a)) ≠ p_θ(z'_g | h_t, do(a'))  [对照 held-out 真实转换]   (Eq. 2)",
+    subsections: [
+      {
+        id: "s51", code: "§5.1", title: "显式动作条件预测 (Action-Conditioned Prediction)",
+        groups: [
+          {
+            id: "g51a", name: "操作与导航动作条件 (Manipulation & Navigation)", grounding: ["A"],
+            models: ["SAVP [114]", "FitVid [8]", "PACT [17]", "IRASim [272]", "Navigation World Models [11]"],
+            summary: "将机械臂末端轨迹或导航控制作为显式条件注入预测器（如 IRASim 在每个 Transformer 块内进行帧级动作条件注入）。",
+            bottleneck: "控制接口紧耦合于单一机器人的已标注电机动作空间，跨本体复用难。"
+          },
+          {
+            id: "g51b", name: "自动驾驶多级控制 (Driving)", grounding: ["A", "G"],
+            models: ["GAIA-1 [80]", "DriveDreamer [203]", "Vista [55]", "Copilot4D [253]", "ACT-Bench [4]"],
+            summary: "利用低维且海量记录的自车控制信号，支持从高层指令、目标点到方向盘/速度的分级控制，并用 ACT-Bench 单独度量指令遵循度。",
+            bottleneck: "演示数据中场景与动作高度共线，易出现模型忽略条件仍靠先验猜未来的混杂问题。"
+          }
+        ]
+      },
+      {
+        id: "s52", code: "§5.2", title: "开放、潜在与语言指定干预 (Open, Latent & Language Control)",
+        groups: [
+          {
+            id: "g52a", name: "无标注潜在动作学习 (Latent Actions)", grounding: ["A"],
+            models: ["Genie [18]", "LAPA [233]", "AdaWorld [56]", "LDA-1B [146]"],
+            summary: "从海量无动作标注互联网/异构视频中自动量化帧间潜在动作变量，再用少量目标机器人数据映射到真实电机控制。",
+            bottleneck: "潜在动作属于模型内部单位，无法与物理传感器测得的状态变化直接同单位比对。"
+          },
+          {
+            id: "g52b", name: "开放世界与语言/目标干预 (Open Worlds & Language)", grounding: ["A"],
+            models: ["UniSim [224]", "MineWorld [62]", "Yume [152]", "Pandora [218]", "RoboDreamer [269]", "ManipDreamer [127]", "Object-Centric WM [96]", "Goal-VLA [26]"],
+            summary: "通过多源数据集编排、键盘/视角量化、自由文本指令、动作树分解或目标图像生成来大幅拓宽开放干预词汇表。",
+            bottleneck: "语言或视觉目标存在语义歧义，缺乏物理尺度上的精确可测干预验证（引向 §5.3）。"
+          }
+        ]
+      },
+      {
+        id: "s53", code: "§5.3", title: "结构锚定控制：几何、轨迹与接触 (Structure-Grounded Control)",
+        groups: [
+          {
+            id: "g53a", name: "几何与物体轨迹控制 (Geometry & Trajectory)", grounding: ["G", "A"],
+            models: ["MagicDrive [54]", "DOME [59]", "Mask2IV [117]", "RoboMaster [53]", "3DFlowAction [265]", "GAF [21]", "3D-VLA [259]"],
+            summary: "将控制信号表述为相机位姿、3D 框、交互轨迹、4D 高斯运动场或本体无关的物体 3D 流，无需人工打分即可自动化物理校验。",
+            bottleneck: "高度依赖精确的 3D 标注、相机标定或在线几何重建管线。"
+          },
+          {
+            id: "g53b", name: "接触、力学与数字孪生控制 (Contact & Force)", grounding: ["P", "A"],
+            models: ["DreMa [12]", "DexSim2Real² [101]", "PIN-WM [123]", "Physically Embodied Gaussian Splatting [1]", "OmniVTA [263]"],
+            summary: "结合 3DGS 与可微物理仿真辨识质量/摩擦/铰接动力学，或引入主动触觉通道（OmniVTA）显式建模接触演化。",
+            bottleneck: "物理辨识与触觉传感硬件门槛高，复杂非刚体场景的泛化仍受限。"
+          }
+        ]
+      },
+      {
+        id: "s54", code: "§5.4", title: "交互推演与联合世界-动作模型 (Interactive Rollout & Joint WAM)",
+        groups: [
+          {
+            id: "g54a", name: "策略驱动交互推演 (Interactive Rollout)", grounding: ["A", "G"],
+            models: ["Ctrl-World [67]", "iVideoGPT [213]", "Vid2World [84]", "DreamDojo [57]", "Mem-World [264]", "EnerVerse [85]", "EnerVerse-AC [102]"],
+            summary: "将视频扩散因果化并加入多视角记忆检索，使外部策略能够基于模型自己预测出的帧持续多步闭环交互。",
+            bottleneck: "当策略而非数据集决定动作时，分布外状态下的长程推演保真度仍是核心挑战。"
+          },
+          {
+            id: "g54b", name: "共享主干世界-动作耦合 (Shared Backbones / Joint WAM)", grounding: ["A", "P"],
+            models: ["GR-1 [211]", "GR-2 [23]", "Video Prediction Policy [82]", "PAD [65]", "Unified Video Action [122]", "Unified World Models [271]", "WorldVLA [20]", "DyWA [145]", "EVA [200]"],
+            summary: "在单一主干中联合生成未来观测与动作（联合去噪、双模态独立扩散步或解耦解码器），EVA 进一步用逆动力学奖励对齐可执行动作。",
+            bottleneck: "联合生成虽具备双向接口，但若未在真实下游任务证明匹配预算下的净收益，仍不构成 Actionable。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "actionable",
+    title: "第三阶 · Actionable（决策效用 · §6）",
+    subtitle: "预测必须改变下游决策或学习更新，并在匹配的控制器与算力预算下产生可测量的闭环增益。",
+    count: 87,
+    eq: "D(h_t, p_θ) ≠ D(h_t, ∅)  ∧  E[U(D(h_t, p_θ))] > E[U(D(h_t, ∅))]   (Eq. 3)",
+    subsections: [
+      {
+        id: "s61", code: "§6.1", title: "规划、搜索与基于价值的选择 (Planning, Search & Value Selection)",
+        groups: [
+          {
+            id: "g61a", name: "树搜索与模型预测控制 (Search & MPC)", grounding: ["A", "G"],
+            models: ["Video Language Planning [44]", "Large Video Planner [24]", "Safe MPC [112]", "Drive-WM [206]", "WorldPlanner [108]", "STORM [133]", "GHIL-Glue [75]", "Inference-Time Enhancement [169]", "Reimagination [28]"],
+            summary: "世界模型位于策略外部，对多个候选动作/子目标执行前瞻推演并由评估器择优（如 MCTS+MPC、多视角驾控对比或测试时观测去干扰）。",
+            bottleneck: "每个候选都需要一次模型调用，计算延迟与提议数量直接受限于控制周期预算。"
+          },
+          {
+            id: "g61b", name: "价值学习与结构化规划 (Value & Structured Plans)", grounding: ["A", "P"],
+            models: ["VIPER [46]", "DINO-WM [267]", "From Pixels to Predicates [7]", "Exopredicator [131]", "StructVLA [105]", "World Action Planner [255]", "World-Value-Action [121]", "EvolvingAgent [49]"],
+            summary: "通过在 DINOv2 特征、符号谓词、运动学结构规划或潜轨迹价值函数上搜索，大幅降低像素级展开开销。",
+            bottleneck: "状态粗化或价值抽象可能遗漏关键接触细节，导致候选排序在边界场景反转。"
+          }
+        ]
+      },
+      {
+        id: "s62", code: "§6.2", title: "策略学习与想象中解码动作 (Policy Learning & Action Decoding)",
+        groups: [
+          {
+            id: "g62a", name: "从生成未来直接解码动作 (Action from Imagination)", grounding: ["A", "G"],
+            models: ["ContextWM [212]", "Dreamitate [129]", "NovaFlow [119]", "TC-IDM [156]", "Video Generators are Robot Policies [130]", "Grounding Video Models to Actions [143]", "VidMan [209]"],
+            summary: "先生成未来执行视频或可操作光流/3D 流，再通过逆动力学模型（IDM）或姿态跟踪将其转化为零样本机器人运动。",
+            bottleneck: "显式视频生成延迟高，且合成视频中的细微物理失真会被 IDM 放大为执行失败。"
+          },
+          {
+            id: "g62b", name: "预测驱动与低延迟隐式策略 (Predictive Policies / Fast WAM)", grounding: ["A", "P"],
+            models: ["FLARE [261]", "JEPA-VLA [157]", "FRAPPE [258]", "UP-VLA [252]", "X-MOBILITY [136]", "DiT4DiT [149]", "DreamZero [234]", "WSA1 [100]", "DriveWorld-VLA [97]", "LaWAM [27]", "ForeWAM [83]", "AHEAD [187]", "AHA-WAM [19]", "Fast-WAM [243]", "τ0-WM [268]"],
+            summary: "将未来预测内化为潜特征对齐、不解码像素直接预测特征或解耦世界预测与动作执行节奏（Fast-WAM、ForeWAM、AHA-WAM），突破实时控制延迟瓶颈。",
+            bottleneck: "压缩或省去测试时显式想象后，需谨慎检验决策保真度与模型利用检测能力是否受损。"
+          }
+        ]
+      },
+      {
+        id: "s63", code: "§6.3", title: "学习型仿真器用于策略训练与评测 (Learned Simulators)",
+        groups: [
+          {
+            id: "g63a", name: "神经仿真器中的策略训练 (Policy Training)", grounding: ["A", "P"],
+            models: ["SafeDreamer [87]", "Think2Drive [120]", "VLM-SAFE [172]", "DriveArena [226]", "Robotic World Model [115]", "LUMOS [162]", "SENSEI [176]", "EmbodieDreamer [195]", "ReDRAW [113]", "World-Env [219]", "WMPO [273]", "VLA-RFT [118]", "DiWA [22]", "Prophesying [251]", "VLAW [66]"],
+            summary: "将世界模型变为可交互训练场，支持安全约束 RL、VLA 强化微调（VLA-RFT/WMPO）以及残差动力学真机标定（ReDRAW）。",
+            bottleneck: "策略倾向利用仿真器缺陷（Model Exploitation），因此训练用模型不能同时充当最终裁判。"
+          },
+          {
+            id: "g63b", name: "神经策略评测与基准 (Policy Evaluation)", grounding: ["A", "G", "P"],
+            models: ["SIMPLER [125]", "WorldEval [126]", "WorldGym [173]", "RoboWorld [95]", "Genie Envisioner [132]", "Veo world simulator [188]", "WorldSimBench [170]", "EWMBench [244]", "WorldArena [179]", "RoboWM-Bench [98]", "MiraBench [225]"],
+            summary: "以与真机策略排序一致性为准则，用动作条件视频模型与 VLM 评委替代手工物理仿真器，并系统评估物理遵循、指令忠实度与失败校准。",
+            bottleneck: "评测器自身的校准误差、长程漂移与推理速度限制了大规模可靠回归测试。"
+          }
+        ]
+      },
+      {
+        id: "s64", code: "§6.4", title: "运行时验证、纠正与恢复 (Runtime Verification, Correction & Recovery)",
+        groups: [
+          {
+            id: "g64a", name: "失败诊断 (Diagnosis)", grounding: ["P", "A"],
+            models: ["RoboFAC [236]", "ViFailback [245]", "PhysicalAgent [144]", "ST-WAM [198]"],
+            summary: "建立故障中心数据集与视觉符号诊断体系，区分策略执行故障与预测器在视觉分布偏移下的幻觉。",
+            bottleneck: "离线/粗粒度诊断需进一步压缩时延才能满足毫秒级在线控制拦截。"
+          },
+          {
+            id: "g64b", name: "运行时验证器 (Runtime Verification)", grounding: ["P", "A"],
+            models: ["CheckVLA [140]", "Foresight [249]", "FoMo-FD [91]", "Bimanual Failure Detection [208]", "WM Failure Classification [77]", "ActFovea [242]", "FAWAM [76]"],
+            summary: "在执行周期内实时比对预测与真实观测残差（冻结参考世界模型、共形不确定性阈值、接触区域注视点、末端力矩残差 FAWAM）。",
+            bottleneck: "误报率（False Alarms）会无谓中断正常执行并拉高时间与安全成本。"
+          },
+          {
+            id: "g64c", name: "在线纠正与回溯恢复 (Correction & Recovery)", grounding: ["A", "G", "P"],
+            models: ["When to Trust Imagination [199]", "TempoWAM [232]", "VLA-Corrector [167]", "AdaReP [36]", "Feedback World Model [3]", "FutureRTC [99]", "WAMs in Real Time [191]", "PLanAR [63]", "See, Plan, Rewind [40]", "CycleVLA [148]", "B2FF [183]"],
+            summary: "将想象-现实残差化为控制信号：动态决定截断动作块、异步补偿推理延迟（FutureRTC）、更新世界状态或回溯至可恢复/熟悉里程碑状态（CycleVLA、B2FF）。",
+            bottleneck: "高频接触控制与慢速语义重规划之间的时序契约、取消规则与置信度门控尚未标准化。"
+          }
+        ]
+      }
+    ]
+  }
+];
+
+let state = { rung: "all", g: "all", q: "", selectedGroupId: "g41a", collapsed: new Set() };
+
+function allGroups() {
+  const res = [];
+  for (const r of TAXONOMY) {
+    for (const s of r.subsections) {
+      for (const g of s.groups) {
+        res.push({ rung: r, sub: s, group: g });
+      }
+    }
+  }
+  return res;
+}
+
+function renderTree() {
+  const container = document.getElementById("treeContainer");
+  const q = state.q.trim().toLowerCase();
+  let visibleModels = 0;
+  let visibleGroups = 0;
+  let html = "";
+
+  for (const rung of TAXONOMY) {
+    if (state.rung !== "all" && state.rung !== rung.id) continue;
+    let subHtml = "";
+    for (const sub of rung.subsections) {
+      let grpHtml = "";
+      for (const grp of sub.groups) {
+        if (state.g !== "all" && !grp.grounding.includes(state.g)) continue;
+        const matchedModels = grp.models.filter(m => !q || m.toLowerCase().includes(q));
+        const textHit = !q || grp.name.toLowerCase().includes(q) || sub.title.toLowerCase().includes(q) || grp.summary.toLowerCase().includes(q) || matchedModels.length > 0;
+        if (!textHit) continue;
+        visibleGroups++;
+        visibleModels += (q && matchedModels.length > 0) ? matchedModels.length : grp.models.length;
+        const sel = state.selectedGroupId === grp.id ? "selected" : "";
+        const badges = grp.grounding.map(x => `<span class="g-badge g-${x}">${x}</span>`).join("");
+        const chips = grp.models.map(m => {
+          const hit = q && m.toLowerCase().includes(q) ? "hit" : "";
+          return `<span class="chip ${hit}">${m}</span>`;
+        }).join("");
+        grpHtml += `
+          <div class="group-item ${sel}" tabindex="0" role="button" data-gid="${grp.id}" aria-pressed="${sel ? "true" : "false"}">
+            <div class="group-top">
+              <span class="group-name">${grp.name} (${grp.models.length})</span>
+              <span class="g-badges">${badges}</span>
+            </div>
+            <div class="model-chips">${chips}</div>
+          </div>`;
+      }
+      if (grpHtml) {
+        subHtml += `
+          <div class="sub-card">
+            <div class="sub-hdr">
+              <span class="sub-title">${sub.code} ${sub.title}</span>
+              <span class="sub-count">${sub.groups.reduce((a, b) => a + b.models.length, 0)} 篇</span>
+            </div>
+            ${grpHtml}
+          </div>`;
+      }
+    }
+    if (subHtml) {
+      const isCol = state.collapsed.has(rung.id) ? "collapsed" : "";
+      html += `
+        <section class="rung-card ${rung.id} ${isCol}" data-rid="${rung.id}">
+          <div class="rung-header" tabindex="0" role="button" aria-expanded="${isCol ? "false" : "true"}" data-toggle-rung="${rung.id}">
+            <div>
+              <h2>${rung.title}</h2>
+              <div class="rung-meta">${rung.subtitle}</div>
+            </div>
+            <span style="font-size:12px;font-weight:700;opacity:.9;white-space:nowrap;">${isCol ? "▸ 展开" : "▾ 收起"} · ${rung.count} 篇</span>
+          </div>
+          <div class="rung-body">${subHtml}</div>
+        </section>`;
+    }
+  }
+
+  container.innerHTML = html || `<div class="empty-state">未找到匹配「${state.q}」的分组或模型，请清空搜索或切换筛选条件。</div>`;
+  document.getElementById("matchCount").textContent = q || state.rung !== "all" || state.g !== "all"
+    ? `当前筛选：${visibleGroups} 组 / ${visibleModels} 篇`
+    : `179 篇主谱系工作`;
+
+  container.querySelectorAll(".group-item").forEach(el => {
+    const pick = () => { state.selectedGroupId = el.dataset.gid; renderTree(); renderDetail(); };
+    el.addEventListener("click", pick);
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+  });
+  container.querySelectorAll("[data-toggle-rung]").forEach(el => {
+    const toggle = () => {
+      const id = el.dataset.toggleRung;
+      if (state.collapsed.has(id)) state.collapsed.delete(id); else state.collapsed.add(id);
+      renderTree();
+    };
+    el.addEventListener("click", toggle);
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  });
+}
+
+function renderDetail() {
+  const pane = document.getElementById("detailPane");
+  const entry = allGroups().find(x => x.group.id === state.selectedGroupId) || allGroups()[0];
+  const { rung, sub, group } = entry;
+  const tagColors = {
+    plausible: "background:#eef2ff;color:#3730a3;",
+    controllable: "background:#f0fdfa;color:#0f766e;",
+    actionable: "background:#fff1f2;color:#9f1239;"
+  };
+  const gMap = { G: "Geometry（几何结构）", P: "Physics（物理接触）", A: "Action（动作因果）" };
+  pane.innerHTML = `
+    <span class="detail-tag" style="${tagColors[rung.id]}">${rung.title}</span>
+    <h3>${group.name}</h3>
+    <div class="detail-sub">所属子阶段：${sub.code} ${sub.title}</div>
+    <div class="detail-sec">
+      <h4>核心机理</h4>
+      <p>${group.summary}</p>
+    </div>
+    <div class="detail-sec">
+      <h4>主导锚定维度</h4>
+      <p>${group.grounding.map(k => gMap[k]).join(" ＋ ")}</p>
+    </div>
+    <div class="detail-sec">
+      <h4>所属阶梯数学判据</h4>
+      <div class="eq-box">${rung.eq}</div>
+    </div>
+    <div class="detail-sec">
+      <h4>代表文献清单 (${group.models.length} 篇)</h4>
+      <ul class="detail-list">${group.models.map(m => `<li>${m}</li>`).join("")}</ul>
+    </div>
+    <div class="detail-sec">
+      <h4>关键局限与下一阶跃迁压力</h4>
+      <p style="color:#9f1239;">${group.bottleneck}</p>
+    </div>`;
+}
+
+document.getElementById("searchInput").addEventListener("input", e => { state.q = e.target.value; renderTree(); });
+document.querySelectorAll("[data-rung]").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll("[data-rung]").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  state.rung = btn.dataset.rung;
+  renderTree();
+}));
+document.querySelectorAll("[data-g]").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll("[data-g]").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  state.g = btn.dataset.g;
+  renderTree();
+}));
+document.getElementById("toggleAllBtn").addEventListener("click", () => {
+  if (state.collapsed.size < TAXONOMY.length) TAXONOMY.forEach(r => state.collapsed.add(r.id));
+  else state.collapsed.clear();
+  renderTree();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { document.getElementById("searchInput").value = ""; state.q = ""; renderTree(); }
+});
+
+renderTree();
+renderDetail();
+</script>
+</body>
+</html>

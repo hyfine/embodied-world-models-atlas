@@ -1,0 +1,191 @@
+[
+  {
+    "domain": "vla",
+    "page": 3,
+    "slug": "fig01_milestones_timeline",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/vla/fig01_milestones_timeline.png",
+    "width": 1116,
+    "height": 909,
+    "nonwhite_ratio": 0.054
+  },
+  {
+    "domain": "vla",
+    "page": 5,
+    "slug": "fig02_lifecycle_taxonomy",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/vla/fig02_lifecycle_taxonomy.png",
+    "width": 1210,
+    "height": 699,
+    "nonwhite_ratio": 0.748
+  },
+  {
+    "domain": "vla",
+    "page": 6,
+    "slug": "fig03_three_architectural_patterns",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/vla/fig03_three_architectural_patterns.png",
+    "width": 1144,
+    "height": 461,
+    "nonwhite_ratio": 0.182
+  },
+  {
+    "domain": "vla",
+    "page": 9,
+    "slug": "fig04_robot_bodies",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/vla/fig04_robot_bodies.png",
+    "width": 1148,
+    "height": 549,
+    "nonwhite_ratio": 0.107
+  },
+  {
+    "domain": "vla",
+    "page": 10,
+    "slug": "fig05_training_data_pyramid",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/vla/fig05_training_data_pyramid.png",
+    "width": 1197,
+    "height": 557,
+    "nonwhite_ratio": 0.249
+  },
+  {
+    "domain": "vla",
+    "page": 11,
+    "slug": "fig06_action_chunk_execution",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/vla/fig06_action_chunk_execution.png",
+    "width": 1190,
+    "height": 519,
+    "nonwhite_ratio": 0.173
+  },
+  {
+    "domain": "vla",
+    "page": 17,
+    "slug": "fig07_manipulation_scaling",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/vla/fig07_manipulation_scaling.png",
+    "width": 1194,
+    "height": 564,
+    "nonwhite_ratio": 0.085
+  },
+  {
+    "domain": "vla",
+    "page": 19,
+    "slug": "fig08_navigation_lineages",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/vla/fig08_navigation_lineages.png",
+    "width": 1091,
+    "height": 737,
+    "nonwhite_ratio": 0.237
+  },
+  {
+    "domain": "vla",
+    "page": 21,
+    "slug": "fig09_vla_vs_wam_start",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/vla/fig09_vla_vs_wam_start.png",
+    "width": 1155,
+    "height": 471,
+    "nonwhite_ratio": 0.128
+  },
+  {
+    "domain": "vla",
+    "page": 24,
+    "slug": "fig10_evaluation_levels",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/vla/fig10_evaluation_levels.png",
+    "width": 1165,
+    "height": 410,
+    "nonwhite_ratio": 0.473
+  },
+  {
+    "domain": "wm",
+    "page": 3,
+    "slug": "fig01_pca_overview",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/wm/fig01_pca_overview.png",
+    "width": 1243,
+    "height": 545,
+    "nonwhite_ratio": 0.541
+  },
+  {
+    "domain": "wm",
+    "page": 9,
+    "slug": "fig02_grounded_wm_taxonomy",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/wm/fig02_grounded_wm_taxonomy.png",
+    "width": 1210,
+    "height": 1227,
+    "nonwhite_ratio": 0.338
+  },
+  {
+    "domain": "wm",
+    "page": 13,
+    "slug": "fig03_plausible_world_model",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/wm/fig03_plausible_world_model.png",
+    "width": 1241,
+    "height": 635,
+    "nonwhite_ratio": 0.601
+  },
+  {
+    "domain": "wm",
+    "page": 17,
+    "slug": "fig04_controllable_world_model",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/wm/fig04_controllable_world_model.png",
+    "width": 1242,
+    "height": 396,
+    "nonwhite_ratio": 0.741
+  },
+  {
+    "domain": "wm",
+    "page": 20,
+    "slug": "fig05_actionable_world_models",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/wm/fig05_actionable_world_models.png",
+    "width": 1241,
+    "height": 580,
+    "nonwhite_ratio": 0.822
+  },
+  {
+    "domain": "wam",
+    "page": 5,
+    "slug": "fig01_wam_definition",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/wam/fig01_wam_definition.png",
+    "width": 1214,
+    "height": 565,
+    "nonwhite_ratio": 0.44
+  },
+  {
+    "domain": "wam",
+    "page": 7,
+    "slug": "fig02_three_design_philosophies",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/wam/fig02_three_design_philosophies.png",
+    "width": 1188,
+    "height": 608,
+    "nonwhite_ratio": 0.191
+  },
+  {
+    "domain": "wam",
+    "page": 8,
+    "slug": "fig03_chronological_stream",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/wam/fig03_chronological_stream.png",
+    "width": 1209,
+    "height": 625,
+    "nonwhite_ratio": 0.315
+  },
+  {
+    "domain": "wam",
+    "page": 13,
+    "slug": "fig04_wam_four_ingredient_anatomy",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/wam/fig04_wam_four_ingredient_anatomy.png",
+    "width": 1119,
+    "height": 467,
+    "nonwhite_ratio": 0.365
+  },
+  {
+    "domain": "wam",
+    "page": 17,
+    "slug": "fig05_predictive_substrates",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/wam/fig05_predictive_substrates.png",
+    "width": 1305,
+    "height": 715,
+    "nonwhite_ratio": 0.334
+  },
+  {
+    "domain": "wam",
+    "page": 18,
+    "slug": "fig06_action_coupling_families",
+    "path": "06_World_Models_Embodied_AI/deep_dives/SURVEY/figures/wam/fig06_action_coupling_families.png",
+    "width": 1210,
+    "height": 627,
+    "nonwhite_ratio": 0.189
+  }
+]

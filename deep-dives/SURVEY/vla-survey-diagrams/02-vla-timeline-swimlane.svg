@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 880" width="1380" height="880" role="img" aria-labelledby="title desc">
+  <title id="title">VLA 四大赛道发展时间泳道图（2022.12–2026.10）</title>
+  <desc id="desc">基于 arXiv:2611.18372v2 Fig. 1, Fig. 8 与 Tables 4–7，按时间轴展示操作 VLA、导航 VLA、人形全身控制与世界动作模型四大赛道并行演化及 2026 合流趋势。</desc>
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 13px; fill: #475569; }
+      .phase-t { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 12.5px; font-weight: 700; fill: #1e293b; }
+      .phase-s { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 11px; fill: #64748b; }
+      .lane-label { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 14px; font-weight: 700; }
+      .lane-sub { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 11.5px; fill: #475569; }
+      .node-title { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 12px; font-weight: 700; fill: #0f172a; }
+      .node-sub { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 10.5px; fill: #475569; }
+      .year-lbl { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 13px; font-weight: 700; fill: #ffffff; }
+      .foot { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 11.5px; fill: #475569; }
+    </style>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#4f46e5"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1380" height="880" rx="14"/>
+
+  <!-- Header -->
+  <text class="title" x="34" y="40">VLA 四大赛道演进时间泳道图（2022.12 – 2026.10）</text>
+  <text class="subtitle" x="34" y="62">依据 arXiv:2611.18372v2（Fig. 1, Fig. 8, Tables 4–7, §§4–8）按首次 arXiv 发布时间排列 · 展示四条并行演化脉络及 2026 合流趋势</text>
+
+  <!-- Timeline Column Grid & Phase Headers -->
+  <!-- Columns: Left label 24..186 | Col1 (2022.12-2023): 192..444 | Col2 (2024): 450..736 | Col3 (2025): 742..1056 | Col4 (2026): 1062..1356 -->
+  <rect x="192" y="78" width="252" height="48" rx="8" fill="#e2e8f0"/>
+  <rect x="192" y="78" width="76" height="24" rx="6" fill="#334155"/>
+  <text class="year-lbl" x="230" y="95" text-anchor="middle">2022–23</text>
+  <text class="phase-t" x="276" y="95">Phase 1 · 萌芽词元化</text>
+  <text class="phase-s" x="202" y="116">动作转文本 Token · 跨本体开源萌芽</text>
+
+  <rect x="450" y="78" width="286" height="48" rx="8" fill="#e0e7ff"/>
+  <rect x="450" y="78" width="58" height="24" rx="6" fill="#4f46e5"/>
+  <text class="year-lbl" x="479" y="95" text-anchor="middle">2024</text>
+  <text class="phase-t" x="516" y="95">Phase 2 · 开源通才与流匹配</text>
+  <text class="phase-s" x="460" y="116">OpenVLA/Octo 开源 · π0 10kh 流匹配</text>
+
+  <rect x="742" y="78" width="314" height="48" rx="8" fill="#ccfbf1"/>
+  <rect x="742" y="78" width="58" height="24" rx="6" fill="#0d9488"/>
+  <text class="year-lbl" x="771" y="95" text-anchor="middle">2025</text>
+  <text class="phase-t" x="808" y="95">Phase 3 · 效率分化、分层与实机RL</text>
+  <text class="phase-s" x="752" y="116">&lt;1B 轻量化 · 双系统/RTC · RECAP 部署 RL</text>
+
+  <rect x="1062" y="78" width="294" height="48" rx="8" fill="#fef3c7"/>
+  <rect x="1062" y="78" width="58" height="24" rx="6" fill="#d97706"/>
+  <text class="year-lbl" x="1091" y="95" text-anchor="middle">2026</text>
+  <text class="phase-t" x="1128" y="95">Phase 4 · 可控性、合流与 WAM 融合</text>
+  <text class="phase-s" x="1072" y="116">20kh 规模化 · 操作+导航统一 · VLA↔WAM</text>
+
+  <!-- Vertical subtle column dividers -->
+  <line x1="447" y1="132" x2="447" y2="836" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="739" y1="132" x2="739" y2="836" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="1059" y1="132" x2="1059" y2="836" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
+
+  <!-- ==================== LANE 1: MANIPULATION ==================== -->
+  <rect x="24" y="138" width="1332" height="236" rx="10" fill="#eef2ff" fill-opacity="0.65" stroke="#c7d2fe" stroke-width="1.2"/>
+  <rect x="24" y="138" width="160" height="236" rx="10" fill="#4f46e5"/>
+  <text class="lane-label" x="104" y="232" text-anchor="middle" fill="#ffffff">轨道 1 · 操作 VLA</text>
+  <text class="lane-label" x="104" y="252" text-anchor="middle" fill="#e0e7ff">Manipulation</text>
+  <text x="104" y="276" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="11.5" fill="#c7d2fe">38 篇 VLA + 5 篇先驱</text>
+  <text x="104" y="294" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="11" fill="#c7d2fe">§4 · Table 5 · Fig. 7</text>
+
+  <!-- Manip 2022-23 -->
+  <g filter="url(#cardShadow)">
+    <rect x="200" y="150" width="114" height="50" rx="7" fill="#ffffff" stroke="#a5b4fc"/>
+    <text class="node-title" x="208" y="169">RT-1 (22.12)</text>
+    <text class="node-sub" x="208" y="187">35M · 130k 多样性</text>
+
+    <rect x="322" y="150" width="116" height="50" rx="7" fill="#ffffff" stroke="#a5b4fc"/>
+    <text class="node-title" x="330" y="169">PaLM-E (23.03)</text>
+    <text class="node-sub" x="330" y="187">562B 具身规划先驱</text>
+
+    <rect x="200" y="210" width="114" height="50" rx="7" fill="#ffffff" stroke="#a5b4fc"/>
+    <text class="node-title" x="208" y="229">DiffPolicy / ACT</text>
+    <text class="node-sub" x="208" y="247">23.03–04 扩散/分块</text>
+
+    <rect x="322" y="210" width="116" height="50" rx="7" fill="#4f46e5"/>
+    <text x="330" y="229" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#ffffff">RT-2 (23.07) ★</text>
+    <text x="330" y="247" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="10.5" fill="#e0e7ff">55B · 首提“VLA”</text>
+
+    <rect x="200" y="272" width="238" height="46" rx="7" fill="#ffffff" stroke="#818cf8" stroke-width="1.3"/>
+    <text class="node-title" x="210" y="291">Open X-Embodiment (23.10) &amp; RoboFlamingo</text>
+    <text class="node-sub" x="210" y="308">1M+ 轨迹 · 22 构型开源标准语料</text>
+  </g>
+
+  <!-- Manip 2024 -->
+  <g filter="url(#cardShadow)">
+    <rect x="458" y="150" width="132" height="50" rx="7" fill="#ffffff" stroke="#a5b4fc"/>
+    <text class="node-title" x="466" y="169">Octo (24.05)</text>
+    <text class="node-sub" x="466" y="187">93M 扩散 · 800k OXE</text>
+
+    <rect x="598" y="150" width="130" height="50" rx="7" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+    <text class="node-title" x="606" y="169">OpenVLA (24.06)</text>
+    <text class="node-sub" x="606" y="187">7B 胜 RT-2-X · 970k</text>
+
+    <rect x="458" y="210" width="132" height="50" rx="7" fill="#ffffff" stroke="#a5b4fc"/>
+    <text class="node-title" x="466" y="229">ECoT (24.07)</text>
+    <text class="node-sub" x="466" y="247">具身思维链 +28%</text>
+
+    <rect x="598" y="210" width="130" height="50" rx="7" fill="#ffffff" stroke="#a5b4fc"/>
+    <text class="node-title" x="606" y="229">RDT-1B / LAPA</text>
+    <text class="node-sub" x="606" y="247">24.10 双臂扩散/隐动作</text>
+
+    <rect x="458" y="272" width="132" height="52" rx="7" fill="#4f46e5"/>
+    <text x="466" y="291" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#ffffff">π0 (24.10) ★</text>
+    <text x="466" y="309" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="10.5" fill="#e0e7ff">3.3B · FM · 10kh · 50Hz</text>
+
+    <rect x="598" y="272" width="130" height="52" rx="7" fill="#ffffff" stroke="#a5b4fc"/>
+    <text class="node-title" x="606" y="291">CogACT / GR-2</text>
+    <text class="node-sub" x="606" y="309">24.10–11 双系统/38M视频</text>
+  </g>
+
+  <!-- Manip 2025 -->
+  <g filter="url(#cardShadow)">
+    <rect x="750" y="150" width="144" height="50" rx="7" fill="#ffffff" stroke="#a5b4fc"/>
+    <text class="node-title" x="758" y="169">FAST / OFT (25.01–02)</text>
+    <text class="node-sub" x="758" y="187">DCT 5× / OFT 97.1% 26×</text>
+
+    <rect x="902" y="150" width="146" height="50" rx="7" fill="#ffffff" stroke="#6366f1" stroke-width="1.3"/>
+    <text class="node-title" x="910" y="169">GR00T N1 / Gemini</text>
+    <text class="node-sub" x="910" y="187">25.03 双系统 2.2B/云端</text>
+
+    <rect x="750" y="210" width="144" height="50" rx="7" fill="#4f46e5"/>
+    <text x="758" y="229" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#ffffff">π0.5 / π0.5-KI ★</text>
+    <text x="758" y="247" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="10.5" fill="#e0e7ff">25.04–05 未见家居/隔离</text>
+
+    <rect x="902" y="210" width="146" height="50" rx="7" fill="#ffffff" stroke="#a5b4fc"/>
+    <text class="node-title" x="910" y="229">SmolVLA / RTC (25.06)</text>
+    <text class="node-sub" x="910" y="247">0.45B 异步 / 零重训修补</text>
+
+    <rect x="750" y="272" width="144" height="52" rx="7" fill="#ffffff" stroke="#a5b4fc"/>
+    <text class="node-title" x="758" y="291">X-VLA / VLA-0 / MemER</text>
+    <text class="node-sub" x="758" y="309">25.10 软提示/纯文/记忆</text>
+
+    <rect x="902" y="272" width="146" height="52" rx="7" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+    <text class="node-title" x="910" y="291">π*0.6 (25.11) ★</text>
+    <text class="node-sub" x="910" y="309">RECAP 部署期离线 RL</text>
+  </g>
+
+  <!-- Manip 2026 -->
+  <g filter="url(#cardShadow)">
+    <rect x="1070" y="150" width="136" height="50" rx="7" fill="#ffffff" stroke="#a5b4fc"/>
+    <text class="node-title" x="1078" y="169">LingBot-VLA (26.01)</text>
+    <text class="node-sub" x="1078" y="187">~20kh 双臂规模规律</text>
+
+    <rect x="1214" y="150" width="134" height="50" rx="7" fill="#ffffff" stroke="#a5b4fc"/>
+    <text class="node-title" x="1222" y="169">VLA-JEPA / SimVLA</text>
+    <text class="node-sub" x="1222" y="187">26.02 隐世界/0.5B基线</text>
+
+    <rect x="1070" y="210" width="136" height="52" rx="7" fill="#4f46e5"/>
+    <text x="1078" y="229" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#ffffff">π0.7 (26.04) ★</text>
+    <text x="1078" y="247" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="10.5" fill="#e0e7ff">7轴全占 · 可控+子图WM</text>
+
+    <rect x="1214" y="210" width="134" height="52" rx="7" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+    <text class="node-title" x="1222" y="229">GR00T N1.7 (26)</text>
+    <text class="node-sub" x="1222" y="247">3B · 20kh EgoScale 视频</text>
+
+    <rect x="1070" y="274" width="278" height="48" rx="7" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/>
+    <text class="node-title" x="1080" y="293">合流先声：UniVLA (25.05) &amp; Qwen-VLA (26.05) ★</text>
+    <text class="node-sub" x="1080" y="311">单模型统一操作 + 导航（LIBERO 97.9% &amp; RxR 59.6%）</text>
+  </g>
+  <text class="node-sub" x="202" y="352">趋势：2023–24 围绕 OXE (~1M episodes)；2025–26 向 10k–20k 小时实机+人类视频及 &lt;1B 轻量化双轨演进</text>
+
+  <!-- ==================== LANE 2: NAVIGATION ==================== -->
+  <rect x="24" y="384" width="1332" height="162" rx="10" fill="#f0fdfa" fill-opacity="0.75" stroke="#99f6e4" stroke-width="1.2"/>
+  <rect x="24" y="384" width="160" height="162" rx="10" fill="#0d9488"/>
+  <text class="lane-label" x="104" y="450" text-anchor="middle" fill="#ffffff">轨道 2 · 导航 VLA</text>
+  <text class="lane-label" x="104" y="470" text-anchor="middle" fill="#ccfbf1">Navigation (12 篇)</text>
+  <text x="104" y="492" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="11" fill="#99f6e4">双血脉 + 分层系统</text>
+  <text x="104" y="509" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="11" fill="#99f6e4">§5 · Fig. 8 · Table 6</text>
+
+  <!-- Sub-lineage A: Visual Nav Foundation (Top row of Lane 2) -->
+  <g filter="url(#cardShadow)">
+    <rect x="200" y="396" width="114" height="46" rx="6" fill="#ffffff" stroke="#5eead4"/>
+    <text class="node-title" x="208" y="414">ViNT (23.06)</text>
+    <text class="node-sub" x="208" y="431">100+h · 8 平台</text>
+
+    <rect x="326" y="396" width="112" height="46" rx="6" fill="#ffffff" stroke="#5eead4"/>
+    <text class="node-title" x="334" y="414">NoMaD (23.10)</text>
+    <text class="node-sub" x="334" y="431">目标掩码扩散</text>
+
+    <rect x="598" y="396" width="130" height="46" rx="6" fill="#ffffff" stroke="#5eead4"/>
+    <text class="node-title" x="606" y="414">LeLaN (24.10)</text>
+    <text class="node-sub" x="606" y="431">130h 野外视频标注</text>
+
+    <rect x="902" y="396" width="146" height="46" rx="6" fill="#ffffff" stroke="#14b8a6" stroke-width="1.4"/>
+    <text class="node-title" x="910" y="414">OmniVLA (25.09)</text>
+    <text class="node-sub" x="910" y="431">~10kh · 多模态目标</text>
+
+    <rect x="1070" y="396" width="278" height="46" rx="6" fill="#0d9488"/>
+    <text x="1080" y="414" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#ffffff">AsyncVLA-Nav (26.02) ★ [视觉导航主脉]</text>
+    <text x="1080" y="431" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="10.5" fill="#ccfbf1">远程 4090 + 端侧 Orin · 抗 6s 延迟 · 85% 无碰撞</text>
+  </g>
+  <!-- Lineage A arrows -->
+  <line x1="314" y1="419" x2="324" y2="419" stroke="#0d9488" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  <line x1="438" y1="419" x2="596" y2="419" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="3,2" marker-end="url(#arr-teal)"/>
+  <line x1="728" y1="419" x2="900" y2="419" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="3,2" marker-end="url(#arr-teal)"/>
+  <line x1="1048" y1="419" x2="1068" y2="419" stroke="#0d9488" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+
+  <!-- Sub-lineage B: Video VLM VLN + Hierarchical (Bottom row of Lane 2) -->
+  <g filter="url(#cardShadow)">
+    <rect x="458" y="454" width="132" height="46" rx="6" fill="#ffffff" stroke="#5eead4"/>
+    <text class="node-title" x="466" y="472">NaVid (24.02)</text>
+    <text class="node-sub" x="466" y="489">单目视频 · 无地图</text>
+
+    <rect x="598" y="454" width="130" height="46" rx="6" fill="#ffffff" stroke="#5eead4"/>
+    <text class="node-title" x="606" y="472">Uni-NaVid (24.12)</text>
+    <text class="node-sub" x="606" y="489">3.6M · 4 导航任务</text>
+
+    <rect x="750" y="454" width="144" height="46" rx="6" fill="#ffffff" stroke="#5eead4"/>
+    <text class="node-title" x="758" y="472">StreamVLN (25.07)</text>
+    <text class="node-sub" x="758" y="489">慢快记忆 + KV 缓存</text>
+
+    <rect x="902" y="454" width="146" height="46" rx="6" fill="#ffffff" stroke="#14b8a6" stroke-width="1.3"/>
+    <text class="node-title" x="910" y="472">NavFoM (25.09)</text>
+    <text class="node-sub" x="910" y="489">8.02M · 4 跨本体</text>
+
+    <rect x="1070" y="454" width="278" height="46" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.4"/>
+    <text class="node-title" x="1080" y="472">VLingNav (26.01) [视频 VLM 主脉]</text>
+    <text class="node-sub" x="1080" y="489">4.5M · 自适应 CoT + 语言记忆 + 在线 RL (&lt;300ms)</text>
+  </g>
+  <text class="node-sub" x="200" y="528">分层分支：Mobility VLA (24.07, 零策略训练+拓扑图) · NaVILA (24.12, 中层语言指令 + Unitree Go2 RL 运动控制)</text>
+
+  <!-- ==================== LANE 3: HUMANOID WHOLE-BODY ==================== -->
+  <rect x="24" y="556" width="1332" height="122" rx="10" fill="#fff1f2" fill-opacity="0.7" stroke="#fecdd3" stroke-width="1.2"/>
+  <rect x="24" y="556" width="160" height="122" rx="10" fill="#e11d48"/>
+  <text class="lane-label" x="104" y="608" text-anchor="middle" fill="#ffffff">轨道 3 · 人形全身</text>
+  <text class="lane-label" x="104" y="628" text-anchor="middle" fill="#ffe4e6">Humanoid WBC</text>
+  <text x="104" y="650" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="11" fill="#fecdd3">7 篇 · §6 · Table 7</text>
+
+  <text class="node-sub" x="206" y="620">2023–2024：以基础运动控制与单/双臂操作为主（尚无独立人形 VLA 脉络）</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="750" y="568" width="144" height="48" rx="6" fill="#ffffff" stroke="#fda4af"/>
+    <text class="node-title" x="758" y="586">Humanoid-VLA (25.02)</text>
+    <text class="node-sub" x="758" y="603">人动语料预对齐 + 视频</text>
+
+    <rect x="902" y="568" width="146" height="48" rx="6" fill="#ffffff" stroke="#fda4af"/>
+    <text class="node-title" x="910" y="586">LeVERB (25.06)</text>
+    <text class="node-sub" x="910" y="603">隐“动词”+RL · 58.5%(7.8×)</text>
+
+    <rect x="750" y="622" width="144" height="46" rx="6" fill="#ffffff" stroke="#fb7185" stroke-width="1.3"/>
+    <text class="node-title" x="758" y="640">SONIC / SENTINEL</text>
+    <text class="node-sub" x="758" y="657">25.11 700h动捕 / 端到端G1</text>
+
+    <rect x="902" y="622" width="146" height="46" rx="6" fill="#e11d48"/>
+    <text x="910" y="640" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#ffffff">WholeBodyVLA (25.12)</text>
+    <text x="910" y="657" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="10.5" fill="#ffe4e6">78.0% (+21.3pt 胜 OFT)</text>
+
+    <rect x="1070" y="568" width="136" height="98" rx="6" fill="#ffffff" stroke="#fda4af"/>
+    <text class="node-title" x="1078" y="588">WOLF-VLA (26.06)</text>
+    <text class="node-sub" x="1078" y="607">277h 最优控制轨迹</text>
+    <text class="node-sub" x="1078" y="624">6 类动力学可行任务</text>
+    <text class="node-sub" x="1078" y="641">RH5 人形端到端</text>
+
+    <rect x="1214" y="568" width="134" height="98" rx="6" fill="#ffffff" stroke="#e11d48" stroke-width="1.3"/>
+    <text class="node-title" x="1222" y="588">HAF (26.08)</text>
+    <text class="node-sub" x="1222" y="607">三阶段动作流适配</text>
+    <text class="node-sub" x="1222" y="624">腿→腰→臂顺序生成</text>
+    <text class="node-sub" x="1222" y="641">冻结权重+谱隐空间RL</text>
+  </g>
+
+  <!-- ==================== LANE 4: WORLD-ACTION MODELS ==================== -->
+  <rect x="24" y="688" width="1332" height="148" rx="10" fill="#fffbeb" fill-opacity="0.8" stroke="#fde68a" stroke-width="1.2"/>
+  <rect x="24" y="688" width="160" height="148" rx="10" fill="#d97706"/>
+  <text class="lane-label" x="104" y="748" text-anchor="middle" fill="#ffffff">轨道 4 · WAM</text>
+  <text class="lane-label" x="104" y="768" text-anchor="middle" fill="#fef3c7">世界动作模型</text>
+  <text x="104" y="790" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="11" fill="#fde68a">动力学优先 · 联合预测</text>
+  <text x="104" y="807" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="11" fill="#fde68a">§8 · Fig. 9 · Table 8</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="200" y="706" width="238" height="52" rx="6" fill="#ffffff" stroke="#fcd34d"/>
+    <text class="node-title" x="210" y="725">UniPi (2023) · 视频规划先驱</text>
+    <text class="node-sub" x="210" y="743">文本生成视频规划 + 逆动力学恢复动作</text>
+
+    <rect x="458" y="706" width="270" height="52" rx="6" fill="#ffffff" stroke="#fcd34d"/>
+    <text class="node-title" x="468" y="725">VPP / UVA (2024–25)</text>
+    <text class="node-sub" x="468" y="743">VPP 内部视频特征 +18.6% CALVIN · UVA 联合表征</text>
+
+    <rect x="750" y="706" width="144" height="52" rx="6" fill="#ffffff" stroke="#fcd34d"/>
+    <text class="node-title" x="758" y="725">DreamGen (25)</text>
+    <text class="node-sub" x="758" y="743">视频世界模型生成轨迹</text>
+
+    <rect x="902" y="706" width="146" height="52" rx="6" fill="#ffffff" stroke="#fcd34d"/>
+    <text class="node-title" x="910" y="725">WorldVLA / GE (25)</text>
+    <text class="node-sub" x="910" y="743">自回归互促 / GE-Sim</text>
+
+    <rect x="1070" y="700" width="136" height="60" rx="6" fill="#d97706"/>
+    <text x="1078" y="719" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#ffffff">DreamZero (26.02)</text>
+    <text x="1078" y="736" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="10.5" fill="#fef3c7">14B · 38×加速 7Hz</text>
+    <text x="1078" y="751" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="10.5" fill="#fef3c7">未见任务 2×+ 进度</text>
+
+    <rect x="1214" y="700" width="134" height="60" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.4"/>
+    <text class="node-title" x="1222" y="719">Cosmos / LeWAM</text>
+    <text class="node-sub" x="1222" y="736">Cosmos LIBERO 98.5%</text>
+    <text class="node-sub" x="1222" y="751">LeWAM 0.4B JEPA 92.3%</text>
+
+    <rect x="750" y="770" width="598" height="48" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.3"/>
+    <text class="node-title" x="762" y="789">2026 边界消融：UniWAM (26.10 · 加入物理推理器) ↔ VLA-JEPA / π0.7 (VLA 融入世界模型)</text>
+    <text class="node-sub" x="762" y="807">VLA（理解优先 Understanding-First）与 WAM（动力学优先 Dynamics-First）正在相互靠拢</text>
+  </g>
+
+  <!-- Footer -->
+  <text class="foot" x="34" y="862">★ 标志性里程碑。所有时间与指标均严格源自 Kadam &amp; Parsa, arXiv:2611.18372v2 正文与表 4–8；未发表方法的 2026 预告系统（GR00T N2, Gemini 4 Argon/Hydrogen）未纳入主图。</text>
+</svg>

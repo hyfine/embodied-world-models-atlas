@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Atlas 注意力掩码对齐与非顺序 Rollout 交互演示</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --in: #1d4ed8;
+    --clean: #3b82f6;
+    --noisy: #f97316;
+    --bad: #e11d48;
+    --mask: #e2e8f0;
+    --kf: #7c3aed;
+    --seg1: #2563eb;
+    --seg2: #059669;
+    --seq: #ea580c;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 18px 22px 28px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  h1 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
+  .sub { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .note-pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #9a3412;
+    background: #ffedd5;
+    border: 1px solid #fdba74;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .seg {
+    display: inline-flex;
+    background: #e2e8f0;
+    padding: 3px;
+    border-radius: 8px;
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+  }
+  .ctrl-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .ctrl-btn.primary {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+  }
+  .ctrl-btn:hover { filter: brightness(0.96); }
+  .btn:focus-visible, .ctrl-btn:focus-visible, .tab-btn:focus-visible {
+    outline: 2.5px solid #2563eb;
+    outline-offset: 2px;
+  }
+  .lab-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .matrix-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .matrix-grid {
+    display: grid;
+    gap: 5px;
+    margin: 8px 0 12px;
+  }
+  .m-hdr {
+    font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 30px;
+  }
+  .m-cell {
+    width: 46px;
+    height: 36px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #fff;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+  }
+  .m-cell.c-in { background: var(--in); }
+  .m-cell.c-clean { background: var(--clean); }
+  .m-cell.c-noisy { background: var(--noisy); }
+  .m-cell.c-bad { background: var(--bad); }
+  .m-cell.c-mask { background: var(--mask); color: #94a3b8; }
+  .m-cell.hl {
+    box-shadow: 0 0 0 2.5px #0f172a;
+    transform: scale(1.06);
+  }
+  .m-cell.dim { opacity: 0.35; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .lg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+  .info-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .info-box h3 { margin: 0 0 8px; font-size: 15px; }
+  .step-banner {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    margin-bottom: 10px;
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+  }
+  .stat-k { font-size: 11px; color: var(--muted); }
+  .stat-v {
+    font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .info-ul {
+    margin: 10px 0 0;
+    padding-left: 17px;
+    font-size: 12.5px;
+    color: #334155;
+  }
+  .info-ul li { margin-bottom: 6px; }
+
+  /* Rollout canvas */
+  .track-wrap {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .track-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+  .frames-row {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .f-node {
+    border-radius: 8px;
+    border: 2px solid #cbd5e1;
+    background: #ffffff;
+    padding: 8px 4px;
+    text-align: center;
+    transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+  }
+  .f-id {
+    font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .f-tag {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .f-node.is-input { background: #dbeafe; border-color: #1d4ed8; color: #1e3a8a; }
+  .f-node.is-kf { background: #ede9fe; border-color: #7c3aed; color: #4c1d95; }
+  .f-node.is-done { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+  .f-node.is-active {
+    background: #ffedd5;
+    border-color: #ea580c;
+    color: #9a3412;
+    transform: translateY(-3px);
+    box-shadow: 0 4px 10px rgba(234, 88, 12, 0.25);
+  }
+  .f-node.is-evicted {
+    background: #f1f5f9;
+    border-style: dashed;
+    border-color: #94a3b8;
+    opacity: 0.55;
+  }
+  .f-node.is-attended {
+    box-shadow: 0 0 0 2.5px #2563eb;
+  }
+  .kv-bar {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .kv-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .kv-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-height: 26px;
+  }
+  .kv-chip {
+    font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    color: #fff;
+  }
+  .bar-chart {
+    margin-top: 12px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .bc-row {
+    display: grid;
+    grid-template-columns: 155px 1fr 78px;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 11.5px;
+  }
+  .bc-track {
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .bc-fill { height: 100%; border-radius: 6px; }
+  .hidden { display: none; }
+
+  @media (max-width: 1080px) {
+    .lab-grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Atlas 注意力掩码对齐与超长 Rollout 顺序交互实验室</h1>
+      <p class="sub">依据 arXiv:2612.12474v1 (§3.1, Fig. 3–4, Tab. 5, Fig. 9, App. A.5, B.1, H.2, Tab. A3–A5) | 支持播放 / 暂停 / 单步 / 重置（快捷键 Space / → / R）</p>
+    </div>
+    <span class="note-pill">解释性示意动画（数值均来自原论文实测）</span>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="交互实验切换">
+    <button class="tab-btn active" id="tabA" role="tab" aria-selected="true" type="button">Lab A：注意力掩码（Inference vs Diffusion Forcing vs Double-Seq TF）</button>
+    <button class="tab-btn" id="tabB" role="tab" aria-selected="false" type="button">Lab B：Rollout 顺序与突破 128 帧窗口（Sequential vs Bit-Reversal vs Hierarchical）</button>
+  </nav>
+
+  <!-- ==================== LAB A ==================== -->
+  <section class="card" id="panelA" role="tabpanel" aria-labelledby="tabA">
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="选择注意力掩码方案">
+        <button class="btn active" data-mask="inf" type="button">推理 KV-Cache (Fig. 3a)</button>
+        <button class="btn" data-mask="df" type="button">Diffusion Forcing (Fig. 3b)</button>
+        <button class="btn" data-mask="tf" type="button">Double-Seq Teacher Forcing (Fig. 3c)</button>
+      </div>
+      <div class="seg" role="group" aria-label="全局或局部层切换">
+        <button class="btn active" id="btnGlobal" type="button">全局层 (奇数层)</button>
+        <button class="btn" id="btnLocal" type="button">局部层 (偶数层)</button>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="ctrl-btn primary" id="aPlay" type="button">播放</button>
+        <button class="ctrl-btn" id="aStep" type="button">单步</button>
+        <button class="ctrl-btn" id="aReset" type="button">重置</button>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <div class="matrix-wrap">
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px;" id="aMatTitle">推理阶段块因果掩码（Query 为行，Key/Value 为列）</div>
+        <div class="matrix-grid" id="aMatrix" aria-label="注意力掩码矩阵"></div>
+        <div class="legend">
+          <span class="lg-item"><span class="sw" style="background:var(--in)"></span>输入块 b1 (t=0)</span>
+          <span class="lg-item"><span class="sw" style="background:var(--clean)"></span>干净历史块 bi (t=0)</span>
+          <span class="lg-item"><span class="sw" style="background:var(--noisy)"></span>噪声目标块 b̃i (t&gt;0)</span>
+          <span class="lg-item"><span class="sw" style="background:var(--bad)"></span>失配：噪声看噪声历史</span>
+          <span class="lg-item"><span class="sw" style="background:var(--mask)"></span>遮蔽 (Masked)</span>
+        </div>
+      </div>
+
+      <div class="info-box" aria-live="polite">
+        <div class="step-banner" id="aBanner"></div>
+        <h3 id="aInfoTitle"></h3>
+        <ul class="info-ul" id="aInfoList"></ul>
+        <div class="stat-grid" id="aStats"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LAB B ==================== -->
+  <section class="card hidden" id="panelB" role="tabpanel" aria-labelledby="tabB">
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="选择 Rollout 策略">
+        <button class="btn active" data-roll="seq" type="button">Sequential 滑动窗口</button>
+        <button class="btn" data-roll="bit" type="button">Bit-Reversal 位反转</button>
+        <button class="btn" data-roll="hier" type="button">Hierarchical 分层关键帧</button>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="ctrl-btn primary" id="bPlay" type="button">播放</button>
+        <button class="ctrl-btn" id="bStep" type="button">单步</button>
+        <button class="ctrl-btn" id="bReset" type="button">重置</button>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <div class="track-wrap">
+        <div class="track-title" id="bTrackTitle">轨迹帧示意：输入帧 I0 + 8 个目标视角 F1..F8（示意窗口上限 = 5 帧，类比论文 128 帧窗口）</div>
+        <div class="frames-row" id="bFrames" aria-label="轨迹帧序列状态"></div>
+
+        <div class="kv-bar">
+          <div class="kv-label" id="bKvLabel">当前步注意力可见的 KV Cache 上下文：</div>
+          <div class="kv-chips" id="bKvChips"></div>
+        </div>
+
+        <div class="bar-chart" aria-label="论文实测长程退化对比">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;">论文实测：DL3DV 2048 帧轨迹 LPIPS↓ (Fig. 9a) 与 1024 帧闭环轨道 Q-SiT↑ / 耗时 (Tab. A4)</div>
+          <div class="bc-row">
+            <span>Sequential 滑窗 (2048v)</span>
+            <div class="bc-track"><div class="bc-fill" style="width:84%;background:#ea580c"></div></div>
+            <span style="font-family:monospace;font-weight:700">.839 LPIPS</span>
+          </div>
+          <div class="bc-row">
+            <span>SEVA [3] (2048v)</span>
+            <div class="bc-track"><div class="bc-fill" style="width:40%;background:#64748b"></div></div>
+            <span style="font-family:monospace;font-weight:700">.402 LPIPS</span>
+          </div>
+          <div class="bc-row">
+            <span>Atlas 分层关键帧 (2048v)</span>
+            <div class="bc-track"><div class="bc-fill" style="width:22%;background:#7c3aed"></div></div>
+            <span style="font-family:monospace;font-weight:700;color:#6d28d9">.219 LPIPS</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box" aria-live="polite">
+        <div class="step-banner" id="bBanner"></div>
+        <h3 id="bInfoTitle"></h3>
+        <ul class="info-ul" id="bInfoList"></ul>
+        <div class="stat-grid" id="bStats"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ==================== TAB SWITCH ====================
+  let activeTab = "A";
+  const tabA = document.getElementById("tabA");
+  const tabB = document.getElementById("tabB");
+  const panelA = document.getElementById("panelA");
+  const panelB = document.getElementById("panelB");
+
+  function switchTab(t) {
+    activeTab = t;
+    stopA();
+    stopB();
+    const isA = t === "A";
+    tabA.classList.toggle("active", isA);
+    tabB.classList.toggle("active", !isA);
+    tabA.setAttribute("aria-selected", String(isA));
+    tabB.setAttribute("aria-selected", String(!isA));
+    panelA.classList.toggle("hidden", !isA);
+    panelB.classList.toggle("hidden", isA);
+  }
+  tabA.addEventListener("click", () => switchTab("A"));
+  tabB.addEventListener("click", () => switchTab("B"));
+
+  // ==================== LAB A: ATTENTION MASKS ====================
+  const MASK_DATA = {
+    inf: {
+      title: "推理阶段：块因果注意力 + KV Cache (Fig. 3a)",
+      cols: ["b1", "b2", "b3", "b̃4"],
+      rows: ["b1", "b2", "b3", "b̃4"],
+      steps: [
+        { row: 0, msg: "步 1/4：输入块 b1 (t=0) 预填充写入全局层 KV Cache。" },
+        { row: 1, msg: "步 2/4：已生成块 b2 去噪后以 t=0 前向，注意 [b1, b2] 并追加 KV Cache。" },
+        { row: 2, msg: "步 3/4：已生成块 b3 以 t=0 前向，注意 [b1, b2, b3] 并追加 KV Cache。" },
+        { row: 3, msg: "步 4/4：噪声目标 b̃4 (t∈(0,1]) 在 8 步去噪期间只看干净缓存 [b1,b2,b3] 与自身！" }
+      ],
+      cellType(r, c, local) {
+        if (local) return r === c ? (r === 0 ? "in" : r === 3 ? "noisy" : "clean") : "mask";
+        if (c > r) return "mask";
+        if (c === 0) return "in";
+        if (r === 3 && c === 3) return "noisy";
+        return "clean";
+      },
+      points: [
+        "每完成一个目标块去噪，立即以 t=0 再前向一次写入 KV Cache，后续块零重复编码。",
+        "双向扩散模型 (Bidirectional) 无法 KV 缓存，因为新帧会改变所有历史帧的 K 和 V。",
+        "关键不变量：推理时噪声目标块始终条件于“完全干净 (t=0)”的历史上下文。"
+      ],
+      stats: [
+        ["缓存位置", "仅 L/2 全局层"],
+        ["14B KV 体积", "2048 值/tok/层 (6×省)"],
+        ["推理去噪步数", "8 步 (SGF 蒸馏)"],
+        ["原生上下文", "128 帧 / 460K tokens"]
+      ]
+    },
+    df: {
+      title: "Diffusion Forcing [110]：训练-推理分布失配 (Fig. 3b)",
+      cols: ["b1", "b̃2(.8)", "b̃3(.4)", "b̃4(.6)"],
+      rows: ["b1", "b̃2(.8)", "b̃3(.4)", "b̃4(.6)"],
+      steps: [
+        { row: 0, msg: "步 1/4：输入块 b1 干净，仅注意自身。" },
+        { row: 1, msg: "步 2/4：噪声块 b̃2(t=0.8) 注意干净输入 b1 与自身。" },
+        { row: 2, msg: "步 3/4：失配出现！b̃3(t=0.4) 注意到的历史块 b̃2 仍带有 0.8 强噪声。" },
+        { row: 3, msg: "步 4/4：严重失配！b̃4(t=0.6) 的全部生成历史 b̃2, b̃3 均含噪声，偏离推理时干净 KV Cache。" }
+      ],
+      cellType(r, c, local) {
+        if (local) return r === c ? (r === 0 ? "in" : "noisy") : "mask";
+        if (c > r) return "mask";
+        if (c === 0) return "in";
+        if (c === r) return "noisy";
+        return "bad";
+      },
+      points: [
+        "所有目标帧独立采样噪声级 t_i，训练序列长度短（单样本均值 242 TFLOPs，约为 TF 的 1/1.89）。",
+        "但噪声块只能看到含噪的前驱块，而推理时看到的是干净块 (t=0)，造成显著的分布失配。",
+        "在等 FLOPs 消融 (Tab. 5, 5B 模型) 中，尽管样本数多 1.88×，其 LPIPS (.319) 与 MIND (6.83) 均逊于 Teacher Forcing。"
+      ],
+      stats: [
+        ["单样本算力", "242 TFLOPs (1/1.89×)"],
+        ["等 FLOPs LPIPS↓", ".319 (较差)"],
+        ["等 FLOPs MIND↓", "6.83 (较差)"],
+        ["训练-推理对齐", "存在上下文噪声失配"]
+      ]
+    },
+    tf: {
+      title: "Atlas 双序列 Teacher Forcing：零失配严格对齐 (Fig. 3c & B1)",
+      cols: ["b1", "b2", "b3", "b̃2(.8)", "b̃3(.4)", "b̃4(.6)"],
+      rows: ["b1", "b2", "b3", "b̃2(.8)", "b̃3(.4)", "b̃4(.6)"],
+      steps: [
+        { row: 0, msg: "步 1/6：干净前缀 b1 (t=0) 因果注意自身。" },
+        { row: 1, msg: "步 2/6：干净副本 b2 (t=0) 注意 [b1, b2]，模拟推理时的 KV Cache 生成。" },
+        { row: 2, msg: "步 3/6：干净副本 b3 (t=0) 注意 [b1, b2, b3]（末帧 b4 无需干净副本，总计 2V-1 块）。" },
+        { row: 3, msg: "步 4/6：噪声副本 b̃2 仅看干净 [b1] 与自身，严格遮蔽自身干净副本 b2！" },
+        { row: 4, msg: "步 5/6：噪声副本 b̃3 仅看干净 [b1, b2] 与自身，不看 b̃2 也不看 b3！" },
+        { row: 5, msg: "步 6/6：噪声副本 b̃4 仅看干净 [b1, b2, b3] 与自身——与推理掩码 100% 同构！" }
+      ],
+      cellType(r, c, local) {
+        if (local) {
+          if (r !== c) return "mask";
+          if (r === 0) return "in";
+          return r <= 2 ? "clean" : "noisy";
+        }
+        // Clean copies: rows 0,1,2 -> block causal among cols 0..2
+        if (r <= 2) {
+          if (c > r) return "mask";
+          return c === 0 ? "in" : "clean";
+        }
+        // Noisy copies: r=3 (b̃2) sees col 0 + col 3; r=4 (b̃3) sees cols 0..1 + col 4; r=5 (b̃4) sees cols 0..2 + col 5
+        const targetIdx = r - 3; // 0->b̃2, 1->b̃3, 2->b̃4
+        if (c === r) return "noisy";
+        if (c <= targetIdx) return c === 0 ? "in" : "clean";
+        return "mask";
+      },
+      points: [
+        "每个输出帧（除末帧外）同时保留干净副本 b_i (t=0) 和噪声副本 b̃_i (t_i>0)，所有噪声副本都计算速度 MSE 损失。",
+        "尽管单样本算力为 Diffusion Forcing 的 1.89×（457 vs 242 TFLOPs），但在匹配总训练 FLOPs 下全面胜出 (Tab. 5 & H4)。",
+        "与先双向预训练再转 TF (Bidir.→TF, .298) 接近，但省去多阶段切换复杂度，是 Atlas 全程主力配方。"
+      ],
+      stats: [
+        ["单样本算力", "457 TFLOPs (1.89× DF)"],
+        ["等 FLOPs LPIPS↓", ".311 (优于 DF .319)"],
+        ["等 FLOPs MIND↓", "5.84 (优于 DF 6.83)"],
+        ["最大训练序列", "921.6K tokens (24 GPU)"]
+      ]
+    }
+  };
+
+  let curMask = "inf";
+  let isLocal = false;
+  let aStepIdx = 3;
+  let aTimer = null;
+
+  const aMatrix = document.getElementById("aMatrix");
+  const aBanner = document.getElementById("aBanner");
+  const aInfoTitle = document.getElementById("aInfoTitle");
+  const aInfoList = document.getElementById("aInfoList");
+  const aStats = document.getElementById("aStats");
+  const aPlay = document.getElementById("aPlay");
+
+  function renderLabA() {
+    const d = MASK_DATA[curMask];
+    if (aStepIdx >= d.steps.length) aStepIdx = 0;
+    const step = d.steps[aStepIdx];
+    const n = d.cols.length;
+
+    aMatrix.style.gridTemplateColumns = "54px " + "repeat(" + n + ", 46px)";
+    aMatrix.innerHTML = "";
+
+    const corner = document.createElement("div");
+    corner.className = "m-hdr";
+    corner.textContent = "Q \\ K";
+    aMatrix.appendChild(corner);
+
+    d.cols.forEach(col => {
+      const h = document.createElement("div");
+      h.className = "m-hdr";
+      h.textContent = col;
+      aMatrix.appendChild(h);
+    });
+
+    for (let r = 0; r < n; r++) {
+      const rh = document.createElement("div");
+      rh.className = "m-hdr";
+      rh.textContent = d.rows[r];
+      if (r === step.row) rh.style.color = "#0f172a";
+      aMatrix.appendChild(rh);
+
+      for (let c = 0; c < n; c++) {
+        const tp = d.cellType(r, c, isLocal);
+        const cell = document.createElement("div");
+        cell.className = "m-cell c-" + tp + (r === step.row ? " hl" : " dim");
+        cell.textContent = tp === "mask" ? "×" : (tp === "bad" ? "!" : "✓");
+        aMatrix.appendChild(cell);
+      }
+    }
+
+    aBanner.textContent = (isLocal ? "[局部层：仅块内自注意，跨块全遮蔽] " : "[全局层] ") + step.msg;
+    aInfoTitle.textContent = d.title;
+    aInfoList.innerHTML = "";
+    d.points.forEach(p => {
+      const li = document.createElement("li");
+      li.textContent = p;
+      aInfoList.appendChild(li);
+    });
+    aStats.innerHTML = "";
+    d.stats.forEach(([k, v]) => {
+      const box = document.createElement("div");
+      box.className = "stat";
+      box.innerHTML = "<div class='stat-k'></div><div class='stat-v'></div>";
+      box.firstChild.textContent = k;
+      box.lastChild.textContent = v;
+      aStats.appendChild(box);
+    });
+  }
+
+  function stopA() {
+    if (aTimer) { clearInterval(aTimer); aTimer = null; }
+    aPlay.textContent = "播放";
+  }
+  function toggleA() {
+    if (aTimer) { stopA(); return; }
+    aPlay.textContent = "暂停";
+    aTimer = setInterval(() => {
+      aStepIdx = (aStepIdx + 1) % MASK_DATA[curMask].steps.length;
+      renderLabA();
+    }, 1450);
+  }
+
+  document.querySelectorAll("[data-mask]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      stopA();
+      curMask = btn.dataset.mask;
+      aStepIdx = 0;
+      document.querySelectorAll("[data-mask]").forEach(b => b.classList.toggle("active", b === btn));
+      renderLabA();
+    });
+  });
+  document.getElementById("btnGlobal").addEventListener("click", () => {
+    isLocal = false;
+    document.getElementById("btnGlobal").classList.add("active");
+    document.getElementById("btnLocal").classList.remove("active");
+    renderLabA();
+  });
+  document.getElementById("btnLocal").addEventListener("click", () => {
+    isLocal = true;
+    document.getElementById("btnLocal").classList.add("active");
+    document.getElementById("btnGlobal").classList.remove("active");
+    renderLabA();
+  });
+  aPlay.addEventListener("click", toggleA);
+  document.getElementById("aStep").addEventListener("click", () => {
+    stopA();
+    aStepIdx = (aStepIdx + 1) % MASK_DATA[curMask].steps.length;
+    renderLabA();
+  });
+  document.getElementById("aReset").addEventListener("click", () => {
+    stopA();
+    aStepIdx = 0;
+    renderLabA();
+  });
+
+  // ==================== LAB B: ROLLOUT ORDERS ====================
+  // 9 frames: index 0 = Input I0, indices 1..8 = target views F1..F8
+  // Illustrative cache limit = 5 views (analogy to 128-frame window)
+  const ROLL_DATA = {
+    seq: {
+      title: "Sequential 顺序滑动窗口（纯外推 + 逐出导致缓存失效）",
+      steps: [
+        { gen: 1, done: [], kv: [0], evicted: [], msg: "步 1/8：生成 F1，仅外推条件于输入 I0。" },
+        { gen: 2, done: [1], kv: [0, 1], evicted: [], msg: "步 2/8：生成 F2，注意 [I0, F1]。" },
+        { gen: 3, done: [1, 2], kv: [0, 1, 2], evicted: [], msg: "步 3/8：生成 F3，注意 [I0, F1, F2]。" },
+        { gen: 4, done: [1, 2, 3], kv: [0, 1, 2, 3], evicted: [], msg: "步 4/8：生成 F4，缓存触及上限（4+1=5 帧）。" },
+        { gen: 5, done: [1, 2, 3, 4], kv: [0, 2, 3, 4], evicted: [1], msg: "步 5/8：超出窗口！逐出 F1 → 剩余 [F2,F3,F4] 的旧 KV 失效需重算！" },
+        { gen: 6, done: [1, 2, 3, 4, 5], kv: [0, 3, 4, 5], evicted: [1, 2], msg: "步 6/8：逐出 F1, F2，持续外推开始累积几何与外观漂移。" },
+        { gen: 7, done: [1, 2, 3, 4, 5, 6], kv: [0, 4, 5, 6], evicted: [1, 2, 3], msg: "步 7/8：早期场景内容已被遗忘，闭环回到起点时出现明显割裂。" },
+        { gen: 8, done: [1, 2, 3, 4, 5, 6, 7], kv: [0, 5, 6, 7], evicted: [1, 2, 3, 4], msg: "步 8/8：末帧 F8 与早期 F1–F4 脱节；论文 2048 帧 LPIPS 暴涨至 .839。" }
+      ],
+      points: [
+        "每步都在做单向外推，微小误差沿时间链不断放大；128 帧闭环 Q-SiT 跌至 .657 (Tab. A3)。",
+        "滑动窗口逐出早期帧会令剩余帧的缓存 K,V 失效，论文实测 1024 帧需 60.0 commits/view，耗时 2.17 s/view (Tab. A4)。",
+        "仅在未来相机路径未知的在线交互式控制下才必须采用顺序方式 (App. A.5)。"
+      ],
+      stats: [
+        ["1024v Q-SiT↑", ".771 (明显退化)"],
+        ["1024v Commits", "60.0 / view (重算)"],
+        ["1024v 耗时", "2.17 s/view"],
+        ["DL3DV 2048v LPIPS↓", ".839 (严重漂移)"]
+      ]
+    },
+    bit: {
+      title: "Bit-Reversal 位反转顺序（先远后近，由粗到细内插）",
+      // 8 targets (1..8) in bit-reversal order: 1, 5, 3, 7, 2, 6, 4, 8 (corresponding to 0,4,2,6,1,5,3,7)
+      steps: [
+        { gen: 1, done: [], kv: [0], evicted: [], msg: "步 1/8 (索引0)：生成起点 F1，建立首端锚点。" },
+        { gen: 5, done: [1], kv: [0, 1], evicted: [], msg: "步 2/8 (索引4)：跨越半条轨迹先生成远端 F5，锁定全局骨架！" },
+        { gen: 3, done: [1, 5], kv: [0, 1, 5], evicted: [], msg: "步 3/8 (索引2)：在 F1 与 F5 正中内插 F3，而非单向外推！" },
+        { gen: 7, done: [1, 5, 3], kv: [0, 1, 3, 5], evicted: [], msg: "步 4/8 (索引6)：覆盖后半程远端 F7，全轨粗粒度布局已锁定。" },
+        { gen: 2, done: [1, 5, 3, 7], kv: [0, 1, 3, 5, 7], evicted: [], msg: "步 5/8 (索引1)：在 F1 与 F3 之间精细内插 F2。" },
+        { gen: 6, done: [1, 5, 3, 7, 2], kv: [0, 1, 3, 5, 7], evicted: [], msg: "步 6/8 (索引5)：在 F5 与 F7 之间精细内插 F6。" },
+        { gen: 4, done: [1, 5, 3, 7, 2, 6], kv: [0, 1, 3, 5, 7], evicted: [], msg: "步 7/8 (索引3)：在 F3 与 F5 之间内插 F4，全轨迹无缝闭合。" },
+        { gen: 8, done: [1, 5, 3, 7, 2, 6, 4], kv: [0, 1, 3, 5, 7], evicted: [], msg: "步 8/8 (索引7)：补齐末帧 F8；128 帧闭环首末质量落差近乎归零 (.00208)！" }
+      ],
+      points: [
+        "按位反转排列 (0,4,2,6,1,5,3,7) 生成，前几帧即覆盖整条轨迹远端，后续帧被双侧已生成帧钳制为“内插”。",
+        "128 帧闭环轨道上，相比顺序生成将旋转误差从 1.14° 降至 0.389°，Q-SiT 从 .657 跃升至 .975 (Tab. A3)。",
+        "边界警告：单纯配合 Full Context 超过 128 帧训练长度后会崩溃（1024 帧旋转误差 69.2°, Tab. A4），超长程需结合分层关键帧。"
+      ],
+      stats: [
+        ["128v 旋转误差↓", "0.389° (vs 1.14°)"],
+        ["128v Q-SiT↑", ".975 (vs .657)"],
+        ["128v 首末落差↓", ".00208 (近乎零漂移)"],
+        ["超 128v Full-Ctx", "需升级为 Hierarchical"]
+      ]
+    },
+    hier: {
+      title: "Hierarchical 分层关键帧 Rollout（千帧一致 + 零缓存失效）",
+      // Keyframes: F1, F4, F8; Segment 1: F2, F3; Segment 2: F5, F6, F7
+      kfs: [1, 4, 8],
+      steps: [
+        { gen: 1, done: [], kv: [0], evicted: [], msg: "阶段① 关键帧 1/3：生成关键帧 F1 并永久驻留 KV Cache 前缀。" },
+        { gen: 8, done: [1], kv: [0, 1], evicted: [], msg: "阶段① 关键帧 2/3：生成远端关键帧 F8，锁定全轨迹闭环范围。" },
+        { gen: 4, done: [1, 8], kv: [0, 1, 8], evicted: [], msg: "阶段① 关键帧 3/3：内插中点关键帧 F4；前缀 [I0, F1, F4, F8] 永不逐出！" },
+        { gen: 2, done: [1, 8, 4], kv: [0, 1, 4, 8], evicted: [], msg: "阶段② 段 1 (F1–F4)：生成 F2，注意输入+全部关键帧；与段 2 完全独立可并行！" },
+        { gen: 3, done: [1, 8, 4, 2], kv: [0, 1, 4, 8, 2], evicted: [], msg: "阶段② 段 1 (F1–F4)：生成 F3，注意前缀 + 段内 F2；上下文始终 ≤ 窗口上限。" },
+        { gen: 6, done: [1, 8, 4, 2, 3], kv: [0, 1, 4, 8], evicted: [2, 3], msg: "阶段② 段 2 (F4–F8)：释放段 1 临时帧（关键帧前缀零失效！），位反转生成 F6。" },
+        { gen: 5, done: [1, 8, 4, 2, 3, 6], kv: [0, 1, 4, 8, 6], evicted: [2, 3], msg: "阶段② 段 2 (F4–F8)：在 F4 与 F6 间内插 F5，仅 1.00 commit/view。" },
+        { gen: 7, done: [1, 8, 4, 2, 3, 6, 5], kv: [0, 1, 4, 8, 6, 5], evicted: [2, 3], msg: "阶段② 段 2 完成：补齐 F7！上千帧轨迹全程处于 128 帧窗口内，Orbia 与 Zip-NeRF 主力方案。" }
+      ],
+      points: [
+        "阶段① 先按位反转生成均匀分布的关键帧（Orbia 用 16 个，1024 帧轨道用 32–64 个）并作为永久 KV Cache 前缀。",
+        "阶段② 各段仅注意“输入 + 全部关键帧 + 本段已生成帧”，段间互不依赖，可任意并行生成或局部重生成。",
+        "零缓存失效（恒定 1.00 commit/view）：1024 帧轨道 Q-SiT 达 .970、耗时仅 0.472–0.580 s/view，比滑窗快 3.7–4.6× (Tab. A4–A5)。"
+      ],
+      stats: [
+        ["1024v Q-SiT↑", ".970 (全程无漂移)"],
+        ["1024v Commits", "1.00 / view (零失效)"],
+        ["1024v 耗时", "0.472–0.580 s/view"],
+        ["DL3DV 2048v LPIPS↓", ".219 (vs .839)"]
+      ]
+    }
+  };
+
+  let curRoll = "hier";
+  let bStepIdx = 0;
+  let bTimer = null;
+
+  const bFrames = document.getElementById("bFrames");
+  const bKvChips = document.getElementById("bKvChips");
+  const bBanner = document.getElementById("bBanner");
+  const bInfoTitle = document.getElementById("bInfoTitle");
+  const bInfoList = document.getElementById("bInfoList");
+  const bStats = document.getElementById("bStats");
+  const bPlay = document.getElementById("bPlay");
+
+  function renderLabB() {
+    const d = ROLL_DATA[curRoll];
+    if (bStepIdx >= d.steps.length) bStepIdx = 0;
+    const s = d.steps[bStepIdx];
+    const kfs = d.kfs || [];
+
+    bFrames.innerHTML = "";
+    for (let i = 0; i <= 8; i++) {
+      const node = document.createElement("div");
+      let cls = "f-node";
+      let tag = "待生成";
+      if (i === 0) {
+        cls += " is-input";
+        tag = "输入 I0";
+      } else if (i === s.gen) {
+        cls += " is-active";
+        tag = "正在去噪";
+      } else if (s.done.includes(i)) {
+        if (kfs.includes(i)) {
+          cls += " is-kf";
+          tag = "关键帧 ♦";
+        } else if (s.evicted.includes(i)) {
+          cls += " is-evicted";
+          tag = curRoll === "hier" ? "他段已释放" : "已逐出";
+        } else {
+          cls += " is-done";
+          tag = "已缓存";
+        }
+      } else if (kfs.includes(i)) {
+        tag = "关键帧 ♦";
+      }
+      if (s.kv.includes(i)) cls += " is-attended";
+      node.className = cls;
+      node.innerHTML = "<div class='f-id'>" + (i === 0 ? "I0" : "F" + i) + "</div><div class='f-tag'>" + tag + "</div>";
+      bFrames.appendChild(node);
+    }
+
+    bKvChips.innerHTML = "";
+    s.kv.forEach(idx => {
+      const ch = document.createElement("span");
+      ch.className = "kv-chip";
+      if (idx === 0) ch.style.background = "var(--in)";
+      else if (kfs.includes(idx)) ch.style.background = "var(--kf)";
+      else ch.style.background = "var(--clean)";
+      ch.textContent = idx === 0 ? "I0 (输入)" : (kfs.includes(idx) ? "F" + idx + " ♦" : "F" + idx);
+      bKvChips.appendChild(ch);
+    });
+    const curCh = document.createElement("span");
+    curCh.className = "kv-chip";
+    curCh.style.background = "var(--noisy)";
+    curCh.textContent = "+ F" + s.gen + " (当前噪声目标)";
+    bKvChips.appendChild(curCh);
+
+    bBanner.textContent = s.msg;
+    bInfoTitle.textContent = d.title;
+    bInfoList.innerHTML = "";
+    d.points.forEach(p => {
+      const li = document.createElement("li");
+      li.textContent = p;
+      bInfoList.appendChild(li);
+    });
+    bStats.innerHTML = "";
+    d.stats.forEach(([k, v]) => {
+      const box = document.createElement("div");
+      box.className = "stat";
+      box.innerHTML = "<div class='stat-k'></div><div class='stat-v'></div>";
+      box.firstChild.textContent = k;
+      box.lastChild.textContent = v;
+      bStats.appendChild(box);
+    });
+  }
+
+  function stopB() {
+    if (bTimer) { clearInterval(bTimer); bTimer = null; }
+    bPlay.textContent = "播放";
+  }
+  function toggleB() {
+    if (bTimer) { stopB(); return; }
+    bPlay.textContent = "暂停";
+    bTimer = setInterval(() => {
+      bStepIdx = (bStepIdx + 1) % ROLL_DATA[curRoll].steps.length;
+      renderLabB();
+    }, 1500);
+  }
+
+  document.querySelectorAll("[data-roll]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.roll === curRoll);
+    btn.addEventListener("click", () => {
+      stopB();
+      curRoll = btn.dataset.roll;
+      bStepIdx = 0;
+      document.querySelectorAll("[data-roll]").forEach(b => b.classList.toggle("active", b === btn));
+      renderLabB();
+    });
+  });
+  bPlay.addEventListener("click", toggleB);
+  document.getElementById("bStep").addEventListener("click", () => {
+    stopB();
+    bStepIdx = (bStepIdx + 1) % ROLL_DATA[curRoll].steps.length;
+    renderLabB();
+  });
+  document.getElementById("bReset").addEventListener("click", () => {
+    stopB();
+    bStepIdx = 0;
+    renderLabB();
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      if (activeTab === "A") toggleA(); else toggleB();
+    } else if (e.code === "ArrowRight") {
+      e.preventDefault();
+      if (activeTab === "A") { stopA(); aStepIdx = (aStepIdx + 1) % MASK_DATA[curMask].steps.length; renderLabA(); }
+      else { stopB(); bStepIdx = (bStepIdx + 1) % ROLL_DATA[curRoll].steps.length; renderLabB(); }
+    } else if (e.key === "r" || e.key === "R") {
+      if (activeTab === "A") { stopA(); aStepIdx = 0; renderLabA(); }
+      else { stopB(); bStepIdx = 0; renderLabB(); }
+    }
+  });
+
+  renderLabA();
+  renderLabB();
+  // Respect prefers-reduced-motion: never auto-play when reduced motion is preferred; keep static default ready for user interaction
+  void prefersReduced;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WAM 四元件解剖与六大优化演进链 · 交互式工作台</title>
+<style>
+  :root {
+    --bg: #f8fafc; --surface: #ffffff; --border: #cbd5e1; --soft: #e2e8f0;
+    --text: #0f172a; --muted: #475569;
+    --blue: #2563eb; --blue-bg: #eff6ff; --blue-bd: #93c5fd;
+    --teal: #0d9488; --teal-bg: #f0fdfa; --teal-bd: #5eead4;
+    --violet: #7c3aed; --violet-bg: #f5f3ff; --violet-bd: #c4b5fd;
+    --coral: #ea580c; --coral-bg: #fff7ed; --coral-bd: #fdba74;
+    --red: #dc2626; --amber: #d97706;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden; line-height: 1.5;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--soft);
+    padding: 14px 24px; position: sticky; top: 0; z-index: 20;
+  }
+  .wrap { max-width: 1560px; margin: 0 auto; }
+  h1 { margin: 0; font-size: 20px; font-weight: 700; }
+  .sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+  button.btn {
+    appearance: none; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font-size: 12px; font-weight: 600;
+    padding: 6px 12px; border-radius: 8px; cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  button.btn:hover { border-color: #64748b; }
+  button.btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  button.btn.active, button.btn.primary { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .sep { width: 1px; height: 22px; background: var(--soft); margin: 0 4px; }
+
+  main { max-width: 1560px; margin: 18px auto 36px; padding: 0 24px; display: flex; flex-direction: column; gap: 20px; }
+  .hidden { display: none !important; }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px 20px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  .panel h2 { margin: 0 0 10px; font-size: 16.5px; font-weight: 700; }
+  .eq-bar {
+    background: #0f172a; color: #fff; border-radius: 10px;
+    padding: 12px 16px; display: flex; flex-wrap: wrap;
+    justify-content: space-between; align-items: center; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .eq-bar code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; font-weight: 700; }
+  .eq-bar span { font-size: 12px; color: #cbd5e1; }
+
+  .anatomy-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; }
+  @media (max-width: 1100px) { .anatomy-grid { grid-template-columns: 1fr; } }
+
+  .axis-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .axis-tab {
+    appearance: none; border: 1.5px solid var(--border); background: var(--bg);
+    border-radius: 10px; padding: 10px 8px; cursor: pointer; text-align: left;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .axis-tab strong { display: block; font-size: 13px; }
+  .axis-tab span { font-size: 11px; color: var(--muted); }
+  .axis-tab.active[data-ax="phi"] { background: var(--blue-bg); border-color: var(--blue); }
+  .axis-tab.active[data-ax="f"] { background: var(--coral-bg); border-color: var(--coral); }
+  .axis-tab.active[data-ax="b"] { background: var(--teal-bg); border-color: var(--teal); }
+  .axis-tab.active[data-ax="d"] { background: var(--violet-bg); border-color: var(--violet); }
+
+  .axis-detail {
+    background: var(--bg); border: 1px solid var(--soft); border-radius: 10px;
+    padding: 14px; min-height: 230px;
+  }
+  .bar-row { margin-bottom: 9px; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+  .bar-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+  .coup-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .coup-tab {
+    appearance: none; border: 1.5px solid var(--border); background: var(--bg);
+    border-radius: 10px; padding: 9px 10px; cursor: pointer; text-align: center;
+  }
+  .coup-tab strong { display: block; font-size: 12.5px; }
+  .coup-tab span { font-size: 11px; color: var(--muted); }
+  .coup-tab.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .coup-tab.active span { color: #cbd5e1; }
+
+  .flow-box {
+    background: var(--bg); border: 1px solid var(--soft); border-radius: 10px;
+    padding: 14px;
+  }
+  .flow-eq {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #fff; border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 12px; font-size: 12.5px; font-weight: 700; margin-bottom: 12px; text-align: center;
+  }
+  .flow-steps { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .flow-node {
+    flex: 1; min-width: 110px; background: #fff; border: 1.5px solid var(--blue-bd);
+    border-radius: 8px; padding: 8px; text-align: center; font-size: 12px; font-weight: 700;
+  }
+  .flow-node.highlight { background: #fef3c7; border-color: #f59e0b; }
+  .flow-arrow { font-weight: 900; color: var(--muted); font-size: 16px; }
+  .flow-meta { font-size: 12.3px; color: var(--text); margin: 6px 0 0; }
+
+  .evo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 1050px) { .evo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 700px) { .evo-grid { grid-template-columns: 1fr; } }
+
+  .evo-card {
+    appearance: none; text-align: left; width: 100%;
+    background: var(--bg); border: 1.5px solid var(--border-soft);
+    border-radius: 11px; padding: 12px 14px; cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+  }
+  .evo-card:hover { border-color: #64748b; transform: translateY(-1px); }
+  .evo-card.active {
+    background: #ffffff; border-color: var(--coral);
+    box-shadow: 0 0 0 2px rgba(234,88,12,0.22);
+  }
+  .evo-num { font-size: 11px; font-weight: 700; color: var(--coral); }
+  .evo-title { font-size: 13.5px; font-weight: 700; margin: 2px 0 4px; color: var(--text); }
+  .evo-summary { font-size: 11.8px; color: var(--muted); margin: 0; }
+
+  .evo-stage {
+    background: linear-gradient(135deg, #ffffff, #f8fafc);
+    border: 1.5px solid var(--coral-bd);
+    border-radius: 12px; padding: 16px 18px;
+  }
+  .stage-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .stage-head h3 { margin: 0; font-size: 16px; }
+  .stage-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 960px) { .stage-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .stage-box { background: #fff; border: 1px solid var(--soft); border-radius: 9px; padding: 11px 12px; }
+  .stage-box-label { font-size: 11.5px; font-weight: 800; margin-bottom: 4px; }
+  .stage-box.b .stage-box-label { color: var(--red); }
+  .stage-box.f .stage-box-label { color: var(--blue); }
+  .stage-box.g .stage-box-label { color: var(--teal); }
+  .stage-box.t .stage-box-label { color: var(--amber); }
+  .stage-box p { margin: 0; font-size: 12.4px; }
+  .stage-anchors { margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .stage-anchors strong { color: var(--text); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>WAM 四元件解剖与六大「Dream Less, Act More」优化演进台</h1>
+    <p class="sub">依据 Shen et al. (arXiv:2606.20781v1, §4–§7) · 交互检视 WAM ≅ (Φ, F, B, D)、三大动作耦合机制与 6 条 Bottleneck → Fix → Gain → Tradeoff 演进链</p>
+    <div class="toolbar" role="toolbar" aria-label="视图与演进回放控制">
+      <button class="btn active" data-view="all">全部视图</button>
+      <button class="btn" data-view="anatomy">仅看四元件与动作耦合</button>
+      <button class="btn" data-view="evolution">仅看六大优化演进链</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button id="playBtn" class="btn primary">▶ 自动播放演进链</button>
+      <button id="prevBtn" class="btn">◀ 上一条</button>
+      <button id="nextBtn" class="btn">下一条 ▶</button>
+      <button id="resetBtn" class="btn">↺ 重置</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- PART I: ANATOMY & COUPLING -->
+  <section id="secAnatomy" class="panel">
+    <h2>Part I · 四元件统一解剖 WAM ≅ (Φ, F, B, D) 与三大动作耦合分解族 (§4.1–§4.6)</h2>
+    <div class="eq-bar">
+      <code>p_Θ(s_{t+1:t+H}, a_{t:t+H-1} | c),  c ≡ (o_{≤t}, a_{&lt;t}, l)</code>
+      <span>训练期固化轴：Φ 预测基底 · B 主干族  |  推理期灵活演化轴：F 动作耦合 · D 部署机制</span>
+    </div>
+    <div class="anatomy-grid">
+      <div>
+        <div class="axis-tabs" role="tablist" aria-label="四元件选择">
+          <button class="axis-tab active" data-ax="phi" role="tab"><strong>Φ 预测基底</strong><span>Where WAMs Dream</span></button>
+          <button class="axis-tab" data-ax="f" role="tab"><strong>F 动作耦合</strong><span>Enter &amp; Leave</span></button>
+          <button class="axis-tab" data-ax="b" role="tab"><strong>B 主干族</strong><span>How Predicted</span></button>
+          <button class="axis-tab" data-ax="d" role="tab"><strong>D 部署机制</strong><span>Loop Cadence</span></button>
+        </div>
+        <div id="axisDetail" class="axis-detail" aria-live="polite"></div>
+      </div>
+
+      <div>
+        <div class="coup-tabs" role="tablist" aria-label="三大动作耦合族">
+          <button class="coup-tab" data-cf="rollout" role="tab"><strong>(a) Action-Cond. Rollout</strong><span>5 篇 (4.6%)</span></button>
+          <button class="coup-tab active" data-cf="joint" role="tab"><strong>(b) Joint Generation</strong><span>41 篇 (37.6%)</span></button>
+          <button class="coup-tab" data-cf="post" role="tab"><strong>(c) Post-Prediction Head</strong><span>63 篇 (57.8%)</span></button>
+        </div>
+        <div id="coupDetail" class="flow-box" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PART II: 6 EVOLUTION CHAINS -->
+  <section id="secEvolution" class="panel">
+    <h2>Part II · 六大「Dream Less, Act More」核心算法优化演进链 (Bottleneck → Fix → Gain → New Tradeoff)</h2>
+    <div id="evoGrid" class="evo-grid"></div>
+    <div id="evoStage" class="evo-stage" aria-live="polite"></div>
+  </section>
+</main>
+
+<script>
+const AXES = {
+  phi: {
+    title: 'Φ · Predictive Substrate 预测基底（109 篇普查统计，§4.2 & Fig. 5）',
+    color: '#2563eb',
+    note: '关键判据：只要存在固定观察解码器可还原视频，即便推理时跳过解码也仍属 Pixel-grounded；无固定解码器的隐藏态/教师嵌入归入 Feature。',
+    bars: [
+      { label: 'Pixel-grounded（解码帧 23 + VAE/VQ 潜码 36 + 联合/双轨/声学 8）', count: 67, pct: 61.5 },
+      { label: 'Feature（Tap 10 + Teacher 9 + VLM-token 3 + Encoder-only 1）', count: 23, pct: 21.1 },
+      { label: 'Geometric 纯物理坐标（光流 / 点轨 / 4D / 运动向量，另 4 篇联合）', count: 16, pct: 14.7 },
+      { label: 'Affordance 纯任务图（价值图 / 掩码 / 热图，另 2 篇联合）', count: 3, pct: 2.8 }
+    ]
+  },
+  f: {
+    title: 'F · Action Coupling 动作耦合方式（109 篇普查统计，§4.3 & Fig. 6）',
+    color: '#ea580c',
+    note: '动作表征三形态：连续控制向量 A=ℝ^{d_a}、离散分桶码本、以及低维潜动作货币 d_z ≪ d_a（如 Motus、ALAM、LDA-1B）。',
+    bars: [
+      { label: 'Post-prediction Head（先预测未来基底 → 独立专家/IDM/追踪器解码）', count: 63, pct: 57.8 },
+      { label: 'Joint Generation（单主干或 MoT 联合生成未来基底与动作块）', count: 41, pct: 37.6 },
+      { label: 'Action-Conditioned Rollout（先提议候选动作 → 世界模型推演打分）', count: 5, pct: 4.6 }
+    ]
+  },
+  b: {
+    title: 'B · Architectural Backbone 主干函数族（109 篇普查统计，§4.4）',
+    color: '#0d9488',
+    note: '注：论文将 Flow Matching 归入 Diffusion 迭代反向链家族的速度场参数化变体（Eq. 21），而非独立主干族。',
+    bars: [
+      { label: 'Diffusion / Flow-Matching（含 Wan / Cosmos / SVD / DiT）', count: 62, pct: 56.9 },
+      { label: 'Hybrid 混合架构（共享主干 + 双头 / MoT 混合专家）', count: 35, pct: 32.1 },
+      { label: 'LLM / VLM 主干（PaliGemma / Qwen3-VL / Llama2 / GPT-2）', count: 6, pct: 5.5 },
+      { label: 'Autoregressive (4) + AR/Diffusion (1, DreamZero) + JEPA (1, FLARE)', count: 6, pct: 5.5 }
+    ]
+  },
+  d: {
+    title: 'D · Deployment Regime 部署与调用机制（109 篇普查统计，§4.5）',
+    color: '#7c3aed',
+    note: '分块闭环计算量 C_chunk = ⌈T/K⌉·N_fwd(K)，只要 N_fwd(K)/K < 1/f_ctrl 即可满足实机闭环频率，是当前绝对工程主流。',
+    bars: [
+      { label: 'Chunked Closed-Loop（每 K 步重规划，含自适应/触发式变体）', count: 80, pct: 73.4 },
+      { label: 'Open-Loop Rollout（H≈T 一次性推演整段未来，无在线重规划）', count: 18, pct: 16.5 },
+      { label: 'Single-Step Closed-Loop（H=1 每控制步调用一次，响应最高）', count: 8, pct: 7.3 },
+      { label: 'Open/Chunked (2) + Interactive 持续交互长缓存 (1, LingBot-VA)', count: 3, pct: 2.8 }
+    ]
+  }
+};
+
+const COUPLINGS = {
+  rollout: {
+    eq: 'Chunk级: q_ψ(a_{t:t+H-1}|c) · p_θ(s_{t+1:t+H}|c, a)   |   Step级: ∏ q_ψ(a_{t+k}|h_k,c)·p_θ(s_{t+k+1}|h_k,a_{t+k},c)',
+    steps: ['观测 o + 指令 l', '候选动作源 q_ψ (MPPI/MCTS/策略)', '动作条件预测器 p_θ(s|c,a)', '反事实打分择优执行'],
+    pros: '强反事实推理与安全避险能力：先模拟候选动作后果再执行。',
+    cons: '多候选滚动开销极易主导推理延迟，难以高频单步交互；普查中当前 5 篇均运行于 Chunk 级子模式。',
+    models: 'PointWorld · 3D-ALP · DreamAvoid · EgoExo-WM · Feedback-WM'
+  },
+  joint: {
+    eq: 'p_θ(s_{t+1:t+H}, a_{t:t+H-1} | c),    L_joint(θ) = L_gen(s) + λ · L_act(a)',
+    steps: ['观测 + 指令 + 噪声状态', '共享 DiT / AR / MoT 主干', '同步产出：未来基底 s ∧ 动作块 a', '可选：因果掩码/异步提前结束动作'],
+    pros: '单次联合采样/前向同时给出未来与动作，世界-动作强一致；可用独立时间步或掩码实现推理免渲染。',
+    cons: '生成损失 L_gen 与动作损失 L_act 易在共享主干上冲突，通常需先视频预训练再引入 λ 调度。',
+    models: 'WorldVLA · PAD · UWM · UVA · F1 · Motus · CosmosPolicy · DreamZero · GigaWorld-Policy · τ0-WM'
+  },
+  post: {
+    eq: 'p_θ(s_{t+1:t+H} | c) · q_ψ(a_{t:t+H-1} | s_{t+1:t+H}, c)',
+    steps: ['观测 o + 指令 l', '世界预测器 p_θ (常冻结)', '显式/潜态/几何未来基底 s', '轻量动作头 / IDM / 策略 q_ψ'],
+    pros: '模块化极强：大预测底座可冻结跨本体复用，轻量动作头 q_ψ 可按机器人形态低成本重训。',
+    cons: '存在两阶段误差传导风险；若截断特征或抽象基底丢掉关键接触信息，下游动作头无法挽回。',
+    models: 'UniPi · VLP · VPP · Genie Envisioner · mimic-video · FLARE · Fast-WAM · π0.7 · LDA-1B'
+  }
+};
+
+const CHAINS = [
+  {
+    id: 1, title: '算力与渲染延迟瓶颈：像素解码 → 潜特征截断 / 跳过未来分支',
+    short: '摆脱 VAE 逐帧像素渲染与长步数扩散采样',
+    bottleneck: 'Render-and-Decode 每步需跑完整 N_diff 扩散链 + VAE 像素解码，而下游策略很少真正利用全部高频纹理细节，导致无法进高频控制闭环。',
+    fix: '截断中间特征（VPP / mimic-video / DiT4DiT）、单步自蒸馏（S-VAM）、独立时间步折叠视频头（UVA / UWM），直至训练共训视频而推理屏蔽未来分支（Fast-WAM / GigaWorld-Policy）。',
+    gain: '保留视频预训练赋予的时空动力学与泛化先验，同时把推理延迟压至实时闭环可用区间。',
+    tradeoff: '失去像素级直观可检视性，FVD/PSNR 等视觉指标彻底失效，模型诊断必须依赖昂贵的闭环任务评测。',
+    anchors: 'UniPi → VPP → UVA/UWM → mimic-video → S-VAM / Fast-WAM / GigaWorld-Policy'
+  },
+  {
+    id: 2, title: '预测与动作脱节及未来泄露：开环级联 → 因果掩码与异步联合去噪',
+    short: '消除级联误差累积与双向扩散“偷看未来”陷阱',
+    bottleneck: '级联架构预测器与执行器误差叠加；双向视频扩散令当前动作在训练时“偷看”未来帧，仿真流畅却在实机闭环抓空。',
+    fix: '引入动作块因果注意力掩码（WorldVLA / GigaWorld-Policy）、同步离散去噪（UD-VLA 提速 ~4×）、MoT 模态解耦专家（F1 / Motus）、动作先行异步去噪（X-WAM）及逐潜变量噪声门控（NoiseGate）。',
+    gain: '严格保证因果不泄露，显著增强预测未来与输出动作的一致性，并砍掉无效尾步去噪算力。',
+    tradeoff: '联合目标 L_gen + λL_act 易引发多任务梯度冲突，高度依赖分阶段预训练与精细权重调度。',
+    anchors: 'UniPi → GR-1/PAD → WorldVLA → UD-VLA / Motus → X-WAM / NoiseGate / τ0-WM'
+  },
+  {
+    id: 3, title: '视觉幻觉与物理不可执行：纯 RGB → 4D 几何 / 光流 / 掩码 / 视触觉',
+    short: '沿“物理抽象阶梯”下探，用本体与接触约束替代画质执念',
+    bottleneck: '“画质逼真”不等于“物理可执行”：纯 RGB 易发生穿模、违背关节限位，且单帧光流缺动量、视觉缺接触力与滑移信号。',
+    fix: '沿 §5.4 抽象阶梯下探：4D RGB-D-Normal (TesserAct) → 3D 物体流/点轨 (3DFlowAction / PointWorld / JOPAT) → 语义掩码/价值图 (MWM / AIM)；叠加本体潜帧共模 (CosmosPolicy) 与视触/力预测 (OmniVTA / AdaWorldPolicy / DexWM)。',
+    gain: '剥离光照纹理干扰、压缩状态至机器人可行流形，在接触丰富与灵巧操作中大幅提效。',
+    tradeoff: '高度依赖上游追踪/深度估计器精度；现有触觉/力代理仍多未物理标定，且点云基底缺少摩擦与柔顺度建模。',
+    anchors: 'RGB → TesserAct → Im2Flow2Act/PointWorld → MWM/AIM + OmniVTA/CosmosPolicy'
+  },
+  {
+    id: 4, title: '大模型难入高频控制：全量重算 → Chunk 分摊、异步流水与按需触发',
+    short: '把昂贵世界想象精确花在不确定性最高的时刻',
+    bottleneck: '10B+ 视频或 VLM 主干单步前向远慢于机器人控制周期 (N_fwd > 1/f_ctrl)，但纯开环推演无法应对真实环境扰动。',
+    fix: 'Chunked 闭环成为主流 (73.4%)；DreamZero 与 LingBot-VA 将推理隐藏在上一动作块执行期；π0.7 每 4s 异步刷新子目标；FFDC-WAM 引入因果验证器监测漂移触发重规划；DreamAvoid 仅在关键风险阶段触发视频想象。',
+    gain: 'DreamZero 以 14B 大模型达成 7Hz 实机闭环；系统开始按“期望动作价值”动态调度想象算力。',
+    tradeoff: '长 Chunk 面临环境突变的陈旧性风险；现有触发器多为“执行/重规划”二元开关，尚不能连续调节生成视野。',
+    anchors: 'Open-loop → Chunked (80篇) → LingBot-VA / DreamZero (7Hz) → π0.7 / FFDC-WAM / DreamAvoid'
+  },
+  {
+    id: 5, title: '动作标注稀缺与跨本体鸿沟：纯遥操作 → 潜动作预训练与人类视频共训',
+    short: '用无动作互联网视频与便携人类采集打破真机数据天花板',
+    bottleneck: '真机遥操作每小时消耗昂贵硬件与人力，且跨机械臂/灵巧手动作空间极度异构，制约基础模型 Scaling。',
+    fix: '无动作视频发现潜动作与代数转移码（LAPA / Motus / ALAM / LDA-1B）、纯嵌入空间动作自由预训练（DUST / FRAPPE）、便携第一视角采集（EgoMimic / EgoDex / EgoScale）及 WAM 合成神经轨迹（DreamGen / RIGVid）。',
+    gain: '解锁海量互联网与第一视角人类视频红利，显著提升低数据与跨本体迁移表现（EgoScale 展现清晰缩放律）。',
+    tradeoff: '潜动作缺乏物理力/力矩可解释性且码本过粗损及精细抓取；落地仍需本体专属逆动力学/解码器标定，且不同来源视频错配甚至可能负迁移。',
+    anchors: 'OXE 遥操作 → DreamGen / LAPA → DUST / EgoScale → LDA-1B / ALAM'
+  },
+  {
+    id: 6, title: '长程滚雪球漂移与显存爆炸：全历史注意力 → 观测替换与有界记忆',
+    short: '化解 Drift（漂移）、Cost（二次增长）与 Forgetting（遗忘）三难困局',
+    bottleneck: '自回归滚动小误差滚雪球偏离流形；全历史注意力 KV 缓存随步长二次膨胀；滑窗截断又导致被遮挡物体位置遗忘。',
+    fix: 'KV 缓存真实观测替换重锚定（DreamZero / LingBot-VA）、多尺度时间哈希近密远疏压缩（Act2Goal）、双态测试时训练记忆（CLWM）及有界潜状态（DexWM 支撑 900 小时交互）。',
+    gain: '有效阻断多步漂移，将测试期显存开销从随回合线性/二次增长压回有界预算。',
+    tradeoff: '有界记忆更新易遗忘早期状态，如何在动态长程操作中同时兼顾场景空间保真与有界内存仍是核心开放难题。',
+    anchors: 'IRASim 漂移 → Act2Goal / DexWM (900h) → DreamZero KV 替换 → CLWM (TTT) / 3D-ALP'
+  }
+];
+
+let curAxis = 'phi';
+let curCoup = 'joint';
+let curChain = 0;
+let timer = null;
+
+function renderAxis() {
+  const a = AXES[curAxis];
+  const box = document.getElementById('axisDetail');
+  box.innerHTML = `
+    <div style="font-size:13.5px;font-weight:700;margin-bottom:10px;">${a.title}</div>
+    ${a.bars.map(b => `
+      <div class="bar-row">
+        <div class="bar-head"><span>${b.label}</span><span>${b.count} 篇 (${b.pct}%)</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${b.pct}%;background:${a.color}"></div></div>
+      </div>
+    `).join('')}
+    <p style="font-size:12px;color:#475569;margin:10px 0 0;padding-top:8px;border-top:1px dashed #cbd5e1;">${a.note}</p>
+  `;
+}
+
+function renderCoupling() {
+  const c = COUPLINGS[curCoup];
+  const box = document.getElementById('coupDetail');
+  box.innerHTML = `
+    <div class="flow-eq">${c.eq}</div>
+    <div class="flow-steps">
+      ${c.steps.map((s, i) => `<div class="flow-node ${i === c.steps.length - 1 ? 'highlight' : ''}">${s}</div>${i < c.steps.length - 1 ? '<span class="flow-arrow">→</span>' : ''}`).join('')}
+    </div>
+    <p class="flow-meta"><strong style="color:#0d9488;">核心优势：</strong>${c.pros}</p>
+    <p class="flow-meta"><strong style="color:#d97706;">主要代价：</strong>${c.cons}</p>
+    <p class="flow-meta"><strong style="color:#1d4ed8;">代表工作：</strong>${c.models}</p>
+  `;
+}
+
+function renderEvolution() {
+  const grid = document.getElementById('evoGrid');
+  grid.innerHTML = '';
+  CHAINS.forEach((ch, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'evo-card' + (curChain === idx ? ' active' : '');
+    btn.innerHTML = `<div class="evo-num">演进主线 ${ch.id} / 6</div><div class="evo-title">${ch.title.split('：')[0]}</div><p class="evo-summary">${ch.short}</p>`;
+    btn.addEventListener('click', () => { stopPlay(); curChain = idx; renderEvolution(); });
+    grid.appendChild(btn);
+  });
+
+  const c = CHAINS[curChain];
+  document.getElementById('evoStage').innerHTML = `
+    <div class="stage-head">
+      <h3>主线 ${c.id}：${c.title}</h3>
+      <span style="font-size:12px;font-weight:700;color:#ea580c;">Bottleneck → Fix → Gain → New Tradeoff</span>
+    </div>
+    <div class="stage-cols">
+      <div class="stage-box b"><div class="stage-box-label">1. 原始瓶颈 (Bottleneck)</div><p>${c.bottleneck}</p></div>
+      <div class="stage-box f"><div class="stage-box-label">2. 核心改进 (Fix)</div><p>${c.fix}</p></div>
+      <div class="stage-box g"><div class="stage-box-label">3. 工程收益 (Gain)</div><p>${c.gain}</p></div>
+      <div class="stage-box t"><div class="stage-box-label">4. 新权衡与残留代价 (Tradeoff)</div><p>${c.tradeoff}</p></div>
+    </div>
+    <div class="stage-anchors"><strong>代表演进锚点：</strong>${c.anchors}</div>
+  `;
+}
+
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.getElementById('playBtn').textContent = '▶ 自动播放演进链';
+}
+
+document.querySelectorAll('.axis-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.axis-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    curAxis = btn.dataset.ax;
+    renderAxis();
+  });
+});
+
+document.querySelectorAll('.coup-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.coup-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    curCoup = btn.dataset.cf;
+    renderCoupling();
+  });
+});
+
+document.querySelectorAll('button.btn[data-view]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('button.btn[data-view]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const v = btn.dataset.view;
+    document.getElementById('secAnatomy').classList.toggle('hidden', v === 'evolution');
+    document.getElementById('secEvolution').classList.toggle('hidden', v === 'anatomy');
+  });
+});
+
+document.getElementById('playBtn').addEventListener('click', () => {
+  if (timer) { stopPlay(); return; }
+  document.getElementById('playBtn').textContent = '⏸ 暂停播放';
+  timer = setInterval(() => {
+    curChain = (curChain + 1) % CHAINS.length;
+    renderEvolution();
+  }, 3000);
+});
+document.getElementById('prevBtn').addEventListener('click', () => {
+  stopPlay(); curChain = (curChain - 1 + CHAINS.length) % CHAINS.length; renderEvolution();
+});
+document.getElementById('nextBtn').addEventListener('click', () => {
+  stopPlay(); curChain = (curChain + 1) % CHAINS.length; renderEvolution();
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  stopPlay();
+  curAxis = 'phi'; curCoup = 'joint'; curChain = 0;
+  document.querySelectorAll('.axis-tab').forEach(b => b.classList.toggle('active', b.dataset.ax === 'phi'));
+  document.querySelectorAll('.coup-tab').forEach(b => b.classList.toggle('active', b.dataset.cf === 'joint'));
+  document.querySelectorAll('button.btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === 'all'));
+  document.getElementById('secAnatomy').classList.remove('hidden');
+  document.getElementById('secEvolution').classList.remove('hidden');
+  renderAxis(); renderCoupling(); renderEvolution();
+});
+
+renderAxis();
+renderCoupling();
+renderEvolution();
+</script>
+</body>
+</html>

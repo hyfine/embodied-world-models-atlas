@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {deepGuide,mapSections,panorama,validateMap} from './maps.mjs';
 import {treePlate} from './plates.mjs';
-import {homeSystems,researchOutputs,tabNav} from './research.mjs';
+import {homeSystems,local,researchOutputs,tabNav} from './research.mjs';
+import {knowledgeOutputs} from './knowledge.mjs';
 import {facetsOf,axes} from '../data/survey-coordinates.mjs';
 import {overviewArt,convergence} from './convergence.mjs';
 
@@ -59,7 +60,7 @@ function page(en) {
 <title>${t('具身智能 × 世界模型研究图谱','Embodied AI × World Models Atlas')}</title>
 <meta name="description" content="${t('从反应式控制与想象规划，到让未来预测参与动作生成的世界动作模型。','How embodied control and learned dynamics meet in world action models: history, architecture and evidence.')}">
 <link rel="stylesheet" href="${asset('assets/atlas.css')}"><link rel="stylesheet" href="${asset('assets/maps.css')}"><link rel="stylesheet" href="${asset('assets/research.css')}"><script defer src="${asset('assets/atlas.js')}"></script><script defer src="${asset('assets/maps.js')}"></script><script defer src="${asset('assets/research.js')}"></script>
-<body><a class="skip" href="#main">${t('跳到正文','Skip to content')}</a><header><div class="bar"><a href="#main" class="wordmark">◉ FIELD ATLAS</a><nav><a href="#maps">${t('演进','Evolution')}</a><a href="#system-studio">${t('系统架构','Systems')}</a><a href="#library">${t('索引','Library')}</a><a href="${root}">GitHub</a><a lang="${t('en','zh-CN')}" href="${t('index','zh')}.html">${t('English','中文')}</a></nav></div></header>
+<body><a class="skip" href="#main">${t('跳到正文','Skip to content')}</a><header><div class="bar"><a href="#main" class="wordmark">◉ FIELD ATLAS</a><nav><a href="#maps">${t('演进','Evolution')}</a><a href="#system-studio">${t('系统架构','Systems')}</a><a href="${local('deep-dives',en)}">${t('深度精读','Deep Dives')}</a><a href="${local('repos',en)}">${t('开源仓库','Open Repos')}</a><a href="#library">${t('索引','Library')}</a><a href="${root}">GitHub</a><a lang="${t('en','zh-CN')}" href="${t('index','zh')}.html">${t('English','中文')}</a></nav></div></header>
 <main id="main"><div class="cover"><div class="cover-inner wrap"><div><div class="kicker">${t('具身智能 × 世界模型　/　交互研究图谱','EMBODIED AI × WORLD MODELS　/　INTERACTIVE FIELD GUIDE')}</div>
 <h1>${t('从预测世界<br><em>到生成行动</em>','From world models<br><em>to world action models</em>')}</h1>
 <p>${t('要把杯子推入圈内，机器人既要理解杯子会怎样滑动，也要给出能实现目标的动作。世界动作模型（WAM）把未来预测和动作生成联系起来：有的先预测再行动，有的联合学习未来与动作。','To slide a cup into a circle, a robot needs a push that can produce the desired change. A world action model (WAM) couples future prediction to action generation: some systems pass a predicted goal to a policy; others learn futures and actions jointly.')}</p>
@@ -100,6 +101,7 @@ const check = process.argv.includes('--check');
 const english = page(true);
 for (const [path, contents] of [['CATALOG.md', catalog], ['index.html', english], ['en.html', english], ['zh.html', page(false)],
   ...researchOutputs(asset,works),
+  ...knowledgeOutputs({asset,tabNav,local}),
   ...[true,false].flatMap(en=>[
     [`assets/convergence.${en?'en':'zh-CN'}.svg`,overviewArt(en)],
     [`docs/convergence.${en?'en':'zh-CN'}.md`,convergence(works,en,'md')],

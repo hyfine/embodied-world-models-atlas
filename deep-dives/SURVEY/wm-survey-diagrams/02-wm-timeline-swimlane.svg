@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 920" width="1520" height="920" role="img" aria-labelledby="title desc">
+  <title id="title">Embodied World Models Development Timeline Swimlane (2018–2026.09)</title>
+  <desc id="desc">Four-paradigm swimlane timeline from 2018 to September 2026 tracing Latent MBRL, Video Simulators, 3D/4D Metric &amp; Physics, and JEPA &amp; Action-Grounded Control.</desc>
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; font-size: 24px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; font-size: 13.5px; fill: #475569; }
+      .era-hdr { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 13px; font-weight: 700; fill: #0f172a; }
+      .era-sub { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 11.5px; fill: #64748b; }
+      .lane-title { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 14px; font-weight: 700; fill: #ffffff; }
+      .lane-sub { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 11.5px; fill: #f1f5f9; }
+      .node-yr { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 11px; font-weight: 700; }
+      .node-title { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+      .node-desc { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 11px; fill: #475569; }
+      .footer { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; fill: #64748b; }
+    </style>
+    <filter id="sh" x="-3%" y="-5%" width="106%" height="114%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrConv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1520" height="920" rx="14"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="1472" height="74" rx="12" fill="#ffffff" stroke="#e2e8f0" filter="url(#sh)"/>
+  <text x="44" y="50" class="title">具身世界模型发展时间泳道图（2018 – 2026.09）：四条技术范式的演进与汇流</text>
+  <text x="44" y="75" class="subtitle">结合 Yao et al. (arXiv:2609.16697v1) 核心文献脉络（无星号）与行业关键背景锚点（* 标注），展现从潜变量 MBRL 到闭环 Actionable WAM 的跨代跃迁</text>
+
+  <!-- Era Column Backgrounds & Headers -->
+  <!-- Col 1: 2018-2020 (x=220..465) | Col 2: 2021-2023 (x=475..720) | Col 3: 2024 (x=730..975) | Col 4: 2025 (x=985..1230) | Col 5: 2026.01-09 (x=1240..1496) -->
+  <g>
+    <rect x="220" y="108" width="245" height="754" rx="10" fill="#f1f5f9" opacity="0.7"/>
+    <rect x="475" y="108" width="245" height="754" rx="10" fill="#eef2ff" opacity="0.45"/>
+    <rect x="730" y="108" width="245" height="754" rx="10" fill="#f0fdfa" opacity="0.55"/>
+    <rect x="985" y="108" width="245" height="754" rx="10" fill="#fffbeb" opacity="0.55"/>
+    <rect x="1240" y="108" width="256" height="754" rx="10" fill="#fff1f2" opacity="0.55"/>
+
+    <text x="342" y="132" text-anchor="middle" class="era-hdr">阶段 I · 2018–2020</text>
+    <text x="342" y="150" text-anchor="middle" class="era-sub">潜变量动力学与物理萌芽</text>
+
+    <text x="597" y="132" text-anchor="middle" class="era-hdr">阶段 II · 2021–2023</text>
+    <text x="597" y="150" text-anchor="middle" class="era-sub">离散 Token 与视频规划雏形</text>
+
+    <text x="852" y="132" text-anchor="middle" class="era-hdr">阶段 III · 2024</text>
+    <text x="852" y="150" text-anchor="middle" class="era-sub">生成式仿真与 3D 占据爆发</text>
+
+    <text x="1107" y="132" text-anchor="middle" class="era-hdr">阶段 IV · 2025</text>
+    <text x="1107" y="150" text-anchor="middle" class="era-sub">物理锚定 4D 与联合 WAM</text>
+
+    <text x="1368" y="132" text-anchor="middle" class="era-hdr">阶段 V · 2026.01–09</text>
+    <text x="1368" y="150" text-anchor="middle" class="era-sub">实时验证恢复与四环自进化</text>
+  </g>
+
+  <!-- ==================== LANE 1: LATENT MBRL ==================== -->
+  <rect x="24" y="168" width="184" height="156" rx="12" fill="#3730a3" filter="url(#sh)"/>
+  <text x="116" y="218" text-anchor="middle" class="lane-title">泳道 1 · Latent MBRL</text>
+  <text x="116" y="242" text-anchor="middle" class="lane-sub">潜变量动力学与价值等价</text>
+  <text x="116" y="264" text-anchor="middle" class="lane-sub">低延迟控制与想象 RL</text>
+  <text x="116" y="290" text-anchor="middle" class="lane-sub">主攻：Locomotion / RL</text>
+
+  <line x1="230" y1="246" x2="1480" y2="246" stroke="#c7d2fe" stroke-width="2" stroke-dasharray="5 5"/>
+
+  <!-- Lane 1 Cards -->
+  <g filter="url(#sh)">
+    <rect x="232" y="180" width="220" height="132" rx="9" fill="#ffffff" stroke="#818cf8" stroke-width="1.4"/>
+    <text x="244" y="200" class="node-yr" fill="#4f46e5">2018–2020 · 奠基</text>
+    <text x="244" y="220" class="node-title">World Models · PlaNet</text>
+    <text x="244" y="238" class="node-title">DreamerV1 · MuZero</text>
+    <text x="244" y="258" class="node-desc">VAE+RNN 潜空间想象 [68, 70]</text>
+    <text x="244" y="275" class="node-desc">价值等价跳过像素重建 [177]</text>
+    <text x="244" y="294" class="node-desc">PETS/MBPO 控模型误差 [38, 94]</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="487" y="180" width="220" height="132" rx="9" fill="#ffffff" stroke="#818cf8" stroke-width="1.4"/>
+    <text x="499" y="200" class="node-yr" fill="#4f46e5">2021–2023 · 通用化</text>
+    <text x="499" y="220" class="node-title">DreamerV2/V3 · IRIS</text>
+    <text x="499" y="238" class="node-title">TD-MPC · DayDreamer</text>
+    <text x="499" y="258" class="node-desc">离散潜变量跨 150+ 任务 [72]</text>
+    <text x="499" y="275" class="node-desc">真机四足/机械臂想象学习 [215]</text>
+    <text x="499" y="294" class="node-desc">无重建对比 Dreaming [164]</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="742" y="180" width="220" height="132" rx="9" fill="#ffffff" stroke="#818cf8" stroke-width="1.4"/>
+    <text x="754" y="200" class="node-yr" fill="#4f46e5">2024 · 安全与跨本体</text>
+    <text x="754" y="220" class="node-title">TD-MPC2 · SafeDreamer</text>
+    <text x="754" y="238" class="node-title">Think2Drive</text>
+    <text x="754" y="258" class="node-desc">多任务跨本体潜轨迹优化 [73]</text>
+    <text x="754" y="275" class="node-desc">拉格朗日安全约束规划 [87]</text>
+    <text x="754" y="294" class="node-desc">CARLA-v2 潜世界驾控 [120]</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="997" y="180" width="220" height="132" rx="9" fill="#ffffff" stroke="#818cf8" stroke-width="1.4"/>
+    <text x="1009" y="200" class="node-yr" fill="#4f46e5">2025 · 真机与语义探索</text>
+    <text x="1009" y="220" class="node-title">LUMOS · SENSEI</text>
+    <text x="1009" y="238" class="node-title">Robotic WM · DiWA</text>
+    <text x="1009" y="258" class="node-desc">潜空间长程技能零样本迁移 [162]</text>
+    <text x="1009" y="275" class="node-desc">双自回归神经仿真器 [115]</text>
+    <text x="1009" y="294" class="node-desc">VLM 语义兴趣度驱动探索 [176]</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="1252" y="180" width="232" height="132" rx="9" fill="#ffffff" stroke="#818cf8" stroke-width="1.8"/>
+    <text x="1264" y="200" class="node-yr" fill="#4f46e5">2026 · 闭环 RL 融合</text>
+    <text x="1264" y="220" class="node-title">WoVR · WorldSample</text>
+    <text x="1264" y="238" class="node-title">ReDRAW · WMPO · WCM</text>
+    <text x="1264" y="258" class="node-desc">关键帧锚定防长程误差 [104]</text>
+    <text x="1264" y="275" class="node-desc">残差动力学标定真实环境 [113]</text>
+    <text x="1264" y="294" class="node-desc">真机闭环 RL 与世界评论家 [48,221]</text>
+  </g>
+
+  <!-- ==================== LANE 2: VIDEO SIMULATORS ==================== -->
+  <rect x="24" y="340" width="184" height="156" rx="12" fill="#0369a1" filter="url(#sh)"/>
+  <text x="116" y="390" text-anchor="middle" class="lane-title">泳道 2 · Video Simulators</text>
+  <text x="116" y="414" text-anchor="middle" class="lane-sub">视频生成与开放交互仿真</text>
+  <text x="116" y="436" text-anchor="middle" class="lane-sub">神经渲染环境与策略评测</text>
+  <text x="116" y="462" text-anchor="middle" class="lane-sub">主攻：泛化 / 评测 / 数据引擎</text>
+
+  <line x1="230" y1="418" x2="1480" y2="418" stroke="#bae6fd" stroke-width="2" stroke-dasharray="5 5"/>
+
+  <g filter="url(#sh)">
+    <rect x="232" y="352" width="220" height="132" rx="9" fill="#ffffff" stroke="#38bdf8" stroke-width="1.4"/>
+    <text x="244" y="372" class="node-yr" fill="#0284c7">2017–2020 · 像素前瞻</text>
+    <text x="244" y="392" class="node-title">Deep Visual Foresight</text>
+    <text x="244" y="410" class="node-title">SAVP · RoboNet</text>
+    <text x="244" y="430" class="node-desc">像素动作条件 MPC 雏形 [45, 51]</text>
+    <text x="244" y="447" class="node-desc">对抗+随机隐变量去模糊 [114]</text>
+    <text x="244" y="466" class="node-desc">多机视频预测基准 RoboNet [41]</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="487" y="352" width="220" height="132" rx="9" fill="#ffffff" stroke="#38bdf8" stroke-width="1.4"/>
+    <text x="499" y="372" class="node-yr" fill="#0284c7">2021–2023 · 文本到视频控制</text>
+    <text x="499" y="392" class="node-title">UniPi · GAIA-1</text>
+    <text x="499" y="410" class="node-title">Pathdreamer · FitVid</text>
+    <text x="499" y="430" class="node-desc">视频生成+逆动力学控制 [43]</text>
+    <text x="499" y="447" class="node-desc">多模态自回归驾控世界 [80]</text>
+    <text x="499" y="466" class="node-desc">全景导航想象 Pathdreamer [111]</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="742" y="352" width="220" height="132" rx="9" fill="#ffffff" stroke="#38bdf8" stroke-width="1.4"/>
+    <text x="754" y="372" class="node-yr" fill="#0284c7">2024 · 交互式世界井喷</text>
+    <text x="754" y="392" class="node-title">UniSim · Genie · Sora*</text>
+    <text x="754" y="410" class="node-title">Vista · VLP · iVideoGPT</text>
+    <text x="754" y="430" class="node-desc">无标注视频提取潜在动作 [18]</text>
+    <text x="754" y="447" class="node-desc">多源数据统一交互仿真 [224]</text>
+    <text x="754" y="466" class="node-desc">视频树搜索长程规划 [44, 213]</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="997" y="352" width="220" height="132" rx="9" fill="#ffffff" stroke="#38bdf8" stroke-width="1.4"/>
+    <text x="1009" y="372" class="node-yr" fill="#0284c7">2025 · 物理 AI 底座与评测</text>
+    <text x="1009" y="392" class="node-title">Cosmos · Genie 2/3*</text>
+    <text x="1009" y="410" class="node-title">DreamGen · WorldEval</text>
+    <text x="1009" y="430" class="node-desc">物理 AI 基础模型平台 [2]</text>
+    <text x="1009" y="447" class="node-desc">视频生成驱动合成数据引擎 [93]</text>
+    <text x="1009" y="466" class="node-desc">Veo/WorldEval 神经评测 [126,188]</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="1252" y="352" width="232" height="132" rx="9" fill="#ffffff" stroke="#38bdf8" stroke-width="1.8"/>
+    <text x="1264" y="372" class="node-yr" fill="#0284c7">2026 · 闭环评测与数据工厂</text>
+    <text x="1264" y="392" class="node-title">Ctrl-World · DreamDojo</text>
+    <text x="1264" y="410" class="node-title">WorldGym · GE-Sim 2.0</text>
+    <text x="1264" y="430" class="node-desc">多视角记忆长程策略推演 [67, 57]</text>
+    <text x="1264" y="447" class="node-desc">WorldArena/MiraBench 评测 [179,225]</text>
+    <text x="1264" y="466" class="node-desc">WorldSimProbe 诊断忠实度 [39]</text>
+  </g>
+
+  <!-- ==================== LANE 3: 3D/4D METRIC & PHYSICS ==================== -->
+  <rect x="24" y="512" width="184" height="156" rx="12" fill="#047857" filter="url(#sh)"/>
+  <text x="116" y="562" text-anchor="middle" class="lane-title">泳道 3 · 3D/4D &amp; Physics</text>
+  <text x="116" y="586" text-anchor="middle" class="lane-sub">度量几何、接触物理与记忆</text>
+  <text x="116" y="608" text-anchor="middle" class="lane-sub">3DGS / 占据 / 可微物理 / 触觉</text>
+  <text x="116" y="634" text-anchor="middle" class="lane-sub">主攻：几何保真与接触可执行</text>
+
+  <line x1="230" y1="590" x2="1480" y2="590" stroke="#a7f3d0" stroke-width="2" stroke-dasharray="5 5"/>
+
+  <g filter="url(#sh)">
+    <rect x="232" y="524" width="220" height="132" rx="9" fill="#ffffff" stroke="#34d399" stroke-width="1.4"/>
+    <text x="244" y="544" class="node-yr" fill="#059669">2018–2020 · 直觉物理与结构</text>
+    <text x="244" y="564" class="node-title">IntPhys · PHYRE · CLEVRER</text>
+    <text x="244" y="582" class="node-title">PhyDNet · C-SWM · OP3</text>
+    <text x="244" y="602" class="node-desc">将物理事件与外观分离评测 [10,174]</text>
+    <text x="244" y="619" class="node-desc">PDE 物理分支解耦动力学 [61]</text>
+    <text x="244" y="638" class="node-desc">实体图网络无监督关系建模 [110,193]</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="487" y="524" width="220" height="132" rx="9" fill="#ffffff" stroke="#34d399" stroke-width="1.4"/>
+    <text x="499" y="544" class="node-yr" fill="#059669">2021–2023 · 对象动力学</text>
+    <text x="499" y="564" class="node-title">Physion · SlotFormer</text>
+    <text x="499" y="582" class="node-title">MILE · 3DGS*</text>
+    <text x="499" y="602" class="node-desc">人机物理预测对齐评测 [14]</text>
+    <text x="499" y="619" class="node-desc">自回归对象槽长程推理 [217]</text>
+    <text x="499" y="638" class="node-desc">几何先验 BEV/高斯表征奠基 [79]</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="742" y="524" width="220" height="132" rx="9" fill="#ffffff" stroke="#34d399" stroke-width="1.4"/>
+    <text x="754" y="544" class="node-yr" fill="#059669">2024 · 度量占据与数字孪生</text>
+    <text x="754" y="564" class="node-title">OccWorld · ViDAR · DOME</text>
+    <text x="754" y="582" class="node-title">PEGS · MagicDrive · Genesis*</text>
+    <text x="754" y="602" class="node-desc">3D 占据与点云升格为世界状态 [227,262]</text>
+    <text x="754" y="619" class="node-desc">粒子物理+3DGS 实时纠偏 [1]</text>
+    <text x="754" y="638" class="node-desc">物理引擎加速数据/仿真背景*</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="997" y="524" width="220" height="132" rx="9" fill="#ffffff" stroke="#34d399" stroke-width="1.4"/>
+    <text x="1009" y="544" class="node-yr" fill="#059669">2025 · 4D 重建与持久记忆</text>
+    <text x="1009" y="564" class="node-title">GaussianWorld · Aether</text>
+    <text x="1009" y="582" class="node-title">PIN-WM · TesserAct · Newton*</text>
+    <text x="1009" y="602" class="node-desc">4D 场景流/法向/可微物理 [123,260]</text>
+    <text x="1009" y="619" class="node-desc">持久空间记忆与 SSM 长上下文 [168,270]</text>
+    <text x="1009" y="638" class="node-desc">ParticleFormer/RoboScape/WoW [37,86]</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="1252" y="524" width="232" height="132" rx="9" fill="#ffffff" stroke="#34d399" stroke-width="1.8"/>
+    <text x="1264" y="544" class="node-yr" fill="#059669">2026 · 触觉力学与跨视角</text>
+    <text x="1264" y="564" class="node-title">PointWorld · Geometry Forcing</text>
+    <text x="1264" y="582" class="node-title">OmniVTA · FAWAM · ABot-Phys</text>
+    <text x="1264" y="602" class="node-desc">3D 点流与几何对齐扩散 [88, 210]</text>
+    <text x="1264" y="619" class="node-desc">视触觉/末端六维力残差预测 [76, 263]</text>
+    <text x="1264" y="638" class="node-desc">物理对齐操作基础模型 [29]</text>
+  </g>
+
+  <!-- ==================== LANE 4: JEPA & ACTION-GROUNDED CONTROL ==================== -->
+  <rect x="24" y="684" width="184" height="156" rx="12" fill="#be123c" filter="url(#sh)"/>
+  <text x="116" y="732" text-anchor="middle" class="lane-title">泳道 4 · JEPA &amp; WAM</text>
+  <text x="116" y="756" text-anchor="middle" class="lane-sub">特征预测、联合世界动作模型</text>
+  <text x="116" y="778" text-anchor="middle" class="lane-sub">与运行时验证恢复</text>
+  <text x="116" y="804" text-anchor="middle" class="lane-sub">主攻：零样本控制与决策闭环</text>
+
+  <line x1="230" y1="762" x2="1480" y2="762" stroke="#fecdd3" stroke-width="2" stroke-dasharray="5 5"/>
+
+  <g filter="url(#sh)">
+    <rect x="232" y="696" width="220" height="132" rx="9" fill="#ffffff" stroke="#fb7185" stroke-width="1.4"/>
+    <text x="244" y="716" class="node-yr" fill="#e11d48">2018–2020 · 安全规划起源</text>
+    <text x="244" y="736" class="node-title">Safe MPC · Predictron</text>
+    <text x="244" y="754" class="node-title">VPN · Hindsight Foresight</text>
+    <text x="244" y="774" class="node-desc">置信区间保安全探索 [112]</text>
+    <text x="244" y="791" class="node-desc">端到端内部价值预测 [163, 185]</text>
+    <text x="244" y="810" class="node-desc">无重建表征决策思想奠基</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="487" y="696" width="220" height="132" rx="9" fill="#ffffff" stroke="#fb7185" stroke-width="1.4"/>
+    <text x="499" y="716" class="node-yr" fill="#e11d48">2023 · JEPA 与视频预训练 VLA</text>
+    <text x="499" y="736" class="node-title">I-JEPA · PACT · VIPER</text>
+    <text x="499" y="754" class="node-title">ContextWM</text>
+    <text x="499" y="774" class="node-desc">嵌入空间掩码预测范式 [5]</text>
+    <text x="499" y="791" class="node-desc">状态-动作联合自回归 Token [17]</text>
+    <text x="499" y="810" class="node-desc">视频似然替代手工奖励 [46]</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="742" y="696" width="220" height="132" rx="9" fill="#ffffff" stroke="#fb7185" stroke-width="1.4"/>
+    <text x="754" y="716" class="node-yr" fill="#e11d48">2024 · 联合去噪与视频特征</text>
+    <text x="754" y="736" class="node-title">V-JEPA · GR-1/2 · PAD</text>
+    <text x="754" y="754" class="node-title">3D-VLA · Drive-WM</text>
+    <text x="754" y="774" class="node-desc">无像素重建视频特征预测 [13]</text>
+    <text x="754" y="791" class="node-desc">图像与动作单过程联合去噪 [65]</text>
+    <text x="754" y="810" class="node-desc">大规模视频预训练赋能操控 [23,211]</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="997" y="696" width="220" height="132" rx="9" fill="#ffffff" stroke="#fb7185" stroke-width="1.4"/>
+    <text x="1009" y="716" class="node-yr" fill="#e11d48">2025 · JEPA 规划与统一 WAM</text>
+    <text x="1009" y="736" class="node-title">V-JEPA 2(-AC) · DINO-WM</text>
+    <text x="1009" y="754" class="node-title">UWM · UVA · WorldVLA · FLARE</text>
+    <text x="1009" y="774" class="node-desc">潜特征零样本视觉规划 [6, 267]</text>
+    <text x="1009" y="791" class="node-desc">解耦视频/动作推理降延迟 [122,271]</text>
+    <text x="1009" y="810" class="node-desc">RLVR-World 结果验证优化 [214]</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="1252" y="696" width="232" height="132" rx="9" fill="#ffffff" stroke="#e11d48" stroke-width="2"/>
+    <text x="1264" y="716" class="node-yr" fill="#e11d48">2026.01–09 · 闭环验证与全速 WAM</text>
+    <text x="1264" y="736" class="node-title">LeWM · DreamZero · GigaBrain</text>
+    <text x="1264" y="754" class="node-title">Fast-WAM · CheckVLA · CycleVLA</text>
+    <text x="1264" y="774" class="node-desc">端到端防坍缩 JEPA [150, 160]</text>
+    <text x="1264" y="791" class="node-desc">异构零样本 WAM 与实时降耗 [234,243]</text>
+    <text x="1264" y="810" class="node-desc">运行时检测·纠偏·回溯 [140,148,189]</text>
+  </g>
+
+  <!-- Convergence Arrows in 2025-2026 -->
+  <path d="M 1484 246 C 1506 246, 1506 740, 1488 740" fill="none" stroke="#e11d48" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrConv)"/>
+  <path d="M 1484 418 C 1502 418, 1502 755, 1488 755" fill="none" stroke="#e11d48" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrConv)"/>
+  <path d="M 1484 590 C 1498 590, 1498 770, 1488 770" fill="none" stroke="#e11d48" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrConv)"/>
+
+  <!-- Footer -->
+  <text x="24" y="894" class="footer">注：带 * 号条目（Sora、Genie 2/3、3DGS、Genesis、Newton）为行业背景/跨综述参考坐标，非 Yao et al. (arXiv:2609.16697v1) 原文引用文献；其余方括号编号均严格对应原文 References [1]–[275]。</text>
+</svg>

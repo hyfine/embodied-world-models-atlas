@@ -1,0 +1,622 @@
+{
+  "schemaVersion": 1,
+  "counts": {
+    "total": 28,
+    "interactiveDiagrams": 11,
+    "embeddedFigures": 110,
+    "byCategory": {
+      "SURVEY": 3,
+      "VLA": 8,
+      "WM": 9,
+      "WAM": 8
+    }
+  },
+  "categories": [
+    "SURVEY",
+    "VLA",
+    "WM",
+    "WAM"
+  ],
+  "items": [
+    {
+      "slug": "vla-survey-lifecycle-2026-deep-dive",
+      "category": "SURVEY",
+      "path": "deep-dives/SURVEY/VLA_Survey_LifeCycle_2026_Deep_Dive.md",
+      "filename": "VLA_Survey_LifeCycle_2026_Deep_Dive.md",
+      "title": "Vision-Language-Action Models: A Life-Cycle Survey of Design, Training and Deployment 旗舰精读",
+      "date": "2026-11-01",
+      "arxiv": [
+        "2611.18372v2",
+        "2507.01925v1",
+        "2405.14093v8"
+      ],
+      "github": [],
+      "summary": "### 五大核心贡献与三大宏观趋势（§1, PDF 第 1–2 页）",
+      "heroImage": "deep-dives/SURVEY/vla-survey-diagrams/01-vla-family-tree.svg",
+      "figureCount": 13,
+      "diagrams": [
+        {
+          "path": "deep-dives/SURVEY/vla-survey-diagrams/01-vla-family-tree.html",
+          "zh": "家族树交互图",
+          "en": "Family tree"
+        },
+        {
+          "path": "deep-dives/SURVEY/vla-survey-diagrams/02-vla-timeline-swimlane.html",
+          "zh": "时间泳道图",
+          "en": "Swimlane"
+        },
+        {
+          "path": "deep-dives/SURVEY/vla-survey-diagrams/03-vla-arch-evolution.html",
+          "zh": "架构与演进图",
+          "en": "Architecture"
+        }
+      ],
+      "sizeKB": 67.2
+    },
+    {
+      "slug": "wm-survey-pca-2026-deep-dive",
+      "category": "SURVEY",
+      "path": "deep-dives/SURVEY/WM_Survey_PCA_2026_Deep_Dive.md",
+      "filename": "WM_Survey_PCA_2026_Deep_Dive.md",
+      "title": "具身智能世界模型旗舰综述精读：从 Plausible 到 Controllable 再到 Actionable（Yao et al., 2026）",
+      "date": "2026-09-15",
+      "arxiv": [
+        "2609.16697v1",
+        "2606.00133v1",
+        "2510.16732v3"
+      ],
+      "github": [],
+      "summary": "### 一句话主旨（论文事实，Abstract & §1, PDF 第 1、3 页）",
+      "heroImage": "deep-dives/SURVEY/wm-survey-diagrams/01-wm-family-tree.svg",
+      "figureCount": 8,
+      "diagrams": [
+        {
+          "path": "deep-dives/SURVEY/wm-survey-diagrams/01-wm-family-tree.html",
+          "zh": "家族树交互图",
+          "en": "Family tree"
+        },
+        {
+          "path": "deep-dives/SURVEY/wm-survey-diagrams/02-wm-timeline-swimlane.html",
+          "zh": "时间泳道图",
+          "en": "Swimlane"
+        },
+        {
+          "path": "deep-dives/SURVEY/wm-survey-diagrams/03-wm-arch-evolution.html",
+          "zh": "架构与演进图",
+          "en": "Architecture"
+        }
+      ],
+      "sizeKB": 75.2
+    },
+    {
+      "slug": "wam-survey-dreamlessactmore-2026-deep-dive",
+      "category": "SURVEY",
+      "path": "deep-dives/SURVEY/WAM_Survey_DreamLessActMore_2026_Deep_Dive.md",
+      "filename": "WAM_Survey_DreamLessActMore_2026_Deep_Dive.md",
+      "title": "World Action Models (WAM) 旗舰综述深度精读：Dream Less, Act More",
+      "date": "2026-06-18",
+      "arxiv": [
+        "2606.20781v1",
+        "2605.12090v1",
+        "2609.16074v1"
+      ],
+      "github": [],
+      "summary": "一句话主旨（【论文事实】）：WAM 不是“给视频生成器挂一个动作头”，而是将未来预测置于动作决策路径内的预测-行动契约；每一次架构选择都在用表征丰富度交换控制闭环中的算力、显存、延迟与动作标注成本——整个领域正坚定走向 “Dream Less, Act More（少做像素白日梦，多保留控制真正需要的未来结构）”（摘要 & §1, PDF 第 1、3–4 页）。",
+      "heroImage": "deep-dives/SURVEY/wam-survey-diagrams/01-wam-family-tree.svg",
+      "figureCount": 9,
+      "diagrams": [
+        {
+          "path": "deep-dives/SURVEY/wam-survey-diagrams/01-wam-family-tree.html",
+          "zh": "家族树交互图",
+          "en": "Family tree"
+        },
+        {
+          "path": "deep-dives/SURVEY/wam-survey-diagrams/02-wam-timeline-swimlane.html",
+          "zh": "时间泳道图",
+          "en": "Swimlane"
+        },
+        {
+          "path": "deep-dives/SURVEY/wam-survey-diagrams/03-wam-arch-evolution.html",
+          "zh": "架构与演进图",
+          "en": "Architecture"
+        }
+      ],
+      "sizeKB": 68.5
+    },
+    {
+      "slug": "lingbot-vla-deep-dive",
+      "category": "VLA",
+      "path": "deep-dives/VLA/LingBot_VLA_Deep_Dive.md",
+      "filename": "LingBot_VLA_Deep_Dive.md",
+      "title": "LingBot-VLA（实用主义 2 万小时深度对齐 VLA）深度技术解析",
+      "date": "2026-01-26",
+      "arxiv": [
+        "2601.18692"
+      ],
+      "github": [
+        "Robbyant/lingbot-vla"
+      ],
+      "summary": "| 核心定位 | 聚焦真实世界泛化、数据效率与集群训练吞吐的“实用主义”国产强开源 VLA 基座 |",
+      "heroImage": "deep-dives/figures/lingbot_vla/fig1_p2.png",
+      "figureCount": 2,
+      "diagrams": [],
+      "sizeKB": 22.4
+    },
+    {
+      "slug": "lerobot-smolvla-deep-dive",
+      "category": "VLA",
+      "path": "deep-dives/VLA/LeRobot_SmolVLA_Deep_Dive.md",
+      "filename": "LeRobot_SmolVLA_Deep_Dive.md",
+      "title": "LeRobot 生态与 SmolVLA（450M 轻量级异步 VLA）深度技术解析",
+      "date": "2025-06-02",
+      "arxiv": [
+        "2506.01844"
+      ],
+      "github": [
+        "huggingface/lerobot"
+      ],
+      "summary": "| 核心定位 | “人人可用”的单消费级 GPU 可训练、GPU/CPU 可部署的 450M 社区驱动紧凑 VLA + 开源异步推理栈 |",
+      "heroImage": "deep-dives/figures/smolvla/fig1_p1.png",
+      "figureCount": 2,
+      "diagrams": [],
+      "sizeKB": 26.3
+    },
+    {
+      "slug": "isaac-gr00t-n1-deep-dive",
+      "category": "VLA",
+      "path": "deep-dives/VLA/Isaac_GR00T_N1_Deep_Dive.md",
+      "filename": "Isaac_GR00T_N1_Deep_Dive.md",
+      "title": "NVIDIA Isaac GR00T N1（及 N1 → N1.7 演进）深度技术解析",
+      "date": "2025-03-28",
+      "arxiv": [
+        "2503.14734"
+      ],
+      "github": [
+        "NVIDIA/Isaac-GR00T"
+      ],
+      "summary": "| 核心定位 | 首个面向通用人形机器人的开源双系统基础 VLA 模型 | 可商用、支持全流程 ONNX/TensorRT 边缘部署（Jetson Thor 28Hz）的通用跨本体 VLA |",
+      "heroImage": "deep-dives/figures/gr00t_n1/fig1_p2.png",
+      "figureCount": 2,
+      "diagrams": [],
+      "sizeKB": 28.1
+    },
+    {
+      "slug": "closed-vla-rt2-geminirobotics-helix-deep-dive",
+      "category": "VLA",
+      "path": "deep-dives/VLA/Closed_VLA_RT2_GeminiRobotics_Helix_Deep_Dive.md",
+      "filename": "Closed_VLA_RT2_GeminiRobotics_Helix_Deep_Dive.md",
+      "title": "闭源产业级 VLA 三大范式深度解析：RT-2、Gemini Robotics（1.0→2.5）与 Figure Helix（01→2.5）",
+      "date": "2025-03-01",
+      "arxiv": [
+        "2307.15818",
+        "2503.20020",
+        "2510.03342"
+      ],
+      "github": [],
+      "summary": "闭源产业实验室之所以持续领先并定义 VLA 的演进节奏，源于它们直面的是真机开放世界泛化、多本体大规模复用与人形全身商业落地的真实瓶颈。这三大系列恰好串联起 2023–2026 年 VLA 的三次范式跃迁：",
+      "heroImage": "deep-dives/figures/rt2/fig1_p2.png",
+      "figureCount": 6,
+      "diagrams": [],
+      "sizeKB": 27.7
+    },
+    {
+      "slug": "pi0-openpi-deep-dive",
+      "category": "VLA",
+      "path": "deep-dives/VLA/Pi0_OpenPI_Deep_Dive.md",
+      "filename": "Pi0_OpenPI_Deep_Dive.md",
+      "title": "$\\pi_0$ / $\\pi_0$-FAST / $\\pi_{0.5}$ 与 OpenPI 深度技术解析",
+      "date": "2024-10-01",
+      "arxiv": [
+        "2410.24164",
+        "2501.09747",
+        "2504.16054"
+      ],
+      "github": [
+        "Physical-Intelligence/openpi"
+      ],
+      "summary": "| 核心定位 | 确立 VLM + Flow Matching MoT 动作专家的现代 VLA 主流架构范式 | 破解高频连续动作的自回归分词瓶颈，训练提速 5× | 首个实现全新真实家庭 10–15 分钟长程开放世界泛化的分层 VLA |",
+      "heroImage": "deep-dives/figures/pi0/fig1_p1.png",
+      "figureCount": 4,
+      "diagrams": [],
+      "sizeKB": 32.8
+    },
+    {
+      "slug": "rdt-1b-deep-dive",
+      "category": "VLA",
+      "path": "deep-dives/VLA/RDT_1B_Deep_Dive.md",
+      "filename": "RDT_1B_Deep_Dive.md",
+      "title": "RDT-1B（Robotics Diffusion Transformer）深度技术解析",
+      "date": "2024-10-01",
+      "arxiv": [
+        "2410.07864"
+      ],
+      "github": [
+        "thu-ml/RoboticsDiffusionTransformer"
+      ],
+      "summary": "| 核心定位 | 首个面向双臂灵巧操作的 1B 级大规模扩散基础模型（Diffusion Foundation Model） |",
+      "heroImage": "deep-dives/figures/rdt1b/fig1_p2.png",
+      "figureCount": 2,
+      "diagrams": [],
+      "sizeKB": 23.1
+    },
+    {
+      "slug": "openvla-and-oft-deep-dive",
+      "category": "VLA",
+      "path": "deep-dives/VLA/OpenVLA_and_OFT_Deep_Dive.md",
+      "filename": "OpenVLA_and_OFT_Deep_Dive.md",
+      "title": "OpenVLA 与 OpenVLA-OFT 深度技术解析",
+      "date": "2024-06-01",
+      "arxiv": [
+        "2406.09246",
+        "2502.19645"
+      ],
+      "github": [
+        "openvla/openvla",
+        "moojink/openvla-oft"
+      ],
+      "summary": "| 核心定位 | 首个完全开源（权重+代码+数据配方）的 7B 通用自回归 VLA 里程碑 | 面向高精度、高频率控制任务的 VLA 微调标准配方，实现 26×–50× 吞吐提速与 LIBERO 97.1% SOTA |",
+      "heroImage": "deep-dives/figures/openvla/fig1_p1.png",
+      "figureCount": 4,
+      "diagrams": [],
+      "sizeKB": 34.6
+    },
+    {
+      "slug": "octo-deep-dive",
+      "category": "VLA",
+      "path": "deep-dives/VLA/Octo_Deep_Dive.md",
+      "filename": "Octo_Deep_Dive.md",
+      "title": "Octo（首个开源跨本体通用扩散机器人策略）深度技术解析",
+      "date": "2024-05-01",
+      "arxiv": [
+        "2405.12213"
+      ],
+      "github": [
+        "octo-models/octo"
+      ],
+      "summary": "| 核心定位 | 首个面向多本体开源预训练、支持任意增删观测/任务/动作空间的通用扩散策略（GRP）奠基之作 |",
+      "heroImage": "deep-dives/figures/octo/fig1_p1.png",
+      "figureCount": 2,
+      "diagrams": [],
+      "sizeKB": 21.6
+    },
+    {
+      "slug": "atlas-worldlabs-deep-dive",
+      "category": "WM",
+      "path": "deep-dives/WM/Atlas_WorldLabs_Deep_Dive.md",
+      "filename": "Atlas_WorldLabs_Deep_Dive.md",
+      "title": "World Labs Atlas 深度精读：从 3D 重建到世界生成的统一自回归视图合成模型",
+      "date": "2026-12-01",
+      "arxiv": [
+        "2612.12474v1"
+      ],
+      "github": [],
+      "summary": "| 机构与核心作者 | World Labs（Atlas Team）：项目负责人 Keunhong Park、Justin Johnson、Ben Mildenhall；科学领导 Li Fei-Fei（李飞飞）；含 20 位核心贡献者、16 位贡献者与 5 位实习生（PDF 第 1 页） |",
+      "heroImage": "deep-dives/figures/atlas/fig01_spectrum_overview.png",
+      "figureCount": 14,
+      "diagrams": [
+        {
+          "path": "deep-dives/WM/atlas-diagrams/01-atlas-architecture.html",
+          "zh": "架构与演进图",
+          "en": "Architecture"
+        },
+        {
+          "path": "deep-dives/WM/atlas-diagrams/02-atlas-attention-rollout.html",
+          "zh": "注意力与 Rollout",
+          "en": "Attention & Rollout"
+        }
+      ],
+      "sizeKB": 73.2
+    },
+    {
+      "slug": "leworldmodel-deep-dive",
+      "category": "WM",
+      "path": "deep-dives/WM/LeWorldModel_Deep_Dive.md",
+      "filename": "LeWorldModel_Deep_Dive.md",
+      "title": "LeWorldModel (LeWM) 深度解析：仅用两项损失的端到端稳定像素级 JEPA 世界模型",
+      "date": "2026-03-13",
+      "arxiv": [
+        "2603.19312",
+        "2511.08544"
+      ],
+      "github": [
+        "lucas-maes/le-wm"
+      ],
+      "summary": "| 核心贡献 | ① 首次实现仅用 2 项损失（潜预测 MSE + SIGReg 各向同性高斯正则）即可从原始像素端到端稳定训练 JEPA 世界模型，将可调损失超参数从唯一端到端前作 PLDM 的 6 个骤降至 1 个（$\\lambda$）；② 仅 ~15M 参数、单卡 GPU 数小时可训，每帧仅 1 个 [CLS] Token（比 DINO-WM 少 ~200× Token），CEM 完整规划仅需 0.98 秒（提速 48×）；③ 在",
+      "heroImage": "deep-dives/figures/lewm/fig1_p1.png",
+      "figureCount": 2,
+      "diagrams": [],
+      "sizeKB": 20.9
+    },
+    {
+      "slug": "lingbot-world-and-matrixgame-deep-dive",
+      "category": "WM",
+      "path": "deep-dives/WM/LingBot_World_and_MatrixGame_Deep_Dive.md",
+      "filename": "LingBot_World_and_MatrixGame_Deep_Dive.md",
+      "title": "LingBot-World & Matrix-Game (2.0 / 3.0) 深度解析：开源实时流式交互视频世界模型与长时记忆架构",
+      "date": "2026-01-28",
+      "arxiv": [
+        "2601.20540",
+        "2508.13009",
+        "2604.08995"
+      ],
+      "github": [
+        "Robbyant/lingbot-world",
+        "SkyworkAI/Matrix-Game"
+      ],
+      "summary": "随着 Google DeepMind 的 Genie 3 展示出 720p/24FPS 与分钟级场景记忆，开源社区面临三大核心壁垒：",
+      "heroImage": "deep-dives/figures/lingbot_world/fig1_p1.png",
+      "figureCount": 4,
+      "diagrams": [],
+      "sizeKB": 26
+    },
+    {
+      "slug": "dreamerv3-and-dreamer4-deep-dive",
+      "category": "WM",
+      "path": "deep-dives/WM/DreamerV3_and_Dreamer4_Deep_Dive.md",
+      "filename": "DreamerV3_and_Dreamer4_Deep_Dive.md",
+      "title": "DreamerV3 & Dreamer 4 深度解析：从固定超参 RSSM 到离线可扩展视频世界模型",
+      "date": "2025-09-29",
+      "arxiv": [
+        "2301.04104",
+        "2509.24527"
+      ],
+      "github": [
+        "danijar/dreamerv3"
+      ],
+      "summary": "传统 RL 算法高度专化（PPO 需精细优势归一化与大样本、DrQ-v2 依赖视觉增强、MuZero 依赖 MCTS 树搜索与巨量算力），每当跨领域切换（2D Atari → 3D DMLab → 连续控制 DMC → 稀疏奖励开放世界 Minecraft），观测尺度、奖励量级（$10^{-2}$ 到 $10^5$）、视觉复杂度和奖励稀疏度剧变，导致梯度爆炸、表征坍塌或探索停滞。",
+      "heroImage": "deep-dives/figures/dreamerv3/fig1_p1.png",
+      "figureCount": 4,
+      "diagrams": [],
+      "sizeKB": 33.2
+    },
+    {
+      "slug": "vjepa2-deep-dive",
+      "category": "WM",
+      "path": "deep-dives/WM/VJEPA2_Deep_Dive.md",
+      "filename": "VJEPA2_Deep_Dive.md",
+      "title": "V-JEPA 2（含 V-JEPA 2-AC & 2.1）深度解析：百万小时非生成式表征世界模型与真机零样本规划",
+      "date": "2025-06-11",
+      "arxiv": [
+        "2506.09985"
+      ],
+      "github": [
+        "facebookresearch/vjepa2"
+      ],
+      "summary": "| 核心贡献 | ① 在 VideoMix22M（100 万小时视频 + 100 万图像） 上将 V-JEPA 扩展至 1B 参数 ViT-g，创运动理解（SSv2 77.3%）、人类动作预测（EK100 39.7% R@5）与 8B Video QA（PerceptionTest 84.0、TempCompass 76.9）SOTA；② 冻结编码器仅用 <62 小时无标注 DROID 机器人视频后训练 300M 块因果动作条件预测器（",
+      "heroImage": "deep-dives/figures/vjepa2/fig1_p2.png",
+      "figureCount": 2,
+      "diagrams": [],
+      "sizeKB": 22.3
+    },
+    {
+      "slug": "nvidia-cosmos-deep-dive",
+      "category": "WM",
+      "path": "deep-dives/WM/NVIDIA_Cosmos_Deep_Dive.md",
+      "filename": "NVIDIA_Cosmos_Deep_Dive.md",
+      "title": "NVIDIA Cosmos 深度解析：从 Cosmos WFM 平台、Predict2.5 到 Cosmos 3 全模态 MoT 世界基础模型",
+      "date": "2025-01-01",
+      "arxiv": [
+        "2501.03575",
+        "2511.00062"
+      ],
+      "github": [
+        "NVIDIA/cosmos"
+      ],
+      "summary": "大语言模型受益于互联网文本的无限规模化，但具身物理智能（Physical AI：机器人、自动驾驶、智慧工业）受制于交互数据采集的高成本与物理危险性——早期半训练策略在真实世界试错极易损毁硬件与环境。NVIDIA 将 Physical AI 拆解为两个数字孪生：策略模型（自身的数字孪生） 与 世界基础模型（WFM，物理世界的数字孪生）。",
+      "heroImage": "deep-dives/figures/cosmos/fig1_p2.png",
+      "figureCount": 4,
+      "diagrams": [],
+      "sizeKB": 22
+    },
+    {
+      "slug": "diamond-deep-dive",
+      "category": "WM",
+      "path": "deep-dives/WM/DIAMOND_Deep_Dive.md",
+      "filename": "DIAMOND_Deep_Dive.md",
+      "title": "DIAMOND 深度解析：像素空间 EDM 扩散世界模型与实时神经游戏引擎",
+      "date": "2024-05-20",
+      "arxiv": [
+        "2405.12399"
+      ],
+      "github": [
+        "eloialonso/diamond"
+      ],
+      "summary": "| 核心贡献 | ① 首次将基于 EDM 预条件化（Karras et al., 2022） 的扩散模型引入在线 MBRL 世界模型，直接操作原始像素空间，仅需 3 步（3 NFE） Euler 采样即超越 16 NFE 的离散自回归 IRIS；② 在 Atari 100k 上取得 1.459 Mean HNS / 0.641 IQM / 11 个超人游戏，刷新纯世界模型内训练 RL 的 SOTA；③ 扩展至 381M 参数（含 51M",
+      "heroImage": "deep-dives/figures/diamond/fig1_p2.png",
+      "figureCount": 2,
+      "diagrams": [],
+      "sizeKB": 20.3
+    },
+    {
+      "slug": "closed-wm-genie-series-deep-dive",
+      "category": "WM",
+      "path": "deep-dives/WM/Closed_WM_Genie_Series_Deep_Dive.md",
+      "filename": "Closed_WM_Genie_Series_Deep_Dive.md",
+      "title": "Genie 系列（Genie 1 → 2 → 3 → 4）深度解析：交互式生成世界模型的范式奠基与代际演进",
+      "date": "2024-02-01",
+      "arxiv": [
+        "2402.15391"
+      ],
+      "github": [],
+      "summary": "2023–2024 年间，文生视频模型（Phenaki、Gen-2、Sora 等）虽能生成流畅视频，但控制粒度停留在整段视频级别（Video-level）的静态文本提示；而传统强化学习世界模型（Dreamer、IRIS、GAIA-1、UniSim）虽能做到逐帧动作控制（Frame-level），却严重依赖昂贵的“视频 + 真实动作标签”配对数据，根本无法吞吐互联网上数以百万小时计的无标注视频。",
+      "heroImage": "deep-dives/figures/genie/fig1_p1.png",
+      "figureCount": 2,
+      "diagrams": [],
+      "sizeKB": 22.8
+    },
+    {
+      "slug": "tdmpc2-deep-dive",
+      "category": "WM",
+      "path": "deep-dives/WM/TDMPC2_Deep_Dive.md",
+      "filename": "TDMPC2_Deep_Dive.md",
+      "title": "TD-MPC2 深度解析：无解码器隐式世界模型与大规模多任务连续控制",
+      "date": "2023-10-25",
+      "arxiv": [
+        "2310.16828"
+      ],
+      "github": [
+        "nicklashansen/tdmpc2"
+      ],
+      "summary": "| 核心贡献 | ① 单套固定超参在 DMControl / Meta-World / ManiSkill2 / MyoSuite 共 104 个连续控制任务全面超越 SAC / DreamerV3 / TD-MPC；② 提出 SimNorm 单纯形归一化、多 Q 集成 + 离散 two_hot 回归、最大熵策略先验等鲁棒性改进；③ 证明隐式世界模型的可扩展性：单个 317M 参数通用模型用可学习 Task Embedding 与 Ac",
+      "heroImage": "deep-dives/figures/tdmpc2/fig1_p1.png",
+      "figureCount": 2,
+      "diagrams": [],
+      "sizeKB": 23.6
+    },
+    {
+      "slug": "fastwam-deep-dive",
+      "category": "WAM",
+      "path": "deep-dives/WAM/FastWAM_Deep_Dive.md",
+      "filename": "FastWAM_Deep_Dive.md",
+      "title": "Fast-WAM 深度技术解析：世界动作模型推理期真的需要“想象未来”吗？",
+      "date": "2026-03-17",
+      "arxiv": [
+        "2603.16666"
+      ],
+      "github": [
+        "yuantianyuan01/FastWAM"
+      ],
+      "summary": "| 核心贡献 | 1. 提出并验证 WAM 领域核心科学问题：WAM 相对 VLA 的优势主要来自训练期视频预测目标对世界表征的塑形，而非推理期显式生成未来视频；<br2. 设计 结构化单向隔离掩码（Structured Attention Mask），使动作分支在训练期仅关注干净首帧 $f_0$ 而不泄漏未来帧 $f_{1:h}$，从而在推理期零分布偏移地完全移除未来视频分支；<br3. 视频主干在推理时仅做单次前向（Single F",
+      "heroImage": "deep-dives/figures/fastwam/fig1_p2.png",
+      "figureCount": 2,
+      "diagrams": [],
+      "sizeKB": 22.4
+    },
+    {
+      "slug": "dreamzero-deep-dive",
+      "category": "WAM",
+      "path": "deep-dives/WAM/DreamZero_Deep_Dive.md",
+      "filename": "DreamZero_Deep_Dive.md",
+      "title": "DreamZero 深度技术解析：14B 自回归视频扩散世界动作模型（WAM）与实时闭环零样本控制",
+      "date": "2026-02-17",
+      "arxiv": [
+        "2602.15922"
+      ],
+      "github": [
+        "dreamzero0/dreamzero"
+      ],
+      "summary": "| 核心贡献 | 1. 提出 14B 自回归 WAM，在高度异构、非重复（non-repetitive）机器人数据上实现超过主流 VLA（$\\pi_{0.5}$ / GR00T N1.6）2×+ 的未见任务与环境泛化；<br2. 利用闭环真实观测替换 KV-Cache（Ground-Truth KV Replacement），根除自回归视频生成的累积误差；<br3. 提出算法（DreamZero-Flash 解耦噪声调度）+ 系统（CF",
+      "heroImage": "deep-dives/figures/dreamzero/fig1_p1.png",
+      "figureCount": 2,
+      "diagrams": [],
+      "sizeKB": 29.2
+    },
+    {
+      "slug": "lingbot-va-deep-dive",
+      "category": "WAM",
+      "path": "deep-dives/WAM/LingBot_VA_Deep_Dive.md",
+      "filename": "LingBot_VA_Deep_Dive.md",
+      "title": "LingBot-VA 深度技术解析：因果自回归视频-动作扩散世界模型与异步闭环控制",
+      "date": "2026-01-29",
+      "arxiv": [
+        "2601.21998"
+      ],
+      "github": [
+        "Robbyant/lingbot-va"
+      ],
+      "summary": "| 核心贡献 | 1. 交错式因果视频-动作自回归扩散：打破双向 chunk 扩散的“失忆症”与反因果缺陷，借助持久化 KV-Cache 支撑长程记忆与闭环真实观测反馈注入；<br2. 带噪声历史增强（Noisy History Augmentation）与部分去噪（Partial Denoising）：视频仅积分 3 步至 $s=0.6$（而非完整 $s=1.0$），大幅压缩视频生成耗时而不损动作精度；<br3. FDM 锚定异步推理",
+      "heroImage": "deep-dives/figures/lingbot_va/fig1_p2.png",
+      "figureCount": 2,
+      "diagrams": [],
+      "sizeKB": 24.9
+    },
+    {
+      "slug": "cosmos-policy-deep-dive",
+      "category": "WAM",
+      "path": "deep-dives/WAM/Cosmos_Policy_Deep_Dive.md",
+      "filename": "Cosmos_Policy_Deep_Dive.md",
+      "title": "Cosmos Policy 深度技术解析：零架构改动的视频基座单阶段后训练与价值规划 WAM",
+      "date": "2026-01-22",
+      "arxiv": [
+        "2601.16163"
+      ],
+      "github": [
+        "NVlabs/cosmos-policy"
+      ],
+      "summary": "| 核心贡献 | 1. 隐帧注入（Latent Frame Injection）：不增设任何动作头、状态编码器或价值网络，直接把归一化后的本体状态、动作块、未来状态与蒙特卡洛回报平铺复制进 $C' \\times H' \\times W'$ 的隐帧槽位，用原版 EDM 视频扩散目标单阶段端到端后训练；<br2. 单模型三职能统一（Policy + World Model + Value Function）：通过同一序列上的不同条件掩码（5",
+      "heroImage": "deep-dives/figures/cosmos_policy/fig1_p1.png",
+      "figureCount": 2,
+      "diagrams": [],
+      "sizeKB": 23.4
+    },
+    {
+      "slug": "motus-and-gigaworldpolicy-deep-dive",
+      "category": "WAM",
+      "path": "deep-dives/WAM/Motus_and_GigaWorldPolicy_Deep_Dive.md",
+      "filename": "Motus_and_GigaWorldPolicy_Deep_Dive.md",
+      "title": "Motus 与 GigaWorld-Policy 深度对比解析：中国两大主流开源 WAM 架构演进（三专家统一潜动作 vs 动作中心高效解耦）",
+      "date": "2025-12-15",
+      "arxiv": [
+        "2512.13030",
+        "2603.17240",
+        "2611.40739"
+      ],
+      "github": [
+        "thu-ml/Motus",
+        "open-gigaai/giga-world-policy"
+      ],
+      "summary": "| 核心贡献 | 1. Tri-model Joint Attention 三专家 MoT 无损融合 VLM（理解）+ VGM（视频生成）+ 动作专家，统一 VLA/WM/IDM/VGM/Joint 五种模式；<br2. 光流 DC-AE 潜动作（14D）+ 三阶段训练与六层数据金字塔，使动作专家也能在无动作视频上大规模预训练；<br3. RoboTwin 2.0 达 88.66% / 87.02%，AC-One 真机均值超越 $\\pi",
+      "heroImage": "deep-dives/figures/motus/fig1_p2.png",
+      "figureCount": 4,
+      "diagrams": [],
+      "sizeKB": 23.8
+    },
+    {
+      "slug": "rynnvla002-worldvla-deep-dive",
+      "category": "WAM",
+      "path": "deep-dives/WAM/RynnVLA002_WorldVLA_Deep_Dive.md",
+      "filename": "RynnVLA002_WorldVLA_Deep_Dive.md",
+      "title": "WorldVLA → RynnVLA-002 深度技术解析：统一自回归离散视觉-语言-动作世界模型与连续并行动作加速头",
+      "date": "2025-06-01",
+      "arxiv": [
+        "2506.21539",
+        "2511.17502"
+      ],
+      "github": [
+        "alibaba-damo-academy/WorldVLA",
+        "alibaba-damo-academy/RynnVLA-002"
+      ],
+      "summary": "| 核心贡献 | 1. 首次在 Chameleon 统一自回归框架内证明 VLA 动作模型与动作条件世界模型的双向互促（Mutual Enhancement）；<br2. 揭示自回归生成动作块（Action Chunk）时的前序动作误差累积坍塌，提出动作块隔离注意力掩码扭转 10–50 pp 掉点。 | 1. 揭示纯离散动作块掩码在真机低数据下的“过拟合 + 动作孤立剧烈抖动（真机 0% 成功率）”缺陷；<br2. 引入轻量 Actio",
+      "heroImage": "deep-dives/figures/worldvla/fig1_p2.png",
+      "figureCount": 4,
+      "diagrams": [],
+      "sizeKB": 24.6
+    },
+    {
+      "slug": "uwm-unified-world-models-deep-dive",
+      "category": "WAM",
+      "path": "deep-dives/WAM/UWM_Unified_World_Models_Deep_Dive.md",
+      "filename": "UWM_Unified_World_Models_Deep_Dive.md",
+      "title": "UWM（Unified World Models）深度技术解析：独立双时间步统一视频-动作扩散模型",
+      "date": "2025-04-03",
+      "arxiv": [
+        "2504.02792"
+      ],
+      "github": [
+        "WEIRDLabUW/unified-world-model"
+      ],
+      "summary": "| 核心贡献 | 1. 独立模态扩散时间步（Independent Modality Timesteps）：打破 PAD 等耦合单时间步扩散的局限，将 $p(a \\mid o)$、$p(o' \\mid o, a)$、$p(a \\mid o, o')$ 与 $p(o' \\mid o)$ 统一在单一去噪分数网络中；<br2. 原生兼容无动作视频共训（Action-Free Video Co-training）：对无动作标注视频只需将动作时间",
+      "heroImage": "deep-dives/figures/uwm/fig1_p2.png",
+      "figureCount": 2,
+      "diagrams": [],
+      "sizeKB": 21.8
+    },
+    {
+      "slug": "closed-wam-unipi-and-gr00t2-deep-dive",
+      "category": "WAM",
+      "path": "deep-dives/WAM/Closed_WAM_UniPi_and_GR00T2_Deep_Dive.md",
+      "filename": "Closed_WAM_UniPi_and_GR00T2_Deep_Dive.md",
+      "title": "闭源标杆 WAM 深度解析：从级联鼻祖 UniPi（2023）到工业级旗舰 NVIDIA GR00T 2 & Turbo（2026）",
+      "date": "2023-01-31",
+      "arxiv": [
+        "2302.00111"
+      ],
+      "github": [],
+      "summary": "对比 UniPi（2023-01） 与 GR00T 2（2026-11），可以最清晰地勾勒出 World Action Model 从“学术思想原型”走向“人形机器人产业主线”的完整四年演进脉络：",
+      "heroImage": "deep-dives/figures/unipi/fig1_p2.png",
+      "figureCount": 2,
+      "diagrams": [],
+      "sizeKB": 22.8
+    }
+  ]
+}

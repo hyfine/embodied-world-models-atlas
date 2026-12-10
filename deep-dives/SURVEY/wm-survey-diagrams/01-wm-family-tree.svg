@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 1180" width="1520" height="1180" role="img" aria-labelledby="title desc">
+  <title id="title">Grounded World Models Algorithm Family Tree (arXiv:2609.16697v1)</title>
+  <desc id="desc">Algorithm family tree mapping the Plausible-Controllable-Actionable capability ladder, 12 technical subsections, 24 thematic groups, and representative models across 179 core works.</desc>
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif; font-size: 24px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif; font-size: 13.5px; fill: #475569; }
+      .badge-text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; font-weight: 600; }
+      .root-title { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 16px; font-weight: 700; fill: #ffffff; }
+      .root-sub { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; fill: #cbd5e1; }
+      .rung-title { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 15px; font-weight: 700; fill: #ffffff; }
+      .rung-sub { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; fill: #f1f5f9; }
+      .sec-title { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 13px; font-weight: 700; fill: #0f172a; }
+      .sec-sub { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 11.5px; fill: #475569; }
+      .grp-title { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; font-weight: 700; fill: #1e293b; }
+      .model-txt { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; fill: #334155; }
+      .footer { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; fill: #64748b; }
+      .conn { fill: none; stroke-width: 1.8; stroke-linecap: round; }
+    </style>
+    <filter id="cardShadow" x="-2%" y="-4%" width="104%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect class="bg" x="0" y="0" width="1520" height="1180" rx="14"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="1472" height="74" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <text x="44" y="50" class="title">具身世界模型算法家族树：Plausible → Controllable → Actionable 能力谱系</text>
+  <text x="44" y="75" class="subtitle">基于 Yao et al. (arXiv:2609.16697v1, Fig. 2, PDF 第 9 页) · 3 级能力阶梯 × 12 个技术子阶段 × 24 个主题子类 × 179 篇核心代表作（总计 275 篇文献）</text>
+
+  <!-- Grounding Legend Pills -->
+  <g transform="translate(1070, 36)">
+    <rect x="0" y="0" width="128" height="28" rx="14" fill="#eef2ff" stroke="#818cf8"/>
+    <text x="64" y="18" text-anchor="middle" class="badge-text" fill="#3730a3">G · 几何 Geometry</text>
+    <rect x="138" y="0" width="128" height="28" rx="14" fill="#ecfdf5" stroke="#34d399"/>
+    <text x="202" y="18" text-anchor="middle" class="badge-text" fill="#065f46">P · 物理 Physics</text>
+    <rect x="276" y="0" width="128" height="28" rx="14" fill="#fffbeb" stroke="#fbbf24"/>
+    <text x="340" y="18" text-anchor="middle" class="badge-text" fill="#92400e">A · 动作 Action</text>
+  </g>
+
+  <!-- Root Node -->
+  <g filter="url(#cardShadow)">
+    <rect x="24" y="490" width="196" height="170" rx="14" fill="#0f172a"/>
+    <text x="122" y="528" text-anchor="middle" class="root-title">Grounded</text>
+    <text x="122" y="550" text-anchor="middle" class="root-title">World Models</text>
+    <text x="122" y="576" text-anchor="middle" class="root-sub">具身世界模型统一谱系</text>
+    <line x1="48" y1="592" x2="196" y2="592" stroke="#334155" stroke-width="1"/>
+    <text x="122" y="614" text-anchor="middle" class="root-sub">179 篇主谱系核心工作</text>
+    <text x="122" y="636" text-anchor="middle" class="root-sub">累计递进：P ⊂ C ⊂ A</text>
+  </g>
+
+  <!-- Root to Rung Connectors -->
+  <path class="conn" stroke="#4f46e5" d="M 220 535 C 245 535, 240 255, 268 255"/>
+  <path class="conn" stroke="#0d9488" d="M 220 575 C 245 575, 245 575, 268 575"/>
+  <path class="conn" stroke="#e11d48" d="M 220 615 C 245 615, 240 935, 268 935"/>
+
+  <!-- ==================== RUNG 1: PLAUSIBLE (§4) ==================== -->
+  <g filter="url(#cardShadow)">
+    <rect x="268" y="114" width="184" height="282" rx="12" fill="#3730a3"/>
+    <text x="360" y="152" text-anchor="middle" class="rung-title">第一阶 · Plausible</text>
+    <text x="360" y="176" text-anchor="middle" class="rung-sub">状态一致性 (§4 · 42 篇)</text>
+    <rect x="284" y="196" width="152" height="58" rx="8" fill="#312e81"/>
+    <text x="360" y="216" text-anchor="middle" class="rung-sub">核心判据 (Eq. 1):</text>
+    <text x="360" y="236" text-anchor="middle" class="rung-sub">E[d_g], Pr[C_g = 1]</text>
+    <text x="360" y="280" text-anchor="middle" class="rung-sub">保留任务相关的</text>
+    <text x="360" y="300" text-anchor="middle" class="rung-sub">时序 / 几何 / 物理结构</text>
+    <text x="360" y="330" text-anchor="middle" class="rung-sub">7 个主题分组</text>
+    <rect x="296" y="352" width="128" height="24" rx="12" fill="#4f46e5"/>
+    <text x="360" y="368" text-anchor="middle" class="badge-text" fill="#ffffff">主导锚定: G + P</text>
+  </g>
+
+  <!-- Plausible Subsections & Leaf Cards -->
+  <!-- Connectors from Plausible Rung -->
+  <path class="conn" stroke="#818cf8" d="M 452 162 C 470 162, 470 148, 488 148"/>
+  <path class="conn" stroke="#818cf8" d="M 452 224 C 470 224, 470 220, 488 220"/>
+  <path class="conn" stroke="#818cf8" d="M 452 292 C 470 292, 470 296, 488 296"/>
+  <path class="conn" stroke="#818cf8" d="M 452 362 C 470 362, 470 366, 488 366"/>
+
+  <!-- §4.1 -->
+  <rect x="488" y="114" width="218" height="66" rx="9" fill="#eef2ff" stroke="#a5b4fc" filter="url(#cardShadow)"/>
+  <text x="502" y="138" class="sec-title">§4.1 紧凑潜变量与对象状态</text>
+  <text x="502" y="158" class="sec-sub">Compact Latent &amp; Object (7)</text>
+  <path class="conn" stroke="#a5b4fc" d="M 706 147 L 732 132 M 706 147 L 732 164"/>
+
+  <rect x="732" y="114" width="764" height="30" rx="6" fill="#ffffff" stroke="#c7d2fe"/>
+  <text x="744" y="134" class="grp-title" fill="#3730a3">对象槽 Object Slots (3):</text>
+  <text x="910" y="134" class="model-txt">C-SWM [110] · SlotFormer [217] · Hindsight for Foresight [161]</text>
+
+  <rect x="732" y="150" width="764" height="30" rx="6" fill="#ffffff" stroke="#c7d2fe"/>
+  <text x="744" y="170" class="grp-title" fill="#3730a3">联合嵌入 Joint Embed (4):</text>
+  <text x="910" y="170" class="model-txt">I-JEPA [5] · V-JEPA [13] · V-JEPA 2.1 [160] · LeWorldModel [150]</text>
+
+  <!-- §4.2 -->
+  <rect x="488" y="188" width="218" height="66" rx="9" fill="#eef2ff" stroke="#a5b4fc" filter="url(#cardShadow)"/>
+  <text x="502" y="212" class="sec-title">§4.2 度量场景状态 (3D/4D)</text>
+  <text x="502" y="232" class="sec-sub">Metric Scene State (15)</text>
+  <path class="conn" stroke="#a5b4fc" d="M 706 221 L 732 204 M 706 221 L 732 238"/>
+
+  <rect x="732" y="188" width="764" height="30" rx="6" fill="#ffffff" stroke="#c7d2fe"/>
+  <text x="744" y="208" class="grp-title" fill="#3730a3">占据与 BEV (7):</text>
+  <text x="860" y="208" class="model-txt">OccWorld [262] · MUVO [16] · DriveWorld [159] · BEVWorld [256] · DynamicCity [15] · OccSora [197]</text>
+
+  <rect x="732" y="224" width="764" height="30" rx="6" fill="#ffffff" stroke="#c7d2fe"/>
+  <text x="744" y="244" class="grp-title" fill="#3730a3">点云与渲染 (8):</text>
+  <text x="860" y="244" class="model-txt">ViDAR [227] · GaussianWorld [275] · Geometry Forcing [210] · Aether [274] · TesserAct [260] · PointWorld [88]</text>
+
+  <!-- §4.3 -->
+  <rect x="488" y="262" width="218" height="66" rx="9" fill="#eef2ff" stroke="#a5b4fc" filter="url(#cardShadow)"/>
+  <text x="502" y="286" class="sec-title">§4.3 物理锚定动力学</text>
+  <text x="502" y="306" class="sec-sub">Physical Dynamics (14)</text>
+  <path class="conn" stroke="#a5b4fc" d="M 706 295 L 732 278 M 706 295 L 732 312"/>
+
+  <rect x="732" y="262" width="764" height="30" rx="6" fill="#ffffff" stroke="#c7d2fe"/>
+  <text x="744" y="282" class="grp-title" fill="#3730a3">直觉物理基准 (4):</text>
+  <text x="874" y="282" class="model-txt">IntPhys [174] · PHYRE [10] · CLEVRER [237] · Physion [14]</text>
+
+  <rect x="732" y="298" width="764" height="30" rx="6" fill="#ffffff" stroke="#c7d2fe"/>
+  <text x="744" y="318" class="grp-title" fill="#3730a3">物理约束预测 (10):</text>
+  <text x="874" y="318" class="model-txt">PhyDNet [61] · OP3 [193] · ParticleFormer [86] · RoboScape [178] · PhysWorld [151] · WoW [37] · Cosmos [2]</text>
+
+  <!-- §4.4 -->
+  <rect x="488" y="336" width="218" height="60" rx="9" fill="#eef2ff" stroke="#a5b4fc" filter="url(#cardShadow)"/>
+  <text x="502" y="360" class="sec-title">§4.4 持久记忆与长时稳定</text>
+  <text x="502" y="380" class="sec-sub">Persistent Memory (6)</text>
+  <path class="conn" stroke="#a5b4fc" d="M 706 366 L 732 366"/>
+
+  <rect x="732" y="344" width="764" height="44" rx="6" fill="#ffffff" stroke="#c7d2fe"/>
+  <text x="744" y="363" class="grp-title" fill="#3730a3">空间记忆与长上下文扫描 (6):</text>
+  <text x="932" y="363" class="model-txt">Persistent Embodied WM [270] · Long-term Spatial Memory [216] · InfinityDrive [64]</text>
+  <text x="932" y="381" class="model-txt">Long-Context State-Space Video WM [168] · LongDWM [202] · WorldDreamer [204]</text>
+
+  <!-- ==================== RUNG 2: CONTROLLABLE (§5) ==================== -->
+  <g filter="url(#cardShadow)">
+    <rect x="268" y="416" width="184" height="314" rx="12" fill="#0f766e"/>
+    <text x="360" y="454" text-anchor="middle" class="rung-title">第二阶 · Controllable</text>
+    <text x="360" y="478" text-anchor="middle" class="rung-sub">干预保真度 (§5 · 50 篇)</text>
+    <rect x="284" y="498" width="152" height="58" rx="8" fill="#115e59"/>
+    <text x="360" y="518" text-anchor="middle" class="rung-sub">核心判据 (Eq. 2):</text>
+    <text x="360" y="538" text-anchor="middle" class="rung-sub">p(z'|h,do(a)) ≠ do(a')</text>
+    <text x="360" y="582" text-anchor="middle" class="rung-sub">同起点不同动作引发</text>
+    <text x="360" y="602" text-anchor="middle" class="rung-sub">准确因果差异，无关区不变</text>
+    <text x="360" y="632" text-anchor="middle" class="rung-sub">8 个主题分组</text>
+    <rect x="286" y="676" width="148" height="24" rx="12" fill="#14b8a6"/>
+    <text x="360" y="692" text-anchor="middle" class="badge-text" fill="#ffffff">主导锚定: A + G + P</text>
+  </g>
+
+  <!-- Connectors from Controllable Rung -->
+  <path class="conn" stroke="#2dd4bf" d="M 452 456 C 470 456, 470 450, 488 450"/>
+  <path class="conn" stroke="#2dd4bf" d="M 452 532 C 470 532, 470 526, 488 526"/>
+  <path class="conn" stroke="#2dd4bf" d="M 452 608 C 470 608, 470 606, 488 606"/>
+  <path class="conn" stroke="#2dd4bf" d="M 452 690 C 470 690, 470 688, 488 688"/>
+
+  <!-- §5.1 -->
+  <rect x="488" y="416" width="218" height="68" rx="9" fill="#f0fdfa" stroke="#5eead4" filter="url(#cardShadow)"/>
+  <text x="502" y="440" class="sec-title">§5.1 显式动作条件预测</text>
+  <text x="502" y="460" class="sec-sub">Action Conditioning (10)</text>
+  <path class="conn" stroke="#5eead4" d="M 706 450 L 732 432 M 706 450 L 732 468"/>
+
+  <rect x="732" y="416" width="764" height="31" rx="6" fill="#ffffff" stroke="#99f6e4"/>
+  <text x="744" y="436" class="grp-title" fill="#0f766e">操作与导航 (5):</text>
+  <text x="860" y="436" class="model-txt">SAVP [114] · FitVid [8] · PACT [17] · IRASim [272] · Navigation World Models [11]</text>
+
+  <rect x="732" y="453" width="764" height="31" rx="6" fill="#ffffff" stroke="#99f6e4"/>
+  <text x="744" y="473" class="grp-title" fill="#0f766e">自动驾驶 (5):</text>
+  <text x="860" y="473" class="model-txt">GAIA-1 [80] · DriveDreamer [203] · Vista [55] · Copilot4D [253] · ACT-Bench [4]</text>
+
+  <!-- §5.2 -->
+  <rect x="488" y="494" width="218" height="68" rx="9" fill="#f0fdfa" stroke="#5eead4" filter="url(#cardShadow)"/>
+  <text x="502" y="518" class="sec-title">§5.2 开放/潜在/语言干预</text>
+  <text x="502" y="538" class="sec-sub">Open &amp; Latent Control (12)</text>
+  <path class="conn" stroke="#5eead4" d="M 706 528 L 732 510 M 706 528 L 732 546"/>
+
+  <rect x="732" y="494" width="764" height="31" rx="6" fill="#ffffff" stroke="#99f6e4"/>
+  <text x="744" y="514" class="grp-title" fill="#0f766e">潜在动作 Latent (4):</text>
+  <text x="884" y="514" class="model-txt">Genie [18] · LAPA [233] · AdaWorld [56] · LDA-1B [146]</text>
+
+  <rect x="732" y="531" width="764" height="31" rx="6" fill="#ffffff" stroke="#99f6e4"/>
+  <text x="744" y="551" class="grp-title" fill="#0f766e">开放世界/语言 (8):</text>
+  <text x="884" y="551" class="model-txt">UniSim [224] · MineWorld [62] · Yume [152] · Pandora [218] · RoboDreamer [269] · ManipDreamer [127] · Goal-VLA [26]</text>
+
+  <!-- §5.3 -->
+  <rect x="488" y="572" width="218" height="68" rx="9" fill="#f0fdfa" stroke="#5eead4" filter="url(#cardShadow)"/>
+  <text x="502" y="596" class="sec-title">§5.3 结构锚定控制</text>
+  <text x="502" y="616" class="sec-sub">Structure-Grounded (12)</text>
+  <path class="conn" stroke="#5eead4" d="M 706 606 L 732 588 M 706 606 L 732 624"/>
+
+  <rect x="732" y="572" width="764" height="31" rx="6" fill="#ffffff" stroke="#99f6e4"/>
+  <text x="744" y="592" class="grp-title" fill="#0f766e">几何与轨迹 (7):</text>
+  <text x="860" y="592" class="model-txt">MagicDrive [54] · DOME [59] · Mask2IV [117] · RoboMaster [53] · 3DFlowAction [265] · GAF [21] · 3D-VLA [259]</text>
+
+  <rect x="732" y="609" width="764" height="31" rx="6" fill="#ffffff" stroke="#99f6e4"/>
+  <text x="744" y="629" class="grp-title" fill="#0f766e">接触与力学 (5):</text>
+  <text x="860" y="629" class="model-txt">DreMa [12] · DexSim2Real² [101] · PIN-WM [123] · Physically Embodied 3DGS [1] · OmniVTA [263]</text>
+
+  <!-- §5.4 -->
+  <rect x="488" y="650" width="218" height="80" rx="9" fill="#f0fdfa" stroke="#5eead4" filter="url(#cardShadow)"/>
+  <text x="502" y="676" class="sec-title">§5.4 交互推演与联合 WAM</text>
+  <text x="502" y="696" class="sec-sub">Joint World–Action (16)</text>
+  <path class="conn" stroke="#5eead4" d="M 706 690 L 732 668 M 706 690 L 732 710"/>
+
+  <rect x="732" y="650" width="764" height="36" rx="6" fill="#ffffff" stroke="#99f6e4"/>
+  <text x="744" y="673" class="grp-title" fill="#0f766e">策略驱动推演 (7):</text>
+  <text x="870" y="673" class="model-txt">Ctrl-World [67] · iVideoGPT [213] · Vid2World [84] · DreamDojo [57] · Mem-World [264] · EnerVerse/-AC [85, 102]</text>
+
+  <rect x="732" y="692" width="764" height="38" rx="6" fill="#ffffff" stroke="#99f6e4"/>
+  <text x="744" y="715" class="grp-title" fill="#0f766e">共享主干耦合 (9):</text>
+  <text x="870" y="715" class="model-txt">GR-1/2 [211, 23] · VPP [82] · PAD [65] · UVA [122] · UWM [271] · WorldVLA [20] · DyWA [145] · EVA [200]</text>
+
+  <!-- ==================== RUNG 3: ACTIONABLE (§6) ==================== -->
+  <g filter="url(#cardShadow)">
+    <rect x="268" y="750" width="184" height="368" rx="12" fill="#9f1239"/>
+    <text x="360" y="790" text-anchor="middle" class="rung-title">第三阶 · Actionable</text>
+    <text x="360" y="814" text-anchor="middle" class="rung-sub">决策效用 (§6 · 87 篇)</text>
+    <rect x="284" y="834" width="152" height="62" rx="8" fill="#881337"/>
+    <text x="360" y="855" text-anchor="middle" class="rung-sub">核心判据 (Eq. 3):</text>
+    <text x="360" y="875" text-anchor="middle" class="rung-sub">E[U(D,p_θ)] &gt; E[U(D,∅)]</text>
+    <text x="360" y="924" text-anchor="middle" class="rung-sub">在匹配算力与预算下</text>
+    <text x="360" y="944" text-anchor="middle" class="rung-sub">带来可测量的闭环收益</text>
+    <text x="360" y="974" text-anchor="middle" class="rung-sub">9 个主题分组</text>
+    <text x="360" y="998" text-anchor="middle" class="rung-sub">规划·解码·仿真·验证恢复</text>
+    <rect x="282" y="1058" width="156" height="24" rx="12" fill="#e11d48"/>
+    <text x="360" y="1074" text-anchor="middle" class="badge-text" fill="#ffffff">全栈闭环: G + P + A + 4 Loops</text>
+  </g>
+
+  <!-- Connectors from Actionable Rung -->
+  <path class="conn" stroke="#fb7185" d="M 452 790 C 470 790, 470 784, 488 784"/>
+  <path class="conn" stroke="#fb7185" d="M 452 872 C 470 872, 470 864, 488 864"/>
+  <path class="conn" stroke="#fb7185" d="M 452 956 C 470 956, 470 946, 488 946"/>
+  <path class="conn" stroke="#fb7185" d="M 452 1054 C 470 1054, 470 1052, 488 1052"/>
+
+  <!-- §6.1 -->
+  <rect x="488" y="750" width="218" height="68" rx="9" fill="#fff1f2" stroke="#fda4af" filter="url(#cardShadow)"/>
+  <text x="502" y="774" class="sec-title">§6.1 规划、搜索与价值优选</text>
+  <text x="502" y="794" class="sec-sub">Plan &amp; Select (17)</text>
+  <path class="conn" stroke="#fda4af" d="M 706 784 L 732 766 M 706 784 L 732 802"/>
+
+  <rect x="732" y="750" width="764" height="31" rx="6" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="744" y="770" class="grp-title" fill="#9f1239">搜索与 MPC (9):</text>
+  <text x="860" y="770" class="model-txt">VLP [44] · LVP [24] · Safe MPC [112] · Drive-WM [206] · WorldPlanner [108] · STORM [133] · GHIL-Glue [75]</text>
+
+  <rect x="732" y="787" width="764" height="31" rx="6" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="744" y="807" class="grp-title" fill="#9f1239">价值与结构规划 (8):</text>
+  <text x="880" y="807" class="model-txt">VIPER [46] · DINO-WM [267] · Pixels-to-Predicates [7] · StructVLA [105] · World-Value-Action [121] · EvolvingAgent [49]</text>
+
+  <!-- §6.2 -->
+  <rect x="488" y="828" width="218" height="72" rx="9" fill="#fff1f2" stroke="#fda4af" filter="url(#cardShadow)"/>
+  <text x="502" y="852" class="sec-title">§6.2 想象中解码动作/策略</text>
+  <text x="502" y="872" class="sec-sub">Imagine &amp; Decode (22)</text>
+  <path class="conn" stroke="#fda4af" d="M 706 864 L 732 844 M 706 864 L 732 882"/>
+
+  <rect x="732" y="828" width="764" height="33" rx="6" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="744" y="849" class="grp-title" fill="#9f1239">想象解码动作 (7):</text>
+  <text x="870" y="849" class="model-txt">ContextWM [212] · Dreamitate [129] · NovaFlow [119] · TC-IDM [156] · Video Gen Policies [130] · VidMan [209]</text>
+
+  <rect x="732" y="867" width="764" height="33" rx="6" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="744" y="888" class="grp-title" fill="#9f1239">预测驱动策略 (15):</text>
+  <text x="870" y="888" class="model-txt">FLARE [261] · JEPA-VLA [157] · DreamZero [234] · LaWAM [27] · ForeWAM [83] · AHA-WAM [19] · Fast-WAM [243] · τ0-WM [268]</text>
+
+  <!-- §6.3 -->
+  <rect x="488" y="910" width="218" height="72" rx="9" fill="#fff1f2" stroke="#fda4af" filter="url(#cardShadow)"/>
+  <text x="502" y="934" class="sec-title">§6.3 学习型仿真训练与评测</text>
+  <text x="502" y="954" class="sec-sub">Learned Simulators (26)</text>
+  <path class="conn" stroke="#fda4af" d="M 706 946 L 732 926 M 706 946 L 732 964"/>
+
+  <rect x="732" y="910" width="764" height="33" rx="6" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="744" y="931" class="grp-title" fill="#9f1239">策略训练 (15):</text>
+  <text x="850" y="931" class="model-txt">SafeDreamer [87] · Think2Drive [120] · DriveArena [226] · LUMOS [162] · World-Env [219] · WMPO [273] · VLA-RFT [118] · VLAW [66]</text>
+
+  <rect x="732" y="949" width="764" height="33" rx="6" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="744" y="970" class="grp-title" fill="#9f1239">策略评测 (11):</text>
+  <text x="850" y="970" class="model-txt">SIMPLER [125] · WorldEval [126] · WorldGym [173] · RoboWorld [95] · Genie Envisioner [132] · WorldArena [179] · MiraBench [225]</text>
+
+  <!-- §6.4 -->
+  <rect x="488" y="992" width="218" height="126" rx="9" fill="#fff1f2" stroke="#fda4af" filter="url(#cardShadow)"/>
+  <text x="502" y="1038" class="sec-title">§6.4 运行时验证、纠正与恢复</text>
+  <text x="502" y="1060" class="sec-sub">Verify, Correct &amp; Recover (22)</text>
+  <text x="502" y="1082" class="sec-sub">预测残差 = 实时控制信号</text>
+  <path class="conn" stroke="#fda4af" d="M 706 1054 L 732 1012 M 706 1054 L 732 1054 M 706 1054 L 732 1098"/>
+
+  <rect x="732" y="992" width="764" height="38" rx="6" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="744" y="1016" class="grp-title" fill="#9f1239">失败诊断 Diagnosis (4):</text>
+  <text x="900" y="1016" class="model-txt">RoboFAC [236] · ViFailback [245] · PhysicalAgent [144] · ST-WAM [198]</text>
+
+  <rect x="732" y="1036" width="764" height="38" rx="6" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="744" y="1060" class="grp-title" fill="#9f1239">运行时验证 Verifier (7):</text>
+  <text x="900" y="1060" class="model-txt">CheckVLA [140] · Foresight [249] · FoMo-FD [91] · Bimanual Failure [208] · ActFovea [242] · FAWAM [76]</text>
+
+  <rect x="732" y="1080" width="764" height="38" rx="6" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="744" y="1104" class="grp-title" fill="#9f1239">纠正与恢复 Recovery (11):</text>
+  <text x="908" y="1104" class="model-txt">When to Trust Imag. [199] · TempoWAM [232] · VLA-Corrector [167] · FutureRTC [99] · CycleVLA [148] · B2FF [183]</text>
+
+  <!-- Footer -->
+  <text x="24" y="1156" class="footer">注：本图按原论文 Fig. 2 (PDF 第 9 页) 精准重构，括号内数字为该分组收录篇数；另 §7 四大闭环涵盖 DreamGen / GigaWorld-0 / V-JEPA 2 / RISE / GigaBrain-0.5M* / RLVR-World 等代表作。</text>
+</svg>

@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 980" width="1380" height="980" role="img" aria-labelledby="title desc">
+  <title id="title">VLA 全生命周期 7 轴算法家族树（arXiv:2611.18372v2）</title>
+  <desc id="desc">依据 Kadam &amp; Parsa (Nov 2026) 综述第 3 节与表 1–3，展示模型本体、训练范式与实时部署三大阶段及七大设计轴的代表算法。</desc>
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 13px; fill: #475569; }
+      .stage-title { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 15px; font-weight: 700; }
+      .axis-title { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .axis-q { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 11.5px; fill: #64748b; }
+      .item-head { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 12px; font-weight: 700; fill: #1e293b; }
+      .item-body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 11.5px; fill: #334155; }
+      .badge-text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 11px; font-weight: 600; }
+      .foot { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 11.5px; fill: #475569; }
+    </style>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#e11d48"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect class="bg" x="0" y="0" width="1380" height="980" rx="14"/>
+
+  <!-- Header -->
+  <text class="title" x="36" y="42">VLA 全生命周期 7 轴算法家族树（Life-Cycle Taxonomy &amp; Algorithm Tree）</text>
+  <text class="subtitle" x="36" y="64">依据 Kadam &amp; Parsa, arXiv:2611.18372v2（§3, Fig. 2, Tables 1–3, PDF pp. 5–13）· 覆盖 89 篇文献 / 22 个核心对比模型（2022.12–2026.10）</text>
+
+  <!-- Root Node -->
+  <g filter="url(#shadow)">
+    <rect x="440" y="82" width="500" height="52" rx="10" fill="#1e293b"/>
+    <text x="690" y="105" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="14.5" font-weight="700" fill="#ffffff">Vision-Language-Action (VLA) 全生命周期设计空间</text>
+    <text x="690" y="124" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="11.5" fill="#cbd5e1">VLM 语义先验 → 物理动作控制 · 三大生命周期阶段 × 七大核心设计轴</text>
+  </g>
+
+  <!-- Root to Stage Connectors -->
+  <path d="M 550 134 C 550 156, 370 150, 370 172" fill="none" stroke="#4f46e5" stroke-width="2.2" marker-end="url(#arrow-indigo)"/>
+  <path d="M 690 134 L 690 154 C 690 162, 925 154, 925 172" fill="none" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arrow-teal)"/>
+  <path d="M 830 134 C 830 156, 1215 150, 1215 172" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#arrow-amber)"/>
+
+  <!-- ==================== STAGE I: MODEL (4 AXES) ==================== -->
+  <rect x="24" y="176" width="700" height="712" rx="12" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5"/>
+  <rect x="24" y="176" width="700" height="38" rx="12" fill="#4f46e5"/>
+  <rect x="24" y="202" width="700" height="12" fill="#4f46e5"/>
+  <text class="stage-title" x="42" y="200" fill="#ffffff">阶段一 · 模型本体（Model: What it is）— 4 大设计轴</text>
+  <text class="badge-text" x="706" y="200" text-anchor="end" fill="#e0e7ff">§3.1–§3.4 · Table 1</text>
+
+  <!-- Axis (a) Inputs & Memory -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="228" width="326" height="220" rx="9" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.2"/>
+    <rect x="40" y="228" width="326" height="30" rx="9" fill="#e0e7ff"/>
+    <rect x="40" y="248" width="326" height="10" fill="#e0e7ff"/>
+    <text class="axis-title" x="52" y="248">(a) 输入与记忆 · Inputs &amp; Memory</text>
+    <text class="axis-q" x="52" y="274">观察哪些模态？保留多久历史信息？</text>
+
+    <rect x="52" y="284" width="302" height="44" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="62" y="301">① 标准马尔可夫观测（单步 RGB + 语言 + 本体）</text>
+    <text class="item-body" x="62" y="319">默认设定：所有基础 VLA（RT-2, OpenVLA, π0）</text>
+
+    <rect x="52" y="335" width="302" height="46" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="62" y="352">② 富条件输入（纠错 / 元数据 / 本体提示）</text>
+    <text class="item-body" x="62" y="370">Hi Robot(实时纠错), π0.7(元数据+子图), X-VLA, Qwen-VLA</text>
+
+    <rect x="52" y="388" width="302" height="48" rx="6" fill="#eef2ff" stroke="#a5b4fc"/>
+    <text class="item-head" x="62" y="405">③ 压缩时序记忆（防延迟膨胀与因果混淆）</text>
+    <text class="item-body" x="62" y="423">MemER(关键帧聚类), StreamVLN(慢快KV), VLingNav, NaVid</text>
+  </g>
+
+  <!-- Axis (b) Architecture -->
+  <g filter="url(#shadow)">
+    <rect x="382" y="228" width="326" height="220" rx="9" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.2"/>
+    <rect x="382" y="228" width="326" height="30" rx="9" fill="#e0e7ff"/>
+    <rect x="382" y="248" width="326" height="10" fill="#e0e7ff"/>
+    <text class="axis-title" x="394" y="248">(b) 系统架构 · Architecture (Fig. 3)</text>
+    <text class="axis-q" x="394" y="274">整条决策管线如何组织？</text>
+
+    <rect x="394" y="284" width="302" height="46" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="404" y="301">① 单体式（Monolithic · 同网络逐层交互）</text>
+    <text class="item-body" x="404" y="319">RT-2, OpenVLA, π0(含同网动作专家), π0.5, SmolVLA, X-VLA</text>
+
+    <rect x="394" y="337" width="302" height="46" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="404" y="354">② 双系统（Dual-System · Sys2 慢传隐特征给 Sys1）</text>
+    <text class="item-body" x="404" y="372">GR00T N1(10Hz/120Hz), CogACT, Gemini Robotics, OpenHelix</text>
+
+    <rect x="394" y="390" width="302" height="46" rx="6" fill="#eef2ff" stroke="#a5b4fc"/>
+    <text class="item-head" x="404" y="407">③ 分层式（Hierarchical · 显式可解释中间层）</text>
+    <text class="item-body" x="404" y="425">Hi Robot(子任务), HAMSTER(2D轨迹), MemER, NaVILA, Mobility</text>
+  </g>
+
+  <!-- Axis (c) Action Output (7 Families) -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="464" width="326" height="408" rx="9" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.2"/>
+    <rect x="40" y="464" width="326" height="30" rx="9" fill="#e0e7ff"/>
+    <rect x="40" y="484" width="326" height="10" fill="#e0e7ff"/>
+    <text class="axis-title" x="52" y="484">(c) 动作输出 · Action Output (7 大家族)</text>
+    <text class="axis-q" x="52" y="510">如何把 VLM 特征映射为连续电机控制指令？</text>
+
+    <rect x="52" y="520" width="302" height="42" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="62" y="536">1. 离散分箱 Token · Discrete Bin</text>
+    <text class="item-body" x="62" y="553">RT-2, OpenVLA（直接复用 LM Head，高频灵巧控制弱）</text>
+
+    <rect x="52" y="568" width="302" height="42" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="62" y="584">2. 压缩 Token · DCT / Adaptive Grid</text>
+    <text class="item-body" x="62" y="601">FAST(DCT 压缩, 5×训练加速), SpatialVLA(自适应网格)</text>
+
+    <rect x="52" y="616" width="302" height="42" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="62" y="632">3. 纯文本数值 · Plain Text Numbers</text>
+    <text class="item-body" x="62" y="649">VLA-0（零架构改动，直接输出文本数字，LIBERO 表现强）</text>
+
+    <rect x="52" y="664" width="302" height="42" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="62" y="680">4. 隐动作编码 · Latent Actions</text>
+    <text class="item-body" x="62" y="697">LAPA(VQ-VAE), UniVLA(DINOv2), VLA-JEPA（无动作视频预训）</text>
+
+    <rect x="52" y="712" width="302" height="42" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="62" y="728">5. 扩散动作头 · Diffusion Head / Expert</text>
+    <text class="item-body" x="62" y="745">Octo, CogACT, RDT-1B, DexVLA, GR00T N1（多模态分布）</text>
+
+    <rect x="52" y="760" width="302" height="44" rx="6" fill="#eef2ff" stroke="#818cf8" stroke-width="1.4"/>
+    <text class="item-head" x="62" y="776">6. 流匹配专家 · Flow Matching（前沿默认）</text>
+    <text class="item-body" x="62" y="794">π0, π0.5, SmolVLA, X-VLA, Qwen-VLA（平滑高速块 + 知识隔离）</text>
+
+    <rect x="52" y="810" width="302" height="48" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="62" y="826">7. 连续回归 · Continuous Regression (L1)</text>
+    <text class="item-body" x="62" y="844">OpenVLA-OFT(并行解码 71.4Hz), VLA-Adapter(219.2Hz)</text>
+  </g>
+
+  <!-- Axis (d) Intermediate Predictions -->
+  <g filter="url(#shadow)">
+    <rect x="382" y="464" width="326" height="408" rx="9" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.2"/>
+    <rect x="382" y="464" width="326" height="30" rx="9" fill="#e0e7ff"/>
+    <rect x="382" y="484" width="326" height="10" fill="#e0e7ff"/>
+    <text class="axis-title" x="394" y="484">(d) 中间预测 · Intermediate Predictions</text>
+    <text class="axis-q" x="394" y="510">除动作之外，模型还额外预测哪些辅助信号？</text>
+
+    <rect x="394" y="522" width="302" height="118" rx="7" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="406" y="542">① 文本与空间推理（Reasoning before Acting）</text>
+    <text class="item-body" x="406" y="563">• ECoT：规划/子任务/边界框/夹爪位置（+28% 绝对提升）</text>
+    <text class="item-body" x="406" y="582">• π0.5：单网络内部先预测文本子任务再生成动作</text>
+    <text class="item-body" x="406" y="601">• Gemini Robotics 1.5：自然语言思考与动作交错</text>
+    <text class="item-body" x="406" y="620">• VLingNav：自适应 CoT（仅在必要时触发显式推理）</text>
+
+    <rect x="394" y="652" width="302" height="122" rx="7" fill="#eef2ff" stroke="#a5b4fc"/>
+    <text class="item-head" x="406" y="672">② 未来观测预测（向 WAM 演进的桥梁）</text>
+    <text class="item-body" x="406" y="693">• 3D-VLA：对齐扩散模型生成目标图与 3D 点云</text>
+    <text class="item-body" x="406" y="712">• GR-2：38M 视频生成预训练 → 联合视频+动作预测</text>
+    <text class="item-body" x="406" y="731">• VLA-JEPA：预测未来隐嵌入（避开像素重建噪声）</text>
+    <text class="item-body" x="406" y="750">• π0.7：轻量世界模型异步生成子目标图像引导执行</text>
+
+    <rect x="394" y="786" width="302" height="72" rx="7" fill="#fefce8" stroke="#fde047"/>
+    <text class="item-head" x="406" y="806">横切机制（Cross-Cutting Refinements）</text>
+    <text class="item-body" x="406" y="826">• Knowledge Insulation (π0.5-KI)：阻断动作头梯度护 VLM</text>
+    <text class="item-body" x="406" y="845">• Async Flow Matching (AsyncVLA-FM)：置信度自修正去噪</text>
+  </g>
+
+  <!-- ==================== STAGE II: TRAINING (2 AXES) ==================== -->
+  <rect x="740" y="176" width="330" height="712" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+  <rect x="740" y="176" width="330" height="38" rx="12" fill="#0d9488"/>
+  <rect x="740" y="202" width="330" height="12" fill="#0d9488"/>
+  <text class="stage-title" x="756" y="200" fill="#ffffff">阶段二 · 训练范式（Training）— 2 轴</text>
+
+  <!-- Axis (e) Pretraining Data -->
+  <g filter="url(#shadow)">
+    <rect x="756" y="228" width="298" height="376" rx="9" fill="#ffffff" stroke="#99f6e4" stroke-width="1.2"/>
+    <rect x="756" y="228" width="298" height="30" rx="9" fill="#ccfbf1"/>
+    <rect x="756" y="248" width="298" height="10" fill="#ccfbf1"/>
+    <text class="axis-title" x="768" y="248">(e) 预训练数据 · Pretraining Data</text>
+    <text class="axis-q" x="768" y="274">数据金字塔（从稀缺专用 → 丰富通用）</text>
+
+    <rect x="768" y="284" width="274" height="52" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+    <text class="item-head" x="778" y="301">L1 目标机遥操作（最稀缺）</text>
+    <text class="item-body" x="778" y="319">π0(~10kh, 7构型), LingBot-VLA(~20kh, 9双臂)</text>
+
+    <rect x="768" y="343" width="274" height="54" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="778" y="360">L2 跨本体机器人语料（社区+多源）</text>
+    <text class="item-body" x="778" y="378">OXE(1M+, 22本体), X-VLA(290k), SmolVLA(22.9k)</text>
+
+    <rect x="768" y="404" width="274" height="54" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="778" y="421">L3 仿真与视频生成神经轨迹</text>
+    <text class="item-body" x="778" y="439">GR00T N1(780k仿+300k生成), Qwen-VLA(7.2M仿)</text>
+
+    <rect x="768" y="465" width="274" height="58" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="778" y="482">L4 人类第一视角与网络视频</text>
+    <text class="item-body" x="778" y="500">GR-2(38M), GR00T N1.7(20kh EgoScale),</text>
+    <text class="item-body" x="778" y="516">Ego4D(UniVLA), SSv2(220k), YouTube(LeLaN)</text>
+
+    <rect x="768" y="530" width="274" height="60" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="778" y="547">L5 网络图文共训 &amp; 跨本体统一接口</text>
+    <text class="item-body" x="778" y="565">VQA 共训(RT-2, π0.5, NaVid)；统一动作空间</text>
+    <text class="item-body" x="778" y="581">RDT-1B / 软提示 X-VLA / 本体提示 Qwen-VLA</text>
+  </g>
+
+  <!-- Axis (f) Post-Training -->
+  <g filter="url(#shadow)">
+    <rect x="756" y="618" width="298" height="254" rx="9" fill="#ffffff" stroke="#99f6e4" stroke-width="1.2"/>
+    <rect x="756" y="618" width="298" height="30" rx="9" fill="#ccfbf1"/>
+    <rect x="756" y="638" width="298" height="10" fill="#ccfbf1"/>
+    <text class="axis-title" x="768" y="638">(f) 后训练 · Post-Training</text>
+    <text class="axis-q" x="768" y="664">如何高效适配目标机并持续进化？</text>
+
+    <rect x="768" y="674" width="274" height="66" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="778" y="692">① 高效微调配方（SFT Recipes）</text>
+    <text class="item-body" x="778" y="710">OpenVLA-OFT：并行解码+分块+连续L1</text>
+    <text class="item-body" x="778" y="727">→ LIBERO 76.5%→97.1%，吞吐 26×；LoRA/量化</text>
+
+    <rect x="768" y="748" width="274" height="60" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+    <text class="item-head" x="778" y="766">② 部署期强化学习（Deployment RL）</text>
+    <text class="item-body" x="778" y="784">π*0.6 (RECAP 优势条件离线RL：吞吐2×/失败减半)</text>
+    <text class="item-body" x="778" y="800">VLingNav（专家引导在线 RL）；SENTINEL/HAF</text>
+
+    <rect x="768" y="816" width="274" height="44" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="778" y="833">③ 元数据条件化（含失败轨迹复用）</text>
+    <text class="item-body" x="778" y="850">π0.7：条件化于轨迹质量与子图，低质数据不退化</text>
+  </g>
+
+  <!-- ==================== STAGE III: DEPLOYMENT (1 AXIS) ==================== -->
+  <rect x="1086" y="176" width="270" height="712" rx="12" fill="#fffbeb" stroke="#fde68a" stroke-width="1.5"/>
+  <rect x="1086" y="176" width="270" height="38" rx="12" fill="#d97706"/>
+  <rect x="1086" y="202" width="270" height="12" fill="#d97706"/>
+  <text class="stage-title" x="1102" y="200" fill="#ffffff">阶段三 · 实时部署 — 1 轴</text>
+
+  <!-- Axis (g) Real-Time Execution -->
+  <g filter="url(#shadow)">
+    <rect x="1102" y="228" width="238" height="428" rx="9" fill="#ffffff" stroke="#fde68a" stroke-width="1.2"/>
+    <rect x="1102" y="228" width="238" height="30" rx="9" fill="#fef3c7"/>
+    <rect x="1102" y="248" width="238" height="10" fill="#fef3c7"/>
+    <text class="axis-title" x="1114" y="248">(g) 实时执行 · Execution</text>
+    <text class="axis-q" x="1114" y="274">几 Hz 模型如何驱动数十 Hz 机器人？</text>
+
+    <rect x="1114" y="286" width="214" height="62" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="1124" y="303">1. 动作分块（Action Chunks）</text>
+    <text class="item-body" x="1124" y="321">ACT, π0(单块73ms, 控制50Hz)</text>
+    <text class="item-body" x="1124" y="338">同步执行存在块间停顿</text>
+
+    <rect x="1114" y="356" width="214" height="62" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="1124" y="373">2. 异步推理栈（Async Stack）</text>
+    <text class="item-body" x="1124" y="391">SmolVLA（0.45B 消费级 GPU）</text>
+    <text class="item-body" x="1124" y="408">推理与执行解耦，消除停顿</text>
+
+    <rect x="1114" y="426" width="214" height="68" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+    <text class="item-head" x="1124" y="443">3. 实时分块修补（RTC）</text>
+    <text class="item-body" x="1124" y="461">冻结即将执行段 + 修补后续段</text>
+    <text class="item-body" x="1124" y="478">零重训练适配扩散/流匹配策略</text>
+
+    <rect x="1114" y="502" width="214" height="68" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="1124" y="519">4. 云端-边缘拆分（Server-Edge）</text>
+    <text class="item-body" x="1124" y="537">AsyncVLA-Nav：4090 + Orin</text>
+    <text class="item-body" x="1124" y="554">抗 6s 延迟，85% 无碰撞(+40%)</text>
+
+    <rect x="1114" y="578" width="214" height="64" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="1124" y="595">5. 多频分级控制（Multi-Rate）</text>
+    <text class="item-body" x="1124" y="613">MemER(高层1Hz/低层2Hz)</text>
+    <text class="item-body" x="1124" y="630">GR00T N1(VLM 10Hz/动作120Hz)</text>
+  </g>
+
+  <!-- Deployment Hardware & Size Split Summary Card -->
+  <g filter="url(#shadow)">
+    <rect x="1102" y="670" width="238" height="202" rx="9" fill="#ffffff" stroke="#fde68a" stroke-width="1.2"/>
+    <rect x="1102" y="670" width="238" height="30" rx="9" fill="#fef3c7"/>
+    <rect x="1102" y="690" width="238" height="10" fill="#fef3c7"/>
+    <text class="axis-title" x="1114" y="690">2025–2026 参数两极分化</text>
+
+    <rect x="1114" y="710" width="214" height="68" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text class="item-head" x="1124" y="727">主流旗舰档：3B – 7B</text>
+    <text class="item-body" x="1124" y="745">π0(3.3B), OpenVLA(7B), NaVILA</text>
+    <text class="item-body" x="1124" y="762">桌面/数据中心 GPU (4090/A100)</text>
+
+    <rect x="1114" y="788" width="214" height="70" rx="6" fill="#ecfdf5" stroke="#6ee7b7"/>
+    <text class="item-head" x="1124" y="805">轻量端侧档：&lt; 1B 新族群</text>
+    <text class="item-body" x="1124" y="823">SmolVLA(0.45B), SimVLA(0.5B),</text>
+    <text class="item-body" x="1124" y="840">VLA-Adapter(0.5B), X-VLA(0.9B)</text>
+  </g>
+
+  <!-- Bottom Closed Feedback Loop: Deployment -> Training -->
+  <path d="M 1220 888 L 1220 924 L 905 924 L 905 894" fill="none" stroke="#e11d48" stroke-width="2.4" stroke-dasharray="6,4" marker-end="url(#arrow-rose)"/>
+  <rect x="938" y="907" width="256" height="30" rx="15" fill="#fff1f2" stroke="#fda4af" stroke-width="1.2"/>
+  <text x="1066" y="927" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="11.5" font-weight="700" fill="#be123c">部署闭环飞轮：自主轨迹 / 失败与纠错回流训练</text>
+
+  <!-- Footer Note -->
+  <text class="foot" x="36" y="958">注：表 3 统计显示，22 个核心模型在动作输出与预训练数据轴上全部差异化，9 个扩展了输入/记忆，10 个加入中间预测，仅 7 个具备独特后训练，仅 2 个（VLA-JEPA, π0.7）预测未来观测。</text>
+</svg>

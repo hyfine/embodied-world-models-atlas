@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WAM 算法家族树形图 · 交互式探索器 (arXiv:2606.20781v1)</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #cbd5e1;
+    --border-soft: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --rd: #2563eb;
+    --rd-bg: #eff6ff;
+    --rd-bd: #93c5fd;
+    --lo: #0d9488;
+    --lo-bg: #f0fdfa;
+    --lo-bd: #5eead4;
+    --gf: #7c3aed;
+    --gf-bg: #f5f3ff;
+    --gf-bd: #c4b5fd;
+    --accent: #ea580c;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+    line-height: 1.5;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-soft);
+    padding: 16px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .header-top {
+    max-width: 1600px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .subtitle {
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .stats-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .stat-pill {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .stat-pill.rd { background: var(--rd-bg); border-color: var(--rd-bd); color: #1d4ed8; }
+  .stat-pill.lo { background: var(--lo-bg); border-color: var(--lo-bd); color: #0f766e; }
+  .stat-pill.gf { background: var(--gf-bg); border-color: var(--gf-bd); color: #6d28d9; }
+
+  .toolbar {
+    max-width: 1600px;
+    margin: 12px auto 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .filter-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-right: 2px;
+  }
+  button.chip {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  button.chip:hover { border-color: #64748b; }
+  button.chip:focus-visible { outline: 2px solid var(--rd); outline-offset: 2px; }
+  button.chip.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+  button.chip.active[data-phil="rd"] { background: var(--rd); border-color: var(--rd); }
+  button.chip.active[data-phil="lo"] { background: var(--lo); border-color: var(--lo); }
+  button.chip.active[data-phil="gf"] { background: var(--gf); border-color: var(--gf); }
+
+  .search-input {
+    margin-left: auto;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12.5px;
+    width: 240px;
+    max-width: 100%;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .search-input:focus { outline: 2px solid var(--rd); background: #fff; }
+
+  .layout {
+    max-width: 1600px;
+    margin: 18px auto 32px;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 1180px) {
+    .layout { grid-template-columns: 1fr; }
+    .drawer { position: static !important; }
+  }
+
+  .root-banner {
+    background: linear-gradient(90deg, #1e293b, #334155);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 14px 20px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .root-banner strong { font-size: 15px; }
+  .root-banner code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: rgba(255,255,255,0.12);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+  }
+
+  .tree-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 960px) {
+    .tree-grid { grid-template-columns: 1fr; }
+  }
+
+  .pillar {
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .pillar.rd { background: var(--rd-bg); border-color: var(--rd-bd); }
+  .pillar.lo { background: var(--lo-bg); border-color: var(--lo-bd); }
+  .pillar.gf { background: var(--gf-bg); border-color: var(--gf-bd); }
+  .pillar.hidden { display: none; }
+
+  .pillar-head {
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: #fff;
+  }
+  .pillar.rd .pillar-head { background: var(--rd); }
+  .pillar.lo .pillar-head { background: var(--lo); }
+  .pillar.gf .pillar-head { background: var(--gf); }
+  .pillar-head h2 { margin: 0; font-size: 15px; }
+  .pillar-head p { margin: 4px 0 0; font-size: 11.8px; opacity: 0.92; }
+
+  .subfamily {
+    background: var(--surface);
+    border-radius: 10px;
+    border: 1px solid var(--border-soft);
+    padding: 11px 12px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+  }
+  .subfamily-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .subfamily-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .subfamily-desc {
+    font-size: 11.6px;
+    color: var(--muted);
+    margin: 0 0 8px;
+  }
+  .model-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .model-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    font-size: 11.8px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.12s, border-color 0.12s;
+  }
+  .model-btn:hover { background: #ffffff; border-color: #475569; transform: translateY(-1px); }
+  .model-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .pillar.rd .model-btn.selected { background: var(--rd); color: #fff; border-color: var(--rd); }
+  .pillar.lo .model-btn.selected { background: var(--lo); color: #fff; border-color: var(--lo); }
+  .pillar.gf .model-btn.selected { background: var(--gf); color: #fff; border-color: var(--gf); }
+  .model-btn.dimmed { opacity: 0.25; }
+
+  .drawer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    position: sticky;
+    top: 126px;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+  }
+  .drawer h3 { margin: 0 0 4px; font-size: 17px; }
+  .drawer-meta { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .tuple-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .tuple-cell {
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .tuple-k { font-size: 10.8px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .tuple-v { font-size: 12.2px; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .drawer-section { margin-top: 10px; }
+  .drawer-section-title { font-size: 11.8px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .drawer-section p { margin: 0; font-size: 12.6px; color: var(--text); }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-right: 4px;
+  }
+  .badge.rd { background: var(--rd-bg); color: #1d4ed8; }
+  .badge.lo { background: var(--lo-bg); color: #0f766e; }
+  .badge.gf { background: var(--gf-bg); color: #6d28d9; }
+  .hint {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-soft);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-top">
+    <div>
+      <h1>World Action Models (WAM) 算法家族树形图 · 交互式探索器</h1>
+      <p class="subtitle">基于 Shen et al. (NUS, arXiv:2606.20781v1, §3 &amp; Tables 1–2, 2023.02–2026.06) · 109 篇普查全景与代表模型 4-Tuple 检视</p>
+    </div>
+    <div class="stats-row" aria-label="普查统计">
+      <span class="stat-pill">总普查：109 篇</span>
+      <span class="stat-pill rd">Render-and-Decode：58 (53.2%)</span>
+      <span class="stat-pill lo">Latent-Only：38 (34.9%)</span>
+      <span class="stat-pill gf">Video-Gen-Free：13 (11.9%)</span>
+    </div>
+  </div>
+  <div class="toolbar" role="region" aria-label="筛选工具栏">
+    <div class="filter-group" aria-label="设计哲学筛选">
+      <span class="filter-label">设计哲学：</span>
+      <button class="chip active" data-phil="all">全部 (3)</button>
+      <button class="chip" data-phil="rd">① Render-and-Decode</button>
+      <button class="chip" data-phil="lo">② Latent-Only</button>
+      <button class="chip" data-phil="gf">③ Video-Gen-Free</button>
+    </div>
+    <div class="filter-group" aria-label="动作耦合筛选">
+      <span class="filter-label">动作耦合：</span>
+      <button class="chip active" data-coup="all">全部</button>
+      <button class="chip" data-coup="Post-prediction head">Post-head (63)</button>
+      <button class="chip" data-coup="Joint generation">Joint (41)</button>
+      <button class="chip" data-coup="Cond. rollout">Cond. rollout (5)</button>
+    </div>
+    <input id="searchBox" class="search-input" type="search" placeholder="搜索模型 / 基底 / 机制 (如 DreamZero, JEPA)…" aria-label="搜索模型"/>
+  </div>
+</header>
+
+<main class="layout">
+  <section>
+    <div class="root-banner">
+      <div>
+        <strong>WAM 统一定义合同（§4.1 Eq. 8）：预测未来必须留在动作决策或评估路径内</strong>
+      </div>
+      <code>p_Θ(s_{t+1:t+H}, a_{t:t+H-1} | o_{≤t}, a_{&lt;t}, l)  ≅  (Φ, F, B, D)</code>
+    </div>
+    <div id="treeGrid" class="tree-grid"></div>
+  </section>
+
+  <aside class="drawer" id="detailDrawer" aria-live="polite">
+    <div id="drawerContent"></div>
+    <div class="hint">操作提示：点击任意模型标签查看精确 4-Tuple (Φ, F, B, D)、核心机制与工程权衡；上方可按设计哲学、动作耦合方式或关键词实时过滤。</div>
+  </aside>
+</main>
+
+<script>
+const SUBFAMILIES = [
+  {
+    id: 'rd-1', phil: 'rd', title: '1A. 像素规划 + 独立动作恢复 (IDM/追踪)',
+    desc: '文生/图生视频先输出未来帧，再由逆动力学 (IDM)、稠密对应或重定向提取动作。',
+    models: ['UniPi', 'AVDC', 'VLP', 'DreamGen', 'Vidar', 'LVP', 'EVA', 'Veo-Act', 'VERA']
+  },
+  {
+    id: 'rd-2', phil: 'rd', title: '1B. 4D 几何渲染 / 3D 光流蒸馏 / 树搜索',
+    desc: '扩展 RGB-D-Normal 4D 视频或从视频提取 3D 物体流/点轨，或引入 MCTS/关键阶段搜索。',
+    models: ['TesserAct', 'NovaFlow', 'Dream2Flow', 'Dex4D', '3D-ALP', 'DreamAvoid']
+  },
+  {
+    id: 'rd-3', phil: 'rd', title: '1C. 自回归 / 扩散联合生成 (Joint AR & DiT)',
+    desc: '单主干或 MoT 联合生成可解码视频帧与动作，强调强世界-动作一致性。',
+    models: ['GR-1', 'GR-2', 'PAD', 'WorldVLA', 'F1', 'UD-VLA', 'Motus', 'VideoVLA', 'DreamZero', 'X-WAM', 'NoiseGate']
+  },
+  {
+    id: 'rd-4', phil: 'rd', title: '1D. 稀疏关键帧 / 视觉 CoT / 异步子目标',
+    desc: '只渲染关键视觉里程碑或子目标图像，压低像素开销同时保留视觉接地。',
+    models: ['CoT-VLA', 'BagelVLA', 'π0.7', 'SWEET', 'HarmoWAM']
+  },
+  {
+    id: 'lo-1', phil: 'lo', title: '2A. 中间去噪特征提取 / 单步蒸馏 / 编码器直出',
+    desc: '截断视频 DiT/SVD 中间态或直接屏蔽推理期未来分支，用极低延迟继承视频先验。',
+    models: ['VPP', 'Genie Envisioner', 'mimic-video', 'Act2Goal', 'S-VAM', 'Fast-WAM']
+  },
+  {
+    id: 'lo-2', phil: 'lo', title: '2B. 联合潜空间共训 + 推理跳过像素解码',
+    desc: '训练期共享视频-动作潜码塑形表征，推理期通过独立时间步或掩码免除 VAE 渲染。',
+    models: ['UVA', 'UWM', 'CosmosPolicy', 'GigaWorld-Policy', 'AdaWorldPolicy', 'τ0-WM', 'WALL-WM']
+  },
+  {
+    id: 'lo-3', phil: 'lo', title: '2C. 光流 / 3D 点轨迹 / 视触觉多模态潜空间',
+    desc: '将预测目标压缩为运动流、点轨或触觉潜态，过滤背景纹理并增强接触控制。',
+    models: ['Im2Flow2Act', '3DFlowAction', 'TraceGen', 'RoboFlow4D', 'OmniVTA', 'JOPAT']
+  },
+  {
+    id: 'lo-4', phil: 'lo', title: '2D. 价值图 / 语义掩码 / 自适应验证器',
+    desc: '预测空间价值图或语义掩码，并引入交互缓存或置信度校验器按需重规划。',
+    models: ['LingBot-VA', 'AIM', 'MWM', 'CLWM', 'FFDC-WAM', 'DAWN']
+  },
+  {
+    id: 'gf-1', phil: 'gf', title: '3A. JEPA / 冻结视觉基础模型特征预测',
+    desc: '彻底移除视频生成器，在冻结教师嵌入空间 (V-JEPA/DINO/多VFM) 预测未来。',
+    models: ['FLARE', 'DexWM', 'LDA-1B', 'FRAPPE']
+  },
+  {
+    id: 'gf-2', phil: 'gf', title: '3B. VLM 未来状态 Token 与代数一致潜转移',
+    desc: '在 VLM 主干上附加双流扩散或代数可逆潜动作，利用无动作人类视频扩展动力学。',
+    models: ['DUST', 'ALAM']
+  },
+  {
+    id: 'gf-3', phil: 'gf', title: '3C. 非视频 3D 点流 / 运动向量 / Affordance 折线',
+    desc: '直接预测物理几何或任务 Affordance 紧凑变量，贴近控制接口。',
+    models: ['HiF-VLA', 'PointWorld', 'PALM', 'ICLR-VR']
+  },
+  {
+    id: 'gf-4', phil: 'gf', title: '3D. 声学潜状态 / OOD 切换 / 在线反馈观测器',
+    desc: '利用接触声学 Mel 潜谱或轻量潜状态观测器在去噪期间实时纠偏动作。',
+    models: ['Audio-WM', 'DDP', 'Feedback-WM']
+  }
+];
+
+const MODELS = {
+  'UniPi': { phil:'rd', date:'2023.02', sub:'Pixel (decoded)', bb:'Diffusion', coup:'Post-prediction head', dep:'Open-loop', ref:'[29] §3.1, §4.3.3', mech:'确立“文本条件视频规划 + 逆动力学 (IDM) 提取动作”的初代 WAM 范式。', tradeoff:'概念清晰且可检视，但开环推演无法纠偏且全视频渲染延迟极高。' },
+  'AVDC': { phil:'rd', date:'2023.10', sub:'Pixel (decoded)', bb:'Diffusion', coup:'Post-prediction head', dep:'Open-loop', ref:'[81] §3.1, §4.2.1', mech:'从合成视频中提取稠密光流对应关系恢复控制，证明可不依赖机器人动作标注。', tradeoff:'刚体假设在柔性/铰接物体上易失效，依赖上游追踪精度。' },
+  'VLP': { phil:'rd', date:'2023.10', sub:'Pixel (decoded)', bb:'Diffusion', coup:'Post-prediction head', dep:'Chunked', ref:'[30] §3.1, §4.5.2', mech:'结合 VLM 策略与价值引导树搜索规划语言子目标视频，再由目标条件策略分块执行。', tradeoff:'长程推理更强，但多候选视频推演推高搜索时延。' },
+  'DreamGen': { phil:'rd', date:'2025.05', sub:'Pixel (decoded)', bb:'Diffusion', coup:'Post-prediction head', dep:'Open-loop', ref:'[73] §3.1, §6.1', mech:'利用视频世界模型离线生成新场景/任务机器人视频，恢复伪动作/潜动作再训练下游策略。', tradeoff:'合成神经轨迹扩充数据覆盖，但会继承视频生成器的物理伪影。' },
+  'Vidar': { phil:'rd', date:'2025.07', sub:'Pixel (decoded)', bb:'Diffusion', coup:'Post-prediction head', dep:'Chunked', ref:'[37] §3.1, §4.2.1', mech:'基于 Wan 级视频扩散规划器与掩码逆动力学模型，实现通用视觉操作分块闭环控制。', tradeoff:'强大视频先验助力泛化，像素解码仍占主要推理预算。' },
+  'LVP': { phil:'rd', date:'2025.12', sub:'Pixel (decoded)', bb:'Diffusion', coup:'Post-prediction head', dep:'Open-loop', ref:'[17] §3.1, §5.2', mech:'在人类与机器人视频上训练大规模视频规划器，借扩散强迫 (Diffusion Forcing) + 姿态重定向零样本操作。', tradeoff:'跨人-机迁移出色，但重定向环节需承担执行器物理落差。' },
+  'EVA': { phil:'rd', date:'2026.03', sub:'Pixel (decoded)', bb:'Diffusion', coup:'Post-prediction head', dep:'Chunked', ref:'[162] §3.1, §4.3.3', mech:'用冻结空间 Softmax IDM 导出的平滑度与关节限位奖励，通过 GRPO 对齐 Wan2.1-14B 视频规划器。', tradeoff:'提升生成轨迹可执行性，但仅靠平滑/限位奖励仍难捕捉接触力细节。' },
+  'Veo-Act': { phil:'rd', date:'2026.04', sub:'Pixel (decoded)', bb:'Diffusion', coup:'Post-prediction head', dep:'Chunked', ref:'[199] §3.1, §4.2.1', mech:'前沿视频生成模型提供高层视觉规划，由高精度 VLA 执行器完成细粒度闭环动作落地。', tradeoff:'借力前沿闭源/超大视频先验，受限于推理成本与接口耦合延迟。' },
+  'VERA': { phil:'rd', date:'2026.05', sub:'Pixel (decoded)', bb:'Diffusion', coup:'Post-prediction head', dep:'Chunked', ref:'[94] §3.1, §7.5', mech:'保持视频规划器完全无动作依赖，通过 Jacobian 逆动力学翻译器将视觉前瞻映射为控制。', tradeoff:'视频主干极易跨本体复用，但局部线性 Jacobian 近似易受估计误差影响。' },
+
+  'TesserAct': { phil:'rd', date:'2025.04', sub:'Geometric', bb:'Diffusion', coup:'Post-prediction head', dep:'Chunked', ref:'[202] §3.1, §4.2.3', mech:'生成 RGB-D-Normal 4D 视频并重建 4D 点云，为下游策略提供显式三维几何前瞻。', tradeoff:'显著提升空间几何一致性，多通道渲染显存和算力开销更高。' },
+  'NovaFlow': { phil:'rd', date:'2025.10', sub:'Geometric', bb:'Diffusion', coup:'Post-prediction head', dep:'Open-loop', ref:'[87] §3.1, §4.2.3', mech:'从生成视频中蒸馏出可执行 3D 物体光流，再由零样本几何规划器生成控制轨迹。', tradeoff:'剥离外观变化实现零样本迁移，但需要可靠的 3D 追踪与抓取执行。' },
+  'Dream2Flow': { phil:'rd', date:'2025.12', sub:'Geometric', bb:'Diffusion', coup:'Post-prediction head', dep:'Open-loop', ref:'[28] §3.1, §4.2.3', mech:'桥接通用视频生成与开放世界操作，把生成视频提炼为 3D 对象流驱动下游控制。', tradeoff:'跨任务泛化突出，级联结构需同时验证基底与执行两层成功率。' },
+  'Dex4D': { phil:'rd', date:'2026.02', sub:'Geometric', bb:'Hybrid', coup:'Post-prediction head', dep:'Single-step', ref:'[83] §3.1, §4.5.3', mech:'将生成帧提升为 3D 物体点轨迹，学生策略每控制步输出单步动作与下一关节预测。', tradeoff:'单步响应灵敏、适合灵巧操作，对点轨迹跟踪质量敏感。' },
+  '3D-ALP': { phil:'rd', date:'2026.04', sub:'Pixel (decoded)', bb:'Hybrid', coup:'Cond. rollout', dep:'Chunked', ref:'[142] §3.1, §4.3.1', mech:'MCTS 提议候选关节动作 → 运动学转 3D 相机位姿 → 3D 一致世界模型渲染候选打分。', tradeoff:'具备显式反事实搜索与持久场景记忆，但多候选渲染代价高昂。' },
+  'DreamAvoid': { phil:'rd', date:'2026.05', sub:'Pixel (decoded)', bb:'Diffusion', coup:'Cond. rollout', dep:'Chunked', ref:'[33] §3.1, §4.3.1', mech:'仅在检测到的“关键风险阶段”触发 DreamDojo 视频想象，对流策略候选动作块打分避险。', tradeoff:'把昂贵想象算力精准投入高风险时刻，常规阶段保持低延迟。' },
+
+  'GR-1': { phil:'rd', date:'2023.12', sub:'Pixel (latent)', bb:'Autoregressive', coup:'Joint generation', dep:'Single-step', ref:'[172] §3.1, §4.4.2', mech:'GPT 风格因果自回归主干在同一 Token 流中联合预测未来图像与机器人动作。', tradeoff:'奠定联合视频-动作预训练范式，但自回归串行生成受限于 Token 长度。' },
+  'GR-2': { phil:'rd', date:'2024.10', sub:'Pixel (latent)', bb:'Autoregressive', coup:'Joint generation', dep:'Chunked', ref:'[16] §3.1, §5.5', mech:'在 GR-1 基础上大幅扩展互联网视频预训练与多任务机器人轨迹微调，切向分块闭环。', tradeoff:'显著提升新场景泛化，大规模视频-动作共训仍需高昂算力。' },
+  'PAD': { phil:'rd', date:'2024.11', sub:'Pixel (latent)', bb:'Diffusion', coup:'Joint generation', dep:'Single-step', ref:'[52] §3.1, §4.4.1', mech:'在单一 DiT 中联合去噪未来图像与动作，并支持本体感知条件化。', tradeoff:'强世界-动作耦合，联合损失权重 λ 需仔细调节以防训练不稳定。' },
+  'WorldVLA': { phil:'rd', date:'2025.06', sub:'Pixel (latent)', bb:'Autoregressive', coup:'Joint generation', dep:'Single-step', ref:'[14] §3.1, §5.2', mech:'基于 Chameleon 离散自回归统一语言/图像/动作 Token，引入动作块因果掩码阻断未来泄露。', tradeoff:'有效抑制自回归动作误差累积，单步串行解码对实时频率有压力。' },
+  'F1': { phil:'rd', date:'2025.09', sub:'Pixel (latent)', bb:'Hybrid', coup:'Joint generation', dep:'Chunked', ref:'[111] §3.1, §4.4.4', mech:'Mixture-of-Transformers (MoT) 混合专家架构，通过下一尺度预测耦合理解、生成与动作专家。', tradeoff:'模态专属参数缓解梯度冲突，系统复杂度与显存占用上升。' },
+  'UD-VLA': { phil:'rd', date:'2025.11', sub:'Pixel (latent)', bb:'Diffusion', coup:'Joint generation', dep:'Chunked', ref:'[19] §3.1, §5.2', mech:'同步联合离散扩散去噪未来视觉与动作 Token，推理速度较自回归同类提速约 4×。', tradeoff:'兼顾离散表征与并行提速，长视野离散建模细节仍受码本约束。' },
+  'Motus': { phil:'rd', date:'2025.12', sub:'Pixel (latent)', bb:'Hybrid', coup:'Joint generation', dep:'Chunked', ref:'[10] §3.1, §4.4.4', mech:'MoT 架构联合去噪稀疏未来视频与动作，并引入光流潜动作统一异构预训练与多模式调度。', tradeoff:'功能全面（支持 WAM/仅动作/IDM 切换），多目标联合优化难度较高。' },
+  'VideoVLA': { phil:'rd', date:'2025.12', sub:'Pixel (latent)', bb:'Diffusion', coup:'Joint generation', dep:'Chunked', ref:'[140] §3.1, §5.5', mech:'在预训练视频扩散主干上联合去噪未来帧潜码与动作 Token，提升新物体与跨本体泛化。', tradeoff:'直接继承强视频先验，但多步扩散采样仍带来较高推理延迟。' },
+  'DreamZero': { phil:'rd', date:'2026.02', sub:'Pixel (latent)', bb:'AR / Diffusion', coup:'Joint generation', dep:'Single-step', ref:'[188] §3.1, §5.3', mech:'14B Wan 级自回归视频扩散主干 + KV 缓存真实观测替换 + 异步执行流水线，达 7Hz 闭环。', tradeoff:'证明超大渲染型 WAM 可进实时闭环，但依赖高度定制的推理优化栈。' },
+  'X-WAM': { phil:'rd', date:'2026.04', sub:'Pixel (latent)', bb:'Hybrid', coup:'Joint generation', dep:'Chunked', ref:'[51] §3.1, §4.3.2', mech:'融合多视角 4D RGB-D 预测与异步去噪调度，让动作分支先于视频分支完成去噪。', tradeoff:'兼顾 3D 空间精度与动作优先低延迟，训练调度较复杂。' },
+  'NoiseGate': { phil:'rd', date:'2026.05', sub:'Pixel (latent)', bb:'Hybrid', coup:'Joint generation', dep:'Chunked', ref:'[67] §3.1, §7.1', mech:'围绕冻结联合主干学习逐潜变量噪声时间步门控，动态缩减非关键潜变量的去噪步数。', tradeoff:'显式呈现精度-算力权衡曲线，需额外滚动数据训练门控策略。' },
+
+  'CoT-VLA': { phil:'rd', date:'2025.03', sub:'Feature (VLM token)', bb:'LLM/VLM', coup:'Post-prediction head', dep:'Chunked', ref:'[201] §3.1, §5.2', mech:'VLA 先以因果注意力自回归生成未来视觉思维链 (Visual CoT) 关键帧，再切换全注意力解码动作块。', tradeoff:'以单帧子目标替代整段视频大幅降本，仍需离散视觉 Token 串行开销。' },
+  'BagelVLA': { phil:'rd', date:'2026.02', sub:'Pixel (latent)', bb:'Hybrid', coup:'Joint generation', dep:'Chunked', ref:'[63] §3.1, §4.4.4', mech:'交替生成子任务语言推理、未来关键帧与动作块，强化长程语义-视觉-动作协同。', tradeoff:'长程任务结构清晰，多模态交织序列拉长了单次上下文窗口。' },
+  'π0.7': { phil:'rd', date:'2026.04', sub:'Pixel (decoded)', bb:'Hybrid', coup:'Post-prediction head', dep:'Chunked', ref:'[72] §3.1, §4.4.5', mech:'轻量 BAGEL 世界模型每 4 秒异步刷新多视角近未来子目标图像，Gemma3 VLA + 860M 流匹配专家高频执行。', tradeoff:'π 系列首个满足推理期 WAM 门槛的成员；慢想象与快执行解耦清晰。' },
+  'SWEET': { phil:'rd', date:'2026.05', sub:'Pixel (decoded)', bb:'Diffusion', coup:'Post-prediction head', dep:'Chunked', ref:'[143] §3.1, §4.2.1', mech:'将未来世界建模压缩为任务关键帧图像编辑，输入目标条件扩散策略执行。', tradeoff:'极大压缩预测长度，但关键帧选择偏差会影响中间接触过程。' },
+  'HarmoWAM': { phil:'rd', date:'2026.05', sub:'Pixel (decoded / latent)', bb:'Hybrid', coup:'Post-prediction head', dep:'Chunked', ref:'[36] §3.1, §7.7', mech:'Wan 主干同时向不同动作专家提供渲染帧与潜特征，自适应切换反应式与预测式双回路。', tradeoff:'兼顾粗转移泛化与精细交互精度，系统双专家协调较复杂。' },
+
+  'VPP': { phil:'lo', date:'2024.12', sub:'Feature (tap)', bb:'Diffusion', coup:'Post-prediction head', dep:'Single-step', ref:'[62] §3.2, §4.2.2', mech:'Latent-Only 里程碑：直接从 Stable Video Diffusion 中间去噪表征解码动作，跳过 VAE 像素渲染。', tradeoff:'保留视频先验同时大幅提速；消融显示移除视频预训练后性能骤降。' },
+  'Genie Envisioner': { phil:'lo', date:'2025.08', sub:'Feature (tap)', bb:'Diffusion', coup:'Post-prediction head', dep:'Chunked', ref:'[102] §3.2, §4.5.2', mech:'GE-Base 多视角视频 DiT 与 GE-Act 分离，后者从单步去噪潜缓存经流匹配解码动作块。', tradeoff:'兼顾统一世界模型底座与高效推理，潜缓存刷新频率影响动态响应。' },
+  'mimic-video': { phil:'lo', date:'2025.12', sub:'Feature (tap)', bb:'Diffusion', coup:'Post-prediction head', dep:'Chunked', ref:'[132] §3.2, §4.2.2', mech:'在冻结 Cosmos-Predict2 视频主干的中间 ODE 检查点挂载动作解码器，免除完整去噪。', tradeoff:'大幅节省尾步去噪算力，但动作质量受限于所截断 ODE 时刻的语义完整性。' },
+  'Act2Goal': { phil:'lo', date:'2025.12', sub:'Feature (tap)', bb:'Diffusion', coup:'Post-prediction head', dep:'Chunked', ref:'[208] §3.2, §5.3', mech:'采用多尺度时间哈希保持近期稠密、远期稀疏的目标条件潜特征，控内存保长程一致。', tradeoff:'内存有界且长程目标一致，但在强域随机化下仍有明显性能衰减。' },
+  'S-VAM': { phil:'lo', date:'2026.03', sub:'Feature (tap)', bb:'Diffusion', coup:'Post-prediction head', dep:'Chunked', ref:'[181] §3.2, §5.4', mech:'将多步视频扩散自蒸馏为单次前向的几何与语义前瞻特征，彻底省去多步采样。', tradeoff:'实时性极佳，但蒸馏后的隐式特征无法再用 FVD 等视觉指标直接诊断。' },
+  'Fast-WAM': { phil:'lo', date:'2026.03', sub:'Feature (encoder-only)', bb:'Diffusion', coup:'Post-prediction head', dep:'Chunked', ref:'[193] §3.2, §4.2.2', mech:'极致“Dream Less”：保留训练期视频预测共训，推理期完全屏蔽未来视频分支，仅用编码器隐状态控动。', tradeoff:'验证了“训练期视频目标往往比测试期渲染更关键”，但放弃了在线反事实推演。' },
+
+  'UVA': { phil:'lo', date:'2025.03', sub:'Pixel (latent)', bb:'Hybrid', coup:'Joint generation', dep:'Chunked', ref:'[93] §3.2, §4.4.4', mech:'统一视频与动作潜表示共享主干，训练期视频头塑形表征，推理期可仅启用动作头。', tradeoff:'训练/推理弹性高，动作头在跳过视频时需依赖表征内化的动力学。' },
+  'UWM': { phil:'lo', date:'2025.04', sub:'Pixel (latent)', bb:'Hybrid', coup:'Joint generation', dep:'Chunked', ref:'[213] §3.2, §4.3.2', mech:'为视频与动作分配独立扩散时间步，使同一模型可在推理期折叠视觉分支直接采样动作。', tradeoff:'单模型兼容 WAM / 策略 / 逆动力学多模式，独立时间步训练收敛需细调。' },
+  'CosmosPolicy': { phil:'lo', date:'2026.01', sub:'Pixel (latent)', bb:'Diffusion', coup:'Joint generation', dep:'Chunked', ref:'[79] §3.2, §5.4', mech:'微调 Cosmos 视频模型，将动作、未来本体感知与图像观测编码为统一潜帧联合去噪，并支持价值规划。', tradeoff:'天然保持本体运动学一致，用于规划时多次模型/价值查询会推高时延。' },
+  'GigaWorld-Policy': { phil:'lo', date:'2026.03', sub:'Pixel (latent)', bb:'Diffusion', coup:'Joint generation', dep:'Chunked', ref:'[186] §3.2, §4.4.1', mech:'动作中心化设计：因果掩码禁止未来视频 Token 影响动作 Token，部署时可直接跳过未来视频采样。', tradeoff:'高频控制友好且无信息泄露，将视频降格为可选副产品。' },
+  'AdaWorldPolicy': { phil:'lo', date:'2026.02', sub:'Pixel (latent)', bb:'Hybrid', coup:'Joint generation', dep:'Chunked', ref:'[191] §3.2, §5.4', mech:'在世界模型与动作专家旁增设力预测分支，利用预测与实测力矩偏差实现在线自适应。', tradeoff:'显著增强接触丰富任务物理合理性，但依赖力/力矩传感输入。' },
+  'τ0-WM': { phil:'lo', date:'2026.06', sub:'Pixel (latent)', bb:'Hybrid', coup:'Joint generation', dep:'Chunked', ref:'[209] §3.2, §4.3.2', mech:'在 Wan 潜空间独立采样视频与动作流匹配时间，常规免渲染控制、仅需评分时按需唤醒视频模拟。', tradeoff:'兼具低延迟常态执行与按需反事实评估，属于 2026 最新自适应前沿。' },
+  'WALL-WM': { phil:'lo', date:'2026.06', sub:'Pixel (latent)', bb:'Hybrid', coup:'Joint generation', dep:'Chunked', ref:'[92] §3.2, §4.5.2', mech:'通过逐层深度交叉注意力将动作查询耦合至对应视频块，并按语义事件边界切分 Chunk。', tradeoff:'事件驱动切块减少无效重规划，深层逐块耦合增加模型结构紧密度。' },
+
+  'Im2Flow2Act': { phil:'lo', date:'2024.07', sub:'Geometric', bb:'Diffusion', coup:'Post-prediction head', dep:'Chunked', ref:'[177] §3.2, §5.5', mech:'以 2D 物体光流替代外观像素作为跨人-机与仿-真通用接口，驱动流条件操作策略。', tradeoff:'天然滤除纹理/相机域差异，但 2D 光流无法表达深度平移与接触力。' },
+  '3DFlowAction': { phil:'lo', date:'2025.06', sub:'Geometric', bb:'Diffusion', coup:'Post-prediction head', dep:'Chunked', ref:'[207] §3.2, §5.5', mech:'将光流接口提升至 3D 物体流世界模型，解耦物体三维动力学与具体机器人执行器。', tradeoff:'跨本体迁移强，但仍依赖下游执行器处理抓取、避障与接触动力学。' },
+  'TraceGen': { phil:'lo', date:'2025.11', sub:'Geometric', bb:'Diffusion', coup:'Post-prediction head', dep:'Chunked', ref:'[86] §3.2, §4.2.3', mech:'在紧凑 3D 轨迹空间建模跨本体视频动力学，由逆运动学直接转化为关节指令。', tradeoff:'压缩维度极低、数据效率高，对视觉外观语义任务表达较弱。' },
+  'RoboFlow4D': { phil:'lo', date:'2026.05', sub:'Geometric', bb:'Diffusion', coup:'Post-prediction head', dep:'Chunked', ref:'[104] §3.2, §4.2.3', mech:'轻量 4D 光流世界模型面向实时流引导操作，冻结预测器并训练下游流条件策略。', tradeoff:'实时性突出，但继承上游光流/深度估计器的误差。' },
+  'OmniVTA': { phil:'lo', date:'2026.03', sub:'Pixel (latent)', bb:'Diffusion', coup:'Post-prediction head', dep:'Single-step', ref:'[206] §3.2, §5.4', mech:'联合视觉与触觉可解码潜状态，配对慢速世界策略与高频触觉反射控制器纠正接触偏差。', tradeoff:'直击接触丰富操作痛点，需要视触觉多模态硬件与同步采集数据。' },
+  'JOPAT': { phil:'lo', date:'2026.05', sub:'Pixel (latent)∧Geometric', bb:'Diffusion', coup:'Joint generation', dep:'Chunked', ref:'[49] §3.2, §4.2.3', mech:'联合细胞代表：单次前向同步去噪像素可解码潜帧、3D 点轨迹与可见性状态。', tradeoff:'以显式点轨约束视觉潜态几何一致性，依赖点追踪伪标签质量。' },
+
+  'LingBot-VA': { phil:'lo', date:'2026.01', sub:'Pixel (latent)', bb:'Hybrid', coup:'Post-prediction head', dep:'Interactive', ref:'[88] §3.2, §4.5.4', mech:'唯一标定为 Interactive 部署的普查成员：MoT 因果扩散主干 + 异步预测执行流水线 + 反馈重锚定。', tradeoff:'将世界模型延迟隐藏在动作执行期，长程交互内存仍需持续优化。' },
+  'AIM': { phil:'lo', date:'2026.04', sub:'Affordance', bb:'Diffusion', coup:'Joint generation', dep:'Chunked', ref:'[32] §3.2, §4.2.4', mech:'在未来视觉动力学与动作间插入空间价值图，意图因果注意力强制动作仅经由价值图瓶颈。', tradeoff:'信息通道高度聚焦任务意图、推理轻巧，上限取决于价值图表达完备性。' },
+  'MWM': { phil:'lo', date:'2026.04', sub:'Affordance', bb:'Diffusion', coup:'Post-prediction head', dep:'Chunked', ref:'[109] §3.2, §5.4', mech:'Mask World Model：保留视频扩散架构但只预测语义掩码演进，彻底丢弃光照/色彩干扰。', tradeoff:'抗背景与外观扰动极强，需任务相关掩码定义且损失细粒度纹理线索。' },
+  'CLWM': { phil:'lo', date:'2026.04', sub:'Feature (teacher)', bb:'Hybrid', coup:'Joint generation', dep:'Chunked', ref:'[27] §3.2, §7.3', mech:'预测未来 DINOv3 特征图，并以双态测试时训练 (Dual-State TTT) 记忆替代无限增长的 KV 缓存。', tradeoff:'内存复杂度与回合长度解耦，但测试时状态更新敏感，仍有遗忘风险。' },
+  'FFDC-WAM': { phil:'lo', date:'2026.05', sub:'Pixel (latent)', bb:'Hybrid', coup:'Joint generation', dep:'Chunked', ref:'[161] §3.2, §4.5.2', mech:'缓存 Motus 潜视频与动作块，用轻量因果注意力验证器比对预测与实测潜态，仅在漂移时触发重规划。', tradeoff:'大幅减少无谓的重复世界推演，二元触发尚未能精细调节重生成视野。' },
+  'DAWN': { phil:'lo', date:'2026.05', sub:'Feature (teacher)', bb:'Hybrid', coup:'Joint generation', dep:'Chunked', ref:'[110] §3.2, §4.4.3', mech:'混合架构中将 V-JEPA 2 风格潜世界 Token 与 DiT 动作假设交替迭代精化。', tradeoff:'紧耦合特征世界模型与动作生成，无直接像素可视化评估指标。' },
+
+  'FLARE': { phil:'gf', date:'2025.05', sub:'Feature (teacher)', bb:'Joint-embedding', coup:'Post-prediction head', dep:'Chunked', ref:'[204] §3.3, §4.4.3', mech:'Video-Generation-Free 开山锚点：用确定性 JEPA 将额外策略 Token 对齐至冻结教师未来嵌入。', tradeoff:'彻底摆脱视频生成高算力负担，但嵌入空间缺乏直接视觉质量度量。' },
+  'DexWM': { phil:'gf', date:'2025.12', sub:'Feature (teacher)', bb:'Hybrid', coup:'Post-prediction head', dep:'Chunked', ref:'[44] §3.3, §5.3', mech:'面向灵巧手交互的确定性未来特征回归 + 手部运动学一致性损失 + 有界记忆，扩展至 900 小时交互数据。', tradeoff:'兼顾手指级精细物理约束与有界测试内存，聚焦手部交互场景。' },
+  'LDA-1B': { phil:'gf', date:'2026.02', sub:'Feature (teacher)', bb:'LLM/VLM', coup:'Post-prediction head', dep:'Chunked', ref:'[112] §3.3, §5.5', mech:'在 Qwen3-VL 主干与结构化 DINO 潜空间中联合学习动力学、策略与预测，统一吞吐有/无动作多源数据。', tradeoff:'手中心动作空间极具数据扩展性，最终落地仍需本体专属解码标定。' },
+  'FRAPPE': { phil:'gf', date:'2026.02', sub:'Feature (teacher)', bb:'Hybrid', coup:'Post-prediction head', dep:'Chunked', ref:'[200] §3.3, §7.4', mech:'将通用策略同时对齐至多个视觉基础模型 (VFM) 未来表征，并系统区分网路/任务/机器人三阶段数据作用。', tradeoff:'多教师语义不变性强，但在极端域随机化下绝对成功率仍有提升空间。' },
+  'DUST': { phil:'gf', date:'2025.10', sub:'Feature (VLM token)', bb:'Hybrid', coup:'Joint generation', dep:'Chunked', ref:'[171] §3.3, §5.5', mech:'在 Eagle-2 VLM 上接入双流扩散头，无需视频主干即可联合去噪未来观测嵌入 Token 与动作。', tradeoff:'证明无动作 BridgeV2 视频预训练在纯嵌入空间同样能提升下游策略。' },
+  'ALAM': { phil:'gf', date:'2026.05', sub:'Feature (VLM token)', bb:'LLM/VLM', coup:'Joint generation', dep:'Chunked', ref:'[149] §3.3, §7.5', mech:'PaliGemma-2B + Gemma-300M 流匹配专家，对潜动作转移施加组合与可逆代数一致性约束。', tradeoff:'无动作视频即可学到结构化潜动作，但代数律不直接等价于力/力矩物理。' },
+  'HiF-VLA': { phil:'gf', date:'2025.12', sub:'Geometric', bb:'LLM/VLM', coup:'Joint generation', dep:'Chunked', ref:'[103] §3.3, §4.4.5', mech:'基于 DINOv2+SigLIP 预训练 VLA 主干，以压缩 MPEG-4 运动向量作为紧凑前瞻基底并行预测动作。', tradeoff:'极其紧凑且复用视频编码器现成运动先验，对静态外观语义变化表达有限。' },
+  'PointWorld': { phil:'gf', date:'2026.01', sub:'Geometric', bb:'Hybrid', coup:'Cond. rollout', dep:'Open / Chunked', ref:'[68] §3.3, §4.3.1', mech:'确定性 Point Transformer 预测动作条件 3D 点流，并用 MPPI 采样末端轨迹进行反事实规划。', tradeoff:'完全免视频生成实现开放世界 3D 规划，点云缺少摩擦/接触力物理参数。' },
+  'PALM': { phil:'gf', date:'2026.01', sub:'Affordance', bb:'LLM/VLM', coup:'Post-prediction head', dep:'Chunked', ref:'[107] §3.3, §4.2.4', mech:'GPT-2 级多模态主干预测物体掩码、接触概率、放置候选与任务进度 Affordance 束，驱动扩散动作头。', tradeoff:'紧凑且具长程进度感知，Affordance 标签需随任务体系定义。' },
+  'ICLR-VR': { phil:'gf', date:'2026.03', sub:'Geometric', bb:'LLM/VLM', coup:'Joint generation', dep:'Chunked', ref:'[124] §3.3, §4.4.5', mech:'Llama2 风格因果 Transformer 在每个动作块前先解码未来第三视角五点夹爪折线作为几何前瞻。', tradeoff:'极低 Token 成本即可注入显式几何先验，仅表达夹爪轨迹未覆盖环境动态。' },
+  'Audio-WM': { phil:'gf', date:'2025.12', sub:'Audio (latent)', bb:'Diffusion', coup:'Post-prediction head', dep:'Chunked', ref:'[194] §3.3, §4.2.1', mech:'预测未来声学 Mel 潜谱条件化操作策略，面向接触声音承载关键物理证据的精细任务。', tradeoff:'补足视觉遮挡下的接触感知盲区，归类为罕见声学观测潜态边缘案例。' },
+  'DDP': { phil:'gf', date:'2026.03', sub:'Feature (teacher)', bb:'Hybrid', coup:'Joint generation', dep:'Chunked', ref:'[64] §3.3, §3.3', mech:'世界模型正则化扩散策略：当现实与想象的潜态差距提示分布外 (OOD) 事件时切换至潜想象辅助。', tradeoff:'显著增强 OOD 鲁棒性，阈值切换对分布外检测校准敏感。' },
+  'Feedback-WM': { phil:'gf', date:'2026.05', sub:'Feature (teacher)', bb:'Hybrid', coup:'Cond. rollout', dep:'Chunked', ref:'[2] §3.3, §4.3.1', mech:'轻量潜转移模型作为在线观测器，在扩散策略形成动作块时实时引导纠偏并按实测更新反馈态。', tradeoff:'将世界模型转化为低开销在线反馈控制器，依赖潜状态转移局部精度。' }
+};
+
+const PHIL_META = {
+  rd: { name: '① Render-and-Decode（像素渲染再解码）', meta: 'Table 1 上半区 · 58 篇 (53.2%) · 2023.02 起步' },
+  lo: { name: '② Latent-Only（保留视频先验 · 免像素解码）', meta: 'Table 1 下半区 · 38 篇 (34.9%) · 2024.06 崛起' },
+  gf: { name: '③ Video-Generation-Free（无视频主干）', meta: 'Table 2 独立区 · 13 篇 (11.9%) · 2025.05 涌现' }
+};
+
+let state = { phil: 'all', coup: 'all', q: '', selected: 'DreamZero' };
+
+function renderTree() {
+  const grid = document.getElementById('treeGrid');
+  grid.innerHTML = '';
+  const phils = ['rd', 'lo', 'gf'];
+  const q = state.q.trim().toLowerCase();
+
+  phils.forEach(p => {
+    const col = document.createElement('div');
+    col.className = `pillar ${p}` + (state.phil !== 'all' && state.phil !== p ? ' hidden' : '');
+    const head = document.createElement('div');
+    head.className = 'pillar-head';
+    head.innerHTML = `<h2>${PHIL_META[p].name}</h2><p>${PHIL_META[p].meta}</p>`;
+    col.appendChild(head);
+
+    SUBFAMILIES.filter(sf => sf.phil === p).forEach(sf => {
+      const card = document.createElement('div');
+      card.className = 'subfamily';
+      card.innerHTML = `<div class="subfamily-head"><span class="subfamily-title">${sf.title}</span></div><p class="subfamily-desc">${sf.desc}</p>`;
+      const list = document.createElement('div');
+      list.className = 'model-list';
+      sf.models.forEach(mName => {
+        const m = MODELS[mName];
+        const matchCoup = state.coup === 'all' || m.coup === state.coup;
+        const matchQ = !q || (mName + ' ' + m.sub + ' ' + m.bb + ' ' + m.mech + ' ' + m.date).toLowerCase().includes(q);
+        const btn = document.createElement('button');
+        btn.className = 'model-btn' + (state.selected === mName ? ' selected' : '') + ((!matchCoup || !matchQ) ? ' dimmed' : '');
+        btn.textContent = mName;
+        btn.setAttribute('aria-pressed', state.selected === mName ? 'true' : 'false');
+        btn.addEventListener('click', () => {
+          state.selected = mName;
+          renderTree();
+          renderDrawer();
+        });
+        list.appendChild(btn);
+      });
+      card.appendChild(list);
+      col.appendChild(card);
+    });
+    grid.appendChild(col);
+  });
+}
+
+function renderDrawer() {
+  const m = MODELS[state.selected];
+  const box = document.getElementById('drawerContent');
+  if (!m) return;
+  const pLabel = m.phil === 'rd' ? 'Render-and-Decode' : (m.phil === 'lo' ? 'Latent-Only' : 'Video-Generation-Free');
+  box.innerHTML = `
+    <div>
+      <span class="badge ${m.phil}">${pLabel}</span>
+      <span class="badge" style="background:#f1f5f9;color:#334155;">${m.date}</span>
+    </div>
+    <h3>${state.selected}</h3>
+    <div class="drawer-meta">论文定位：arXiv:2606.20781v1 · ${m.ref}</div>
+    <div class="tuple-grid">
+      <div class="tuple-cell"><div class="tuple-k">Φ 预测基底</div><div class="tuple-v">${m.sub}</div></div>
+      <div class="tuple-cell"><div class="tuple-k">B 主干族</div><div class="tuple-v">${m.bb}</div></div>
+      <div class="tuple-cell"><div class="tuple-k">F 动作耦合</div><div class="tuple-v">${m.coup}</div></div>
+      <div class="tuple-cell"><div class="tuple-k">D 部署机制</div><div class="tuple-v">${m.dep}</div></div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-section-title">核心机制（论文事实）</div>
+      <p>${m.mech}</p>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-section-title">关键工程权衡</div>
+      <p>${m.tradeoff}</p>
+    </div>
+  `;
+}
+
+document.querySelectorAll('button.chip[data-phil]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('button.chip[data-phil]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.phil = btn.dataset.phil;
+    renderTree();
+  });
+});
+
+document.querySelectorAll('button.chip[data-coup]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('button.chip[data-coup]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.coup = btn.dataset.coup;
+    renderTree();
+  });
+});
+
+document.getElementById('searchBox').addEventListener('input', e => {
+  state.q = e.target.value;
+  renderTree();
+});
+
+renderTree();
+renderDrawer();
+</script>
+</body>
+</html>

@@ -1,0 +1,662 @@
+[
+  {
+    "caption_hint" : "Figure 1: We present OpenVLA, a 7B-parameter open-source vision-language-action model (VLA), trained on 970k robot episodes from the Open X-",
+    "fig" : 1,
+    "file" : "openvla\/fig1_p1.png",
+    "height" : 996,
+    "page" : 1,
+    "pdf" : "240613_OpenVLA_OpenVLA An Open-Source Vision-Language-Action Model.pdf",
+    "slug" : "openvla",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 2: OpenVLA model architecture. Given an image observation and a language instruction, the model predicts 7-dimensional robot control ",
+    "fig" : 2,
+    "file" : "openvla\/fig2_p4.png",
+    "height" : 562,
+    "page" : 4,
+    "pdf" : "240613_OpenVLA_OpenVLA An Open-Source Vision-Language-Action Model.pdf",
+    "slug" : "openvla",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Fig. 1: OpenVLA-OFT+ on the bimanual ALOHA robot. Our Optimized Fine-Tuning (OFT) recipe enhances fine-tuned OpenVLA policies through improv",
+    "fig" : 1,
+    "file" : "openvla_oft\/fig1_p2.png",
+    "height" : 787,
+    "page" : 2,
+    "pdf" : "250227_OpenVLA-OFT_Fine-Tuning Vision-Language-Action Models Optimizing Speed and Success.pdf",
+    "slug" : "openvla_oft",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Fig. 2: Key design decisions for VLA fine-tuning. Left : Comparison between autoregressive decoding, which generates actions sequentially, a",
+    "fig" : 2,
+    "file" : "openvla_oft\/fig2_p3.png",
+    "height" : 371,
+    "page" : 3,
+    "pdf" : "250227_OpenVLA-OFT_Fine-Tuning Vision-Language-Action Models Optimizing Speed and Success.pdf",
+    "slug" : "openvla_oft",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Fig. 1: Our generalist robot policy uses a pre-trained vision-language model (VLM) backbone, as well as a diverse cross- embodiment dataset ",
+    "fig" : 1,
+    "file" : "pi0\/fig1_p1.png",
+    "height" : 1005,
+    "page" : 1,
+    "pdf" : "241031_π0_pi 0 A Vision-Language-Action Flow Model for General Robot Control.pdf",
+    "slug" : "pi0",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Fig. 2:π 0 controls a mobile manipulator to fold laundry.Our model is pre-trained on diverse data from 7 distinct robot configurations and 6",
+    "fig" : 2,
+    "file" : "pi0\/fig2_p2.png",
+    "height" : 356,
+    "page" : 2,
+    "pdf" : "241031_π0_pi 0 A Vision-Language-Action Flow Model for General Robot Control.pdf",
+    "slug" : "pi0",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Fig. 1: The π0.5 model transfers knowledge from a heterogeneous range of data sources, including other robots, high-level subtask prediction",
+    "fig" : 1,
+    "file" : "pi05\/fig1_p1.png",
+    "height" : 1002,
+    "page" : 1,
+    "pdf" : "250422_π0.5_pi {0.5} a Vision-Language-Action Model with Open-World Generalization.pdf",
+    "slug" : "pi05",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Fig. 2: π0.5 cleaning a new kitchen. The robot is tasked with cleaning a kitchen in a home that was not in the training data. The model is g",
+    "fig" : 2,
+    "file" : "pi05\/fig2_p2.png",
+    "height" : 399,
+    "page" : 2,
+    "pdf" : "250422_π0.5_pi {0.5} a Vision-Language-Action Model with Open-World Generalization.pdf",
+    "slug" : "pi05",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 1:Data Pyramid for Robot Foundation Model Training. GR00T N1’s heterogeneous training corpora can be represented as a pyramid: data q",
+    "fig" : 1,
+    "file" : "gr00t_n1\/fig1_p2.png",
+    "height" : 673,
+    "page" : 2,
+    "pdf" : "250318_GR00T N1_GR00T N1 An Open Foundation Model for Generalist Humanoid Robots.pdf",
+    "slug" : "gr00t_n1",
+    "width" : 1205
+  },
+  {
+    "caption_hint" : "Figure 2:GR00T N1 Model Overview.Our model is a Vision-Language-Action (VLA) model that adopts a dual-system design. We convert the image ob",
+    "fig" : 2,
+    "file" : "gr00t_n1\/fig2_p3.png",
+    "height" : 816,
+    "page" : 3,
+    "pdf" : "250318_GR00T N1_GR00T N1 An Open Foundation Model for Generalist Humanoid Robots.pdf",
+    "slug" : "gr00t_n1",
+    "width" : 1205
+  },
+  {
+    "caption_hint" : "Figure 1 | SmolVLA architecture",
+    "fig" : 1,
+    "file" : "smolvla\/fig1_p1.png",
+    "height" : 1013,
+    "page" : 1,
+    "pdf" : "250602_SmolVLA_SmolVLA A Vision-Language-Action Model for Affordable and Efficient Robotics.pdf",
+    "slug" : "smolvla",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 2 | Asynchronous inference stack",
+    "fig" : 2,
+    "file" : "smolvla\/fig2_p6.png",
+    "height" : 712,
+    "page" : 6,
+    "pdf" : "250602_SmolVLA_SmolVLA A Vision-Language-Action Model for Affordable and Efficient Robotics.pdf",
+    "slug" : "smolvla",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 1: Overview of Robotics Diffusion Transformer with 1B-Parameters (RDT-1B) , a language-conditioned visuomotor policy for bimanual man",
+    "fig" : 1,
+    "file" : "rdt1b\/fig1_p2.png",
+    "height" : 657,
+    "page" : 2,
+    "pdf" : "241010_RDT-1B_RDT-1B a Diffusion Foundation Model for Bimanual Manipulation.pdf",
+    "slug" : "rdt1b",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 2: (a) Schematic diagram of the ALOHA dual-arm robot. (b) A toy example of grasping a cube. Compared with unimanual manipulation, bim",
+    "fig" : 2,
+    "file" : "rdt1b\/fig2_p3.png",
+    "height" : 452,
+    "page" : 3,
+    "pdf" : "241010_RDT-1B_RDT-1B a Diffusion Foundation Model for Bimanual Manipulation.pdf",
+    "slug" : "rdt1b",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 1.Overviewof LingBot-VLA. We scale dual-arm robot data collected in the real world for pre-training. LingBot-VLA can be easily and ef",
+    "fig" : 1,
+    "file" : "lingbot_vla\/fig1_p2.png",
+    "height" : 935,
+    "page" : 2,
+    "pdf" : "260126_LingBot-VLA_A Pragmatic VLA Foundation Model.pdf",
+    "slug" : "lingbot_vla",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Fig. 2. We discuss these embodiments below: •AgiBot G1.This setup has two 7-DoF arms with three RGB-D cameras. Robot data are collected via ",
+    "fig" : 2,
+    "file" : "lingbot_vla\/fig2_p3.png",
+    "height" : 1005,
+    "page" : 3,
+    "pdf" : "260126_LingBot-VLA_A Pragmatic VLA Foundation Model.pdf",
+    "slug" : "lingbot_vla",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Fig. 1: We introduce Octo, an open-source, generalist policy for robotic manipulation. Octo is a transformer-based policy pretrained on 800k",
+    "fig" : 1,
+    "file" : "octo\/fig1_p1.png",
+    "height" : 1005,
+    "page" : 1,
+    "pdf" : "240520_Octo_Octo An Open-Source Generalist Robot Policy.pdf",
+    "slug" : "octo",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Fig. 2: Model architecture. Left : Octo tokenizes task descriptions (green) and input observations (blue) using a pretrained language model ",
+    "fig" : 2,
+    "file" : "octo\/fig2_p3.png",
+    "height" : 747,
+    "page" : 3,
+    "pdf" : "240520_Octo_Octo An Open-Source Generalist Robot Policy.pdf",
+    "slug" : "octo",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 1. 2",
+    "fig" : 1,
+    "file" : "rt2\/fig1_p2.png",
+    "height" : 1080,
+    "page" : 2,
+    "pdf" : "230728_RT-2_RT-2 Vision-Language-Action Models Transfer Web Knowledge to Robotic Control.pdf",
+    "slug" : "rt2",
+    "width" : 1205
+  },
+  {
+    "caption_hint" : "Figure 2. The model is able to re-purpose pick and place skills learned from robot data to place objects near semantically indicated locatio",
+    "fig" : 2,
+    "file" : "rt2\/fig2_p3.png",
+    "height" : 470,
+    "page" : 3,
+    "pdf" : "230728_RT-2_RT-2 Vision-Language-Action Models Transfer Web Knowledge to Robotic Control.pdf",
+    "slug" : "rt2",
+    "width" : 1205
+  },
+  {
+    "caption_hint" : "Figure 1|Overview of the Gemini Robotics family of embodied AI models. Gemini 2.0 already exhibits capabilities relevant to robotics such as",
+    "fig" : 1,
+    "file" : "gemini_robotics\/fig1_p2.png",
+    "height" : 859,
+    "page" : 2,
+    "pdf" : "250325_Gemini-Robotics_Gemini Robotics Bringing AI into the Physical World.pdf",
+    "slug" : "gemini_robotics",
+    "width" : 1205
+  },
+  {
+    "caption_hint" : "Fig. 2. In Section 2.1, we first introduce a benchmark for evaluating a broad spectrum of ER capabilities and show that Gemini 2.0 models ar",
+    "fig" : 2,
+    "file" : "gemini_robotics\/fig2_p4.png",
+    "height" : 1080,
+    "page" : 4,
+    "pdf" : "250325_Gemini-Robotics_Gemini Robotics Bringing AI into the Physical World.pdf",
+    "slug" : "gemini_robotics",
+    "width" : 1205
+  },
+  {
+    "caption_hint" : "Figure 1| The Gemini Robotics 1.5 family of models consists of Gemini Robotics 1.5, a VLA, and Gemini Robotics 1.5-ER, a VLM with state-of-t",
+    "fig" : 1,
+    "file" : "gemini_robotics_15\/fig1_p2.png",
+    "height" : 882,
+    "page" : 2,
+    "pdf" : "251002_Gemini-Robotics-1.5_Gemini Robotics 1.5 Pushing the Frontier of Generalist Robots with Advanced Embodied Reasoning, Thinking, and Motion Transfer.pdf",
+    "slug" : "gemini_robotics_15",
+    "width" : 1205
+  },
+  {
+    "caption_hint" : "Figure 2| GR 1.5 can control three different robots with the same checkpoint to accomplish a variety of tasks out-of-the-box. 1. How does GR",
+    "fig" : 2,
+    "file" : "gemini_robotics_15\/fig2_p5.png",
+    "height" : 673,
+    "page" : 5,
+    "pdf" : "251002_Gemini-Robotics-1.5_Gemini Robotics 1.5 Pushing the Frontier of Generalist Robots with Advanced Embodied Reasoning, Thinking, and Motion Transfer.pdf",
+    "slug" : "gemini_robotics_15",
+    "width" : 1205
+  },
+  {
+    "caption_hint" : "Figure 1: Benchmark summary. a, Using fixed hyperparameters across all domains, Dreamer outperforms tuned expert algorithms across a wide ra",
+    "fig" : 1,
+    "file" : "dreamerv3\/fig1_p1.png",
+    "height" : 1010,
+    "page" : 1,
+    "pdf" : "230110_DreamerV3_Mastering Diverse Domains through World Models.pdf",
+    "slug" : "dreamerv3",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 2:Diverse visual domains used in the experiments. Dreamer succeeds across these domains, ranging from robot locomotion and manipulati",
+    "fig" : 2,
+    "file" : "dreamerv3\/fig2_p2.png",
+    "height" : 444,
+    "page" : 2,
+    "pdf" : "230110_DreamerV3_Mastering Diverse Domains through World Models.pdf",
+    "slug" : "dreamerv3",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 1:Dreamer 4 learns to solve complex control tasks by reinforcement learning inside of its world model. We decode the imagined trainin",
+    "fig" : 1,
+    "file" : "dreamer4\/fig1_p1.png",
+    "height" : 1009,
+    "page" : 1,
+    "pdf" : "250929_Dreamer4_Training Agents Inside of Scalable World Models.pdf",
+    "slug" : "dreamer4",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 2:World model design. Dreamer 4 consists of a causal tokenizer and an interactive dynam- ics model, which both use the same block-cau",
+    "fig" : 2,
+    "file" : "dreamer4\/fig2_p4.png",
+    "height" : 632,
+    "page" : 4,
+    "pdf" : "250929_Dreamer4_Training Agents Inside of Scalable World Models.pdf",
+    "slug" : "dreamer4",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 1. Overview. TD-MPC2 compares favorably to existing model-free and model-based RL methods across 104 continuous control tasks spannin",
+    "fig" : 1,
+    "file" : "tdmpc2\/fig1_p1.png",
+    "height" : 846,
+    "page" : 1,
+    "pdf" : "231025_TD-MPC2_TD-MPC2 Scalable, Robust World Models for Continuous Control.pdf",
+    "slug" : "tdmpc2",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 2. Tasks. TD-MPC2 performs 104 diverse tasks from (left to right) DMControl (Tassa et al., 2018), Meta-World (Yu et al., 2019), ManiS",
+    "fig" : 2,
+    "file" : "tdmpc2\/fig2_p2.png",
+    "height" : 429,
+    "page" : 2,
+    "pdf" : "231025_TD-MPC2_TD-MPC2 Scalable, Robust World Models for Continuous Control.pdf",
+    "slug" : "tdmpc2",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 1: Unrolling imagination of DIAMOND over time. The top row depicts a policy πϕ taking a sequence of actions in the imagina- tion of o",
+    "fig" : 1,
+    "file" : "diamond\/fig1_p2.png",
+    "height" : 1011,
+    "page" : 2,
+    "pdf" : "240520_DIAMOND_Diffusion for World Modeling Visual Details Matter in Atari.pdf",
+    "slug" : "diamond",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 2: Mean and interquartile mean human nor- malized scores. DIAMOND , in blue, obtains a mean HNS of 1.46 and an IQM of 0.64. Table 1 p",
+    "fig" : 2,
+    "file" : "diamond\/fig2_p5.png",
+    "height" : 1005,
+    "page" : 5,
+    "pdf" : "240520_DIAMOND_Diffusion for World Modeling Visual Details Matter in Atari.pdf",
+    "slug" : "diamond",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 1V-JEPA 2 Overview.Leveraging 1M hours of internet-scale video and 1M images, we pretrain the V-JEPA 2 video model using a visual mas",
+    "fig" : 1,
+    "file" : "vjepa2\/fig1_p2.png",
+    "height" : 713,
+    "page" : 2,
+    "pdf" : "250611_V-JEPA 2_V-JEPA 2 Self-Supervised Video Models Enable Understanding, Prediction and Planning.pdf",
+    "slug" : "vjepa2",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 2 Multistage training. (Left)We first pretrain the V-JEPA 2 video encoder on internet-scale image and video data using a visual mask ",
+    "fig" : 2,
+    "file" : "vjepa2\/fig2_p4.png",
+    "height" : 637,
+    "page" : 4,
+    "pdf" : "250611_V-JEPA 2_V-JEPA 2 Self-Supervised Video Models Enable Understanding, Prediction and Planning.pdf",
+    "slug" : "vjepa2",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 1:LeWorldModel Training Pipeline.Given frame observations o1:T and actions a1:T , the encoder maps frames into low-dimensional latent",
+    "fig" : 1,
+    "file" : "lewm\/fig1_p1.png",
+    "height" : 1005,
+    "page" : 1,
+    "pdf" : "260313_LeWM_LeWorldModel Stable End-to-End Joint-Embedding Predictive Architecture from Pixels.pdf",
+    "slug" : "lewm",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 2:Characteristics of latent world model approaches.Methods are grouped by training paradigm.End- to-endmethods (PLDM) learn the encod",
+    "fig" : 2,
+    "file" : "lewm\/fig2_p2.png",
+    "height" : 497,
+    "page" : 2,
+    "pdf" : "260313_LeWM_LeWorldModel Stable End-to-End Joint-Embedding Predictive Architecture from Pixels.pdf",
+    "slug" : "lewm",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 1:Cosmos World Foundation Models. Pre-trained Cosmos WFMs generate high-quality 3D consistent videoswithaccuratephysics. TheCosmossui",
+    "fig" : 1,
+    "file" : "cosmos\/fig1_p2.png",
+    "height" : 1076,
+    "page" : 2,
+    "pdf" : "250107_Cosmos WFM_Cosmos World Foundation Model Platform for Physical AI.pdf",
+    "slug" : "cosmos",
+    "width" : 1205
+  },
+  {
+    "caption_hint" : "Figure 2: Pre-trained WFMs are world model generalists that are trained with large-scale, diverse video datasets capturing different aspects",
+    "fig" : 2,
+    "file" : "cosmos\/fig2_p3.png",
+    "height" : 846,
+    "page" : 3,
+    "pdf" : "250107_Cosmos WFM_Cosmos World Foundation Model Platform for Physical AI.pdf",
+    "slug" : "cosmos",
+    "width" : 1205
+  },
+  {
+    "caption_hint" : "Fig. 1. It comprises seven stages: 1) shot-aware video splitting, 2) GPU-based transcoding, 3) video cropping, 4) filtering, 5) captioning, ",
+    "fig" : 1,
+    "file" : "cosmos25\/fig1_p4.png",
+    "height" : 800,
+    "page" : 4,
+    "pdf" : "251028_Cosmos-Predict2.5_World Simulation with Video Foundation Models for Physical AI.pdf",
+    "slug" : "cosmos25",
+    "width" : 1205
+  },
+  {
+    "caption_hint" : "Fig. 2. We adopt a different set of auxiliary models in [Cosmos-Predict2.5] compared to [Cosmos-Predict1], with improvements in both visual ",
+    "fig" : 2,
+    "file" : "cosmos25\/fig2_p9.png",
+    "height" : 988,
+    "page" : 9,
+    "pdf" : "251028_Cosmos-Predict2.5_World Simulation with Video Foundation Models for Physical AI.pdf",
+    "slug" : "cosmos25",
+    "width" : 1205
+  },
+  {
+    "caption_hint" : "Figure 1.Interactive world simulation across diverse environments.The figure showcases selected samples generated by LingBot-World, demonstr",
+    "fig" : 1,
+    "file" : "lingbot_world\/fig1_p1.png",
+    "height" : 1004,
+    "page" : 1,
+    "pdf" : "260128_LingBot-World_Advancing Open-source World Models.pdf",
+    "slug" : "lingbot_world",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Fig. 2. After acquisition, thedata profilingcomponent acts as a critical standardization layer. To unify the diverse inputs, where general v",
+    "fig" : 2,
+    "file" : "lingbot_world\/fig2_p3.png",
+    "height" : 881,
+    "page" : 3,
+    "pdf" : "260128_LingBot-World_Advancing Open-source World Models.pdf",
+    "slug" : "lingbot_world",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 1:Matrix-Game 3.0introduces precise action control and long-horizon memory retrieval, enabling an interactive world model with long-t",
+    "fig" : 1,
+    "file" : "matrix_game_3\/fig1_p1.png",
+    "height" : 1005,
+    "page" : 1,
+    "pdf" : "260410_Matrix-Game-3.0_Matrix-Game 3.0 Real-Time and Streaming Interactive World Model with Long-Horizon Memory.pdf",
+    "slug" : "matrix_game_3",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 2: Overview ofMatrix-Game 3.0. Our framework combines synthetic rendering, game- environment recording, and real-world video data wit",
+    "fig" : 2,
+    "file" : "matrix_game_3\/fig2_p3.png",
+    "height" : 620,
+    "page" : 3,
+    "pdf" : "260410_Matrix-Game-3.0_Matrix-Game 3.0 Real-Time and Streaming Interactive World Model with Long-Horizon Memory.pdf",
+    "slug" : "matrix_game_3",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 1|A whole new world: Genie is capable of converting a variety of different prompts into interactive, playable environments that can b",
+    "fig" : 1,
+    "file" : "genie\/fig1_p1.png",
+    "height" : 986,
+    "page" : 1,
+    "pdf" : "240223_Genie_Genie Generative Interactive Environments.pdf",
+    "slug" : "genie",
+    "width" : 1205
+  },
+  {
+    "caption_hint" : "Figure 2|Diverse trajectories: Genie is a gen- erative model that can be used as an interactive environment. The model can be prompted in va",
+    "fig" : 2,
+    "file" : "genie\/fig2_p2.png",
+    "height" : 712,
+    "page" : 2,
+    "pdf" : "240223_Genie_Genie Generative Interactive Environments.pdf",
+    "slug" : "genie",
+    "width" : 1205
+  },
+  {
+    "caption_hint" : "Figure 1:Overview. By jointly predicting video and action, World Action Models (WAMs) inherit world physics priors that enable 1) effective ",
+    "fig" : 1,
+    "file" : "dreamzero\/fig1_p1.png",
+    "height" : 1061,
+    "page" : 1,
+    "pdf" : "260217_DreamZero_World Action Models are Zero-shot Policies.pdf",
+    "slug" : "dreamzero",
+    "width" : 1205
+  },
+  {
+    "caption_hint" : "Figure 2:Joint Video and Action Prediction.DreamZero jointly generates video and action. We observe that the predicted actions closely align",
+    "fig" : 2,
+    "file" : "dreamzero\/fig2_p3.png",
+    "height" : 494,
+    "page" : 3,
+    "pdf" : "260217_DreamZero_World Action Models are Zero-shot Policies.pdf",
+    "slug" : "dreamzero",
+    "width" : 1205
+  },
+  {
+    "caption_hint" : "Figure 1.LingBot-VA: An Autoregressive World Model for Robotic Manipulation.(1)Pretraining: LingBot-VAis pretrained on diverse in-the-wild v",
+    "fig" : 1,
+    "file" : "lingbot_va\/fig1_p2.png",
+    "height" : 844,
+    "page" : 2,
+    "pdf" : "260129_LingBot-VA_Causal World Modeling for Robot Control.pdf",
+    "slug" : "lingbot_va",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 2.Framework overview: LingBot-VAis conditioned byautoregressive diffusionfor unifiedvideo-action world modeling. We leverage a dual-s",
+    "fig" : 2,
+    "file" : "lingbot_va\/fig2_p4.png",
+    "height" : 628,
+    "page" : 4,
+    "pdf" : "260129_LingBot-VA_Causal World Modeling for Robot Control.pdf",
+    "slug" : "lingbot_va",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 1: Three representative WAM paradigms. (A) Joint-modeling WAMs denoise future video and action tokens together. (B) Causal W AMs firs",
+    "fig" : 1,
+    "file" : "fastwam\/fig1_p2.png",
+    "height" : 723,
+    "page" : 2,
+    "pdf" : "260317_Fast-WAM_Fast-WAM Do World Action Models Need Test-time Future Imagination.pdf",
+    "slug" : "fastwam",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 2: Fast-WAM architecture and the structured attention mask used to disentangle video co- training from action generation. clean first",
+    "fig" : 2,
+    "file" : "fastwam\/fig2_p5.png",
+    "height" : 678,
+    "page" : 5,
+    "pdf" : "260317_Fast-WAM_Fast-WAM Do World Action Models Need Test-time Future Imagination.pdf",
+    "slug" : "fastwam",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 1:We present Cosmos Policy, a state-of-the-art robot policy fine-tuned from the NVIDIA Cosmos- Predict2-2B video foundation model. Co",
+    "fig" : 1,
+    "file" : "cosmos_policy\/fig1_p1.png",
+    "height" : 806,
+    "page" : 1,
+    "pdf" : "260122_Cosmos Policy_Cosmos Policy Fine-Tuning Video Models for Visuomotor Control and Planning.pdf",
+    "slug" : "cosmos_policy",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 2: The latent diffusion sequence of Cosmos Policy.We illustratelatent frame injection—the primary mechanism for adapting the pretrain",
+    "fig" : 2,
+    "file" : "cosmos_policy\/fig2_p4.png",
+    "height" : 614,
+    "page" : 4,
+    "pdf" : "260122_Cosmos Policy_Cosmos Policy Fine-Tuning Video Models for Visuomotor Control and Planning.pdf",
+    "slug" : "cosmos_policy",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Fig. 1. Unified World Models integrates action and video diffusion in a unified transformer architecture controlled by modality-specific dif",
+    "fig" : 1,
+    "file" : "uwm\/fig1_p2.png",
+    "height" : 735,
+    "page" : 2,
+    "pdf" : "250403_UWM_Unified World Models Coupling Video and Action Diffusion for Pretraining on Large Robotic Datasets.pdf",
+    "slug" : "uwm",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Fig. 2. Unified World Model training and inference pipeline. The left panel shows UWM pretraining on robot trajectories with actions and co-",
+    "fig" : 2,
+    "file" : "uwm\/fig2_p4.png",
+    "height" : 508,
+    "page" : 4,
+    "pdf" : "250403_UWM_Unified World Models Coupling Video and Action Diffusion for Pretraining on Large Robotic Datasets.pdf",
+    "slug" : "uwm",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 1 | WorldVLA overview",
+    "fig" : 1,
+    "file" : "worldvla\/fig1_p2.png",
+    "height" : 654,
+    "page" : 2,
+    "pdf" : "250626_WorldVLA_WorldVLA Towards Autoregressive Action World Model.pdf",
+    "slug" : "worldvla",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Fig. 2. We initilize the model from Chameleon (Team, 2024) since it is a unified model for image understanding and generation. Three tokeniz",
+    "fig" : 2,
+    "file" : "worldvla\/fig2_p4.png",
+    "height" : 1011,
+    "page" : 4,
+    "pdf" : "250626_WorldVLA_WorldVLA Towards Autoregressive Action World Model.pdf",
+    "slug" : "worldvla",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 1 | RynnVLA-002 overview",
+    "fig" : 1,
+    "file" : "rynnvla002\/fig1_p2.png",
+    "height" : 654,
+    "page" : 2,
+    "pdf" : "251121_RynnVLA-002_RynnVLA-002 A Unified Vision-Language-Action and World Model.pdf",
+    "slug" : "rynnvla002",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Fig. 2. As can be seen, our RynnVLA-002 unifies two foundational models in embodied AI. The first is the VLA model, where a policyπ generate",
+    "fig" : 2,
+    "file" : "rynnvla002\/fig2_p4.png",
+    "height" : 998,
+    "page" : 4,
+    "pdf" : "251121_RynnVLA-002_RynnVLA-002 A Unified Vision-Language-Action and World Model.pdf",
+    "slug" : "rynnvla002",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 1. Motus Architecture. Here, at . . . at+k are actions, zt . . . zt+k are latent actions, and τv and τa are the rectified flow timest",
+    "fig" : 1,
+    "file" : "motus\/fig1_p2.png",
+    "height" : 943,
+    "page" : 2,
+    "pdf" : "251215_Motus_Motus A Unified Latent Action World Model.pdf",
+    "slug" : "motus",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 2. Action-Dense Video-Sparse Prediction. The sampling rates for video frames and actions differ. Action-Dense Video-Sparse Prediction",
+    "fig" : 2,
+    "file" : "motus\/fig2_p4.png",
+    "height" : 1003,
+    "page" : 4,
+    "pdf" : "251215_Motus_Motus A Unified Latent Action World Model.pdf",
+    "slug" : "motus",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 1: Comparison of GigaWorld-Policy with baselines on inference frequency and task success rate in real-world settings and on an A100 G",
+    "fig" : 1,
+    "file" : "gigaworld_policy\/fig1_p1.png",
+    "height" : 1003,
+    "page" : 1,
+    "pdf" : "260318_GigaWorld-Policy_GigaWorld-Policy An Efficient Action-Centered World--Action Model.pdf",
+    "slug" : "gigaworld_policy",
+    "width" : 1205
+  },
+  {
+    "caption_hint" : "Figure 2: (a) VLM-based VLA with auxiliary future supervision to densify training signals, but limited by the discriminative nature of VLMs ",
+    "fig" : 2,
+    "file" : "gigaworld_policy\/fig2_p2.png",
+    "height" : 435,
+    "page" : 2,
+    "pdf" : "260318_GigaWorld-Policy_GigaWorld-Policy An Efficient Action-Centered World--Action Model.pdf",
+    "slug" : "gigaworld_policy",
+    "width" : 1205
+  },
+  {
+    "caption_hint" : "Figure 1: Text-Conditional Video Generation as Universal Policies. Text-conditional video generations enables us to train general purpose po",
+    "fig" : 1,
+    "file" : "unipi\/fig1_p2.png",
+    "height" : 479,
+    "page" : 2,
+    "pdf" : "230131_UniPi_Learning Universal Policies via Text-Guided Video Generation.pdf",
+    "slug" : "unipi",
+    "width" : 1240
+  },
+  {
+    "caption_hint" : "Figure 2: Given an input observation and text instruction, we plan a set of images representing agent behavior. Images are converted to acti",
+    "fig" : 2,
+    "file" : "unipi\/fig2_p4.png",
+    "height" : 743,
+    "page" : 4,
+    "pdf" : "230131_UniPi_Learning Universal Policies via Text-Guided Video Generation.pdf",
+    "slug" : "unipi",
+    "width" : 1240
+  }
+]

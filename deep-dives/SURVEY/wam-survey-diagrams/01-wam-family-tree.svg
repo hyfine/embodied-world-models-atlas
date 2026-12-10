@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 940" width="1440" height="940" role="img" aria-labelledby="title desc">
+  <title id="title">World Action Models (WAM) 算法家族树形图 — 三大设计哲学与 109 篇普查全景</title>
+  <desc id="desc">基于 arXiv:2606.20781v1 (NUS, Jun 2026) 的 109 篇 WAM 普查，按 Render-and-Decode (58)、Latent-Only (38) 与 Video-Generation-Free (13) 三大设计哲学展开的家族树形图。</desc>
+  <defs>
+    <style>
+      .font-sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .title { font-size: 24px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 13.5px; font-weight: 400; fill: #475569; }
+      .root-title { font-size: 16px; font-weight: 700; fill: #ffffff; }
+      .root-sub { font-size: 12.5px; font-weight: 500; fill: #e2e8f0; }
+      .pillar-title { font-size: 16px; font-weight: 700; }
+      .pillar-meta { font-size: 12px; font-weight: 600; }
+      .pillar-desc { font-size: 12px; fill: #334155; }
+      .card-title { font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .card-body { font-size: 11.8px; fill: #334155; }
+      .card-models { font-size: 11.5px; font-weight: 600; }
+      .badge-text { font-size: 11px; font-weight: 700; }
+      .footer-text { font-size: 12px; fill: #475569; }
+      .footer-strong { font-size: 12px; font-weight: 700; fill: #0f172a; }
+    </style>
+    <filter id="card-shadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <linearGradient id="root-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1440" height="940" fill="#f8fafc"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1440" height="92" fill="#ffffff"/>
+  <line x1="0" y1="92" x2="1440" y2="92" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="36" y="42" class="font-sans title">World Action Models (WAM) 算法家族树形图 · 三大设计哲学全景</text>
+  <text x="36" y="68" class="font-sans subtitle">数据来源：Shen et al. (NUS, arXiv:2606.20781v1, §3 &amp; Tables 1–2, 2023.02–2026.06) · 共收录 109 篇 WAM · 划分准绳：「推理路径承诺生成什么未来？」</text>
+
+  <!-- Legend Pills top right -->
+  <rect x="1032" y="24" width="124" height="26" rx="13" fill="#eff6ff" stroke="#93c5fd"/>
+  <circle cx="1048" cy="37" r="5" fill="#2563eb"/>
+  <text x="1060" y="41" class="font-sans badge-text" fill="#1d4ed8">R&amp;D: 58 (53.2%)</text>
+
+  <rect x="1166" y="24" width="122" height="26" rx="13" fill="#f0fdfa" stroke="#5eead4"/>
+  <circle cx="1182" cy="37" r="5" fill="#0d9488"/>
+  <text x="1194" y="41" class="font-sans badge-text" fill="#0f766e">Latent: 38 (34.9%)</text>
+
+  <rect x="1298" y="24" width="110" height="26" rx="13" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <circle cx="1314" cy="37" r="5" fill="#7c3aed"/>
+  <text x="1326" y="41" class="font-sans badge-text" fill="#6d28d9">Free: 13 (11.9%)</text>
+
+  <!-- Root Node -->
+  <rect x="440" y="108" width="560" height="58" rx="12" fill="url(#root-grad)" filter="url(#card-shadow)"/>
+  <text x="720" y="132" text-anchor="middle" class="font-sans root-title">World Action Models (WAM) · 统一合同 N = 109</text>
+  <text x="720" y="153" text-anchor="middle" class="font-mono root-sub">p_Θ(s_{t+1:t+H}, a_{t:t+H-1} | o_{≤t}, a_{&lt;t}, l)   — 预测未来必须进入动作生成 / 评分 / 验证路径</text>
+
+  <!-- Tree Connectors -->
+  <path d="M 720 166 L 720 186 M 256 186 L 1184 186 M 256 186 L 256 206 M 720 186 L 720 206 M 1184 186 L 1184 206"
+        fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- ==================== COLUMN 1: RENDER-AND-DECODE ==================== -->
+  <g id="col-render">
+    <rect x="36" y="206" width="440" height="656" rx="14" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+    <!-- Pillar Header -->
+    <rect x="48" y="218" width="416" height="68" rx="10" fill="#2563eb"/>
+    <text x="64" y="244" class="font-sans pillar-title" fill="#ffffff">① Render-and-Decode（像素渲染再解码）</text>
+    <text x="64" y="264" class="font-sans pillar-meta" fill="#dbeafe">Table 1 上半区 · 58 篇 (53.2%) · 2023.02 起步</text>
+    <text x="64" y="280" class="font-sans" font-size="11.5" fill="#eff6ff">承诺：视频主干运行至像素/可解码帧，再提取动作</text>
+
+    <!-- Branch 1.1 -->
+    <rect x="52" y="298" width="408" height="128" rx="10" fill="#ffffff" stroke="#93c5fd" filter="url(#card-shadow)"/>
+    <rect x="64" y="308" width="88" height="20" rx="10" fill="#dbeafe"/>
+    <text x="108" y="322" text-anchor="middle" class="font-sans badge-text" fill="#1d4ed8">像素规划级联</text>
+    <text x="160" y="323" class="font-sans card-title">1A. 视频计划 + 独立动作恢复 (IDM / 追踪)</text>
+    <text x="64" y="346" class="font-sans card-body">先由文生/图生视频模型生成未来帧，再经逆动力学 (IDM)、稠密光流</text>
+    <text x="64" y="363" class="font-sans card-body">匹配、重定向或 VLM 过滤提取控制；模块解耦、可跨本体复用。</text>
+    <line x1="64" y1="376" x2="444" y2="376" stroke="#e2e8f0"/>
+    <text x="64" y="395" class="font-sans card-models" fill="#1d4ed8">UniPi (23.02) · VLP · AVDC · Dreamitate · Gen2Act · DreamGen</text>
+    <text x="64" y="413" class="font-sans card-models" fill="#1d4ed8">RIGVid · Vidar · LVP · Say-Dream-Act · EVA · Veo-Act · VERA</text>
+
+    <!-- Branch 1.2 -->
+    <rect x="52" y="438" width="408" height="128" rx="10" fill="#ffffff" stroke="#93c5fd" filter="url(#card-shadow)"/>
+    <rect x="64" y="448" width="88" height="20" rx="10" fill="#dbeafe"/>
+    <text x="108" y="462" text-anchor="middle" class="font-sans badge-text" fill="#1d4ed8">几何与搜索增强</text>
+    <text x="160" y="463" class="font-sans card-title">1B. 4D RGB-D / 3D 流蒸馏与树搜索规划</text>
+    <text x="64" y="486" class="font-sans card-body">在渲染帧基础上扩展 RGB-D-Normal 4D 视频、3D 对象流或热力图，</text>
+    <text x="64" y="503" class="font-sans card-body">或用 MCTS / 关键阶段触发筛选候选轨迹，弥补纯 RGB 几何缺失。</text>
+    <line x1="64" y1="516" x2="444" y2="516" stroke="#e2e8f0"/>
+    <text x="64" y="535" class="font-sans card-models" fill="#1d4ed8">TesserAct · 4DGen · NovaFlow · Dream2Flow · TC-IDM · MVISTA-4D</text>
+    <text x="64" y="553" class="font-sans card-models" fill="#1d4ed8">Dex4D · NovaPlan · DriveDreamer-Policy · 3D-ALP · DreamAvoid</text>
+
+    <!-- Branch 1.3 -->
+    <rect x="52" y="578" width="408" height="128" rx="10" fill="#ffffff" stroke="#93c5fd" filter="url(#card-shadow)"/>
+    <rect x="64" y="588" width="88" height="20" rx="10" fill="#dbeafe"/>
+    <text x="108" y="602" text-anchor="middle" class="font-sans badge-text" fill="#1d4ed8">联合视频-动作</text>
+    <text x="160" y="603" class="font-sans card-title">1C. 自回归 / 扩散联合生成 (Joint AR &amp; DiT)</text>
+    <text x="64" y="626" class="font-sans card-body">同一主干或 MoT 混合专家同步生成可解码视频帧与动作，强调强一</text>
+    <text x="64" y="643" class="font-sans card-body">致性；辅以异步去噪、KV 缓存观测替换、噪声门控压低实时延迟。</text>
+    <line x1="64" y1="656" x2="444" y2="656" stroke="#e2e8f0"/>
+    <text x="64" y="675" class="font-sans card-models" fill="#1d4ed8">GR-1 · GR-2 · PAD · WorldVLA · F1 · UD-VLA · RynnVLA-002 · Motus</text>
+    <text x="64" y="693" class="font-sans card-models" fill="#1d4ed8">VideoVLA · DreamZero (14B/7Hz) · PhysGen · X-WAM · NoiseGate</text>
+
+    <!-- Branch 1.4 -->
+    <rect x="52" y="718" width="408" height="130" rx="10" fill="#ffffff" stroke="#93c5fd" filter="url(#card-shadow)"/>
+    <rect x="64" y="728" width="88" height="20" rx="10" fill="#dbeafe"/>
+    <text x="108" y="742" text-anchor="middle" class="font-sans badge-text" fill="#1d4ed8">稀疏视觉里程碑</text>
+    <text x="160" y="743" class="font-sans card-title">1D. 稀疏关键帧 / 视觉思维链 / 异步子目标</text>
+    <text x="64" y="766" class="font-sans card-body">保留像素接地优势但拒绝逐帧渲染，仅生成关键子目标图像或视觉</text>
+    <text x="64" y="783" class="font-sans card-body">思维链 (Visual CoT)，由下游高效流匹配动作专家高频执行。</text>
+    <line x1="64" y1="796" x2="444" y2="796" stroke="#e2e8f0"/>
+    <text x="64" y="815" class="font-sans card-models" fill="#1d4ed8">GR-MG · CoT-VLA · RoboEnvision · BagelVLA · π0.7 (4s 异步子目标)</text>
+    <text x="64" y="833" class="font-sans card-models" fill="#1d4ed8">SWEET · HarmoWAM · Pelican-Unify 1.0 · CKT-WAM · DriveWAM</text>
+  </g>
+
+  <!-- ==================== COLUMN 2: LATENT-ONLY ==================== -->
+  <g id="col-latent">
+    <rect x="500" y="206" width="440" height="656" rx="14" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+    <!-- Pillar Header -->
+    <rect x="512" y="218" width="416" height="68" rx="10" fill="#0d9488"/>
+    <text x="528" y="244" class="font-sans pillar-title" fill="#ffffff">② Latent-Only（保留视频先验 · 免像素解码）</text>
+    <text x="528" y="264" class="font-sans pillar-meta" fill="#ccfbf1">Table 1 下半区 · 38 篇 (34.9%) · 2024.06 起迅速崛起</text>
+    <text x="528" y="280" class="font-sans" font-size="11.5" fill="#f0fdfa">承诺：继承视频世界模型先验，但在像素解码前截断取特征/潜变量</text>
+
+    <!-- Branch 2.1 -->
+    <rect x="516" y="298" width="408" height="128" rx="10" fill="#ffffff" stroke="#5eead4" filter="url(#card-shadow)"/>
+    <rect x="528" y="308" width="88" height="20" rx="10" fill="#ccfbf1"/>
+    <text x="572" y="322" text-anchor="middle" class="font-sans badge-text" fill="#0f766e">去噪路径截断</text>
+    <text x="624" y="323" class="font-sans card-title">2A. 中间特征抽取 / 单步蒸馏 / 编码器直出</text>
+    <text x="528" y="346" class="font-sans card-body">拦截视频 DiT/SVD 中间去噪步或 ODE 检查点特征，甚至推理期完</text>
+    <text x="528" y="363" class="font-sans card-body">全屏蔽未来视频分支，以极低延迟保留视频共训带来的动力学先验。</text>
+    <line x1="528" y1="376" x2="908" y2="376" stroke="#e2e8f0"/>
+    <text x="528" y="395" class="font-sans card-models" fill="#0f766e">VPP (24.12) · Video Policy · Genie Envisioner · mimic-video · Act2Goal</text>
+    <text x="528" y="413" class="font-sans card-models" fill="#0f766e">DiT4DiT · S-VAM (单步自蒸馏) · Fast-WAM (仅编码器) · VAMPO · LaMP</text>
+
+    <!-- Branch 2.2 -->
+    <rect x="516" y="438" width="408" height="128" rx="10" fill="#ffffff" stroke="#5eead4" filter="url(#card-shadow)"/>
+    <rect x="528" y="448" width="88" height="20" rx="10" fill="#ccfbf1"/>
+    <text x="572" y="462" text-anchor="middle" class="font-sans badge-text" fill="#0f766e">共训免渲染</text>
+    <text x="624" y="463" class="font-sans card-title">2B. 联合潜空间训练 + 推理跳过像素解码</text>
+    <text x="528" y="486" class="font-sans card-body">训练期联合预测视频潜码与动作以塑形表征，推理期通过独立噪声</text>
+    <text x="528" y="503" class="font-sans card-body">时间步、因果掩码或层级交叉注意力直接输出动作块，免除 VAE 解码。</text>
+    <line x1="528" y1="516" x2="908" y2="516" stroke="#e2e8f0"/>
+    <text x="528" y="535" class="font-sans card-models" fill="#0f766e">ARDuP · VILP · UVA · UWM · CosmosPolicy · AdaWorldPolicy</text>
+    <text x="528" y="553" class="font-sans card-models" fill="#0f766e">GigaWorld-Policy · MotuBrain · τ0-WM (26.06) · WALL-WM (26.06)</text>
+
+    <!-- Branch 2.3 -->
+    <rect x="516" y="578" width="408" height="128" rx="10" fill="#ffffff" stroke="#5eead4" filter="url(#card-shadow)"/>
+    <rect x="528" y="588" width="88" height="20" rx="10" fill="#ccfbf1"/>
+    <text x="572" y="602" text-anchor="middle" class="font-sans badge-text" fill="#0f766e">运动与触觉潜域</text>
+    <text x="624" y="603" class="font-sans card-title">2C. 光流 / 3D 点轨迹 / 视触觉多模态潜空间</text>
+    <text x="528" y="626" class="font-sans card-body">将预测目标压缩为 2D/3D 物体光流、点轨迹或 GelSight 触觉潜状态，</text>
+    <text x="528" y="643" class="font-sans card-body">过滤背景纹理干扰、增强跨人-机迁移与接触丰富操作稳定性。</text>
+    <line x1="528" y1="656" x2="908" y2="656" stroke="#e2e8f0"/>
+    <text x="528" y="675" class="font-sans card-models" fill="#0f766e">Im2Flow2Act · 3DFlowAction · 3D-FDP · TraceGen · 3PoinTr</text>
+    <text x="528" y="693" class="font-sans card-models" fill="#0f766e">RoboFlow4D · OmniVTA (视触快慢双环) · VTAM · JOPAT (潜帧∧点轨)</text>
+
+    <!-- Branch 2.4 -->
+    <rect x="516" y="718" width="408" height="130" rx="10" fill="#ffffff" stroke="#5eead4" filter="url(#card-shadow)"/>
+    <rect x="528" y="728" width="88" height="20" rx="10" fill="#ccfbf1"/>
+    <text x="572" y="742" text-anchor="middle" class="font-sans badge-text" fill="#0f766e">任务图与校验</text>
+    <text x="624" y="743" class="font-sans card-title">2D. 价值图 / 语义掩码 / 自适应验证器</text>
+    <text x="528" y="766" class="font-sans card-body">仅预测任务相关的空间价值图、语义掩码或因果潜在记忆，并引入轻</text>
+    <text x="528" y="783" class="font-sans card-body">量校验器判断何时重规划，按需支取世界模型算力。</text>
+    <line x1="528" y1="796" x2="908" y2="796" stroke="#e2e8f0"/>
+    <text x="528" y="815" class="font-sans card-models" fill="#0f766e">AIM (意图因果价值图) · MWM (语义掩码) · WAV · LingBot-VA (交互式)</text>
+    <text x="528" y="833" class="font-sans card-models" fill="#0f766e">GigaBrain-0.5M* · CLWM (TTT记忆) · FFDC-WAM · DAWN · EgoExo-WM</text>
+  </g>
+
+  <!-- ==================== COLUMN 3: VIDEO-GENERATION-FREE ==================== -->
+  <g id="col-genfree">
+    <rect x="964" y="206" width="440" height="656" rx="14" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.5"/>
+    <!-- Pillar Header -->
+    <rect x="976" y="218" width="416" height="68" rx="10" fill="#7c3aed"/>
+    <text x="992" y="244" class="font-sans pillar-title" fill="#ffffff">③ Video-Generation-Free（无视频主干）</text>
+    <text x="992" y="264" class="font-sans pillar-meta" fill="#ede9fe">Table 2 独立区 · 13 篇 (11.9%) · 2025.05 起高速涌现</text>
+    <text x="992" y="280" class="font-sans" font-size="11.5" fill="#f5f3ff">承诺：彻底移除像素级视频生成器，转而在紧凑非像素空间预测未来</text>
+
+    <!-- Branch 3.1 -->
+    <rect x="980" y="298" width="408" height="128" rx="10" fill="#ffffff" stroke="#c4b5fd" filter="url(#card-shadow)"/>
+    <rect x="992" y="308" width="96" height="20" rx="10" fill="#ede9fe"/>
+    <text x="1040" y="322" text-anchor="middle" class="font-sans badge-text" fill="#6d28d9">教师嵌入对齐</text>
+    <text x="1096" y="323" class="font-sans card-title">3A. JEPA / 冻结视觉基础模型特征预测</text>
+    <text x="992" y="346" class="font-sans card-body">在冻结视觉教师 (V-JEPA / DINO / 多 VFM) 语义嵌入空间预测未来，</text>
+    <text x="992" y="363" class="font-sans card-body">语义不变性强、推理极轻；代价是缺乏像素级直观可检视指标。</text>
+    <line x1="992" y1="376" x2="1372" y2="376" stroke="#e2e8f0"/>
+    <text x="992" y="395" class="font-sans card-models" fill="#6d28d9">FLARE (25.05, JEPA) · DexWM (25.12, 900h 灵巧手交互)</text>
+    <text x="992" y="413" class="font-sans card-models" fill="#6d28d9">LDA-1B (26.02, Qwen3-VL+DINO) · FRAPPE (26.02, 多 VFM 对齐)</text>
+
+    <!-- Branch 3.2 -->
+    <rect x="980" y="438" width="408" height="128" rx="10" fill="#ffffff" stroke="#c4b5fd" filter="url(#card-shadow)"/>
+    <rect x="992" y="448" width="96" height="20" rx="10" fill="#ede9fe"/>
+    <text x="1040" y="462" text-anchor="middle" class="font-sans badge-text" fill="#6d28d9">VLM Token/潜动作</text>
+    <text x="1096" y="463" class="font-sans card-title">3B. VLM 未来状态 Token 与代数潜转移</text>
+    <text x="992" y="486" class="font-sans card-body">直接在 VLM (Eagle-2 / PaliGemma) 上附加双流扩散头或代数一致的</text>
+    <text x="992" y="503" class="font-sans card-body">潜动作转移码，从无动作人类视频中汲取可扩展动力学监督。</text>
+    <line x1="992" y1="516" x2="1372" y2="516" stroke="#e2e8f0"/>
+    <text x="992" y="535" class="font-sans card-models" fill="#6d28d9">DUST (25.10, Eagle-2 双流扩散 · 未来嵌入 Token ∧ 动作)</text>
+    <text x="992" y="553" class="font-sans card-models" fill="#6d28d9">ALAM (26.05, PaliGemma-2B · 组合与可逆代数一致潜转移)</text>
+
+    <!-- Branch 3.3 -->
+    <rect x="980" y="578" width="408" height="128" rx="10" fill="#ffffff" stroke="#c4b5fd" filter="url(#card-shadow)"/>
+    <rect x="992" y="588" width="96" height="20" rx="10" fill="#ede9fe"/>
+    <text x="1040" y="602" text-anchor="middle" class="font-sans badge-text" fill="#6d28d9">紧凑非像素结构</text>
+    <text x="1096" y="603" class="font-sans card-title">3C. 3D 点流 / 运动向量 / Affordance 折线</text>
+    <text x="992" y="626" class="font-sans card-body">完全绕开视频主干，直接预测 3D 点流、MPEG-4 运动向量、五点夹</text>
+    <text x="992" y="643" class="font-sans card-body">爪折线或任务 Affordance + 进度图，面向控制接口高度紧凑。</text>
+    <line x1="992" y1="656" x2="1372" y2="656" stroke="#e2e8f0"/>
+    <text x="992" y="675" class="font-sans card-models" fill="#6d28d9">HiF-VLA (25.12, MPEG-4 运动向量) · PointWorld (26.01, 3D 点流+MPPI)</text>
+    <text x="992" y="693" class="font-sans card-models" fill="#6d28d9">PALM (26.01, Affordance+进度) · ICLR-VR (26.03, 五点夹爪折线)</text>
+
+    <!-- Branch 3.4 -->
+    <rect x="980" y="718" width="408" height="130" rx="10" fill="#ffffff" stroke="#c4b5fd" filter="url(#card-shadow)"/>
+    <rect x="992" y="728" width="96" height="20" rx="10" fill="#ede9fe"/>
+    <text x="1040" y="742" text-anchor="middle" class="font-sans badge-text" fill="#6d28d9">跨模态与闭环观测</text>
+    <text x="1096" y="743" class="font-sans card-title">3D. 声学潜状态 / OOD 切换 / 反馈修正器</text>
+    <text x="992" y="766" class="font-sans card-body">拓展至非视觉物理证据（接触声学 Mel 潜谱），或将轻量潜转移模型</text>
+    <text x="992" y="783" class="font-sans card-body">作为在线观测器/OOD 切换器，在去噪过程中实时纠偏动作块。</text>
+    <line x1="992" y1="796" x2="1372" y2="796" stroke="#e2e8f0"/>
+    <text x="992" y="815" class="font-sans card-models" fill="#6d28d9">Audio-WM (25.12, 未来 Mel 声学潜谱条件化策略)</text>
+    <text x="992" y="833" class="font-sans card-models" fill="#6d28d9">DDP (26.03, 现实-想象差距触发) · Feedback-WM (26.05, 在线反馈引导)</text>
+  </g>
+
+  <!-- Footer Summary Strip -->
+  <rect x="36" y="876" width="1368" height="48" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="56" y="897" class="font-sans footer-strong">正交视角提示：</text>
+  <text x="150" y="897" class="font-sans footer-text">三大设计哲学（横向分栏）决定「推理路径末端需生成何种未来」，与 §4.3 动作耦合方式（Post-prediction Head 63 / Joint Generation 41 / Action-Conditioned Rollout 5）相互正交。</text>
+  <text x="56" y="915" class="font-sans footer-text">核心趋势（Dream Less, Act More）：2026 年上半年非像素渲染路线（Latent-Only 25 + Generation-Free 8 = 33/64，占 51.6%）首次超过 Render-and-Decode（31/64，48.4%）。</text>
+</svg>

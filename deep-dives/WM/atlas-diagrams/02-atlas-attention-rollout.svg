@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 760" width="1320" height="760" role="img" aria-labelledby="title desc">
+  <title id="title">Atlas 注意力掩码训练-推理对齐与超越 128 帧窗口的 Rollout 顺序机制</title>
+  <desc id="desc">基于 arXiv:2612.12474v1 (§3.1, Fig. 3, Fig. 4, App. A.5, App. B.1, App. H.2) 展示三种注意力掩码（推理 KV-Cache、Diffusion Forcing、Double-Sequence Teacher Forcing）以及三种 Rollout 顺序（Sequential、Bit-Reversal、Hierarchical）的对比与定量指标。</desc>
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font: 700 20px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 12.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #475569; }
+      .sec-title { font: 700 14px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #0f172a; }
+      .card-title { font: 700 13px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #0f172a; }
+      .txt { font: 400 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; fill: #334155; }
+      .mono { font: 600 11px "SFMono-Regular", Menlo, Consolas, monospace; fill: #0f172a; }
+      .mono-sm { font: 500 10px "SFMono-Regular", Menlo, Consolas, monospace; fill: #475569; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.4; rx: 10; }
+      .cell-clean { fill: #3b82f6; stroke: #ffffff; stroke-width: 1.2; rx: 3; }
+      .cell-noisy { fill: #f97316; stroke: #ffffff; stroke-width: 1.2; rx: 3; }
+      .cell-in { fill: #1d4ed8; stroke: #ffffff; stroke-width: 1.2; rx: 3; }
+      .cell-mask { fill: #e2e8f0; stroke: #ffffff; stroke-width: 1.2; rx: 3; }
+      .cell-bad { fill: #fb7185; stroke: #ffffff; stroke-width: 1.2; rx: 3; }
+      .node-kf { fill: #7c3aed; stroke: #4c1d95; stroke-width: 1.5; }
+      .node-seg1 { fill: #2563eb; stroke: #1e40af; stroke-width: 1.3; }
+      .node-seg2 { fill: #059669; stroke: #065f46; stroke-width: 1.3; }
+      .node-seq { fill: #ea580c; stroke: #9a3412; stroke-width: 1.3; }
+      .node-txt { font: 700 11px "SFMono-Regular", Menlo, sans-serif; fill: #ffffff; text-anchor: middle; }
+      .arrow { stroke: #475569; stroke-width: 1.6; fill: none; marker-end: url(#arr); }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1320" height="760" rx="12"/>
+  <text class="title" x="28" y="34">Atlas 注意力掩码对齐（上）与超越 128 帧窗口的 Rollout 策略（下）</text>
+  <text class="subtitle" x="28" y="55">依据 arXiv:2612.12474v1 (§3.1, Fig. 3–4, Tab. 5, Fig. 9, App. A.5, App. B.1, Tab. A3–A5, Tab. H3–H4) 绘制（解释性示意 + 论文实测指标）</text>
+
+  <!-- ==================== TOP HALF: ATTENTION MASKS ==================== -->
+  <rect class="card" x="24" y="72" width="1272" height="316"/>
+  <text class="sec-title" x="42" y="96">Part A. 全局层块因果注意力掩码：为何 Double-Sequence Teacher Forcing 在同等 FLOPs 下击败 Diffusion Forcing</text>
+
+  <!-- Legend -->
+  <rect class="cell-in" x="860" y="83" width="14" height="14"/>
+  <text class="txt" x="880" y="94">输入块 b1</text>
+  <rect class="cell-clean" x="945" y="83" width="14" height="14"/>
+  <text class="txt" x="965" y="94">干净历史 bi (t=0)</text>
+  <rect class="cell-noisy" x="1065" y="83" width="14" height="14"/>
+  <text class="txt" x="1085" y="94">噪声目标 b̃i (t&gt;0)</text>
+  <rect class="cell-mask" x="1195" y="83" width="14" height="14"/>
+  <text class="txt" x="1215" y="94">遮蔽 (Mask)</text>
+
+  <!-- Panel A1: Inference KV-Cache -->
+  <rect x="42" y="110" width="386" height="260" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text class="card-title" x="56" y="132">(a) 推理阶段：块因果 + KV Cache (Fig. 3a)</text>
+  <text class="mono-sm" x="56" y="148">生成 b̃4 时仅注意干净缓存 [b1,b2,b3] 及自身</text>
+
+  <!-- Matrix A1 (4 cols x 4 rows, showing clean KV + noisy query b̃4) -->
+  <text class="mono-sm" x="112" y="171">b1</text>
+  <text class="mono-sm" x="150" y="171">b2</text>
+  <text class="mono-sm" x="188" y="171">b3</text>
+  <text class="mono-sm" x="226" y="171">b̃4</text>
+  <text class="mono-sm" x="76" y="196">b1</text>
+  <text class="mono-sm" x="76" y="226">b2</text>
+  <text class="mono-sm" x="76" y="256">b3</text>
+  <text class="mono-sm" x="76" y="286">b̃4</text>
+
+  <!-- KV Cache bracket -->
+  <rect x="100" y="176" width="114" height="118" rx="4" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <text class="mono-sm" x="112" y="308" fill="#1d4ed8">KV Cache (t=0 复用)</text>
+
+  <!-- Row 1 -->
+  <rect class="cell-in" x="104" y="180" width="30" height="24"/>
+  <rect class="cell-mask" x="142" y="180" width="30" height="24"/>
+  <rect class="cell-mask" x="180" y="180" width="30" height="24"/>
+  <rect class="cell-mask" x="218" y="180" width="30" height="24"/>
+  <!-- Row 2 -->
+  <rect class="cell-in" x="104" y="210" width="30" height="24"/>
+  <rect class="cell-clean" x="142" y="210" width="30" height="24"/>
+  <rect class="cell-mask" x="180" y="210" width="30" height="24"/>
+  <rect class="cell-mask" x="218" y="210" width="30" height="24"/>
+  <!-- Row 3 -->
+  <rect class="cell-in" x="104" y="240" width="30" height="24"/>
+  <rect class="cell-clean" x="142" y="240" width="30" height="24"/>
+  <rect class="cell-clean" x="180" y="240" width="30" height="24"/>
+  <rect class="cell-mask" x="218" y="240" width="30" height="24"/>
+  <!-- Row 4 (noisy b̃4) -->
+  <rect class="cell-in" x="104" y="270" width="30" height="24"/>
+  <rect class="cell-clean" x="142" y="270" width="30" height="24"/>
+  <rect class="cell-clean" x="180" y="270" width="30" height="24"/>
+  <rect class="cell-noisy" x="218" y="270" width="30" height="24"/>
+
+  <text class="txt" x="262" y="198">• 去噪完 b4 后以 t=0</text>
+  <text class="txt" x="270" y="214">追加至 KV Cache</text>
+  <text class="txt" x="262" y="236">• 双向模型无法缓存</text>
+  <text class="txt" x="270" y="252">（新块会改旧 K,V）</text>
+  <text class="txt" x="262" y="274">• 关键性质：噪声块</text>
+  <text class="txt" x="270" y="290">始终看<tspan font-weight="700" fill="#1d4ed8">干净历史</tspan></text>
+  <text class="mono-sm" x="56" y="336">特征：与训练目标精确对齐的前提是训练时</text>
+  <text class="mono-sm" x="56" y="352">历史上下文同样处于 t=0 干净状态。</text>
+
+  <!-- Panel A2: Diffusion Forcing -->
+  <rect x="444" y="110" width="376" height="260" rx="8" fill="#fff1f2" stroke="#fda4af"/>
+  <text class="card-title" x="458" y="132">(b) Diffusion Forcing [110]（存在训练-推理失配）</text>
+  <text class="mono-sm" x="458" y="148">每帧独立加噪 t_i，噪声目标看到的是噪声历史！</text>
+
+  <text class="mono-sm" x="510" y="171">b1</text>
+  <text class="mono-sm" x="546" y="171">b̃2</text>
+  <text class="mono-sm" x="584" y="171">b̃3</text>
+  <text class="mono-sm" x="622" y="171">b̃4</text>
+  <text class="mono-sm" x="470" y="196">b1</text>
+  <text class="mono-sm" x="464" y="226">b̃2.8</text>
+  <text class="mono-sm" x="464" y="256">b̃3.4</text>
+  <text class="mono-sm" x="464" y="286">b̃4.6</text>
+
+  <!-- Row 1 -->
+  <rect class="cell-in" x="502" y="180" width="30" height="24"/>
+  <rect class="cell-mask" x="540" y="180" width="30" height="24"/>
+  <rect class="cell-mask" x="578" y="180" width="30" height="24"/>
+  <rect class="cell-mask" x="616" y="180" width="30" height="24"/>
+  <!-- Row 2 -->
+  <rect class="cell-in" x="502" y="210" width="30" height="24"/>
+  <rect class="cell-noisy" x="540" y="210" width="30" height="24"/>
+  <rect class="cell-mask" x="578" y="210" width="30" height="24"/>
+  <rect class="cell-mask" x="616" y="210" width="30" height="24"/>
+  <!-- Row 3 -->
+  <rect class="cell-in" x="502" y="240" width="30" height="24"/>
+  <rect class="cell-bad" x="540" y="240" width="30" height="24"/>
+  <rect class="cell-noisy" x="578" y="240" width="30" height="24"/>
+  <rect class="cell-mask" x="616" y="240" width="30" height="24"/>
+  <!-- Row 4 -->
+  <rect class="cell-in" x="502" y="270" width="30" height="24"/>
+  <rect class="cell-bad" x="540" y="270" width="30" height="24"/>
+  <rect class="cell-bad" x="578" y="270" width="30" height="24"/>
+  <rect class="cell-noisy" x="616" y="270" width="30" height="24"/>
+
+  <text class="txt" x="660" y="198" fill="#be123c" font-weight="700">粉红格 = 分布失配</text>
+  <text class="txt" x="660" y="216">• b̃4 注意 b̃2(0.8), b̃3(0.4)</text>
+  <text class="txt" x="660" y="234">• 单样本便宜: 242 TFLOPs</text>
+  <text class="txt" x="660" y="252">  (TF 的 1/1.89)</text>
+  <text class="txt" x="660" y="274">• 等 FLOPs 消融 (Tab. 5):</text>
+  <text class="mono" x="660" y="292" fill="#be123c">LPIPS .319 | MIND 6.83</text>
+  <text class="mono-sm" x="458" y="332">结论：即使多看 1.88× 样本数，训练-推理上下文</text>
+  <text class="mono-sm" x="458" y="348">噪声分布失配仍导致其弱于 Teacher Forcing。</text>
+
+  <!-- Panel A3: Double-Sequence Teacher Forcing -->
+  <rect x="836" y="110" width="444" height="260" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text class="card-title" x="850" y="132">(c) Atlas 双序列 Teacher Forcing（严格匹配推理）</text>
+  <text class="mono-sm" x="850" y="148">序列拼接干净副本 b1..bV-1 与噪声副本 b̃1..b̃V (2V-1 块)</text>
+
+  <!-- 6x6 compact matrix: b1, b2, b3, b̃2, b̃3, b̃4 -->
+  <text class="mono-sm" x="886" y="169">b1</text>
+  <text class="mono-sm" x="912" y="169">b2</text>
+  <text class="mono-sm" x="938" y="169">b3</text>
+  <text class="mono-sm" x="965" y="169">b̃2</text>
+  <text class="mono-sm" x="991" y="169">b̃3</text>
+  <text class="mono-sm" x="1017" y="169">b̃4</text>
+
+  <text class="mono-sm" x="860" y="190">b1</text>
+  <text class="mono-sm" x="860" y="212">b2</text>
+  <text class="mono-sm" x="860" y="234">b3</text>
+  <text class="mono-sm" x="860" y="256">b̃2</text>
+  <text class="mono-sm" x="860" y="278">b̃3</text>
+  <text class="mono-sm" x="860" y="300">b̃4</text>
+
+  <!-- Row 1 (b1) -->
+  <rect class="cell-in" x="880" y="176" width="22" height="19"/>
+  <rect class="cell-mask" x="906" y="176" width="22" height="19"/>
+  <rect class="cell-mask" x="932" y="176" width="22" height="19"/>
+  <rect class="cell-mask" x="958" y="176" width="22" height="19"/>
+  <rect class="cell-mask" x="984" y="176" width="22" height="19"/>
+  <rect class="cell-mask" x="1010" y="176" width="22" height="19"/>
+  <!-- Row 2 (b2) -->
+  <rect class="cell-in" x="880" y="198" width="22" height="19"/>
+  <rect class="cell-clean" x="906" y="198" width="22" height="19"/>
+  <rect class="cell-mask" x="932" y="198" width="22" height="19"/>
+  <rect class="cell-mask" x="958" y="198" width="22" height="19"/>
+  <rect class="cell-mask" x="984" y="198" width="22" height="19"/>
+  <rect class="cell-mask" x="1010" y="198" width="22" height="19"/>
+  <!-- Row 3 (b3) -->
+  <rect class="cell-in" x="880" y="220" width="22" height="19"/>
+  <rect class="cell-clean" x="906" y="220" width="22" height="19"/>
+  <rect class="cell-clean" x="932" y="220" width="22" height="19"/>
+  <rect class="cell-mask" x="958" y="220" width="22" height="19"/>
+  <rect class="cell-mask" x="984" y="220" width="22" height="19"/>
+  <rect class="cell-mask" x="1010" y="220" width="22" height="19"/>
+  <!-- Row 4 (b̃2) -->
+  <rect class="cell-in" x="880" y="242" width="22" height="19"/>
+  <rect class="cell-mask" x="906" y="242" width="22" height="19"/>
+  <rect class="cell-mask" x="932" y="242" width="22" height="19"/>
+  <rect class="cell-noisy" x="958" y="242" width="22" height="19"/>
+  <rect class="cell-mask" x="984" y="242" width="22" height="19"/>
+  <rect class="cell-mask" x="1010" y="242" width="22" height="19"/>
+  <!-- Row 5 (b̃3) -->
+  <rect class="cell-in" x="880" y="264" width="22" height="19"/>
+  <rect class="cell-clean" x="906" y="264" width="22" height="19"/>
+  <rect class="cell-mask" x="932" y="264" width="22" height="19"/>
+  <rect class="cell-mask" x="958" y="264" width="22" height="19"/>
+  <rect class="cell-noisy" x="984" y="264" width="22" height="19"/>
+  <rect class="cell-mask" x="1010" y="264" width="22" height="19"/>
+  <!-- Row 6 (b̃4) -->
+  <rect class="cell-in" x="880" y="286" width="22" height="19"/>
+  <rect class="cell-clean" x="906" y="286" width="22" height="19"/>
+  <rect class="cell-clean" x="932" y="286" width="22" height="19"/>
+  <rect class="cell-mask" x="958" y="286" width="22" height="19"/>
+  <rect class="cell-mask" x="984" y="286" width="22" height="19"/>
+  <rect class="cell-noisy" x="1010" y="286" width="22" height="19"/>
+
+  <text class="txt" x="1048" y="196" fill="#065f46" font-weight="700">核心规则 (App. B.1):</text>
+  <text class="txt" x="1048" y="214">• b̃i 仅看干净 b1..bi-1 + 自身</text>
+  <text class="txt" x="1048" y="232">• 不看自身干净 bi 及他块噪声</text>
+  <text class="txt" x="1048" y="250">• 省略末帧干净副本 bV</text>
+  <text class="txt" x="1048" y="272">• 均单样本: 457 TFLOPs</text>
+  <text class="mono" x="1048" y="292" fill="#047857">LPIPS .311 | MIND 5.84 ✓</text>
+  <text class="mono-sm" x="850" y="332">注：Range-FA4 将掩码合并为 R=3V 区间 (2.6 GiB)，</text>
+  <text class="mono-sm" x="850" y="348">直接免去 114 GiB 块表转换与 CPU 同步 (App. C)。</text>
+
+  <!-- ==================== BOTTOM HALF: ROLLOUT ORDERS ==================== -->
+  <rect class="card" x="24" y="406" width="1272" height="332"/>
+  <text class="sec-title" x="42" y="430">Part B. 非顺序 Rollout 与分层上下文：如何突破 128 帧原生训练窗口，实现 1024–2048 帧低漂移长程生成</text>
+
+  <!-- Rollout 1: Sequential -->
+  <rect x="42" y="446" width="388" height="274" rx="8" fill="#fff7ed" stroke="#fdba74"/>
+  <text class="card-title" x="56" y="468">1. Sequential 顺序滚动 (+ 滑动窗口)</text>
+  <text class="mono-sm" x="56" y="485">生成顺序：A → B → C → D → E → F → G（纯外推）</text>
+
+  <!-- Chain A-G -->
+  <line x1="74" y1="522" x2="392" y2="522" stroke="#ea580c" stroke-width="2.2"/>
+  <circle class="node-seq" cx="74" cy="522" r="14"/><text class="node-txt" x="74" y="526">A</text>
+  <circle class="node-seq" cx="127" cy="522" r="14"/><text class="node-txt" x="127" y="526">B</text>
+  <circle class="node-seq" cx="180" cy="522" r="14"/><text class="node-txt" x="180" y="526">C</text>
+  <circle class="node-seq" cx="233" cy="522" r="14"/><text class="node-txt" x="233" y="526">D</text>
+  <circle class="node-seq" cx="286" cy="522" r="14"/><text class="node-txt" x="286" y="526">E</text>
+  <circle class="node-seq" cx="339" cy="522" r="14"/><text class="node-txt" x="339" y="526">F</text>
+  <circle class="node-seq" cx="392" cy="522" r="14"/><text class="node-txt" x="392" y="526">G</text>
+
+  <text class="mono-sm" x="56" y="556">步序:   1       2       3       4       5       6       7</text>
+  <rect x="56" y="570" width="358" height="136" rx="6" fill="#ffffff" stroke="#fed7aa"/>
+  <text class="box-title" x="68" y="590" fill="#c2410c">局限：逐帧外推误差累积 + 滑窗逐出重算</text>
+  <text class="txt" x="68" y="610">• 128 帧闭环轨道 Q-SiT 降为 .657，首末落差 .350 (Tab. A3)</text>
+  <text class="txt" x="68" y="628">• 滑窗逐出旧帧会令剩余帧 KV 失效，每帧需重算 48–60 次</text>
+  <text class="txt" x="68" y="646">• 1024 帧滑窗耗时 2.17 s/view，Q-SiT 跌至 .771 (Tab. A4)</text>
+  <text class="txt" x="68" y="664">• DL3DV 2048 帧轨迹 LPIPS 恶化至 .839 (Fig. 9a)</text>
+  <text class="mono-sm" x="68" y="688">适用：仅在未来轨迹未知的在线交互式推理中必需 (App. A.5)</text>
+
+  <!-- Rollout 2: Bit-Reversal -->
+  <rect x="446" y="446" width="388" height="274" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text class="card-title" x="460" y="468">2. Bit-Reversal 位反转顺序（由粗到细内插）</text>
+  <text class="mono-sm" x="460" y="485">8 帧序: 0, 4, 2, 6, 1, 5, 3, 7（先定远景骨架，再填中间）</text>
+
+  <!-- Nodes showing coarse-to-fine -->
+  <line x1="478" y1="522" x2="796" y2="522" stroke="#93c5fd" stroke-width="2" stroke-dasharray="4 3"/>
+  <circle class="node-kf" cx="478" cy="522" r="14"/><text class="node-txt" x="478" y="526">A</text>
+  <circle class="node-seg1" cx="531" cy="522" r="14"/><text class="node-txt" x="531" y="526">B</text>
+  <circle class="node-seg1" cx="584" cy="522" r="14"/><text class="node-txt" x="584" y="526">C</text>
+  <circle class="node-kf" cx="637" cy="522" r="14"/><text class="node-txt" x="637" y="526">D</text>
+  <circle class="node-seg1" cx="690" cy="522" r="14"/><text class="node-txt" x="690" y="526">E</text>
+  <circle class="node-kf" cx="743" cy="522" r="14"/><text class="node-txt" x="743" y="526">F</text>
+  <circle class="node-seg1" cx="796" cy="522" r="14"/><text class="node-txt" x="796" y="526">G</text>
+
+  <text class="mono-sm" x="460" y="556">步序:   1       2       5       4       7       3       6</text>
+  <rect x="460" y="570" width="358" height="136" rx="6" fill="#ffffff" stroke="#bfdbfe"/>
+  <text class="box-title" x="472" y="590" fill="#1d4ed8">优势：化“外推”为“双侧锚定内插”，消除漂移</text>
+  <text class="txt" x="472" y="610">• 前几步即覆盖整条轨迹远端，锁定全局布局与闭环一致</text>
+  <text class="txt" x="472" y="628">• 128 帧闭环轨道：旋转误差 1.14°→0.389°，Q-SiT .975</text>
+  <text class="txt" x="472" y="646">• 首末质量落差几乎归零 (.350 → .00208, Tab. A3)</text>
+  <text class="txt" x="472" y="664">• 注意：若单纯配合 Full Context 超过 128 帧会崩溃</text>
+  <text class="mono-sm" x="472" y="688">（1024 帧 Full Context 旋转误差暴增至 69.2°, Tab. A4）</text>
+
+  <!-- Rollout 3: Hierarchical -->
+  <rect x="850" y="446" width="428" height="274" rx="8" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text class="card-title" x="864" y="468">3. Hierarchical 分层关键帧 Rollout（超长程主方案）</text>
+  <text class="mono-sm" x="864" y="485">阶段① 先生成并永久缓存关键帧 ♦ → 阶段② 各段并行填充</text>
+
+  <!-- Hierarchical tree diagram -->
+  <!-- Stage 1 Keyframes -->
+  <rect x="868" y="497" width="392" height="36" rx="6" fill="#ede9fe" stroke="#8b5cf6"/>
+  <text class="mono-sm" x="878" y="519" fill="#5b21b6">关键帧前缀 (永久 KV):</text>
+  <polygon points="1030,502 1044,515 1030,528 1016,515" fill="#7c3aed"/>
+  <text class="node-txt" x="1030" y="519">A</text>
+  <polygon points="1115,502 1129,515 1115,528 1101,515" fill="#7c3aed"/>
+  <text class="node-txt" x="1115" y="519">D</text>
+  <polygon points="1200,502 1214,515 1200,528 1186,515" fill="#7c3aed"/>
+  <text class="node-txt" x="1200" y="519">G</text>
+
+  <!-- Arrows down to 2 parallel segments -->
+  <path class="arrow" d="M 1030 533 L 965 552"/>
+  <path class="arrow" d="M 1115 533 L 1160 552"/>
+
+  <rect x="868" y="554" width="186" height="36" rx="6" fill="#dbeafe" stroke="#3b82f6"/>
+  <text class="mono-sm" x="876" y="576" fill="#1e40af">段1 (独立并行):</text>
+  <circle class="node-seg1" cx="988" cy="572" r="12"/><text class="node-txt" x="988" y="576">B</text>
+  <circle class="node-seg1" cx="1028" cy="572" r="12"/><text class="node-txt" x="1028" y="576">C</text>
+
+  <rect x="1074" y="554" width="186" height="36" rx="6" fill="#d1fae5" stroke="#10b981"/>
+  <text class="mono-sm" x="1082" y="576" fill="#065f46">段2 (独立并行):</text>
+  <circle class="node-seg2" cx="1194" cy="572" r="12"/><text class="node-txt" x="1194" y="576">E</text>
+  <circle class="node-seg2" cx="1234" cy="572" r="12"/><text class="node-txt" x="1234" y="576">F</text>
+
+  <rect x="864" y="600" width="400" height="108" rx="6" fill="#ffffff" stroke="#ddd6fe"/>
+  <text class="box-title" x="876" y="620" fill="#6d28d9">核心突破：上下文始终 ≤128 帧 + 零缓存失效 (1.00 commit/view)</text>
+  <text class="txt" x="876" y="638">• 每帧注意：输入视图 + 全部关键帧 ♦ + 本段已生成帧（段间互斥）</text>
+  <text class="txt" x="876" y="656">• 1024 帧闭环：Q-SiT .970，0.580 s/view（比滑窗快 3.7×, Tab. A4）</text>
+  <text class="txt" x="876" y="674">• DL3DV 2048 帧 LPIPS 仅 .219（对比 Sequential .839, Fig. 9a）</text>
+  <text class="txt" x="876" y="692">• Zip-NeRF 958–1842 帧 MIND 全面领先 SEVA 3–5× (Fig. 9b)</text>
+</svg>

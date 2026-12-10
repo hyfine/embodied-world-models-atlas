@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VLA 全生命周期 7 轴算法家族树与 22 模型对比矩阵（arXiv:2611.18372v2）</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --indigo: #4f46e5;
+    --indigo-bg: #eef2ff;
+    --indigo-bd: #c7d2fe;
+    --teal: #0d9488;
+    --teal-bg: #f0fdfa;
+    --teal-bd: #99f6e4;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --amber-bd: #fde68a;
+    --rose: #e11d48;
+    --rose-bg: #fff1f2;
+    --rose-bd: #fecdd3;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.55;
+  }
+  .wrap {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 20px 20px 36px;
+  }
+  header {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 21px;
+    line-height: 1.3;
+  }
+  .sub {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  button {
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  button:hover { background: #f1f5f9; }
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--indigo);
+    outline-offset: 2px;
+  }
+  button.active {
+    background: var(--indigo);
+    color: #ffffff;
+    border-color: var(--indigo);
+  }
+  button.active-teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+  button.active-amber { background: var(--amber); color: #fff; border-color: var(--amber); }
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  input[type="search"] {
+    font-family: inherit;
+    font-size: 13px;
+    padding: 6px 11px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    width: 240px;
+    background: #f8fafc;
+    color: var(--text);
+  }
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1020px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+  .stages-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .stage-card {
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    overflow: hidden;
+  }
+  .stage-card.stage-model { border-color: var(--indigo-bd); }
+  .stage-card.stage-train { border-color: var(--teal-bd); }
+  .stage-card.stage-deploy { border-color: var(--amber-bd); }
+  .stage-head {
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .stage-model .stage-head { background: var(--indigo); }
+  .stage-train .stage-head { background: var(--teal); }
+  .stage-deploy .stage-head { background: var(--amber); }
+  .axes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px;
+  }
+  .stage-deploy .axes-grid { grid-template-columns: 1fr; }
+  @media (max-width: 720px) {
+    .axes-grid { grid-template-columns: 1fr; }
+  }
+  .axis-box {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    background: #fbfdff;
+  }
+  .axis-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin: 0 0 2px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .axis-q {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin: 0 0 8px;
+  }
+  .branch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .node-btn {
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    display: block;
+    font-weight: 400;
+  }
+  .node-btn:hover { border-color: var(--indigo); background: #f8fafc; }
+  .node-btn.selected {
+    border-color: var(--indigo);
+    background: var(--indigo-bg);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.16);
+  }
+  .node-btn.match-hit {
+    border-color: var(--amber);
+    background: var(--amber-bg);
+  }
+  .node-btn.dimmed { opacity: 0.35; }
+  .node-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    display: block;
+  }
+  .node-models {
+    font-size: 11.5px;
+    color: var(--muted);
+    display: block;
+    margin-top: 2px;
+  }
+  .feedback-banner {
+    background: var(--rose-bg);
+    border: 1.5px dashed var(--rose-bd);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: #9f1239;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .inspector {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    position: sticky;
+    top: 16px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  }
+  .insp-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .tag-model { background: var(--indigo-bg); color: var(--indigo); }
+  .tag-train { background: var(--teal-bg); color: var(--teal); }
+  .tag-deploy { background: var(--amber-bg); color: var(--amber); }
+  .insp-title { font-size: 16px; font-weight: 700; margin: 0 0 6px; }
+  .insp-cite { font-size: 11.5px; color: var(--muted); margin: 0 0 12px; }
+  .insp-sec { margin-bottom: 12px; }
+  .insp-sec h4 {
+    margin: 0 0 4px;
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .insp-sec p, .insp-sec ul { margin: 0; font-size: 12.8px; color: #1e293b; }
+  .insp-sec ul { padding-left: 18px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .chip {
+    font-size: 11.5px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #0f172a;
+    font-weight: 600;
+  }
+  /* Matrix View */
+  .matrix-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  table.matrix {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    table-layout: fixed;
+  }
+  table.matrix th, table.matrix td {
+    border: 1px solid var(--border);
+    padding: 6px 7px;
+    vertical-align: top;
+    word-wrap: break-word;
+  }
+  table.matrix th {
+    background: #1e293b;
+    color: #ffffff;
+    font-weight: 700;
+    text-align: left;
+  }
+  table.matrix tr.group-row td {
+    background: #e2e8f0;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  table.matrix tbody tr:hover { background: #eef2ff; cursor: pointer; }
+  table.matrix tr.hit { background: #fef3c7; }
+  .hidden { display: none !important; }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+  }
+  .stat-val { font-size: 18px; font-weight: 800; color: var(--indigo); }
+  .stat-lbl { font-size: 11.5px; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>VLA 全生命周期 7 轴算法家族树与 22 模型对比矩阵</h1>
+    <p class="sub">依据 Suvarna Kadam &amp; Soran Parsa, <em>Vision-Language-Action Models: A Life-Cycle Survey of Design, Training and Deployment</em> (arXiv:2611.18372v2, Nov 2026 · §3, Fig. 2, Tables 1–3, PDF pp. 5–13)</p>
+  </header>
+
+  <div class="stats-row" aria-label="综述统计概览">
+    <div class="stat-card"><div class="stat-val">89 篇</div><div class="stat-lbl">综述覆盖文献（2022.12–2026.10）</div></div>
+    <div class="stat-card"><div class="stat-val">3 阶段 × 7 轴</div><div class="stat-lbl">模型(4) · 训练(2) · 部署(1) 全生命周期</div></div>
+    <div class="stat-card"><div class="stat-val">22 个核心模型</div><div class="stat-lbl">15 个操作 VLA + 7 个导航 VLA（Table 3）</div></div>
+    <div class="stat-card"><div class="stat-val">仅 2/22 预测未来</div><div class="stat-lbl">VLA-JEPA 与 π0.7 跨入未来观测预测</div></div>
+  </div>
+
+  <div class="toolbar" role="toolbar" aria-label="视图与过滤工具栏">
+    <div class="btn-group">
+      <button id="btnViewTree" class="active" type="button">树状家族视图（7 轴）</button>
+      <button id="btnViewMatrix" type="button">22 模型 × 7 轴矩阵（Table 3）</button>
+    </div>
+    <div class="btn-group" id="stageFilters">
+      <button data-stage="all" class="active" type="button">全部阶段</button>
+      <button data-stage="model" type="button">阶段一 · 模型本体 (4轴)</button>
+      <button data-stage="train" type="button">阶段二 · 训练范式 (2轴)</button>
+      <button data-stage="deploy" type="button">阶段三 · 实时部署 (1轴)</button>
+    </div>
+    <div class="search-box">
+      <label for="searchInput" style="font-size:12px;color:#475569;font-weight:600;">定位模型/技术：</label>
+      <input id="searchInput" type="search" placeholder="例如 π0.7 / FAST / MemER / RTC" aria-label="搜索模型或技术关键词">
+    </div>
+  </div>
+
+  <!-- TREE VIEW -->
+  <div id="treeView" class="main-grid">
+    <div class="stages-wrap" id="stagesContainer"></div>
+    <aside class="inspector" id="inspectorPanel" aria-live="polite">
+      <span class="insp-tag tag-model" id="inspTag">阶段一 · 模型本体</span>
+      <h2 class="insp-title" id="inspTitle">点击左侧任意分支节点查看论文依据</h2>
+      <p class="insp-cite" id="inspCite">arXiv:2611.18372v2 · §3 &amp; Tables 1–3</p>
+      <div class="insp-sec">
+        <h4>核心机制与论文事实</h4>
+        <p id="inspDesc">本交互树严格忠实于 Kadam &amp; Parsa (Nov 2026) 的 7 轴生命周期分类。点击任意算法分支，可查看代表模型、关键定量指标、核心权衡以及论文对应章节与页码。</p>
+      </div>
+      <div class="insp-sec">
+        <h4>代表模型</h4>
+        <div class="chip-row" id="inspModels"></div>
+      </div>
+      <div class="insp-sec">
+        <h4>工程权衡与选型建议（Appendix A）</h4>
+        <p id="inspTradeoff">使用顶部搜索框可快速定位任意模型在 7 轴家族树中的落点，或切换至“22 模型矩阵视图”对比 Table 3 完整对照表。</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MATRIX VIEW (Table 3, PDF p.13) -->
+  <div id="matrixView" class="matrix-wrap hidden">
+    <p style="margin:0 0 10px;font-size:12.5px;color:#475569;">
+      <strong>原表出处：Table 3 (PDF 第 13 页)</strong> — 22 个主力 VLA 模型在 7 大生命周期设计轴上的完整落点。“–”表示该工作在该轴上未采用区别于常规基线的独特设计（并非缺少该环节）。点击任意行高亮查看。
+    </p>
+    <table class="matrix" id="matrixTable">
+      <thead>
+        <tr>
+          <th style="width:10%">模型</th>
+          <th style="width:13%">(a) 输入与记忆</th>
+          <th style="width:11%">(b) 架构</th>
+          <th style="width:13%">(c) 动作输出</th>
+          <th style="width:13%">(d) 中间预测</th>
+          <th style="width:16%">(e) 预训练数据</th>
+          <th style="width:12%">(f) 后训练</th>
+          <th style="width:12%">(g) 实时执行</th>
+        </tr>
+      </thead>
+      <tbody id="matrixBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const TAXONOMY = [
+  {
+    stageId: "model",
+    stageClass: "stage-model",
+    stageTitle: "阶段一 · 模型本体（Model: What it is）— 4 大设计轴",
+    stageMeta: "§3.1–§3.4 · Fig. 2(a–d) · Table 1",
+    tagClass: "tag-model",
+    tagLabel: "阶段一 · 模型本体",
+    axes: [
+      {
+        id: "a",
+        title: "(a) 输入与记忆 · Inputs & Memory",
+        q: "观察哪些传感器与条件信号？保留多长历史？",
+        nodes: [
+          {
+            id: "a1",
+            name: "① 标准马尔可夫单步观测",
+            models: ["RT-2", "OpenVLA", "π0", "SmolVLA"],
+            cite: "§3.1, Eq. (1), PDF 第 4–6 页",
+            desc: "仅接收当前时刻 t 的多视角 RGB 图像 I_t、语言指令 l_t 与本体状态 q_t（关节角、夹爪开合度）。绝大多数早期与主流操作 VLA 均采用此设定以控制推理延迟。",
+            tradeoff: "优点是推理开销低且避免因果混淆（Causal Confusion）；缺点是无法完成跨分钟长程依赖或需要空间回溯的任务。"
+          },
+          {
+            id: "a2",
+            name: "② 富条件输入（纠错 / 元数据 / 本体提示）",
+            models: ["Hi Robot", "π0.7", "X-VLA", "Qwen-VLA", "NavFoM"],
+            cite: "§3.1 & §3.5, PDF 第 6, 8 页",
+            desc: "扩展标准输入：Hi Robot 支持开放式指令与实时人类口头纠错；π0.7 引入轨迹质量元数据与子目标图像；X-VLA 使用每数据源可学习软提示（Soft Prompts）；Qwen-VLA 使用本体感知文本提示；NavFoM 引入相机视角与时间标识 Token。",
+            tradeoff: "显著增强跨本体复用能力与运行期可控性（Steerability），但需在训练阶段对条件字段进行系统标注或自动生成。"
+          },
+          {
+            id: "a3",
+            name: "③ 压缩时序记忆（关键帧 / 慢快 KV / 语言记忆）",
+            models: ["MemER", "StreamVLN", "VLingNav", "NaVid"],
+            cite: "§3.1, §5, §10.1, PDF 第 6, 17, 25 页",
+            desc: "直接喂入原始长视频不仅算力激增，还会导致策略依赖伪相关（Causal Confusion）。MemER 由高层 VLM 提名关键帧并经 1D 聚类压缩为情景记忆（支持数分钟回溯）；StreamVLN 结合快速滑动窗口与慢速 3D 感知剪枝记忆并复用 KV Cache；VLingNav 维护视觉辅助语言记忆防重复探索。",
+            tradeoff: "Appendix A 建议：仅在任务确实需要历史回溯时再加记忆，且务必做压缩而非输入原始帧流。当前仍停留在分钟级，小时级记忆是 §10.1 核心开放问题。"
+          }
+        ]
+      },
+      {
+        id: "b",
+        title: "(b) 系统架构 · Architecture",
+        q: "整条决策管线如何连接视觉语言与动作控制？",
+        nodes: [
+          {
+            id: "b1",
+            name: "① 单体式（Monolithic）",
+            models: ["RT-2", "OpenVLA", "π0", "π0.5", "SmolVLA", "X-VLA", "Qwen-VLA"],
+            cite: "§3.2, Fig. 3(a), PDF 第 6 页",
+            desc: "单一网络将观测直接映射到动作。论文明确将 π0 归为单体式——虽然其 Flow-Matching 动作专家拥有独立权重，但仍处于同一 Transformer 中并在每一层与 VLM Token 交互。π0.5 在单网络内部先输出文本子任务再输出动作，属于“内部层次化”。",
+            tradeoff: "Appendix A 默认起点：结构简洁、端到端联合表征最强；但大模型整体前向延迟较高，往往需要配合动作分块或异步执行。"
+          },
+          {
+            id: "b2",
+            name: "② 双系统（Dual-System · 联合训练）",
+            models: ["GR00T N1", "CogACT", "Gemini Robotics", "OpenHelix"],
+            cite: "§3.2, Fig. 3(b), PDF 第 6–7 页",
+            desc: "将慢速 VLM（System 2，负责语义推理）与快速动作模块（System 1，通常为 Diffusion/Flow DiT）通过单层隐特征向量耦合，并联合端到端训练。例如 GR00T N1 的 VLM 以 10Hz 运行、动作模块以 120Hz 输出；OpenHelix 对双系统设计做了系统实证对比。",
+            tradeoff: "兼顾大 VLM 语义理解与高频控制，适合人形/高速操作；但跨模块信息瓶颈与梯度传导设计较复杂。"
+          },
+          {
+            id: "b3",
+            name: "③ 分层式（Hierarchical · 显式中间层）",
+            models: ["Hi Robot", "HAMSTER", "MolmoAct", "MemER", "NaVILA", "Mobility VLA"],
+            cite: "§2.1 Eq. (2), §3.2, Fig. 3(c), PDF 第 4–7 页",
+            desc: "高层模型 π_high 输出显式可解释中间量 z_t（语言子任务、2D 末端路径、目标帧、中层运动指令），由独立训练的低层策略 π_low 执行。HAMSTER 利用易标注的 2D 路径解锁廉价域外数据；MemER 将慢速记忆留在快速控制环外；NaVILA 用中层语言指令驱动足式 RL 步态控制器。",
+            tradeoff: "极利于可解释性、实时纠错、长程记忆解耦与跨域数据复用，但两阶段分别训练可能带来接口信息损失。"
+          }
+        ]
+      },
+      {
+        id: "c",
+        title: "(c) 动作输出 · Action Output（7 大家族）",
+        q: "如何将多模态特征转化为连续电机控制命令？",
+        nodes: [
+          {
+            id: "c1",
+            name: "1–3. 离散分箱 / DCT 压缩 / 纯文本数字",
+            models: ["RT-2", "OpenVLA", "FAST", "SpatialVLA", "VLA-0"],
+            cite: "§3.3, Table 1, PDF 第 7 页",
+            desc: "离散分箱（RT-2/OpenVLA）直接复用 LM 词表但高频灵巧数据解码慢；FAST 引入离散余弦变换（DCT）压缩动作块，使自回归 VLA 训练提速高达 5× 并追平扩散模型；SpatialVLA 采用自适应动作网格；VLA-0 不改 VLM 架构直接输出纯文本数字，在 LIBERO 上反超多种复杂设计。",
+            tradeoff: "自回归架构最贴合原生 LLM 工具链；若追求纯自回归，首选 FAST 压缩 Token。"
+          },
+          {
+            id: "c2",
+            name: "4. 隐动作编码（Latent Actions）",
+            models: ["LAPA", "UniVLA", "VLA-JEPA", "WholeBodyVLA"],
+            cite: "§3.3, Table 1, PDF 第 7 页",
+            desc: "通过 VQ-VAE（LAPA）或 DINOv2 任务中心空间（UniVLA）从未标注动作的人类/网络视频中学习离散或连续隐动作，再通过极小解码器映射到具体机器人的真实动作空间。",
+            tradeoff: "解锁海量无动作标签视频预训练并天然跨本体统一（如 UniVLA 横跨操作与导航），但仍需下游动作对齐微调。"
+          },
+          {
+            id: "c3",
+            name: "5–6. 扩散头与流匹配专家（Diffusion / Flow Matching）",
+            models: ["Octo", "CogACT", "RDT-1B", "DexVLA", "GR00T N1", "π0", "π0.5", "SmolVLA", "X-VLA", "Qwen-VLA"],
+            cite: "§3.3, Table 1, PDF 第 7 页",
+            desc: "扩散与流匹配能够建模多模态连续动作分布并输出平滑高速动作块（π0 可达 50Hz）。流匹配以更少去噪步数成为 2025–2026 前沿默认选择。横切优化包括 π0.5-KI 知识隔离（阻断动作专家梯度保护 VLM）和 AsyncVLA-FM 异步流匹配。",
+            tradeoff: "灵巧/双臂/高频任务的首选方案；缺点是需要迭代去噪，且未隔离梯度时随机初始化动作头易破坏 VLM 预训练语义。"
+          },
+          {
+            id: "c4",
+            name: "7. 连续回归（Continuous Regression + L1）",
+            models: ["OpenVLA-OFT", "VLA-Adapter", "VLingNav"],
+            cite: "§3.3 & §3.6, Table 1–2, PDF 第 7, 9, 12 页",
+            desc: "采用并行解码 + 动作分块 + L1 连续回归损失。OpenVLA-OFT 将 OpenVLA 的 LIBERO 平均分从 76.5% 推升至 97.1%，吞吐提升 26×（71.4Hz）；VLA-Adapter (0.5B) 在 H100 上达 219.2Hz 吞吐、0.04s 延迟。",
+            tradeoff: "推理最快、非常适合单机器人窄域监督微调；但 L1 回归天然倾向均值预测，在强多模态分布任务上弱于流匹配/扩散。"
+          }
+        ]
+      },
+      {
+        id: "d",
+        title: "(d) 中间预测 · Intermediate Predictions",
+        q: "除动作之外，模型还额外预测哪些辅助信号？",
+        nodes: [
+          {
+            id: "d1",
+            name: "① 文本与空间推理（Reasoning before Acting）",
+            models: ["ECoT", "π0.5", "Gemini Robotics 1.5", "MolmoAct", "VLingNav"],
+            cite: "§3.4, PDF 第 8 页",
+            desc: "ECoT 让 VLA 在输出动作前依次生成规划、子任务、运动意图、物体边界框与夹爪位置，不增加任何新机器人数据即将 OpenVLA 绝对成功率提升 28%；Gemini Robotics 1.5 交错自然语言推理与动作；VLingNav 提出自适应思维链（Adaptive CoT），仅在需要时显式思考。",
+            tradeoff: "显著提升长程任务与开放指令泛化，但额外解码推理 Token 会拉低控制频率，需结合自适应触发或分层架构。"
+          },
+          {
+            id: "d2",
+            name: "② 未来观测与隐世界预测（Future Observations）",
+            models: ["3D-VLA", "GR-2", "VLA-JEPA", "π0.7"],
+            cite: "§3.4 & §8, PDF 第 8, 21–23 页",
+            desc: "3D-VLA 生成目标图像与点云；GR-2 先在 38M 网络视频上做视频生成预训练再联合预测视频与动作；VLA-JEPA 预测未来帧隐嵌入（避开像素级噪声）；π0.7 用轻量世界模型生成子目标图像引导执行。",
+            tradeoff: "Table 3 中仅 2/22 模型采用，是 VLA 迈向世界动作模型（WAM）的核心桥梁；但预测未来带来的算力/延迟成本是否划算仍缺少系统对照实验（§10.1）。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    stageId: "train",
+    stageClass: "stage-train",
+    stageTitle: "阶段二 · 训练范式（Training: How it learns）— 2 大设计轴",
+    stageMeta: "§3.5–§3.6 · Fig. 5 · Tables 5–6",
+    tagClass: "tag-train",
+    tagLabel: "阶段二 · 训练范式",
+    axes: [
+      {
+        id: "e",
+        title: "(e) 预训练数据 · Pretraining Data（5 层金字塔）",
+        q: "从哪里获取物理世界与跨本体经验？",
+        nodes: [
+          {
+            id: "e1",
+            name: "L1–L2 实机遥操作与跨本体机器人语料",
+            models: ["π0 (~10kh)", "LingBot-VLA (~20kh)", "OXE (1M+)", "X-VLA (290k)", "SmolVLA (22.9k)"],
+            cite: "§3.5, Fig. 5, Fig. 7, PDF 第 8, 10, 12, 17 页",
+            desc: "数据规模从 RT-1 的 130k episodes 发展到 OpenVLA 970k OXE episodes，再到 π0 约 10k 小时与 LingBot-VLA 约 20k 小时（3k→20k 持续稳定增益）。跨本体统一依赖物理统一动作空间（RDT-1B）、每源软提示（X-VLA）或本体文本提示（Qwen-VLA）。",
+            tradeoff: "π0.5 消融证明跨机器人/跨环境数据对未见家居泛化最关键；但 §10.4 指出 43 篇操作文献中仅 16 篇报告单一 episode 数，口径混乱阻碍横向对比。"
+          },
+          {
+            id: "e2",
+            name: "L3–L5 仿真、生成轨迹、人类视频与 Web 共训",
+            models: ["GR00T N1 (780k仿+300k生成)", "GR00T N1.7 (20kh EgoScale)", "Qwen-VLA (7.2M仿)", "GR-2 (38M视频)", "LeLaN"],
+            cite: "§3.5, Table 4, Fig. 5, PDF 第 8, 10, 14 页",
+            desc: "非遥操作数据爆发：GR00T N1.7 引入 20k 小时 EgoScale 人类第一视角视频；Qwen-VLA 融合 7.2M 仿真轨迹；DreamGen 与 GR00T N1 使用视频世界模型合成约 300k“神经轨迹”。Web VQA 共训主要帮助未见物体识别（在 π0.5 中对整体任务成功率的单独提升未达统计显著）。",
+            tradeoff: "大幅缓解遥操作昂贵瓶颈（尤其是人形与导航），但不同来源的配比仍高度依赖启发式经验（如 π0 的 n^0.43 加权）。"
+          }
+        ]
+      },
+      {
+        id: "f",
+        title: "(f) 后训练 · Post-Training",
+        q: "如何在目标机器人上微调并从部署经验持续进化？",
+        nodes: [
+          {
+            id: "f1",
+            name: "① 高效监督微调配方（SFT & LoRA）",
+            models: ["OpenVLA-OFT", "OpenVLA (LoRA/Quant)", "ACT / TinyVLA / MemER (50 demos)"],
+            cite: "§3.6 & Appendix A.3, PDF 第 9, 41 页",
+            desc: "OpenVLA-OFT 将并行解码、动作分块、连续动作与 L1 损失打包成微调配方，使 OpenVLA 在 LIBERO 飙升至 97.1% 且速度提升 26×。多项工作验证仅需约 50 条任务示教即可完成新任务适配。",
+            tradeoff: "成本低、收敛快、单卡可跑（VLA-Adapter 单消费卡 8 小时完成训练），但受限于示教专家性能上限。"
+          },
+          {
+            id: "f2",
+            name: "② 部署期强化学习与失败轨迹复用",
+            models: ["π*0.6 (RECAP)", "VLingNav (Online RL)", "π0.7 (Metadata Cond.)", "SENTINEL", "HAF"],
+            cite: "§3.6, §6, §10.2, PDF 第 9, 19, 25 页",
+            desc: "π*0.6 提出 RECAP：基于示教、自主 rollout 与专家介入训练价值函数和优势条件策略，在叠衣/做浓缩咖啡/装盒等最难任务上吞吐翻倍以上、失败率减半；VLingNav 引入专家引导在线 RL；π0.7 通过轨迹元数据条件化让低质与失败轨迹转化为正向收益。",
+            tradeoff: "打破纯模仿学习天花板，但 Table 3 中仅 7/22 模型具备独特后训练机制，如何在极少人工介入下保证真机试错安全仍是核心挑战。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    stageId: "deploy",
+    stageClass: "stage-deploy",
+    stageTitle: "阶段三 · 实时部署（Deployment: How it runs）— 1 大设计轴",
+    stageMeta: "§3.7 · Fig. 6 · Table 2",
+    tagClass: "tag-deploy",
+    tagLabel: "阶段三 · 实时部署",
+    axes: [
+      {
+        id: "g",
+        title: "(g) 实时执行与算力部署 · Real-Time Execution",
+        q: "仅能几 Hz 推理的大模型，如何平滑驱动数十至百 Hz 的物理机器人？",
+        nodes: [
+          {
+            id: "g1",
+            name: "① 同步动作分块（Action Chunking）",
+            models: ["ACT", "π0 (73ms/chunk, 50Hz)", "OpenVLA-OFT (25Hz real)"],
+            cite: "§2.1, §3.7, Fig. 6(a), Table 2, PDF 第 4, 11–12 页",
+            desc: "一次前向预测未来 H 步动作块，弥合推理频率（几 Hz）与控制频率（25–50Hz）之间的鸿沟，并减少自回归误差累积。但同步模式下每到块边界机器人必须停顿等待下一次推理。",
+            tradeoff: "实现最简单，但周期性停顿在高动态接触任务中严重影响流畅度与成功率。"
+          },
+          {
+            id: "g2",
+            name: "② 异步推理栈与实时分块修补（Async & RTC）",
+            models: ["SmolVLA (0.45B)", "RTC (NeurIPS 2025)"],
+            cite: "§3.7, Fig. 6(b–c), PDF 第 9, 11 页",
+            desc: "SmolVLA 解耦预测与执行实现异步推理；然而简单异步在模型重规划时会导致块切换处突变抖动。Real-Time Chunking (RTC) 在执行当前块的同时预测下一块，将推理期间即将执行、不可更改的尾部动作冻结（hatched），对其余部分做条件修补（inpainting），无需重训练即可适配任意扩散/流匹配策略。",
+            tradeoff: "RTC 是目前消除停顿与跳变的零重训最佳实践；Appendix A 推荐作为推理慢于控制周期时的首选升级。"
+          },
+          {
+            id: "g3",
+            name: "③ 云端-边缘拆分与多频分级控制",
+            models: ["AsyncVLA-Nav (4090+Orin)", "Gemini Robotics (Cloud+On-Robot)", "MemER (1Hz/2Hz)", "GR00T N1 (10Hz/120Hz)"],
+            cite: "§3.7, Table 2, §10.3, PDF 第 9–12, 25 页",
+            desc: "Table 2 显示几乎所有报告硬件的大模型均运行于桌面/数据中心 GPU（RTX 4090/5090, A100, H100, L40）或云 TPU，嵌入式计算（如 Jetson Orin）仅承担边缘适配器。AsyncVLA-Nav 将远程 4090 与车端 Orin 结合，可容忍高达 6 秒网络延迟，在人群中达 85% 无碰撞率（+40%）。",
+            tradeoff: "解决了网络抖动与车端算力不足矛盾；全量泛化大模型压缩至端侧原生运行仍是 §10.3 待解难题。"
+          }
+        ]
+      }
+    ]
+  }
+];
+
+const MATRIX_ROWS = [
+  { group: "Manipulation（15 个核心操作 VLA）" },
+  ["RT-2", "–", "Monolithic", "Discrete bin tokens", "–", "One robot type; web VQA co-training", "–", "Cloud TPUs, 1–3Hz"],
+  ["OpenVLA", "–", "Monolithic", "Discrete bin tokens", "–", "970k OXE episodes", "LoRA FT, quantisation", "–"],
+  ["ECoT", "–", "Monolithic", "Discrete bin tokens", "CoT: plans, subtasks, boxes", "BridgeData V2 + synthetic reasoning", "–", "–"],
+  ["π0", "–", "Monolithic", "FM expert", "–", "~10kh, 7 robot configs + OXE", "Task FT", "Chunks up to 50Hz"],
+  ["OpenVLA-OFT", "–", "Monolithic", "Continuous regression", "–", "FT only", "Parallel decoding, chunking, L1", "Parallel decoding"],
+  ["GR00T N1*", "–", "Dual system", "FM DiT", "–", "Real humanoid, human video, sim, neural traj.", "–", "VLM 10Hz, actions 120Hz"],
+  ["Hi Robot", "Open-ended prompts, live corrections", "Hierarchical", "FM (π0 low level)", "Language subtasks", "Teleop + synthetic prompts", "–", "–"],
+  ["π0.5", "–", "Monolithic", "FM expert", "Text subtask", "Co-training: homes, cross-embodiment, web", "–", "–"],
+  ["SmolVLA*", "–", "Monolithic", "FM expert", "–", "22.9k community episodes", "–", "Asynchronous inference"],
+  ["MemER", "Keyframe episodic memory", "Hierarchical", "FM (π0.5 low level)", "Language subtasks", "50 demos per task", "–", "High ~1Hz, low ~2Hz"],
+  ["X-VLA", "–", "Monolithic", "FM transformer", "–", "290k episodes; per-source soft prompts", "–", "–"],
+  ["π*0.6", "–", "Monolithic", "FM expert + FAST tokens", "Text subtask", "Demos, autonomous rollouts, corrections", "RECAP offline RL", "–"],
+  ["VLA-JEPA", "–", "Monolithic", "Latent actions", "Future latent embeddings", "DROID + human video", "–", "–"],
+  ["π0.7*", "Episode metadata, subgoal images", "VLA + high-level + world model", "FM expert", "Subgoal images from world model", "Demos incl. failures, human video", "Metadata conditioning", "Acts while next subgoal generated"],
+  ["Qwen-VLA*", "Embodiment-aware prompts", "Monolithic", "FM DiT", "–", "Real, human, 7.2M sim, VLN", "–", "–"],
+  { group: "Navigation（7 个核心导航 VLA）" },
+  ["NaVid", "Monocular video history", "Monolithic", "Next-step actions as text", "–", "510k VLN-CE + 763k web", "–", "Remote A100"],
+  ["Mobility VLA", "Long-context tour video", "Hierarchical", "Topological-graph controller", "Goal frame", "No policy training", "–", "–"],
+  ["NaVILA", "–", "Hierarchical", "RL locomotion policy", "Mid-level language commands", "R2R-CE, RxR-CE, touring video, VQA", "–", "~1 frame per second"],
+  ["StreamVLN", "Slow-fast memory", "Monolithic", "Next-step actions", "–", "MP3D, ScaleVLN, video QA", "DAgger", "KV-cache reuse"],
+  ["NavFoM", "Camera-view and time tokens", "Monolithic", "Waypoint trajectory", "–", "8.02M samples, 4 body types", "–", "Token budget"],
+  ["VLingNav", "Linguistic memory", "Monolithic", "Continuous regression", "Adaptive chain-of-thought", "4.5M samples", "Online RL", "<300ms per step"],
+  ["AsyncVLA (nav)*", "–", "Remote VLA + on-robot adapter", "VLA tokens refined by edge adapter", "–", "GNM, SACSoN, LeLaN", "–", "Tolerates 6s delay"]
+];
+
+let currentStage = "all";
+let currentQuery = "";
+let selectedNodeId = "c3";
+
+function renderTree() {
+  const container = document.getElementById("stagesContainer");
+  container.innerHTML = "";
+  const q = currentQuery.trim().toLowerCase();
+
+  TAXONOMY.forEach(stage => {
+    if (currentStage !== "all" && currentStage !== stage.stageId) return;
+    const card = document.createElement("section");
+    card.className = "stage-card " + stage.stageClass;
+
+    const head = document.createElement("div");
+    head.className = "stage-head";
+    head.innerHTML = `<span>${stage.stageTitle}</span><span style="font-size:11.5px;opacity:.9;">${stage.stageMeta}</span>`;
+    card.appendChild(head);
+
+    const grid = document.createElement("div");
+    grid.className = "axes-grid";
+
+    stage.axes.forEach(axis => {
+      const axBox = document.createElement("div");
+      axBox.className = "axis-box";
+      axBox.innerHTML = `<div class="axis-title"><span>${axis.title}</span></div><p class="axis-q">${axis.q}</p>`;
+
+      const list = document.createElement("div");
+      list.className = "branch-list";
+      axis.nodes.forEach(node => {
+        const hay = (node.name + " " + node.models.join(" ") + " " + node.desc).toLowerCase();
+        const isHit = q.length > 0 && hay.includes(q);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "node-btn"
+          + (node.id === selectedNodeId ? " selected" : "")
+          + (isHit ? " match-hit" : "")
+          + (q.length > 0 && !isHit ? " dimmed" : "");
+        btn.innerHTML = `<span class="node-name">${node.name}</span><span class="node-models">代表：${node.models.join(" · ")}</span>`;
+        btn.addEventListener("click", () => selectNode(node, stage));
+        list.appendChild(btn);
+      });
+      axBox.appendChild(list);
+      grid.appendChild(axBox);
+    });
+
+    card.appendChild(grid);
+    container.appendChild(card);
+  });
+
+  if (currentStage === "all" || currentStage === "deploy" || currentStage === "train") {
+    const fb = document.createElement("div");
+    fb.className = "feedback-banner";
+    fb.innerHTML = `<span><strong>部署 → 训练闭环飞轮（Fig. 2 底部虚线环）：</strong>机器人自主运行轨迹、失败案例与人类专家纠错回流至训练阶段（代表：π*0.6 RECAP、π0.7 元数据条件化、VLingNav 在线 RL）。</span>`;
+    container.appendChild(fb);
+  }
+}
+
+function selectNode(node, stage) {
+  selectedNodeId = node.id;
+  document.getElementById("inspTag").className = "insp-tag " + stage.tagClass;
+  document.getElementById("inspTag").textContent = stage.tagLabel;
+  document.getElementById("inspTitle").textContent = node.name;
+  document.getElementById("inspCite").textContent = "论文依据：arXiv:2611.18372v2 · " + node.cite;
+  document.getElementById("inspDesc").textContent = node.desc;
+  document.getElementById("inspTradeoff").textContent = node.tradeoff;
+
+  const chips = document.getElementById("inspModels");
+  chips.innerHTML = "";
+  node.models.forEach(m => {
+    const sp = document.createElement("span");
+    sp.className = "chip";
+    sp.textContent = m;
+    chips.appendChild(sp);
+  });
+  renderTree();
+}
+
+function renderMatrix() {
+  const tbody = document.getElementById("matrixBody");
+  tbody.innerHTML = "";
+  const q = currentQuery.trim().toLowerCase();
+  MATRIX_ROWS.forEach(row => {
+    const tr = document.createElement("tr");
+    if (row.group) {
+      tr.className = "group-row";
+      tr.innerHTML = `<td colspan="8">${row.group}</td>`;
+    } else {
+      const hay = row.join(" ").toLowerCase();
+      if (q && hay.includes(q)) tr.className = "hit";
+      if (q && !hay.includes(q)) tr.style.opacity = "0.35";
+      row.forEach((cell, idx) => {
+        const td = document.createElement("td");
+        if (idx === 0) td.innerHTML = `<strong>${cell}</strong>`;
+        else td.textContent = cell;
+        tr.appendChild(td);
+      });
+    }
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById("btnViewTree").addEventListener("click", () => {
+  document.getElementById("btnViewTree").classList.add("active");
+  document.getElementById("btnViewMatrix").classList.remove("active");
+  document.getElementById("treeView").classList.remove("hidden");
+  document.getElementById("matrixView").classList.add("hidden");
+  document.getElementById("stageFilters").classList.remove("hidden");
+});
+
+document.getElementById("btnViewMatrix").addEventListener("click", () => {
+  document.getElementById("btnViewMatrix").classList.add("active");
+  document.getElementById("btnViewTree").classList.remove("active");
+  document.getElementById("matrixView").classList.remove("hidden");
+  document.getElementById("treeView").classList.add("hidden");
+  document.getElementById("stageFilters").classList.add("hidden");
+  renderMatrix();
+});
+
+document.querySelectorAll("#stageFilters button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentStage = btn.dataset.stage;
+    document.querySelectorAll("#stageFilters button").forEach(b => b.classList.remove("active", "active-teal", "active-amber"));
+    if (currentStage === "train") btn.classList.add("active-teal");
+    else if (currentStage === "deploy") btn.classList.add("active-amber");
+    else btn.classList.add("active");
+    renderTree();
+  });
+});
+
+document.getElementById("searchInput").addEventListener("input", e => {
+  currentQuery = e.target.value;
+  renderTree();
+  renderMatrix();
+});
+
+// Initialize default selection
+selectNode(TAXONOMY[0].axes[2].nodes[2], TAXONOMY[0]);
+renderMatrix();
+</script>
+</body>
+</html>

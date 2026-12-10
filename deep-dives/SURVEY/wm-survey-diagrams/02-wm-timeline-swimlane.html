@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>具身世界模型发展时间泳道图（2018–2026.09）| 交互版</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --l1: #3730a3; --l1-bg: #eef2ff; --l1-bd: #818cf8;
+    --l2: #0369a1; --l2-bg: #f0f9ff; --l2-bd: #38bdf8;
+    --l3: #047857; --l3-bg: #ecfdf5; --l3-bd: #34d399;
+    --l4: #be123c; --l4-bg: #fff1f2; --l4-bd: #fb7185;
+    --radius: 12px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5; overflow-x: hidden;
+  }
+  .wrap { max-width: 1540px; margin: 0 auto; padding: 18px 22px 32px; }
+  header {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 20px; box-shadow: var(--shadow); margin-bottom: 14px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center;
+  }
+  h1 { margin: 0; font-size: 21px; }
+  .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .playback {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px 14px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .btn {
+    cursor: pointer; border: 1px solid #cbd5e1; background: #fff; color: #1e293b;
+    padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: #f1f5f9; border-color: #64748b; }
+  .btn.primary { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .btn.primary:hover { background: #1e293b; }
+  .btn.active-lane { color: #fff; border-color: transparent; }
+  .btn.active-lane[data-lane="all"] { background: #0f172a; }
+  .btn.active-lane[data-lane="mbrl"] { background: var(--l1); }
+  .btn.active-lane[data-lane="video"] { background: var(--l2); }
+  .btn.active-lane[data-lane="geo"] { background: var(--l3); }
+  .btn.active-lane[data-lane="jepa"] { background: var(--l4); }
+
+  .era-status {
+    margin-left: auto; font-size: 12.5px; font-weight: 700; color: #0f172a;
+    background: #f1f5f9; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+  }
+  .sep { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
+
+  .main-grid { display: grid; grid-template-columns: minmax(0, 1fr) 355px; gap: 16px; align-items: start; }
+  @media (max-width: 1180px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .swimlane-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; box-shadow: var(--shadow); overflow-x: auto;
+  }
+  .era-bar {
+    display: grid; grid-template-columns: 150px repeat(5, minmax(150px, 1fr)); gap: 8px;
+    margin-bottom: 10px;
+  }
+  .era-cell {
+    text-align: center; padding: 8px 6px; border-radius: 8px; background: #f8fafc;
+    border: 1px solid var(--border); cursor: pointer; transition: all 0.15s ease;
+  }
+  .era-cell.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .era-cell .ey { font-size: 12.5px; font-weight: 700; }
+  .era-cell .et { font-size: 11px; opacity: 0.85; }
+
+  .lane-row {
+    display: grid; grid-template-columns: 150px repeat(5, minmax(150px, 1fr)); gap: 8px;
+    margin-bottom: 10px; align-items: stretch;
+  }
+  .lane-row.hidden { display: none; }
+  .lane-head {
+    border-radius: 10px; padding: 12px 10px; color: #fff;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .lane-head.mbrl { background: var(--l1); }
+  .lane-head.video { background: var(--l2); }
+  .lane-head.geo { background: var(--l3); }
+  .lane-head.jepa { background: var(--l4); }
+  .lane-head h3 { margin: 0; font-size: 13.5px; }
+  .lane-head p { margin: 4px 0 0; font-size: 11px; opacity: 0.9; }
+
+  .slot {
+    border: 1px solid var(--border); border-radius: 10px; padding: 8px;
+    background: #fcfdff; display: flex; flex-direction: column; gap: 6px;
+    transition: opacity 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+  .slot.dimmed { opacity: 0.28; }
+  .slot.era-focus { border-color: #0f172a; background: #f8fafc; }
+
+  .mcard {
+    background: #fff; border: 1px solid #cbd5e1; border-left: 3.5px solid #64748b;
+    border-radius: 7px; padding: 7px 8px; cursor: pointer; text-align: left;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+  }
+  .mcard:hover, .mcard:focus-visible { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(15,23,42,0.09); outline: none; }
+  .mcard.selected { box-shadow: 0 0 0 2px #0f172a; background: #f8fafc; }
+  .mcard.mbrl { border-left-color: var(--l1); }
+  .mcard.video { border-left-color: var(--l2); }
+  .mcard.geo { border-left-color: var(--l3); }
+  .mcard.jepa { border-left-color: var(--l4); }
+  .mcard-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .mcard-name { font-size: 12px; font-weight: 700; color: var(--text); }
+  .mcard-yr { font-size: 10.5px; font-weight: 700; color: var(--subtle); }
+  .mcard-tag { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .pca-dot {
+    display: inline-block; font-size: 10px; font-weight: 700; padding: 0 5px;
+    border-radius: 4px; margin-top: 3px;
+  }
+  .pca-P { background: #eef2ff; color: #3730a3; }
+  .pca-C { background: #f0fdfa; color: #0f766e; }
+  .pca-A { background: #fff1f2; color: #9f1239; }
+  .pca-CTX { background: #f1f5f9; color: #475569; }
+
+  aside.panel {
+    position: sticky; top: 16px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+  }
+  .panel h2 { margin: 6px 0 4px; font-size: 18px; }
+  .panel-meta { font-size: 12px; color: var(--subtle); margin-bottom: 12px; }
+  .psec { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .psec h4 { margin: 0 0 5px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--subtle); }
+  .psec p { margin: 0; font-size: 13px; color: #1e293b; }
+  .kbd-hint { margin-top: 14px; font-size: 11.5px; color: var(--subtle); background: #f8fafc; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>具身世界模型发展时间泳道图（2018 – 2026.09）</h1>
+      <p class="subtitle">4 条技术范式并行演进与 2025–2026 汇流 · 支持时间轴自动播放、单步推进、泳道筛选与里程碑深读</p>
+    </div>
+    <div style="font-size:12px;color:#475569;">主源：Yao et al., arXiv:2609.16697v1 · 含 * 为跨综述行业锚点</div>
+  </header>
+
+  <div class="playback" role="toolbar" aria-label="时间轴播放与泳道过滤">
+    <button class="btn primary" id="playBtn" aria-label="播放或暂停时间轴">▶ 播放演进</button>
+    <button class="btn" id="prevBtn" aria-label="上一阶段">⏮ 上一阶段</button>
+    <button class="btn" id="nextBtn" aria-label="下一阶段">⏭ 下一阶段</button>
+    <button class="btn" id="resetBtn" aria-label="重置全部阶段">↺ 重置全览</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="btn active-lane" data-lane="all">全部泳道</button>
+    <button class="btn" data-lane="mbrl">Latent MBRL</button>
+    <button class="btn" data-lane="video">Video Simulators</button>
+    <button class="btn" data-lane="geo">3D/4D &amp; Physics</button>
+    <button class="btn" data-lane="jepa">JEPA &amp; WAM</button>
+    <span class="era-status" id="eraStatus">全览模式（2018–2026.09）</span>
+  </div>
+
+  <div class="main-grid">
+    <main class="swimlane-box" id="swimlane"></main>
+    <aside class="panel" id="detailPanel" aria-live="polite"></aside>
+  </div>
+</div>
+
+<script>
+const ERAS = [
+  { id: 0, label: "2018–2020", title: "潜变量与直觉物理奠基", brief: "确立了“无需像素重建即可在潜空间规划与学习”的原则，并开始分离物理合理性与画面清晰度。" },
+  { id: 1, label: "2021–2023", title: "离散 Token 与视频规划雏形", brief: "DreamerV2/V3 走向跨任务鲁棒，UniPi/GAIA-1 打通视频生成到控制，I-JEPA 开启特征预测路线。" },
+  { id: 2, label: "2024", title: "生成仿真与 3D 占据井喷", brief: "UniSim/Genie 突破无标注交互控制，OccWorld/PEGS 推进度量 3D 世界，V-JEPA/PAD/GR-2 耦合预测与动作。" },
+  { id: 3, label: "2025", title: "物理 4D 记忆与统一 WAM", brief: "Cosmos 平台、4D 重建、持久记忆与 V-JEPA 2 / DINO-WM / UWM / FLARE / RLVR-World 推动范式汇流。" },
+  { id: 4, label: "2026.01–09", title: "实时验证恢复与四环自进化", brief: "LeWorldModel、DreamZero、GigaBrain-0.5M*、Fast-WAM、OmniVTA、FAWAM、CheckVLA、CycleVLA 迈向闭环 Actionable。" }
+];
+
+const LANES = [
+  { id: "mbrl", name: "Latent MBRL", desc: "潜变量动力学、价值等价与低延迟想象 RL" },
+  { id: "video", name: "Video Simulators", desc: "视频世界模型、开放交互与神经策略评测" },
+  { id: "geo", name: "3D/4D & Physics", desc: "度量占据、3DGS、可微物理、触觉与记忆" },
+  { id: "jepa", name: "JEPA & WAM", desc: "无重建特征预测、联合 WAM 与运行时恢复" }
+];
+
+const ITEMS = [
+  // Lane 1: MBRL
+  { id:"wm18", lane:"mbrl", era:0, name:"World Models [68]", yr:"2018", pca:"A", source:"论文 §2.1",
+    bottleneck:"直接像素 RL 样本效率低，需要内部模拟器离线训练控制器。",
+    mechanism:"VAE 视觉压缩 + MDN-RNN 潜动力学记忆 + 轻量线性控制器，在潜梦境中进化策略。",
+    impact:"奠定“感知-记忆-控制”三段式现代潜世界模型原型。" },
+  { id:"dreamer19", lane:"mbrl", era:0, name:"PlaNet / Dreamer / MuZero", yr:"2019–20", pca:"A", source:"论文 §2.1 [69,70,177]",
+    bottleneck:"像素解码耗时且包含大量与决策无关的背景噪声。",
+    mechanism:"PlaNet/Dreamer 在 RSSM 潜空间中反向传播价值梯度；MuZero 彻底放弃观测重建，仅保留价值/奖励/策略等价状态。",
+    impact:"确立核心原则：好世界模型在于保留决策信息而非画得像。" },
+  { id:"dreamer23", lane:"mbrl", era:1, name:"DreamerV3 / TD-MPC / DayDreamer", yr:"2022–23", pca:"A", source:"论文 §2.1, §8.4 [72,74,215]",
+    bottleneck:"潜世界模型超参敏感、难跨本体且鲜有真机端到端验证。",
+    mechanism:"DreamerV3 以离散潜变量与对称对数尺度一套配置求解 150+ 任务；DayDreamer 将潜想象搬上物理四足与机械臂。",
+    impact:"证明紧凑潜状态在高控制频率物理机器人上的可行性。" },
+  { id:"tdmpc2", lane:"mbrl", era:2, name:"TD-MPC2 / SafeDreamer / Think2Drive", yr:"2024", pca:"A", source:"论文 §6.3, §8.4 [73,87,120]",
+    bottleneck:"跨任务形态泛化与安全约束难以兼顾。",
+    mechanism:"TD-MPC2 统一多任务潜动力学与局部轨迹优化；SafeDreamer 用拉格朗日安全代价约束想象规划；Think2Drive 在潜世界训练 CARLA-v2 驾控。",
+    impact:"将安全约束与跨本体控制纳入标准 MBRL 闭环。" },
+  { id:"lumos25", lane:"mbrl", era:3, name:"LUMOS / Robotic WM / SENSEI", yr:"2025", pca:"A", source:"论文 §6.3 [115,162,176]",
+    bottleneck:"语言技能长程探索与真机零样本迁移困难。",
+    mechanism:"LUMOS 在潜世界练习语言技能后零微调迁移真机；Robotic WM 采用双自回归神经仿真；SENSEI 用 VLM 语义兴趣度驱动探索。",
+    impact:"打通潜空间语言技能训练与真机迁移链路。" },
+  { id:"wovr26", lane:"mbrl", era:4, name:"WoVR / WorldSample / ReDRAW / WCM", yr:"2026", pca:"A", source:"论文 §6.3, §7.2–7.3 [48,104,113,221]",
+    bottleneck:"想象 RL 在 VLA 上易因长推演误差累积与模型利用而退化。",
+    mechanism:"WoVR 用关键帧锚定截断误差并协同演化模型与策略；ReDRAW 用潜动力学残差标定真机；WorldSample 门控合成样本服务真机闭环 RL。",
+    impact:"推动 MBRL 思想与大规模 VLA 后训练深度合流。" },
+
+  // Lane 2: Video Simulators
+  { id:"dvf18", lane:"video", era:0, name:"Visual Foresight / SAVP", yr:"2017–18", pca:"C", source:"论文 §2.1, §5.1 [45,51,114]",
+    bottleneck:"确定性像素预测在随机未来下产生严重模糊。",
+    mechanism:"动作条件像素预测配合 MPC 重规划，SAVP 结合随机隐变量与对抗训练覆盖多峰未来。",
+    impact:"开创视觉动作条件世界模型与自监督机器人预测控制。" },
+  { id:"unipi23", lane:"video", era:1, name:"UniPi / GAIA-1 / Pathdreamer", yr:"2021–23", pca:"C", source:"论文 §2.1, §5.1, §8.3 [43,80,111]",
+    bottleneck:"传统动力学局限于低维动作，难以利用文本与多模态先验。",
+    mechanism:"UniPi 将通用策略表述为文本引导视频生成+逆动力学解码；GAIA-1 统一视频/文本/动作 Token 生成驾控世界。",
+    impact:"打开生成式视频模型充当通用规划与仿真器的路线。" },
+  { id:"genie24", lane:"video", era:2, name:"UniSim / Genie / Vista / Sora*", yr:"2024", pca:"C", source:"论文 §5.1–5.2 [18,55,224] + 背景锚点*",
+    bottleneck:"机器人动作标注稀缺，难以像互联网视频一样规模化扩展。",
+    mechanism:"Genie 从无标注视频自动发现潜在动作；UniSim 编排异构数据集；Vista 提供分级驾控；Sora* 引爆扩散视频物理涌现讨论。",
+    impact:"实现开放词汇、无标注交互仿真器爆发，但暴露视觉逼真≠因果可控。" },
+  { id:"cosmos25", lane:"video", era:3, name:"Cosmos / DreamGen / WorldEval / Genie 2-3*", yr:"2025", pca:"A", source:"论文 §4.3, §6.3, §7.1 [2,93,126] + 背景*",
+    bottleneck:"通用视频底座缺乏物理 AI 后训配方与闭环策略评测标准。",
+    mechanism:"Cosmos 提供开源物理 AI 基础模型与 Tokenizer；DreamGen 将视频模型变为机器人合成数据引擎；WorldEval/Veo 验证神经策略评测。",
+    impact:"视频世界模型从“能生成”进入“数据引擎与离线评测器”阶段。" },
+  { id:"ctrlworld26", lane:"video", era:4, name:"Ctrl-World / DreamDojo / WorldGym / GE-Sim 2.0", yr:"2026", pca:"A", source:"论文 §5.4, §6.3, §7.2 [39,57,67,171,173]",
+    bottleneck:"策略交互下长程易漂移，且缺少针对动作忠实度与失败校准的评测。",
+    mechanism:"Ctrl-World/DreamDojo 实现多视角记忆长程推演与人类视频迁移；WorldGym/GE-Sim 2.0/WorldArena/WorldSimProbe 构建闭环评测与诊断协议。",
+    impact:"建立可证伪的神经仿真与评测基础设施。" },
+
+  // Lane 3: 3D/4D & Physics
+  { id:"phydnet20", lane:"geo", era:0, name:"IntPhys / PHYRE / PhyDNet / C-SWM", yr:"2018–20", pca:"P", source:"论文 §4.1, §4.3 [10,61,110,174]",
+    bottleneck:"早期预测器只优化像素 MSE，忽略物体恒常性与物理守恒。",
+    mechanism:"IntPhys/PHYRE 剥离物理评测；PhyDNet 解耦 PDE 物理分支；C-SWM 用对比图网络建模实体交互。",
+    impact:"证明结构化归纳偏置可将物理一致性从外观指标中分离。" },
+  { id:"slot23", lane:"geo", era:1, name:"Physion / SlotFormer / MILE / 3DGS*", yr:"2021–23", pca:"P", source:"论文 §4.1, §4.3, §8.2 [14,79,217] + 背景*",
+    bottleneck:"传统网格/NeRF 渲染慢且难实时动态更新。",
+    mechanism:"SlotFormer 实现对象槽长程自回归；MILE 将几何先验引入驾控潜动力学；3DGS* 为后续实时可微场景表征提供底座。",
+    impact:"为 2024–2025 年 4D 度量世界模型铺平几何表征道路。" },
+  { id:"occ24", lane:"geo", era:2, name:"OccWorld / ViDAR / PEGS / Genesis*", yr:"2024", pca:"P", source:"论文 §4.2, §5.3 [1,227,262] + 背景*",
+    bottleneck:"2D 像素预测无法直接以米制单位衡量几何碰撞与遮挡。",
+    mechanism:"OccWorld/ViDAR 直接预测未来 3D 占据与点云；PEGS 将粒子物理绑定 3DGS，用图像误差实时修正粒子位姿。",
+    impact:"将世界状态拉入可测物理坐标系。" },
+  { id:"pinwm25", lane:"geo", era:3, name:"GaussianWorld / Aether / PIN-WM / Persistent WM / Newton*", yr:"2025", pca:"C", source:"论文 §4.2–4.4, §5.3 [123,168,260,270,274,275] + 背景*",
+    bottleneck:"长程场景重访会遗忘物体，非抓握操作缺乏质量/摩擦辨识。",
+    mechanism:"Aether/TesserAct 联合 4D 重建与规划；PIN-WM 用可微物理+3DGS 辨识刚体参数；Persistent WM 与 SSM 攻克长时记忆。",
+    impact:"打通几何度量、物理辨识与持久空间记忆三大 Plausible 支柱。" },
+  { id:"omnivta26", lane:"geo", era:4, name:"PointWorld / Geometry Forcing / OmniVTA / FAWAM", yr:"2026", pca:"A", source:"论文 §4.2, §5.3, §6.4 [29,76,88,210,263]",
+    bottleneck:"纯视觉无法感知精细接触力与滑移，扩散视频易破坏 3D 几何。",
+    mechanism:"Geometry Forcing 将视频扩散对齐 3D 基础特征；PointWorld 预测 3D 点流；OmniVTA/FAWAM 引入触觉与末端力矩预测残差。",
+    impact:"把接触物理和力反馈推向运行时闭环验证与控制。" },
+
+  // Lane 4: JEPA & WAM
+  { id:"safempc18", lane:"jepa", era:0, name:"Safe MPC / Predictron / VPN", yr:"2017–18", pca:"A", source:"论文 §2.1, §6.1 [112,163,185]",
+    bottleneck:"不确定动力学下的探索容易触发不安全状态。",
+    mechanism:"Safe MPC 构建统计轨迹置信区间确保高概率安全；Predictron/VPN 直接端到端预测内部价值与折扣。",
+    impact:"种下“决策等价预测 + 统计安全保障”的思想火种。" },
+  { id:"ijepa23", lane:"jepa", era:1, name:"I-JEPA / PACT / VIPER", yr:"2023", pca:"P", source:"论文 §4.1, §5.1, §6.1 [5,17,46]",
+    bottleneck:"像素级生成浪费大量容量在不可预测的高频纹理细节。",
+    mechanism:"I-JEPA 在嵌入空间掩码预测语义表征；PACT 统一状态-动作因果 Token；VIPER 用视频似然充当 RL 奖励。",
+    impact:"开辟“无像素重建特征世界模型”与统一多模态 Token 两条高势能路线。" },
+  { id:"vjepa24", lane:"jepa", era:2, name:"V-JEPA / GR-1 & GR-2 / PAD / 3D-VLA", yr:"2024", pca:"C", source:"论文 §4.1, §5.3–5.4 [13,23,65,211,259]",
+    bottleneck:"视频预训练模型与机器人动作策略之间存在表征割裂。",
+    mechanism:"V-JEPA 将特征预测拓展至视频；GR-1/2、PAD 将未来帧与机器人动作置于同一主干/单去噪过程联合训练。",
+    impact:"催生早期联合世界-动作模型（Joint WAM）范式。" },
+  { id:"vjepa25", lane:"jepa", era:3, name:"V-JEPA 2 / DINO-WM / UWM / FLARE / RLVR-World", yr:"2025", pca:"A", source:"论文 §5.4, §6.1–6.2, §7.1, §7.4 [6,122,214,261,267,271]",
+    bottleneck:"全视频渲染推理过慢，似然训练与下游任务指标错位。",
+    mechanism:"V-JEPA 2(-AC) 与 DINO-WM 在冻结特征空间零样本规划；UVA/UWM/FLARE 实现不解码视频即可行动；RLVR-World 用可验证结果 RL 反向优化世界模型。",
+    impact:"四条泳道开始全面汇流，迈向高效 Actionable WAM。" },
+  { id:"lewm26", lane:"jepa", era:4, name:"LeWM / DreamZero / GigaBrain / Fast-WAM / CheckVLA / CycleVLA", yr:"2026", pca:"A", source:"论文 §4.1, §6.2, §6.4, §7.3–7.4 [19,139,140,148,150,189,234,243]",
+    bottleneck:"JEPA 依赖 EMA 易复杂调参；WAM 实时延迟高；长程执行缺运行时纠偏与自恢复。",
+    mechanism:"LeWorldModel 端到端防坍缩；DreamZero/GigaBrain 推进异构零样本与 WM-RL 规模化；Fast-WAM/AHA-WAM 攻克延迟；CheckVLA/CycleVLA/WAV 实现运行时检测、回溯恢复与自修复。",
+    impact:"标志着具身世界模型全面进入“低延迟、可验证、可自愈”的 Actionable 时代。" }
+];
+
+let curEra = -1; // -1 = all
+let curLane = "all";
+let selectedId = "lewm26";
+let timer = null;
+
+function renderSwimlane() {
+  const box = document.getElementById("swimlane");
+  let eraHeader = `<div class="era-bar"><div class="era-cell ${curEra===-1?'active':''}" data-era="-1" tabindex="0" role="button"><div class="ey">全部阶段</div><div class="et">2018–2026.09</div></div>`;
+  for (const e of ERAS) {
+    eraHeader += `<div class="era-cell ${curEra===e.id?'active':''}" data-era="${e.id}" tabindex="0" role="button"><div class="ey">${e.label}</div><div class="et">${e.title}</div></div>`;
+  }
+  eraHeader += `</div>`;
+
+  let rows = "";
+  for (const lane of LANES) {
+    const hidden = (curLane !== "all" && curLane !== lane.id) ? "hidden" : "";
+    rows += `<div class="lane-row ${hidden}">
+      <div class="lane-head ${lane.id}"><h3>${lane.name}</h3><p>${lane.desc}</p></div>`;
+    for (const e of ERAS) {
+      const items = ITEMS.filter(x => x.lane === lane.id && x.era === e.id);
+      const cls = curEra === -1 ? "" : (curEra === e.id ? "era-focus" : "dimmed");
+      rows += `<div class="slot ${cls}">`;
+      for (const it of items) {
+        const sel = it.id === selectedId ? "selected" : "";
+        const pcaTxt = it.pca === "P" ? "Plausible" : it.pca === "C" ? "Controllable" : "Actionable";
+        rows += `
+          <button class="mcard ${lane.id} ${sel}" data-id="${it.id}">
+            <div class="mcard-top"><span class="mcard-name">${it.name}</span><span class="mcard-yr">${it.yr}</span></div>
+            <div class="mcard-tag">${it.source}</div>
+            <span class="pca-dot pca-${it.pca}">${pcaTxt}</span>
+          </button>`;
+      }
+      rows += `</div>`;
+    }
+    rows += `</div>`;
+  }
+  box.innerHTML = eraHeader + rows;
+
+  box.querySelectorAll("[data-era]").forEach(el => {
+    const pick = () => { stopPlay(); curEra = Number(el.dataset.era); updateEraLabel(); renderSwimlane(); };
+    el.addEventListener("click", pick);
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+  });
+  box.querySelectorAll(".mcard").forEach(el => {
+    el.addEventListener("click", () => { selectedId = el.dataset.id; renderSwimlane(); renderDetail(); });
+  });
+}
+
+function renderDetail() {
+  const it = ITEMS.find(x => x.id === selectedId) || ITEMS[ITEMS.length - 1];
+  const era = ERAS[it.era];
+  const lane = LANES.find(l => l.id === it.lane);
+  const pcaMap = { P: "第一阶 · Plausible（状态一致）", C: "第二阶 · Controllable（干预保真）", A: "第三阶 · Actionable（决策效用）" };
+  const panel = document.getElementById("detailPanel");
+  panel.innerHTML = `
+    <span class="pca-dot pca-${it.pca}" style="font-size:11.5px;padding:3px 8px;">${pcaMap[it.pca]}</span>
+    <h2>${it.name}</h2>
+    <div class="panel-meta">${it.yr} · ${lane.name} · ${it.source}</div>
+    <div class="psec"><h4>所在演进阶段 (${era.label})</h4><p><strong>${era.title}</strong>：${era.brief}</p></div>
+    <div class="psec"><h4>解决的核心瓶颈 (Bottleneck)</h4><p>${it.bottleneck}</p></div>
+    <div class="psec"><h4>关键技术机制 (Mechanism)</h4><p>${it.mechanism}</p></div>
+    <div class="psec"><h4>范式意义与影响 (Impact)</h4><p style="color:#0f766e;font-weight:500;">${it.impact}</p></div>
+    <div class="kbd-hint">快捷键：<code>Space</code> 播放/暂停 · <code>← / →</code> 单步切换阶段 · <code>R</code> 重置全览</div>`;
+}
+
+function updateEraLabel() {
+  const el = document.getElementById("eraStatus");
+  if (curEra === -1) el.textContent = "全览模式（2018–2026.09）";
+  else el.textContent = `阶段 ${curEra + 1}/5：${ERAS[curEra].label} · ${ERAS[curEra].title}`;
+}
+
+function stepEra(delta) {
+  if (curEra === -1) curEra = delta > 0 ? 0 : ERAS.length - 1;
+  else curEra = (curEra + delta + ERAS.length) % ERAS.length;
+  const firstInEra = ITEMS.find(x => x.era === curEra && (curLane === "all" || x.lane === curLane));
+  if (firstInEra) selectedId = firstInEra.id;
+  updateEraLabel();
+  renderSwimlane();
+  renderDetail();
+}
+
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.getElementById("playBtn").textContent = "▶ 播放演进";
+}
+
+function togglePlay() {
+  if (timer) { stopPlay(); return; }
+  if (curEra === -1) stepEra(1);
+  document.getElementById("playBtn").textContent = "⏸ 暂停播放";
+  timer = setInterval(() => stepEra(1), 2400);
+}
+
+document.getElementById("playBtn").addEventListener("click", togglePlay);
+document.getElementById("prevBtn").addEventListener("click", () => { stopPlay(); stepEra(-1); });
+document.getElementById("nextBtn").addEventListener("click", () => { stopPlay(); stepEra(1); });
+document.getElementById("resetBtn").addEventListener("click", () => { stopPlay(); curEra = -1; updateEraLabel(); renderSwimlane(); });
+
+document.querySelectorAll("[data-lane]").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll("[data-lane]").forEach(b => b.classList.remove("active-lane"));
+  btn.classList.add("active-lane");
+  curLane = btn.dataset.lane;
+  renderSwimlane();
+}));
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  else if (e.key === "ArrowRight") { stopPlay(); stepEra(1); }
+  else if (e.key === "ArrowLeft") { stopPlay(); stepEra(-1); }
+  else if (e.key.toLowerCase() === "r") { stopPlay(); curEra = -1; updateEraLabel(); renderSwimlane(); }
+});
+
+updateEraLabel();
+renderSwimlane();
+renderDetail();
+</script>
+</body>
+</html>

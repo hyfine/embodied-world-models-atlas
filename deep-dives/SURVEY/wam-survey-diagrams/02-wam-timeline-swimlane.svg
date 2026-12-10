@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 890" width="1440" height="890" role="img" aria-labelledby="title desc">
+  <title id="title">World Action Models (WAM) 发展时间泳道图 (2023.02 – 2026.06)</title>
+  <desc id="desc">按 Render-and-Decode、Latent-Only、Video-Generation-Free 三条水平泳道与 6 个时间阶段展示 109 篇 WAM 普查的演进浪潮与范式重心迁移。</desc>
+  <defs>
+    <style>
+      .font-sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .title { font-size: 24px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 13.5px; fill: #475569; }
+      .era-title { font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .era-count { font-size: 11.5px; font-weight: 600; fill: #475569; }
+      .lane-title { font-size: 14.5px; font-weight: 700; fill: #ffffff; }
+      .lane-sub { font-size: 11.5px; fill: #f8fafc; }
+      .chip-title { font-size: 12px; font-weight: 700; }
+      .chip-note { font-size: 10.8px; fill: #334155; }
+      .empty-text { font-size: 11.5px; fill: #94a3b8; font-style: italic; }
+      .trend-label { font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+      .trend-sub { font-size: 11.5px; fill: #475569; }
+      .bar-pct { font-size: 11px; font-weight: 700; fill: #ffffff; }
+    </style>
+    <filter id="soft-shadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1440" height="890" fill="#f8fafc"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1440" height="88" fill="#ffffff"/>
+  <line x1="0" y1="88" x2="1440" y2="88" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="32" y="40" class="font-sans title">WAM 发展时间泳道图 (2023.02 – 2026.06) · 从像素渲染走向「Dream Less, Act More」</text>
+  <text x="32" y="66" class="font-sans subtitle">数据来源：arXiv:2606.20781v1 (Fig. 3 &amp; Tables 1–2, N = 109) · 按 arXiv 首次提交年月分阶段统计三类设计哲学的演进与消长</text>
+
+  <!-- Era Columns Header (x=196..1408, 6 cols x 202px) -->
+  <g id="era-headers">
+    <!-- Col 1: 2023 -->
+    <rect x="196" y="102" width="194" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="293" y="121" text-anchor="middle" class="font-sans era-title">2023 · 奠基探索期</text>
+    <text x="293" y="138" text-anchor="middle" class="font-sans era-count">4 篇 · 100% 像素渲染</text>
+
+    <!-- Col 2: 2024 -->
+    <rect x="398" y="102" width="194" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="495" y="121" text-anchor="middle" class="font-sans era-title">2024 · 潜空间破冰</text>
+    <text x="495" y="138" text-anchor="middle" class="font-sans era-count">9 篇 (R&amp;D 6 / Latent 3)</text>
+
+    <!-- Col 3: 2025 H1 -->
+    <rect x="600" y="102" width="194" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="697" y="121" text-anchor="middle" class="font-sans era-title">2025 H1 · 三线成形</text>
+    <text x="697" y="138" text-anchor="middle" class="font-sans era-count">10 篇 (5 / 4 / 1)</text>
+
+    <!-- Col 4: 2025 H2 -->
+    <rect x="802" y="102" width="194" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="899" y="121" text-anchor="middle" class="font-sans era-title">2025 H2 · 联合爆发</text>
+    <text x="899" y="138" text-anchor="middle" class="font-sans era-count">22 篇 (12 / 6 / 4)</text>
+
+    <!-- Col 5: 2026 Q1 -->
+    <rect x="1004" y="102" width="194" height="44" rx="8" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/>
+    <text x="1101" y="121" text-anchor="middle" class="font-sans era-title" fill="#0f766e">2026 Q1 · 非像素反超</text>
+    <text x="1101" y="138" text-anchor="middle" class="font-sans era-count" fill="#0f766e">30 篇 (11 / 13 / 6 · 63%非像素)</text>
+
+    <!-- Col 6: 2026 Q2 -->
+    <rect x="1206" y="102" width="202" height="44" rx="8" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+    <text x="1307" y="121" text-anchor="middle" class="font-sans era-title" fill="#c2410c">2026 Q2 · 算力按需化</text>
+    <text x="1307" y="138" text-anchor="middle" class="font-sans era-count" fill="#c2410c">34 篇 (20 / 12 / 2 · 至 26.06)</text>
+  </g>
+
+  <!-- Vertical Era Grid Lines -->
+  <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 4">
+    <line x1="394" y1="152" x2="394" y2="718"/>
+    <line x1="596" y1="152" x2="596" y2="718"/>
+    <line x1="798" y1="152" x2="798" y2="718"/>
+    <line x1="1000" y1="152" x2="1000" y2="718"/>
+    <line x1="1202" y1="152" x2="1202" y2="718"/>
+  </g>
+
+  <!-- ==================== SWIMLANE 1: RENDER-AND-DECODE ==================== -->
+  <g id="lane-render">
+    <rect x="32" y="160" width="1376" height="176" rx="12" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.2"/>
+    <rect x="42" y="170" width="144" height="156" rx="10" fill="#2563eb"/>
+    <text x="114" y="218" text-anchor="middle" class="font-sans lane-title">Render-and-</text>
+    <text x="114" y="238" text-anchor="middle" class="font-sans lane-title">Decode</text>
+    <text x="114" y="264" text-anchor="middle" class="font-sans lane-sub">像素渲染再解码</text>
+    <text x="114" y="286" text-anchor="middle" class="font-sans lane-sub" font-weight="700">58 篇 (53.2%)</text>
+
+    <!-- 2023 -->
+    <rect x="200" y="172" width="186" height="152" rx="8" fill="#ffffff" stroke="#93c5fd" filter="url(#soft-shadow)"/>
+    <text x="212" y="194" class="font-sans chip-title" fill="#1d4ed8">UniPi · AVDC · VLP</text>
+    <text x="212" y="212" class="font-sans chip-note">视频即规划 + IDM / 稠密对应</text>
+    <line x1="212" y1="224" x2="374" y2="224" stroke="#e2e8f0"/>
+    <text x="212" y="244" class="font-sans chip-title" fill="#1d4ed8">GR-1 (23.12)</text>
+    <text x="212" y="262" class="font-sans chip-note">GPT 风格联合预测 VQ 图像与</text>
+    <text x="212" y="278" class="font-sans chip-note">动作 Token，开启联合生成线</text>
+    <text x="212" y="310" class="font-sans" font-size="11" font-weight="700" fill="#2563eb">本阶段：4 篇</text>
+
+    <!-- 2024 -->
+    <rect x="402" y="172" width="186" height="152" rx="8" fill="#ffffff" stroke="#93c5fd" filter="url(#soft-shadow)"/>
+    <text x="414" y="194" class="font-sans chip-title" fill="#1d4ed8">Dreamitate · Gen2Act</text>
+    <text x="414" y="212" class="font-sans chip-note">This&amp;That · GR-MG 多模态条件</text>
+    <line x1="414" y1="224" x2="576" y2="224" stroke="#e2e8f0"/>
+    <text x="414" y="244" class="font-sans chip-title" fill="#1d4ed8">GR-2 · PAD (24.11)</text>
+    <text x="414" y="262" class="font-sans chip-note">PAD 确立单 DiT 联合去噪图像</text>
+    <text x="414" y="278" class="font-sans chip-note">与动作；GR-2 扩展视频预训练</text>
+    <text x="414" y="310" class="font-sans" font-size="11" font-weight="700" fill="#2563eb">本阶段：6 篇</text>
+
+    <!-- 2025 H1 -->
+    <rect x="604" y="172" width="186" height="152" rx="8" fill="#ffffff" stroke="#93c5fd" filter="url(#soft-shadow)"/>
+    <text x="616" y="194" class="font-sans chip-title" fill="#1d4ed8">CoT-VLA · TesserAct</text>
+    <text x="616" y="212" class="font-sans chip-note">视觉思维链；4D RGB-D-Normal</text>
+    <line x1="616" y1="224" x2="778" y2="224" stroke="#e2e8f0"/>
+    <text x="616" y="244" class="font-sans chip-title" fill="#1d4ed8">DreamGen · WorldVLA</text>
+    <text x="616" y="262" class="font-sans chip-note">RoboEnvision · 神经合成轨迹</text>
+    <text x="616" y="278" class="font-sans chip-note">与动作块防泄露因果掩码</text>
+    <text x="616" y="310" class="font-sans" font-size="11" font-weight="700" fill="#2563eb">本阶段：5 篇</text>
+
+    <!-- 2025 H2 -->
+    <rect x="806" y="172" width="186" height="152" rx="8" fill="#ffffff" stroke="#93c5fd" filter="url(#soft-shadow)"/>
+    <text x="818" y="194" class="font-sans chip-title" fill="#1d4ed8">Vidar · F1 · Motus</text>
+    <text x="818" y="212" class="font-sans chip-note">RynnVLA-002 · UD-VLA (4×加速)</text>
+    <line x1="818" y1="224" x2="980" y2="224" stroke="#e2e8f0"/>
+    <text x="818" y="244" class="font-sans chip-title" fill="#1d4ed8">VideoVLA · NovaFlow</text>
+    <text x="818" y="262" class="font-sans chip-note">Dream2Flow · LVP · 4DGen</text>
+    <text x="818" y="278" class="font-sans chip-note">MoT 混合专家与 3D 流蒸馏兴起</text>
+    <text x="818" y="310" class="font-sans" font-size="11" font-weight="700" fill="#2563eb">本阶段：12 篇</text>
+
+    <!-- 2026 Q1 -->
+    <rect x="1008" y="172" width="186" height="152" rx="8" fill="#ffffff" stroke="#93c5fd" filter="url(#soft-shadow)"/>
+    <text x="1020" y="194" class="font-sans chip-title" fill="#1d4ed8">DreamZero (14B · 7Hz)</text>
+    <text x="1020" y="212" class="font-sans chip-note">KV 缓存观测替换进闭环控制</text>
+    <line x1="1020" y1="224" x2="1182" y2="224" stroke="#e2e8f0"/>
+    <text x="1020" y="244" class="font-sans chip-title" fill="#1d4ed8">BagelVLA · PhysGen</text>
+    <text x="1020" y="262" class="font-sans chip-note">Dex4D · NovaPlan · Say-Dream-Act</text>
+    <text x="1020" y="278" class="font-sans chip-note">EVA (GRPO 逆动力学奖励对齐)</text>
+    <text x="1020" y="310" class="font-sans" font-size="11" font-weight="700" fill="#2563eb">本阶段：11 篇</text>
+
+    <!-- 2026 Q2 -->
+    <rect x="1210" y="172" width="190" height="152" rx="8" fill="#ffffff" stroke="#93c5fd" filter="url(#soft-shadow)"/>
+    <text x="1222" y="194" class="font-sans chip-title" fill="#1d4ed8">π0.7 · X-WAM · Veo-Act</text>
+    <text x="1222" y="212" class="font-sans chip-note">4s 异步子目标 / 动作先行去噪</text>
+    <line x1="1222" y1="224" x2="1388" y2="224" stroke="#e2e8f0"/>
+    <text x="1222" y="244" class="font-sans chip-title" fill="#1d4ed8">NoiseGate · DreamAvoid</text>
+    <text x="1222" y="262" class="font-sans chip-note">HarmoWAM · SWEET · DriveWAM</text>
+    <text x="1222" y="278" class="font-sans chip-note">关键阶段触发与自适应噪声门控</text>
+    <text x="1222" y="310" class="font-sans" font-size="11" font-weight="700" fill="#2563eb">本阶段：20 篇</text>
+  </g>
+
+  <!-- ==================== SWIMLANE 2: LATENT-ONLY ==================== -->
+  <g id="lane-latent">
+    <rect x="32" y="348" width="1376" height="176" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.2"/>
+    <rect x="42" y="358" width="144" height="156" rx="10" fill="#0d9488"/>
+    <text x="114" y="416" text-anchor="middle" class="font-sans lane-title">Latent-Only</text>
+    <text x="114" y="440" text-anchor="middle" class="font-sans lane-sub">视频先验 · 免像素解码</text>
+    <text x="114" y="464" text-anchor="middle" class="font-sans lane-sub" font-weight="700">38 篇 (34.9%)</text>
+
+    <!-- 2023 empty -->
+    <rect x="200" y="360" width="186" height="152" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5 4"/>
+    <text x="293" y="432" text-anchor="middle" class="font-sans empty-text">尚未出现</text>
+    <text x="293" y="452" text-anchor="middle" class="font-sans empty-text">早期全部走向像素渲染</text>
+
+    <!-- 2024 -->
+    <rect x="402" y="360" width="186" height="152" rx="8" fill="#ffffff" stroke="#5eead4" filter="url(#soft-shadow)"/>
+    <text x="414" y="382" class="font-sans chip-title" fill="#0f766e">ARDuP · Im2Flow2Act</text>
+    <text x="414" y="400" class="font-sans chip-note">活动区域潜扩散；2D 物体光流</text>
+    <line x1="414" y1="412" x2="576" y2="412" stroke="#e2e8f0"/>
+    <text x="414" y="432" class="font-sans chip-title" fill="#0f766e">VPP (24.12 · 里程碑)</text>
+    <text x="414" y="450" class="font-sans chip-note">直接抽取 SVD 去噪中间表征，</text>
+    <text x="414" y="466" class="font-sans chip-note">验证免渲染也能继承视频先验</text>
+    <text x="414" y="498" class="font-sans" font-size="11" font-weight="700" fill="#0d9488">本阶段：3 篇</text>
+
+    <!-- 2025 H1 -->
+    <rect x="604" y="360" width="186" height="152" rx="8" fill="#ffffff" stroke="#5eead4" filter="url(#soft-shadow)"/>
+    <text x="616" y="382" class="font-sans chip-title" fill="#0f766e">VILP · 3DFlowAction</text>
+    <text x="616" y="400" class="font-sans chip-note">多视角潜视频；3D 对象光流</text>
+    <line x1="616" y1="412" x2="778" y2="412" stroke="#e2e8f0"/>
+    <text x="616" y="432" class="font-sans chip-title" fill="#0f766e">UVA · UWM (25.03–04)</text>
+    <text x="616" y="450" class="font-sans chip-note">独立时间步允许推理期跳过视频</text>
+    <text x="616" y="466" class="font-sans chip-note">头，确立「共训免渲染」范式</text>
+    <text x="616" y="498" class="font-sans" font-size="11" font-weight="700" fill="#0d9488">本阶段：4 篇</text>
+
+    <!-- 2025 H2 -->
+    <rect x="806" y="360" width="186" height="152" rx="8" fill="#ffffff" stroke="#5eead4" filter="url(#soft-shadow)"/>
+    <text x="818" y="382" class="font-sans chip-title" fill="#0f766e">Genie Envisioner</text>
+    <text x="818" y="400" class="font-sans chip-note">Video Policy · 单步潜缓存解耦</text>
+    <line x1="818" y1="412" x2="980" y2="412" stroke="#e2e8f0"/>
+    <text x="818" y="432" class="font-sans chip-title" fill="#0f766e">mimic-video · TraceGen</text>
+    <text x="818" y="450" class="font-sans chip-note">3D-FDP · Act2Goal (多尺度哈希)</text>
+    <text x="818" y="466" class="font-sans chip-note">截断 Cosmos ODE 检查点提特征</text>
+    <text x="818" y="498" class="font-sans" font-size="11" font-weight="700" fill="#0d9488">本阶段：6 篇</text>
+
+    <!-- 2026 Q1 -->
+    <rect x="1008" y="360" width="186" height="152" rx="8" fill="#ffffff" stroke="#14b8a6" stroke-width="1.5" filter="url(#soft-shadow)"/>
+    <text x="1020" y="382" class="font-sans chip-title" fill="#0f766e">CosmosPolicy · LingBot</text>
+    <text x="1020" y="400" class="font-sans chip-note">交互式异步控制；GigaBrain-0.5M*</text>
+    <line x1="1020" y1="412" x2="1182" y2="412" stroke="#e2e8f0"/>
+    <text x="1020" y="432" class="font-sans chip-title" fill="#0f766e">Fast-WAM · S-VAM</text>
+    <text x="1020" y="450" class="font-sans chip-note">GigaWorld-Policy · DiT4DiT</text>
+    <text x="1020" y="466" class="font-sans chip-note">OmniVTA · VTAM (视触潜空间)</text>
+    <text x="1020" y="498" class="font-sans" font-size="11" font-weight="700" fill="#0d9488">本阶段：13 篇（超越 R&amp;D！）</text>
+
+    <!-- 2026 Q2 -->
+    <rect x="1210" y="360" width="190" height="152" rx="8" fill="#ffffff" stroke="#5eead4" filter="url(#soft-shadow)"/>
+    <text x="1222" y="382" class="font-sans chip-title" fill="#0f766e">AIM · MWM · MotuBrain</text>
+    <text x="1222" y="400" class="font-sans chip-note">价值图 / 语义掩码；CLWM (TTT)</text>
+    <line x1="1222" y1="412" x2="1388" y2="412" stroke="#e2e8f0"/>
+    <text x="1222" y="432" class="font-sans chip-title" fill="#0f766e">τ0-WM · WALL-WM</text>
+    <text x="1222" y="450" class="font-sans chip-note">FFDC-WAM (置信度校验) · DAWN</text>
+    <text x="1222" y="466" class="font-sans chip-note">RoboFlow4D · JOPAT · EgoExo-WM</text>
+    <text x="1222" y="498" class="font-sans" font-size="11" font-weight="700" fill="#0d9488">本阶段：12 篇</text>
+  </g>
+
+  <!-- ==================== SWIMLANE 3: VIDEO-GENERATION-FREE ==================== -->
+  <g id="lane-genfree">
+    <rect x="32" y="536" width="1376" height="176" rx="12" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.2"/>
+    <rect x="42" y="546" width="144" height="156" rx="10" fill="#7c3aed"/>
+    <text x="114" y="594" text-anchor="middle" class="font-sans lane-title">Video-Gen-</text>
+    <text x="114" y="614" text-anchor="middle" class="font-sans lane-title">Free</text>
+    <text x="114" y="640" text-anchor="middle" class="font-sans lane-sub">无像素视频主干</text>
+    <text x="114" y="662" text-anchor="middle" class="font-sans lane-sub" font-weight="700">13 篇 (11.9%)</text>
+
+    <!-- 2023 empty -->
+    <rect x="200" y="548" width="186" height="152" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5 4"/>
+    <text x="293" y="628" text-anchor="middle" class="font-sans empty-text">尚未进入 WAM 普查</text>
+
+    <!-- 2024 empty -->
+    <rect x="402" y="548" width="186" height="152" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5 4"/>
+    <text x="495" y="618" text-anchor="middle" class="font-sans empty-text">前置铺垫期</text>
+    <text x="495" y="638" text-anchor="middle" class="font-sans empty-text">(V-JEPA 等特征预测奠基)</text>
+
+    <!-- 2025 H1 -->
+    <rect x="604" y="548" width="186" height="152" rx="8" fill="#ffffff" stroke="#c4b5fd" filter="url(#soft-shadow)"/>
+    <text x="616" y="576" class="font-sans chip-title" fill="#6d28d9">FLARE (25.05 · 锚点)</text>
+    <text x="616" y="598" class="font-sans chip-note">将策略 Token 对齐至冻结教师</text>
+    <text x="616" y="616" class="font-sans chip-note">未来嵌入 (JEPA 路线)，无需视频</text>
+    <text x="616" y="634" class="font-sans chip-note">生成器即可获得隐式世界建模。</text>
+    <text x="616" y="686" class="font-sans" font-size="11" font-weight="700" fill="#7c3aed">本阶段：1 篇</text>
+
+    <!-- 2025 H2 -->
+    <rect x="806" y="548" width="186" height="152" rx="8" fill="#ffffff" stroke="#c4b5fd" filter="url(#soft-shadow)"/>
+    <text x="818" y="570" class="font-sans chip-title" fill="#6d28d9">DUST · Audio-WM</text>
+    <text x="818" y="588" class="font-sans chip-note">VLM 双流嵌入扩散；声学潜谱</text>
+    <line x1="818" y1="600" x2="980" y2="600" stroke="#e2e8f0"/>
+    <text x="818" y="620" class="font-sans chip-title" fill="#6d28d9">HiF-VLA · DexWM</text>
+    <text x="818" y="638" class="font-sans chip-note">MPEG-4 运动向量；900h 灵巧手</text>
+    <text x="818" y="654" class="font-sans chip-note">有界记忆特征回归</text>
+    <text x="818" y="686" class="font-sans" font-size="11" font-weight="700" fill="#7c3aed">本阶段：4 篇</text>
+
+    <!-- 2026 Q1 -->
+    <rect x="1008" y="548" width="186" height="152" rx="8" fill="#ffffff" stroke="#a78bfa" stroke-width="1.5" filter="url(#soft-shadow)"/>
+    <text x="1020" y="570" class="font-sans chip-title" fill="#6d28d9">PointWorld · PALM</text>
+    <text x="1020" y="588" class="font-sans chip-note">3D 点流+MPPI；Affordance 进度</text>
+    <line x1="1020" y1="600" x2="1182" y2="600" stroke="#e2e8f0"/>
+    <text x="1020" y="620" class="font-sans chip-title" fill="#6d28d9">LDA-1B · FRAPPE</text>
+    <text x="1020" y="638" class="font-sans chip-note">ICLR-VR (五点折线) · DDP (OOD)</text>
+    <text x="1020" y="654" class="font-sans chip-note">Qwen3-VL + DINO 结构化潜域</text>
+    <text x="1020" y="686" class="font-sans" font-size="11" font-weight="700" fill="#7c3aed">本阶段：6 篇（峰值）</text>
+
+    <!-- 2026 Q2 -->
+    <rect x="1210" y="548" width="190" height="152" rx="8" fill="#ffffff" stroke="#c4b5fd" filter="url(#soft-shadow)"/>
+    <text x="1222" y="570" class="font-sans chip-title" fill="#6d28d9">ALAM (26.05)</text>
+    <text x="1222" y="588" class="font-sans chip-note">PaliGemma-2B 代数一致潜动作</text>
+    <line x1="1222" y1="600" x2="1388" y2="600" stroke="#e2e8f0"/>
+    <text x="1222" y="620" class="font-sans chip-title" fill="#6d28d9">Feedback-WM (26.05)</text>
+    <text x="1222" y="638" class="font-sans chip-note">轻量潜转移观测器在线修正扩散</text>
+    <text x="1222" y="654" class="font-sans chip-note">策略去噪，形成反馈闭环</text>
+    <text x="1222" y="686" class="font-sans" font-size="11" font-weight="700" fill="#7c3aed">本阶段：2 篇</text>
+  </g>
+
+  <!-- ==================== BOTTOM PANEL: PARADIGM SHIFT BARS ==================== -->
+  <g id="trend-panel">
+    <rect x="32" y="728" width="1376" height="144" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="52" y="756" class="font-sans trend-label">年度构成演变：非像素渲染路线（Latent-Only + Video-Generation-Free）在 2026 上半年首次过半 (51.6%)</text>
+    <text x="52" y="775" class="font-sans trend-sub">精确普查统计（Tables 1–2, N = 109）：2023 (4篇) → 2024 (9篇) → 2025 (32篇) → 2026.01–06 (64篇)</text>
+
+    <!-- 4 stacked ratio bars across x=52..1388, each width=310, gap=28 -->
+    <!-- 2023 -->
+    <text x="52" y="803" class="font-sans trend-label">2023 (N=4)</text>
+    <rect x="52" y="812" width="310" height="24" rx="6" fill="#2563eb"/>
+    <text x="207" y="828" text-anchor="middle" class="font-sans bar-pct">Render-and-Decode 100% (4)</text>
+    <text x="52" y="854" class="font-sans trend-sub">像素视频即计划，验证概念可行性</text>
+
+    <!-- 2024 -->
+    <text x="394" y="803" class="font-sans trend-label">2024 (N=9)</text>
+    <rect x="394" y="812" width="207" height="24" rx="6" fill="#2563eb"/>
+    <rect x="601" y="812" width="103" height="24" rx="6" fill="#0d9488"/>
+    <text x="497" y="828" text-anchor="middle" class="font-sans bar-pct">R&amp;D 66.7% (6)</text>
+    <text x="652" y="828" text-anchor="middle" class="font-sans bar-pct">Latent 33.3%</text>
+    <text x="394" y="854" class="font-sans trend-sub">VPP / Im2Flow2Act 开启免像素捷径</text>
+
+    <!-- 2025 -->
+    <text x="736" y="803" class="font-sans trend-label">2025 (N=32)</text>
+    <rect x="736" y="812" width="165" height="24" rx="6" fill="#2563eb"/>
+    <rect x="901" y="812" width="97" height="24" rx="0" fill="#0d9488"/>
+    <rect x="998" y="812" width="48" height="24" rx="6" fill="#7c3aed"/>
+    <text x="818" y="828" text-anchor="middle" class="font-sans bar-pct">53.1% (17)</text>
+    <text x="949" y="828" text-anchor="middle" class="font-sans bar-pct">31.3% (10)</text>
+    <text x="1022" y="828" text-anchor="middle" class="font-sans bar-pct">15.6%</text>
+    <text x="736" y="854" class="font-sans trend-sub">FLARE/DUST 落地；UVA/UWM 共训免渲染</text>
+
+    <!-- 2026 H1 -->
+    <text x="1078" y="803" class="font-sans trend-label" fill="#0f766e">2026.01–06 (N=64 · 爆发期)</text>
+    <rect x="1078" y="812" width="150" height="24" rx="6" fill="#2563eb"/>
+    <rect x="1228" y="812" width="121" height="24" rx="0" fill="#0d9488"/>
+    <rect x="1349" y="812" width="39" height="24" rx="6" fill="#7c3aed"/>
+    <text x="1153" y="828" text-anchor="middle" class="font-sans bar-pct">48.4% (31)</text>
+    <text x="1288" y="828" text-anchor="middle" class="font-sans bar-pct">39.1% (25)</text>
+    <text x="1368" y="828" text-anchor="middle" class="font-sans bar-pct">12.5%</text>
+    <text x="1078" y="854" class="font-sans trend-sub">非像素占 51.6%；R&amp;D 亦向潜码/触发式收敛</text>
+  </g>
+</svg>

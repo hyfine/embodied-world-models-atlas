@@ -1,0 +1,428 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper &amp; Code Deep Dives · Embodied World Models Atlas</title>
+<link rel="stylesheet" href="assets/atlas.css?v=4a324a6abe"><link rel="stylesheet" href="assets/research.css?v=aa84850f4e"><link rel="stylesheet" href="assets/knowledge.css?v=4986a7553a">
+<script defer src="assets/research.js?v=8ffa759348"></script><script defer src="assets/reader.js?v=47e7d2b1b2"></script>
+<body><header><div class="bar"><a class="wordmark" href="index.html">◉ FIELD ATLAS</a><nav><a href="https://github.com/hyfine/embodied-world-models-atlas">GitHub</a><a href="deep-dives.zh.html">中文</a></nav></div></header>
+<main class="wrap desk"><nav class="desk-tabs" aria-label="Atlas sections"><a href="index.html">Overview</a><a href="convergence.html">WAM: origins & frontier</a><a href="deep-dives.html" aria-current="page">Deep dives</a><a href="repos.html">Open repos</a><a href="research.html">Reading guide</a><a href="runtime.html">Runtime plates</a><a href="perspectives.html">Survey perspectives</a><a href="evidence.html">Evidence ledger</a><a href="shelf.html">PDF shelf</a></nav><div class="kicker">KNOWLEDGE LIBRARY　/　SCALABLE EDITION</div><h1>Paper &amp; Code Deep Dives</h1><p class="lead">In-depth Chinese reading guides (with English filenames, original paper figures, and offline interactive SVG/HTML diagrams) covering 3 flagship 2026 surveys and 25 core VLA / WM / WAM papers & codebases—including World Labs Atlas.</p><div class="dd-stats">
+    <div class="dd-stat"><strong>28</strong><span>Full paper & code deep dives</span></div>
+    <div class="dd-stat"><strong>3</strong><span>2026 flagship survey deep dives</span></div>
+    <div class="dd-stat"><strong>11</strong><span>Offline interactive HTML/SVG diagrams</span></div>
+    <div class="dd-stat"><strong>110</strong><span>Cropped primary-paper figures</span></div>
+  </div><div class="dd-toolbar" role="region" aria-label="Filter deep dives">
+    <div class="dd-pills">
+      <button type="button" class="dd-pill" data-dd-cat="ALL" aria-pressed="true">All (28)</button>
+      <button type="button" class="dd-pill" data-dd-cat="SURVEY" aria-pressed="false">SURVEY (3)</button><button type="button" class="dd-pill" data-dd-cat="VLA" aria-pressed="false">VLA (8)</button><button type="button" class="dd-pill" data-dd-cat="WM" aria-pressed="false">WM (9)</button><button type="button" class="dd-pill" data-dd-cat="WAM" aria-pressed="false">WAM (8)</button>
+    </div>
+    <label class="dd-search"><span class="skip">Search deep dives</span><input id="dd-search" type="search" placeholder="Filter by model, arXiv ID, or topic…"></label>
+    <output id="dd-count" class="dd-count" aria-live="polite">28 / 28</output>
+  </div>
+  <p class="locator">Scalable architecture: drop any new <code>deep-dives/&lt;CATEGORY&gt;/*_Deep_Dive.md</code> and run <code>node scripts/build.mjs</code> to index it automatically. · <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/README.md">GitHub <code>deep-dives/</code> ↗</a> · <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/TEMPLATE.md">TEMPLATE.md ↗</a></p>
+  <p id="dd-empty" hidden>No matching deep dives. Clear the query or switch category.</p><section data-dd-group="SURVEY">
+      <div class="dd-section-head"><h2>Flagship Survey Deep Dives</h2><small>SURVEY · 3 articles</small></div>
+      <p>Cover-to-cover readings of the latest flagship VLA, WM, and WAM surveys with original paper figures and offline interactive SVG/HTML diagrams.</p>
+      <div class="dd-grid survey-grid"><article class="dd-card" data-dd-card data-category="SURVEY" data-search="survey vision-language-action models: a life-cycle survey of design, training and deployment 旗舰精读 vla_survey_lifecycle_2026_deep_dive.md 2611.18372v2 2507.01925v1 2405.14093v8  ### 五大核心贡献与三大宏观趋势（§1, pdf 第 1–2 页）" id="dd-vla-survey-lifecycle-2026-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-SURVEY">SURVEY</span><a href="reader.html?doc=deep-dives%2FSURVEY%2FVLA_Survey_LifeCycle_2026_Deep_Dive.md"><img src="deep-dives/SURVEY/vla-survey-diagrams/01-vla-family-tree.svg" alt="Vision-Language-Action Models: A Life-Cycle Survey of Design, Training and Deployment 旗舰精读" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2026-11-01</span><span>13 figs</span><span>67.2 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FSURVEY%2FVLA_Survey_LifeCycle_2026_Deep_Dive.md">Vision-Language-Action Models: A Life-Cycle Survey of Design, Training and Deployment 旗舰精读</a></h3>
+          <p class="dd-summary">### 五大核心贡献与三大宏观趋势（§1, PDF 第 1–2 页）</p>
+          <div class="dd-diagrams"><a href="deep-dives/SURVEY/vla-survey-diagrams/01-vla-family-tree.html">◆ Family tree</a><a href="deep-dives/SURVEY/vla-survey-diagrams/02-vla-timeline-swimlane.html">◆ Swimlane</a><a href="deep-dives/SURVEY/vla-survey-diagrams/03-vla-arch-evolution.html">◆ Architecture</a></div>
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FSURVEY%2FVLA_Survey_LifeCycle_2026_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/SURVEY/VLA_Survey_LifeCycle_2026_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2611.18372v2">arXiv:2611.18372v2 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="SURVEY" data-search="survey 具身智能世界模型旗舰综述精读：从 plausible 到 controllable 再到 actionable（yao et al., 2026） wm_survey_pca_2026_deep_dive.md 2609.16697v1 2606.00133v1 2510.16732v3  ### 一句话主旨（论文事实，abstract &amp; §1, pdf 第 1、3 页）" id="dd-wm-survey-pca-2026-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-SURVEY">SURVEY</span><a href="reader.html?doc=deep-dives%2FSURVEY%2FWM_Survey_PCA_2026_Deep_Dive.md"><img src="deep-dives/SURVEY/wm-survey-diagrams/01-wm-family-tree.svg" alt="具身智能世界模型旗舰综述精读：从 Plausible 到 Controllable 再到 Actionable（Yao et al., 2026）" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2026-09-15</span><span>8 figs</span><span>75.2 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FSURVEY%2FWM_Survey_PCA_2026_Deep_Dive.md">具身智能世界模型旗舰综述精读：从 Plausible 到 Controllable 再到 Actionable（Yao et al., 2026）</a></h3>
+          <p class="dd-summary">### 一句话主旨（论文事实，Abstract &amp; §1, PDF 第 1、3 页）</p>
+          <div class="dd-diagrams"><a href="deep-dives/SURVEY/wm-survey-diagrams/01-wm-family-tree.html">◆ Family tree</a><a href="deep-dives/SURVEY/wm-survey-diagrams/02-wm-timeline-swimlane.html">◆ Swimlane</a><a href="deep-dives/SURVEY/wm-survey-diagrams/03-wm-arch-evolution.html">◆ Architecture</a></div>
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FSURVEY%2FWM_Survey_PCA_2026_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/SURVEY/WM_Survey_PCA_2026_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2609.16697v1">arXiv:2609.16697v1 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="SURVEY" data-search="survey world action models (wam) 旗舰综述深度精读：dream less, act more wam_survey_dreamlessactmore_2026_deep_dive.md 2606.20781v1 2605.12090v1 2609.16074v1  一句话主旨（【论文事实】）：wam 不是“给视频生成器挂一个动作头”，而是将未来预测置于动作决策路径内的预测-行动契约；每一次架构选择都在用表征丰富度交换控制闭环中的算力、显存、延迟与动作标注成本——整个领域正坚定走向 “dream less, act more（少做像素白日梦，多保留控制真正需要的未来结构）”（摘要 &amp; §1, pdf 第 1、3–4 页）。" id="dd-wam-survey-dreamlessactmore-2026-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-SURVEY">SURVEY</span><a href="reader.html?doc=deep-dives%2FSURVEY%2FWAM_Survey_DreamLessActMore_2026_Deep_Dive.md"><img src="deep-dives/SURVEY/wam-survey-diagrams/01-wam-family-tree.svg" alt="World Action Models (WAM) 旗舰综述深度精读：Dream Less, Act More" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2026-06-18</span><span>9 figs</span><span>68.5 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FSURVEY%2FWAM_Survey_DreamLessActMore_2026_Deep_Dive.md">World Action Models (WAM) 旗舰综述深度精读：Dream Less, Act More</a></h3>
+          <p class="dd-summary">一句话主旨（【论文事实】）：WAM 不是“给视频生成器挂一个动作头”，而是将未来预测置于动作决策路径内的预测-行动契约；每一次架构选择都在用表征丰富度交换控制闭环中的算力、显存、延迟与动作标注成本——整个领域正坚定走向 “Dream Less, Act More（少做像素白日梦，多保留控制真正需要的未来结构）”（摘要 &amp; §1, PDF 第 1、3–4 页）。</p>
+          <div class="dd-diagrams"><a href="deep-dives/SURVEY/wam-survey-diagrams/01-wam-family-tree.html">◆ Family tree</a><a href="deep-dives/SURVEY/wam-survey-diagrams/02-wam-timeline-swimlane.html">◆ Swimlane</a><a href="deep-dives/SURVEY/wam-survey-diagrams/03-wam-arch-evolution.html">◆ Architecture</a></div>
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FSURVEY%2FWAM_Survey_DreamLessActMore_2026_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/SURVEY/WAM_Survey_DreamLessActMore_2026_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2606.20781v1">arXiv:2606.20781v1 ↗</a>
+          </div>
+        </div>
+      </article></div>
+    </section>
+<section data-dd-group="VLA">
+      <div class="dd-section-head"><h2>VLA Deep Dives</h2><small>VLA · 8 articles</small></div>
+      <p>Code-and-paper deep dives into Vision-Language-Action policies: tokenization, flow matching, real-time chunking, and cross-embodiment training.</p>
+      <div class="dd-grid"><article class="dd-card" data-dd-card data-category="VLA" data-search="vla lingbot-vla（实用主义 2 万小时深度对齐 vla）深度技术解析 lingbot_vla_deep_dive.md 2601.18692 robbyant/lingbot-vla | 核心定位 | 聚焦真实世界泛化、数据效率与集群训练吞吐的“实用主义”国产强开源 vla 基座 |" id="dd-lingbot-vla-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-VLA">VLA</span><a href="reader.html?doc=deep-dives%2FVLA%2FLingBot_VLA_Deep_Dive.md"><img src="deep-dives/figures/lingbot_vla/fig1_p2.png" alt="LingBot-VLA（实用主义 2 万小时深度对齐 VLA）深度技术解析" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2026-01-26</span><span>2 figs</span><span>22.4 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FVLA%2FLingBot_VLA_Deep_Dive.md">LingBot-VLA（实用主义 2 万小时深度对齐 VLA）深度技术解析</a></h3>
+          <p class="dd-summary">| 核心定位 | 聚焦真实世界泛化、数据效率与集群训练吞吐的“实用主义”国产强开源 VLA 基座 |</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FVLA%2FLingBot_VLA_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/VLA/LingBot_VLA_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2601.18692">arXiv:2601.18692 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="VLA" data-search="vla lerobot 生态与 smolvla（450m 轻量级异步 vla）深度技术解析 lerobot_smolvla_deep_dive.md 2506.01844 huggingface/lerobot | 核心定位 | “人人可用”的单消费级 gpu 可训练、gpu/cpu 可部署的 450m 社区驱动紧凑 vla + 开源异步推理栈 |" id="dd-lerobot-smolvla-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-VLA">VLA</span><a href="reader.html?doc=deep-dives%2FVLA%2FLeRobot_SmolVLA_Deep_Dive.md"><img src="deep-dives/figures/smolvla/fig1_p1.png" alt="LeRobot 生态与 SmolVLA（450M 轻量级异步 VLA）深度技术解析" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2025-06-02</span><span>2 figs</span><span>26.3 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FVLA%2FLeRobot_SmolVLA_Deep_Dive.md">LeRobot 生态与 SmolVLA（450M 轻量级异步 VLA）深度技术解析</a></h3>
+          <p class="dd-summary">| 核心定位 | “人人可用”的单消费级 GPU 可训练、GPU/CPU 可部署的 450M 社区驱动紧凑 VLA + 开源异步推理栈 |</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FVLA%2FLeRobot_SmolVLA_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/VLA/LeRobot_SmolVLA_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2506.01844">arXiv:2506.01844 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="VLA" data-search="vla nvidia isaac gr00t n1（及 n1 → n1.7 演进）深度技术解析 isaac_gr00t_n1_deep_dive.md 2503.14734 nvidia/isaac-gr00t | 核心定位 | 首个面向通用人形机器人的开源双系统基础 vla 模型 | 可商用、支持全流程 onnx/tensorrt 边缘部署（jetson thor 28hz）的通用跨本体 vla |" id="dd-isaac-gr00t-n1-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-VLA">VLA</span><a href="reader.html?doc=deep-dives%2FVLA%2FIsaac_GR00T_N1_Deep_Dive.md"><img src="deep-dives/figures/gr00t_n1/fig1_p2.png" alt="NVIDIA Isaac GR00T N1（及 N1 → N1.7 演进）深度技术解析" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2025-03-28</span><span>2 figs</span><span>28.1 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FVLA%2FIsaac_GR00T_N1_Deep_Dive.md">NVIDIA Isaac GR00T N1（及 N1 → N1.7 演进）深度技术解析</a></h3>
+          <p class="dd-summary">| 核心定位 | 首个面向通用人形机器人的开源双系统基础 VLA 模型 | 可商用、支持全流程 ONNX/TensorRT 边缘部署（Jetson Thor 28Hz）的通用跨本体 VLA |</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FVLA%2FIsaac_GR00T_N1_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/VLA/Isaac_GR00T_N1_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2503.14734">arXiv:2503.14734 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="VLA" data-search="vla 闭源产业级 vla 三大范式深度解析：rt-2、gemini robotics（1.0→2.5）与 figure helix（01→2.5） closed_vla_rt2_geminirobotics_helix_deep_dive.md 2307.15818 2503.20020 2510.03342  闭源产业实验室之所以持续领先并定义 vla 的演进节奏，源于它们直面的是真机开放世界泛化、多本体大规模复用与人形全身商业落地的真实瓶颈。这三大系列恰好串联起 2023–2026 年 vla 的三次范式跃迁：" id="dd-closed-vla-rt2-geminirobotics-helix-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-VLA">VLA</span><a href="reader.html?doc=deep-dives%2FVLA%2FClosed_VLA_RT2_GeminiRobotics_Helix_Deep_Dive.md"><img src="deep-dives/figures/rt2/fig1_p2.png" alt="闭源产业级 VLA 三大范式深度解析：RT-2、Gemini Robotics（1.0→2.5）与 Figure Helix（01→2.5）" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2025-03-01</span><span>6 figs</span><span>27.7 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FVLA%2FClosed_VLA_RT2_GeminiRobotics_Helix_Deep_Dive.md">闭源产业级 VLA 三大范式深度解析：RT-2、Gemini Robotics（1.0→2.5）与 Figure Helix（01→2.5）</a></h3>
+          <p class="dd-summary">闭源产业实验室之所以持续领先并定义 VLA 的演进节奏，源于它们直面的是真机开放世界泛化、多本体大规模复用与人形全身商业落地的真实瓶颈。这三大系列恰好串联起 2023–2026 年 VLA 的三次范式跃迁：</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FVLA%2FClosed_VLA_RT2_GeminiRobotics_Helix_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/VLA/Closed_VLA_RT2_GeminiRobotics_Helix_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2307.15818">arXiv:2307.15818 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="VLA" data-search="vla $\pi_0$ / $\pi_0$-fast / $\pi_{0.5}$ 与 openpi 深度技术解析 pi0_openpi_deep_dive.md 2410.24164 2501.09747 2504.16054 physical-intelligence/openpi | 核心定位 | 确立 vlm + flow matching mot 动作专家的现代 vla 主流架构范式 | 破解高频连续动作的自回归分词瓶颈，训练提速 5× | 首个实现全新真实家庭 10–15 分钟长程开放世界泛化的分层 vla |" id="dd-pi0-openpi-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-VLA">VLA</span><a href="reader.html?doc=deep-dives%2FVLA%2FPi0_OpenPI_Deep_Dive.md"><img src="deep-dives/figures/pi0/fig1_p1.png" alt="$\pi_0$ / $\pi_0$-FAST / $\pi_{0.5}$ 与 OpenPI 深度技术解析" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2024-10-01</span><span>4 figs</span><span>32.8 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FVLA%2FPi0_OpenPI_Deep_Dive.md">$\pi_0$ / $\pi_0$-FAST / $\pi_{0.5}$ 与 OpenPI 深度技术解析</a></h3>
+          <p class="dd-summary">| 核心定位 | 确立 VLM + Flow Matching MoT 动作专家的现代 VLA 主流架构范式 | 破解高频连续动作的自回归分词瓶颈，训练提速 5× | 首个实现全新真实家庭 10–15 分钟长程开放世界泛化的分层 VLA |</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FVLA%2FPi0_OpenPI_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/VLA/Pi0_OpenPI_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2410.24164">arXiv:2410.24164 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="VLA" data-search="vla rdt-1b（robotics diffusion transformer）深度技术解析 rdt_1b_deep_dive.md 2410.07864 thu-ml/roboticsdiffusiontransformer | 核心定位 | 首个面向双臂灵巧操作的 1b 级大规模扩散基础模型（diffusion foundation model） |" id="dd-rdt-1b-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-VLA">VLA</span><a href="reader.html?doc=deep-dives%2FVLA%2FRDT_1B_Deep_Dive.md"><img src="deep-dives/figures/rdt1b/fig1_p2.png" alt="RDT-1B（Robotics Diffusion Transformer）深度技术解析" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2024-10-01</span><span>2 figs</span><span>23.1 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FVLA%2FRDT_1B_Deep_Dive.md">RDT-1B（Robotics Diffusion Transformer）深度技术解析</a></h3>
+          <p class="dd-summary">| 核心定位 | 首个面向双臂灵巧操作的 1B 级大规模扩散基础模型（Diffusion Foundation Model） |</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FVLA%2FRDT_1B_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/VLA/RDT_1B_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2410.07864">arXiv:2410.07864 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="VLA" data-search="vla openvla 与 openvla-oft 深度技术解析 openvla_and_oft_deep_dive.md 2406.09246 2502.19645 openvla/openvla moojink/openvla-oft | 核心定位 | 首个完全开源（权重+代码+数据配方）的 7b 通用自回归 vla 里程碑 | 面向高精度、高频率控制任务的 vla 微调标准配方，实现 26×–50× 吞吐提速与 libero 97.1% sota |" id="dd-openvla-and-oft-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-VLA">VLA</span><a href="reader.html?doc=deep-dives%2FVLA%2FOpenVLA_and_OFT_Deep_Dive.md"><img src="deep-dives/figures/openvla/fig1_p1.png" alt="OpenVLA 与 OpenVLA-OFT 深度技术解析" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2024-06-01</span><span>4 figs</span><span>34.6 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FVLA%2FOpenVLA_and_OFT_Deep_Dive.md">OpenVLA 与 OpenVLA-OFT 深度技术解析</a></h3>
+          <p class="dd-summary">| 核心定位 | 首个完全开源（权重+代码+数据配方）的 7B 通用自回归 VLA 里程碑 | 面向高精度、高频率控制任务的 VLA 微调标准配方，实现 26×–50× 吞吐提速与 LIBERO 97.1% SOTA |</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FVLA%2FOpenVLA_and_OFT_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/VLA/OpenVLA_and_OFT_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2406.09246">arXiv:2406.09246 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="VLA" data-search="vla octo（首个开源跨本体通用扩散机器人策略）深度技术解析 octo_deep_dive.md 2405.12213 octo-models/octo | 核心定位 | 首个面向多本体开源预训练、支持任意增删观测/任务/动作空间的通用扩散策略（grp）奠基之作 |" id="dd-octo-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-VLA">VLA</span><a href="reader.html?doc=deep-dives%2FVLA%2FOcto_Deep_Dive.md"><img src="deep-dives/figures/octo/fig1_p1.png" alt="Octo（首个开源跨本体通用扩散机器人策略）深度技术解析" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2024-05-01</span><span>2 figs</span><span>21.6 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FVLA%2FOcto_Deep_Dive.md">Octo（首个开源跨本体通用扩散机器人策略）深度技术解析</a></h3>
+          <p class="dd-summary">| 核心定位 | 首个面向多本体开源预训练、支持任意增删观测/任务/动作空间的通用扩散策略（GRP）奠基之作 |</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FVLA%2FOcto_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/VLA/Octo_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2405.12213">arXiv:2405.12213 ↗</a>
+          </div>
+        </div>
+      </article></div>
+    </section>
+<section data-dd-group="WM">
+      <div class="dd-section-head"><h2>World Model Deep Dives</h2><small>WM · 9 articles</small></div>
+      <p>Latent MBRL, JEPA predictive representations, interactive video simulators, and 3D autoregressive view-synthesis world models.</p>
+      <div class="dd-grid"><article class="dd-card" data-dd-card data-category="WM" data-search="wm world labs atlas 深度精读：从 3d 重建到世界生成的统一自回归视图合成模型 atlas_worldlabs_deep_dive.md 2612.12474v1  | 机构与核心作者 | world labs（atlas team）：项目负责人 keunhong park、justin johnson、ben mildenhall；科学领导 li fei-fei（李飞飞）；含 20 位核心贡献者、16 位贡献者与 5 位实习生（pdf 第 1 页） |" id="dd-atlas-worldlabs-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-WM">WM</span><a href="reader.html?doc=deep-dives%2FWM%2FAtlas_WorldLabs_Deep_Dive.md"><img src="deep-dives/figures/atlas/fig01_spectrum_overview.png" alt="World Labs Atlas 深度精读：从 3D 重建到世界生成的统一自回归视图合成模型" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2026-12-01</span><span>14 figs</span><span>73.2 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FWM%2FAtlas_WorldLabs_Deep_Dive.md">World Labs Atlas 深度精读：从 3D 重建到世界生成的统一自回归视图合成模型</a></h3>
+          <p class="dd-summary">| 机构与核心作者 | World Labs（Atlas Team）：项目负责人 Keunhong Park、Justin Johnson、Ben Mildenhall；科学领导 Li Fei-Fei（李飞飞）；含 20 位核心贡献者、16 位贡献者与 5 位实习生（PDF 第 1 页） |</p>
+          <div class="dd-diagrams"><a href="deep-dives/WM/atlas-diagrams/01-atlas-architecture.html">◆ Architecture</a><a href="deep-dives/WM/atlas-diagrams/02-atlas-attention-rollout.html">◆ Attention &amp; Rollout</a></div>
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FWM%2FAtlas_WorldLabs_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/WM/Atlas_WorldLabs_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2612.12474v1">arXiv:2612.12474v1 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="WM" data-search="wm leworldmodel (lewm) 深度解析：仅用两项损失的端到端稳定像素级 jepa 世界模型 leworldmodel_deep_dive.md 2603.19312 2511.08544 lucas-maes/le-wm | 核心贡献 | ① 首次实现仅用 2 项损失（潜预测 mse + sigreg 各向同性高斯正则）即可从原始像素端到端稳定训练 jepa 世界模型，将可调损失超参数从唯一端到端前作 pldm 的 6 个骤降至 1 个（$\lambda$）；② 仅 ~15m 参数、单卡 gpu 数小时可训，每帧仅 1 个 [cls] token（比 dino-wm 少 ~200× token），cem 完整规划仅需 0.98 秒（提速 48×）；③ 在" id="dd-leworldmodel-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-WM">WM</span><a href="reader.html?doc=deep-dives%2FWM%2FLeWorldModel_Deep_Dive.md"><img src="deep-dives/figures/lewm/fig1_p1.png" alt="LeWorldModel (LeWM) 深度解析：仅用两项损失的端到端稳定像素级 JEPA 世界模型" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2026-03-13</span><span>2 figs</span><span>20.9 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FWM%2FLeWorldModel_Deep_Dive.md">LeWorldModel (LeWM) 深度解析：仅用两项损失的端到端稳定像素级 JEPA 世界模型</a></h3>
+          <p class="dd-summary">| 核心贡献 | ① 首次实现仅用 2 项损失（潜预测 MSE + SIGReg 各向同性高斯正则）即可从原始像素端到端稳定训练 JEPA 世界模型，将可调损失超参数从唯一端到端前作 PLDM 的 6 个骤降至 1 个（$\lambda$）；② 仅 ~15M 参数、单卡 GPU 数小时可训，每帧仅 1 个 [CLS] Token（比 DINO-WM 少 ~200× Token），CEM 完整规划仅需 0.98 秒（提速 48×）；③ 在</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FWM%2FLeWorldModel_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/WM/LeWorldModel_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2603.19312">arXiv:2603.19312 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="WM" data-search="wm lingbot-world &amp; matrix-game (2.0 / 3.0) 深度解析：开源实时流式交互视频世界模型与长时记忆架构 lingbot_world_and_matrixgame_deep_dive.md 2601.20540 2508.13009 2604.08995 robbyant/lingbot-world skyworkai/matrix-game 随着 google deepmind 的 genie 3 展示出 720p/24fps 与分钟级场景记忆，开源社区面临三大核心壁垒：" id="dd-lingbot-world-and-matrixgame-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-WM">WM</span><a href="reader.html?doc=deep-dives%2FWM%2FLingBot_World_and_MatrixGame_Deep_Dive.md"><img src="deep-dives/figures/lingbot_world/fig1_p1.png" alt="LingBot-World &amp; Matrix-Game (2.0 / 3.0) 深度解析：开源实时流式交互视频世界模型与长时记忆架构" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2026-01-28</span><span>4 figs</span><span>26 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FWM%2FLingBot_World_and_MatrixGame_Deep_Dive.md">LingBot-World &amp; Matrix-Game (2.0 / 3.0) 深度解析：开源实时流式交互视频世界模型与长时记忆架构</a></h3>
+          <p class="dd-summary">随着 Google DeepMind 的 Genie 3 展示出 720p/24FPS 与分钟级场景记忆，开源社区面临三大核心壁垒：</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FWM%2FLingBot_World_and_MatrixGame_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/WM/LingBot_World_and_MatrixGame_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2601.20540">arXiv:2601.20540 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="WM" data-search="wm dreamerv3 &amp; dreamer 4 深度解析：从固定超参 rssm 到离线可扩展视频世界模型 dreamerv3_and_dreamer4_deep_dive.md 2301.04104 2509.24527 danijar/dreamerv3 传统 rl 算法高度专化（ppo 需精细优势归一化与大样本、drq-v2 依赖视觉增强、muzero 依赖 mcts 树搜索与巨量算力），每当跨领域切换（2d atari → 3d dmlab → 连续控制 dmc → 稀疏奖励开放世界 minecraft），观测尺度、奖励量级（$10^{-2}$ 到 $10^5$）、视觉复杂度和奖励稀疏度剧变，导致梯度爆炸、表征坍塌或探索停滞。" id="dd-dreamerv3-and-dreamer4-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-WM">WM</span><a href="reader.html?doc=deep-dives%2FWM%2FDreamerV3_and_Dreamer4_Deep_Dive.md"><img src="deep-dives/figures/dreamerv3/fig1_p1.png" alt="DreamerV3 &amp; Dreamer 4 深度解析：从固定超参 RSSM 到离线可扩展视频世界模型" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2025-09-29</span><span>4 figs</span><span>33.2 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FWM%2FDreamerV3_and_Dreamer4_Deep_Dive.md">DreamerV3 &amp; Dreamer 4 深度解析：从固定超参 RSSM 到离线可扩展视频世界模型</a></h3>
+          <p class="dd-summary">传统 RL 算法高度专化（PPO 需精细优势归一化与大样本、DrQ-v2 依赖视觉增强、MuZero 依赖 MCTS 树搜索与巨量算力），每当跨领域切换（2D Atari → 3D DMLab → 连续控制 DMC → 稀疏奖励开放世界 Minecraft），观测尺度、奖励量级（$10^{-2}$ 到 $10^5$）、视觉复杂度和奖励稀疏度剧变，导致梯度爆炸、表征坍塌或探索停滞。</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FWM%2FDreamerV3_and_Dreamer4_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/WM/DreamerV3_and_Dreamer4_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2301.04104">arXiv:2301.04104 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="WM" data-search="wm v-jepa 2（含 v-jepa 2-ac &amp; 2.1）深度解析：百万小时非生成式表征世界模型与真机零样本规划 vjepa2_deep_dive.md 2506.09985 facebookresearch/vjepa2 | 核心贡献 | ① 在 videomix22m（100 万小时视频 + 100 万图像） 上将 v-jepa 扩展至 1b 参数 vit-g，创运动理解（ssv2 77.3%）、人类动作预测（ek100 39.7% r@5）与 8b video qa（perceptiontest 84.0、tempcompass 76.9）sota；② 冻结编码器仅用 &lt;62 小时无标注 droid 机器人视频后训练 300m 块因果动作条件预测器（" id="dd-vjepa2-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-WM">WM</span><a href="reader.html?doc=deep-dives%2FWM%2FVJEPA2_Deep_Dive.md"><img src="deep-dives/figures/vjepa2/fig1_p2.png" alt="V-JEPA 2（含 V-JEPA 2-AC &amp; 2.1）深度解析：百万小时非生成式表征世界模型与真机零样本规划" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2025-06-11</span><span>2 figs</span><span>22.3 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FWM%2FVJEPA2_Deep_Dive.md">V-JEPA 2（含 V-JEPA 2-AC &amp; 2.1）深度解析：百万小时非生成式表征世界模型与真机零样本规划</a></h3>
+          <p class="dd-summary">| 核心贡献 | ① 在 VideoMix22M（100 万小时视频 + 100 万图像） 上将 V-JEPA 扩展至 1B 参数 ViT-g，创运动理解（SSv2 77.3%）、人类动作预测（EK100 39.7% R@5）与 8B Video QA（PerceptionTest 84.0、TempCompass 76.9）SOTA；② 冻结编码器仅用 &lt;62 小时无标注 DROID 机器人视频后训练 300M 块因果动作条件预测器（</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FWM%2FVJEPA2_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/WM/VJEPA2_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2506.09985">arXiv:2506.09985 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="WM" data-search="wm nvidia cosmos 深度解析：从 cosmos wfm 平台、predict2.5 到 cosmos 3 全模态 mot 世界基础模型 nvidia_cosmos_deep_dive.md 2501.03575 2511.00062 nvidia/cosmos 大语言模型受益于互联网文本的无限规模化，但具身物理智能（physical ai：机器人、自动驾驶、智慧工业）受制于交互数据采集的高成本与物理危险性——早期半训练策略在真实世界试错极易损毁硬件与环境。nvidia 将 physical ai 拆解为两个数字孪生：策略模型（自身的数字孪生） 与 世界基础模型（wfm，物理世界的数字孪生）。" id="dd-nvidia-cosmos-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-WM">WM</span><a href="reader.html?doc=deep-dives%2FWM%2FNVIDIA_Cosmos_Deep_Dive.md"><img src="deep-dives/figures/cosmos/fig1_p2.png" alt="NVIDIA Cosmos 深度解析：从 Cosmos WFM 平台、Predict2.5 到 Cosmos 3 全模态 MoT 世界基础模型" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2025-01-01</span><span>4 figs</span><span>22 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FWM%2FNVIDIA_Cosmos_Deep_Dive.md">NVIDIA Cosmos 深度解析：从 Cosmos WFM 平台、Predict2.5 到 Cosmos 3 全模态 MoT 世界基础模型</a></h3>
+          <p class="dd-summary">大语言模型受益于互联网文本的无限规模化，但具身物理智能（Physical AI：机器人、自动驾驶、智慧工业）受制于交互数据采集的高成本与物理危险性——早期半训练策略在真实世界试错极易损毁硬件与环境。NVIDIA 将 Physical AI 拆解为两个数字孪生：策略模型（自身的数字孪生） 与 世界基础模型（WFM，物理世界的数字孪生）。</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FWM%2FNVIDIA_Cosmos_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/WM/NVIDIA_Cosmos_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2501.03575">arXiv:2501.03575 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="WM" data-search="wm diamond 深度解析：像素空间 edm 扩散世界模型与实时神经游戏引擎 diamond_deep_dive.md 2405.12399 eloialonso/diamond | 核心贡献 | ① 首次将基于 edm 预条件化（karras et al., 2022） 的扩散模型引入在线 mbrl 世界模型，直接操作原始像素空间，仅需 3 步（3 nfe） euler 采样即超越 16 nfe 的离散自回归 iris；② 在 atari 100k 上取得 1.459 mean hns / 0.641 iqm / 11 个超人游戏，刷新纯世界模型内训练 rl 的 sota；③ 扩展至 381m 参数（含 51m" id="dd-diamond-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-WM">WM</span><a href="reader.html?doc=deep-dives%2FWM%2FDIAMOND_Deep_Dive.md"><img src="deep-dives/figures/diamond/fig1_p2.png" alt="DIAMOND 深度解析：像素空间 EDM 扩散世界模型与实时神经游戏引擎" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2024-05-20</span><span>2 figs</span><span>20.3 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FWM%2FDIAMOND_Deep_Dive.md">DIAMOND 深度解析：像素空间 EDM 扩散世界模型与实时神经游戏引擎</a></h3>
+          <p class="dd-summary">| 核心贡献 | ① 首次将基于 EDM 预条件化（Karras et al., 2022） 的扩散模型引入在线 MBRL 世界模型，直接操作原始像素空间，仅需 3 步（3 NFE） Euler 采样即超越 16 NFE 的离散自回归 IRIS；② 在 Atari 100k 上取得 1.459 Mean HNS / 0.641 IQM / 11 个超人游戏，刷新纯世界模型内训练 RL 的 SOTA；③ 扩展至 381M 参数（含 51M</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FWM%2FDIAMOND_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/WM/DIAMOND_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2405.12399">arXiv:2405.12399 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="WM" data-search="wm genie 系列（genie 1 → 2 → 3 → 4）深度解析：交互式生成世界模型的范式奠基与代际演进 closed_wm_genie_series_deep_dive.md 2402.15391  2023–2024 年间，文生视频模型（phenaki、gen-2、sora 等）虽能生成流畅视频，但控制粒度停留在整段视频级别（video-level）的静态文本提示；而传统强化学习世界模型（dreamer、iris、gaia-1、unisim）虽能做到逐帧动作控制（frame-level），却严重依赖昂贵的“视频 + 真实动作标签”配对数据，根本无法吞吐互联网上数以百万小时计的无标注视频。" id="dd-closed-wm-genie-series-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-WM">WM</span><a href="reader.html?doc=deep-dives%2FWM%2FClosed_WM_Genie_Series_Deep_Dive.md"><img src="deep-dives/figures/genie/fig1_p1.png" alt="Genie 系列（Genie 1 → 2 → 3 → 4）深度解析：交互式生成世界模型的范式奠基与代际演进" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2024-02-01</span><span>2 figs</span><span>22.8 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FWM%2FClosed_WM_Genie_Series_Deep_Dive.md">Genie 系列（Genie 1 → 2 → 3 → 4）深度解析：交互式生成世界模型的范式奠基与代际演进</a></h3>
+          <p class="dd-summary">2023–2024 年间，文生视频模型（Phenaki、Gen-2、Sora 等）虽能生成流畅视频，但控制粒度停留在整段视频级别（Video-level）的静态文本提示；而传统强化学习世界模型（Dreamer、IRIS、GAIA-1、UniSim）虽能做到逐帧动作控制（Frame-level），却严重依赖昂贵的“视频 + 真实动作标签”配对数据，根本无法吞吐互联网上数以百万小时计的无标注视频。</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FWM%2FClosed_WM_Genie_Series_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/WM/Closed_WM_Genie_Series_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2402.15391">arXiv:2402.15391 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="WM" data-search="wm td-mpc2 深度解析：无解码器隐式世界模型与大规模多任务连续控制 tdmpc2_deep_dive.md 2310.16828 nicklashansen/tdmpc2 | 核心贡献 | ① 单套固定超参在 dmcontrol / meta-world / maniskill2 / myosuite 共 104 个连续控制任务全面超越 sac / dreamerv3 / td-mpc；② 提出 simnorm 单纯形归一化、多 q 集成 + 离散 two_hot 回归、最大熵策略先验等鲁棒性改进；③ 证明隐式世界模型的可扩展性：单个 317m 参数通用模型用可学习 task embedding 与 ac" id="dd-tdmpc2-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-WM">WM</span><a href="reader.html?doc=deep-dives%2FWM%2FTDMPC2_Deep_Dive.md"><img src="deep-dives/figures/tdmpc2/fig1_p1.png" alt="TD-MPC2 深度解析：无解码器隐式世界模型与大规模多任务连续控制" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2023-10-25</span><span>2 figs</span><span>23.6 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FWM%2FTDMPC2_Deep_Dive.md">TD-MPC2 深度解析：无解码器隐式世界模型与大规模多任务连续控制</a></h3>
+          <p class="dd-summary">| 核心贡献 | ① 单套固定超参在 DMControl / Meta-World / ManiSkill2 / MyoSuite 共 104 个连续控制任务全面超越 SAC / DreamerV3 / TD-MPC；② 提出 SimNorm 单纯形归一化、多 Q 集成 + 离散 two_hot 回归、最大熵策略先验等鲁棒性改进；③ 证明隐式世界模型的可扩展性：单个 317M 参数通用模型用可学习 Task Embedding 与 Ac</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FWM%2FTDMPC2_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/WM/TDMPC2_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2310.16828">arXiv:2310.16828 ↗</a>
+          </div>
+        </div>
+      </article></div>
+    </section>
+<section data-dd-group="WAM">
+      <div class="dd-section-head"><h2>World Action Model Deep Dives</h2><small>WAM · 8 articles</small></div>
+      <p>Coupling future prediction with motor control across cascaded, joint diffusion, latent-only, and fast test-time WAM architectures.</p>
+      <div class="dd-grid"><article class="dd-card" data-dd-card data-category="WAM" data-search="wam fast-wam 深度技术解析：世界动作模型推理期真的需要“想象未来”吗？ fastwam_deep_dive.md 2603.16666 yuantianyuan01/fastwam | 核心贡献 | 1. 提出并验证 wam 领域核心科学问题：wam 相对 vla 的优势主要来自训练期视频预测目标对世界表征的塑形，而非推理期显式生成未来视频；&lt;br2. 设计 结构化单向隔离掩码（structured attention mask），使动作分支在训练期仅关注干净首帧 $f_0$ 而不泄漏未来帧 $f_{1:h}$，从而在推理期零分布偏移地完全移除未来视频分支；&lt;br3. 视频主干在推理时仅做单次前向（single f" id="dd-fastwam-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-WAM">WAM</span><a href="reader.html?doc=deep-dives%2FWAM%2FFastWAM_Deep_Dive.md"><img src="deep-dives/figures/fastwam/fig1_p2.png" alt="Fast-WAM 深度技术解析：世界动作模型推理期真的需要“想象未来”吗？" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2026-03-17</span><span>2 figs</span><span>22.4 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FWAM%2FFastWAM_Deep_Dive.md">Fast-WAM 深度技术解析：世界动作模型推理期真的需要“想象未来”吗？</a></h3>
+          <p class="dd-summary">| 核心贡献 | 1. 提出并验证 WAM 领域核心科学问题：WAM 相对 VLA 的优势主要来自训练期视频预测目标对世界表征的塑形，而非推理期显式生成未来视频；&lt;br2. 设计 结构化单向隔离掩码（Structured Attention Mask），使动作分支在训练期仅关注干净首帧 $f_0$ 而不泄漏未来帧 $f_{1:h}$，从而在推理期零分布偏移地完全移除未来视频分支；&lt;br3. 视频主干在推理时仅做单次前向（Single F</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FWAM%2FFastWAM_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/WAM/FastWAM_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2603.16666">arXiv:2603.16666 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="WAM" data-search="wam dreamzero 深度技术解析：14b 自回归视频扩散世界动作模型（wam）与实时闭环零样本控制 dreamzero_deep_dive.md 2602.15922 dreamzero0/dreamzero | 核心贡献 | 1. 提出 14b 自回归 wam，在高度异构、非重复（non-repetitive）机器人数据上实现超过主流 vla（$\pi_{0.5}$ / gr00t n1.6）2×+ 的未见任务与环境泛化；&lt;br2. 利用闭环真实观测替换 kv-cache（ground-truth kv replacement），根除自回归视频生成的累积误差；&lt;br3. 提出算法（dreamzero-flash 解耦噪声调度）+ 系统（cf" id="dd-dreamzero-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-WAM">WAM</span><a href="reader.html?doc=deep-dives%2FWAM%2FDreamZero_Deep_Dive.md"><img src="deep-dives/figures/dreamzero/fig1_p1.png" alt="DreamZero 深度技术解析：14B 自回归视频扩散世界动作模型（WAM）与实时闭环零样本控制" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2026-02-17</span><span>2 figs</span><span>29.2 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FWAM%2FDreamZero_Deep_Dive.md">DreamZero 深度技术解析：14B 自回归视频扩散世界动作模型（WAM）与实时闭环零样本控制</a></h3>
+          <p class="dd-summary">| 核心贡献 | 1. 提出 14B 自回归 WAM，在高度异构、非重复（non-repetitive）机器人数据上实现超过主流 VLA（$\pi_{0.5}$ / GR00T N1.6）2×+ 的未见任务与环境泛化；&lt;br2. 利用闭环真实观测替换 KV-Cache（Ground-Truth KV Replacement），根除自回归视频生成的累积误差；&lt;br3. 提出算法（DreamZero-Flash 解耦噪声调度）+ 系统（CF</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FWAM%2FDreamZero_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/WAM/DreamZero_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2602.15922">arXiv:2602.15922 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="WAM" data-search="wam lingbot-va 深度技术解析：因果自回归视频-动作扩散世界模型与异步闭环控制 lingbot_va_deep_dive.md 2601.21998 robbyant/lingbot-va | 核心贡献 | 1. 交错式因果视频-动作自回归扩散：打破双向 chunk 扩散的“失忆症”与反因果缺陷，借助持久化 kv-cache 支撑长程记忆与闭环真实观测反馈注入；&lt;br2. 带噪声历史增强（noisy history augmentation）与部分去噪（partial denoising）：视频仅积分 3 步至 $s=0.6$（而非完整 $s=1.0$），大幅压缩视频生成耗时而不损动作精度；&lt;br3. fdm 锚定异步推理" id="dd-lingbot-va-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-WAM">WAM</span><a href="reader.html?doc=deep-dives%2FWAM%2FLingBot_VA_Deep_Dive.md"><img src="deep-dives/figures/lingbot_va/fig1_p2.png" alt="LingBot-VA 深度技术解析：因果自回归视频-动作扩散世界模型与异步闭环控制" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2026-01-29</span><span>2 figs</span><span>24.9 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FWAM%2FLingBot_VA_Deep_Dive.md">LingBot-VA 深度技术解析：因果自回归视频-动作扩散世界模型与异步闭环控制</a></h3>
+          <p class="dd-summary">| 核心贡献 | 1. 交错式因果视频-动作自回归扩散：打破双向 chunk 扩散的“失忆症”与反因果缺陷，借助持久化 KV-Cache 支撑长程记忆与闭环真实观测反馈注入；&lt;br2. 带噪声历史增强（Noisy History Augmentation）与部分去噪（Partial Denoising）：视频仅积分 3 步至 $s=0.6$（而非完整 $s=1.0$），大幅压缩视频生成耗时而不损动作精度；&lt;br3. FDM 锚定异步推理</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FWAM%2FLingBot_VA_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/WAM/LingBot_VA_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2601.21998">arXiv:2601.21998 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="WAM" data-search="wam cosmos policy 深度技术解析：零架构改动的视频基座单阶段后训练与价值规划 wam cosmos_policy_deep_dive.md 2601.16163 nvlabs/cosmos-policy | 核心贡献 | 1. 隐帧注入（latent frame injection）：不增设任何动作头、状态编码器或价值网络，直接把归一化后的本体状态、动作块、未来状态与蒙特卡洛回报平铺复制进 $c' \times h' \times w'$ 的隐帧槽位，用原版 edm 视频扩散目标单阶段端到端后训练；&lt;br2. 单模型三职能统一（policy + world model + value function）：通过同一序列上的不同条件掩码（5" id="dd-cosmos-policy-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-WAM">WAM</span><a href="reader.html?doc=deep-dives%2FWAM%2FCosmos_Policy_Deep_Dive.md"><img src="deep-dives/figures/cosmos_policy/fig1_p1.png" alt="Cosmos Policy 深度技术解析：零架构改动的视频基座单阶段后训练与价值规划 WAM" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2026-01-22</span><span>2 figs</span><span>23.4 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FWAM%2FCosmos_Policy_Deep_Dive.md">Cosmos Policy 深度技术解析：零架构改动的视频基座单阶段后训练与价值规划 WAM</a></h3>
+          <p class="dd-summary">| 核心贡献 | 1. 隐帧注入（Latent Frame Injection）：不增设任何动作头、状态编码器或价值网络，直接把归一化后的本体状态、动作块、未来状态与蒙特卡洛回报平铺复制进 $C' \times H' \times W'$ 的隐帧槽位，用原版 EDM 视频扩散目标单阶段端到端后训练；&lt;br2. 单模型三职能统一（Policy + World Model + Value Function）：通过同一序列上的不同条件掩码（5</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FWAM%2FCosmos_Policy_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/WAM/Cosmos_Policy_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2601.16163">arXiv:2601.16163 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="WAM" data-search="wam motus 与 gigaworld-policy 深度对比解析：中国两大主流开源 wam 架构演进（三专家统一潜动作 vs 动作中心高效解耦） motus_and_gigaworldpolicy_deep_dive.md 2512.13030 2603.17240 2611.40739 thu-ml/motus open-gigaai/giga-world-policy | 核心贡献 | 1. tri-model joint attention 三专家 mot 无损融合 vlm（理解）+ vgm（视频生成）+ 动作专家，统一 vla/wm/idm/vgm/joint 五种模式；&lt;br2. 光流 dc-ae 潜动作（14d）+ 三阶段训练与六层数据金字塔，使动作专家也能在无动作视频上大规模预训练；&lt;br3. robotwin 2.0 达 88.66% / 87.02%，ac-one 真机均值超越 $\pi" id="dd-motus-and-gigaworldpolicy-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-WAM">WAM</span><a href="reader.html?doc=deep-dives%2FWAM%2FMotus_and_GigaWorldPolicy_Deep_Dive.md"><img src="deep-dives/figures/motus/fig1_p2.png" alt="Motus 与 GigaWorld-Policy 深度对比解析：中国两大主流开源 WAM 架构演进（三专家统一潜动作 vs 动作中心高效解耦）" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2025-12-15</span><span>4 figs</span><span>23.8 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FWAM%2FMotus_and_GigaWorldPolicy_Deep_Dive.md">Motus 与 GigaWorld-Policy 深度对比解析：中国两大主流开源 WAM 架构演进（三专家统一潜动作 vs 动作中心高效解耦）</a></h3>
+          <p class="dd-summary">| 核心贡献 | 1. Tri-model Joint Attention 三专家 MoT 无损融合 VLM（理解）+ VGM（视频生成）+ 动作专家，统一 VLA/WM/IDM/VGM/Joint 五种模式；&lt;br2. 光流 DC-AE 潜动作（14D）+ 三阶段训练与六层数据金字塔，使动作专家也能在无动作视频上大规模预训练；&lt;br3. RoboTwin 2.0 达 88.66% / 87.02%，AC-One 真机均值超越 $\pi</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FWAM%2FMotus_and_GigaWorldPolicy_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/WAM/Motus_and_GigaWorldPolicy_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2512.13030">arXiv:2512.13030 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="WAM" data-search="wam worldvla → rynnvla-002 深度技术解析：统一自回归离散视觉-语言-动作世界模型与连续并行动作加速头 rynnvla002_worldvla_deep_dive.md 2506.21539 2511.17502 alibaba-damo-academy/worldvla alibaba-damo-academy/rynnvla-002 | 核心贡献 | 1. 首次在 chameleon 统一自回归框架内证明 vla 动作模型与动作条件世界模型的双向互促（mutual enhancement）；&lt;br2. 揭示自回归生成动作块（action chunk）时的前序动作误差累积坍塌，提出动作块隔离注意力掩码扭转 10–50 pp 掉点。 | 1. 揭示纯离散动作块掩码在真机低数据下的“过拟合 + 动作孤立剧烈抖动（真机 0% 成功率）”缺陷；&lt;br2. 引入轻量 actio" id="dd-rynnvla002-worldvla-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-WAM">WAM</span><a href="reader.html?doc=deep-dives%2FWAM%2FRynnVLA002_WorldVLA_Deep_Dive.md"><img src="deep-dives/figures/worldvla/fig1_p2.png" alt="WorldVLA → RynnVLA-002 深度技术解析：统一自回归离散视觉-语言-动作世界模型与连续并行动作加速头" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2025-06-01</span><span>4 figs</span><span>24.6 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FWAM%2FRynnVLA002_WorldVLA_Deep_Dive.md">WorldVLA → RynnVLA-002 深度技术解析：统一自回归离散视觉-语言-动作世界模型与连续并行动作加速头</a></h3>
+          <p class="dd-summary">| 核心贡献 | 1. 首次在 Chameleon 统一自回归框架内证明 VLA 动作模型与动作条件世界模型的双向互促（Mutual Enhancement）；&lt;br2. 揭示自回归生成动作块（Action Chunk）时的前序动作误差累积坍塌，提出动作块隔离注意力掩码扭转 10–50 pp 掉点。 | 1. 揭示纯离散动作块掩码在真机低数据下的“过拟合 + 动作孤立剧烈抖动（真机 0% 成功率）”缺陷；&lt;br2. 引入轻量 Actio</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FWAM%2FRynnVLA002_WorldVLA_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/WAM/RynnVLA002_WorldVLA_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2506.21539">arXiv:2506.21539 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="WAM" data-search="wam uwm（unified world models）深度技术解析：独立双时间步统一视频-动作扩散模型 uwm_unified_world_models_deep_dive.md 2504.02792 weirdlabuw/unified-world-model | 核心贡献 | 1. 独立模态扩散时间步（independent modality timesteps）：打破 pad 等耦合单时间步扩散的局限，将 $p(a \mid o)$、$p(o' \mid o, a)$、$p(a \mid o, o')$ 与 $p(o' \mid o)$ 统一在单一去噪分数网络中；&lt;br2. 原生兼容无动作视频共训（action-free video co-training）：对无动作标注视频只需将动作时间" id="dd-uwm-unified-world-models-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-WAM">WAM</span><a href="reader.html?doc=deep-dives%2FWAM%2FUWM_Unified_World_Models_Deep_Dive.md"><img src="deep-dives/figures/uwm/fig1_p2.png" alt="UWM（Unified World Models）深度技术解析：独立双时间步统一视频-动作扩散模型" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2025-04-03</span><span>2 figs</span><span>21.8 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FWAM%2FUWM_Unified_World_Models_Deep_Dive.md">UWM（Unified World Models）深度技术解析：独立双时间步统一视频-动作扩散模型</a></h3>
+          <p class="dd-summary">| 核心贡献 | 1. 独立模态扩散时间步（Independent Modality Timesteps）：打破 PAD 等耦合单时间步扩散的局限，将 $p(a \mid o)$、$p(o' \mid o, a)$、$p(a \mid o, o')$ 与 $p(o' \mid o)$ 统一在单一去噪分数网络中；&lt;br2. 原生兼容无动作视频共训（Action-Free Video Co-training）：对无动作标注视频只需将动作时间</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FWAM%2FUWM_Unified_World_Models_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/WAM/UWM_Unified_World_Models_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2504.02792">arXiv:2504.02792 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="WAM" data-search="wam 闭源标杆 wam 深度解析：从级联鼻祖 unipi（2023）到工业级旗舰 nvidia gr00t 2 &amp; turbo（2026） closed_wam_unipi_and_gr00t2_deep_dive.md 2302.00111  对比 unipi（2023-01） 与 gr00t 2（2026-11），可以最清晰地勾勒出 world action model 从“学术思想原型”走向“人形机器人产业主线”的完整四年演进脉络：" id="dd-closed-wam-unipi-and-gr00t2-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-WAM">WAM</span><a href="reader.html?doc=deep-dives%2FWAM%2FClosed_WAM_UniPi_and_GR00T2_Deep_Dive.md"><img src="deep-dives/figures/unipi/fig1_p2.png" alt="闭源标杆 WAM 深度解析：从级联鼻祖 UniPi（2023）到工业级旗舰 NVIDIA GR00T 2 &amp; Turbo（2026）" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2023-01-31</span><span>2 figs</span><span>22.8 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FWAM%2FClosed_WAM_UniPi_and_GR00T2_Deep_Dive.md">闭源标杆 WAM 深度解析：从级联鼻祖 UniPi（2023）到工业级旗舰 NVIDIA GR00T 2 &amp; Turbo（2026）</a></h3>
+          <p class="dd-summary">对比 UniPi（2023-01） 与 GR00T 2（2026-11），可以最清晰地勾勒出 World Action Model 从“学术思想原型”走向“人形机器人产业主线”的完整四年演进脉络：</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FWAM%2FClosed_WAM_UniPi_and_GR00T2_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/WAM/Closed_WAM_UniPi_and_GR00T2_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2302.00111">arXiv:2302.00111 ↗</a>
+          </div>
+        </div>
+      </article></div>
+    </section>
+<footer><a href="index.html">← Overview</a> · <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/TEMPLATE.md">Add a new deep dive (Template)</a> · <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/EVIDENCE.md">Selection & evidence rules</a></footer></main></body></html>

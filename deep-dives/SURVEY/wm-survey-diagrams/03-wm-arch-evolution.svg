@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 1080" width="1520" height="1080" role="img" aria-labelledby="title desc">
+  <title id="title">P-C-A Architecture, 3x4 Grounding-Improvement Matrix, and 6 Optimization Evolution Chains</title>
+  <desc id="desc">Integrated architecture diagram showing the Plausible-Controllable-Actionable ladder, four closed-loop improvement cycles, 3x4 grounding-improvement matrix, and six bottleneck-to-fix optimization lineages.</desc>
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; font-size: 24px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; font-size: 13.5px; fill: #475569; }
+      .panel-hdr { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 15px; font-weight: 700; fill: #0f172a; }
+      .box-title { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 13.5px; font-weight: 700; }
+      .box-txt { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; fill: #334155; }
+      .math { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; font-weight: 600; }
+      .th { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 12.5px; font-weight: 700; fill: #ffffff; }
+      .td-row { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 12.5px; font-weight: 700; }
+      .td { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 11.5px; fill: #1e293b; }
+      .warn { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 11px; fill: #be123c; font-weight: 600; }
+      .chain-hdr { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+      .chain-txt { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 11.5px; fill: #334155; }
+      .footer { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; fill: #64748b; }
+    </style>
+    <filter id="sh" x="-2%" y="-4%" width="104%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1520" height="1080" rx="14"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="1472" height="72" rx="12" fill="#ffffff" stroke="#e2e8f0" filter="url(#sh)"/>
+  <text x="44" y="49" class="title">P → C → A 三阶闭环架构、3×4 锚定-改进矩阵与 6 条核心算法优化演进链</text>
+  <text x="44" y="73" class="subtitle">综合 Yao et al. (arXiv:2609.16697v1) §2–§7 · Eq. (1)–(4) · Table 2 &amp; Table 3 · 揭示预测表征如何穿越能力阶梯并进入真实闭环</text>
+
+  <!-- ==================== PANEL A: P -> C -> A ARCHITECTURE + 4 LOOPS ==================== -->
+  <rect x="24" y="106" width="1472" height="266" rx="12" fill="#ffffff" stroke="#e2e8f0" filter="url(#sh)"/>
+  <text x="44" y="134" class="panel-hdr">A. 三阶能力递进架构与四大反馈闭环（Eq. 1 – Eq. 4）</text>
+
+  <!-- Stage 0: Context -->
+  <rect x="44" y="152" width="174" height="156" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="131" y="178" text-anchor="middle" class="box-title" fill="#0f172a">交互历史 h_t</text>
+  <text x="131" y="202" text-anchor="middle" class="math" fill="#334155">(o_1:t, a_1:t-1, r, g)</text>
+  <text x="131" y="228" text-anchor="middle" class="box-txt">压缩为信念状态</text>
+  <text x="131" y="248" text-anchor="middle" class="math" fill="#4f46e5">s_t = f_φ(h_t)</text>
+  <text x="131" y="274" text-anchor="middle" class="box-txt">像素解码非必需</text>
+  <text x="131" y="294" text-anchor="middle" class="box-txt">关键在任务相关状态</text>
+
+  <line x1="218" y1="230" x2="248" y2="230" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Stage 1: Plausible -->
+  <rect x="252" y="152" width="268" height="156" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="386" y="178" text-anchor="middle" class="box-title" fill="#3730a3">1. Plausible · 状态一致性 (§4)</text>
+  <rect x="268" y="190" width="236" height="32" rx="6" fill="#ffffff" stroke="#c7d2fe"/>
+  <text x="386" y="210" text-anchor="middle" class="math" fill="#3730a3">E[d_g(ẑ_t+h, z_t+h)], Pr[C_g=1]</text>
+  <text x="270" y="244" class="box-txt">• 紧凑潜状态 / 对象槽 / JEPA (§4.1)</text>
+  <text x="270" y="264" class="box-txt">• 3D/4D 占据、点云与几何度量 (§4.2)</text>
+  <text x="270" y="284" class="box-txt">• 物理接触约束 + 持久空间记忆 (§4.3–4.4)</text>
+
+  <line x1="520" y1="230" x2="550" y2="230" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Stage 2: Controllable -->
+  <rect x="554" y="152" width="286" height="156" rx="10" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5"/>
+  <text x="697" y="178" text-anchor="middle" class="box-title" fill="#0f766e">2. Controllable · 干预保真 (§5)</text>
+  <rect x="570" y="190" width="254" height="32" rx="6" fill="#ffffff" stroke="#99f6e4"/>
+  <text x="697" y="210" text-anchor="middle" class="math" fill="#0f766e">p_θ(z'_g|h_t,do(a)) ≠ p_θ(z'_g|h_t,do(a'))</text>
+  <text x="572" y="244" class="box-txt">• 显式电机/驾控条件 → 潜在/语言动作</text>
+  <text x="572" y="264" class="box-txt">• 3D 流 / 相机轨迹 / 接触力可测干预</text>
+  <text x="572" y="284" class="box-txt">• 策略驱动交互推演 &amp; 联合 WAM (§5.4)</text>
+
+  <line x1="840" y1="230" x2="870" y2="230" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Stage 3: Actionable -->
+  <rect x="874" y="152" width="286" height="156" rx="10" fill="#fff1f2" stroke="#f43f5e" stroke-width="1.5"/>
+  <text x="1017" y="178" text-anchor="middle" class="box-title" fill="#9f1239">3. Actionable · 决策效用 (§6)</text>
+  <rect x="890" y="190" width="254" height="32" rx="6" fill="#ffffff" stroke="#fecdd3"/>
+  <text x="1017" y="210" text-anchor="middle" class="math" fill="#9f1239">E[U(D(h_t,p_θ))] &gt; E[U(D(h_t,∅))]</text>
+  <text x="892" y="244" class="box-txt">• 外部规划/MPC 搜索 &amp; 价值打分 (§6.1)</text>
+  <text x="892" y="264" class="box-txt">• 内部特征解码动作 &amp; 神经仿真 RL (§6.2–6.3)</text>
+  <text x="892" y="284" class="box-txt">• 运行时验证、截断纠偏与回溯恢复 (§6.4)</text>
+
+  <line x1="1160" y1="230" x2="1190" y2="230" stroke="#e11d48" stroke-width="2" marker-end="url(#arrowRose)"/>
+
+  <!-- Stage 4: Four Closed Loops -->
+  <rect x="1194" y="152" width="282" height="156" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+  <text x="1335" y="176" text-anchor="middle" class="box-title" fill="#92400e">4. 四大持续改进闭环 (§7, Eq. 4)</text>
+  <text x="1335" y="196" text-anchor="middle" class="math" fill="#b45309">D_k+1 = D_k ∪ C(M_θ, C_ψ, π_φ)</text>
+  <rect x="1210" y="208" width="120" height="40" rx="6" fill="#ffffff" stroke="#fcd34d"/>
+  <text x="1270" y="226" text-anchor="middle" class="box-txt" font-weight="700">① Data Loop</text>
+  <text x="1270" y="242" text-anchor="middle" class="box-txt">合成/失败采样</text>
+  <rect x="1340" y="208" width="120" height="40" rx="6" fill="#ffffff" stroke="#fcd34d"/>
+  <text x="1400" y="226" text-anchor="middle" class="box-txt" font-weight="700">② Reward Loop</text>
+  <text x="1400" y="242" text-anchor="middle" class="box-txt">进度/风险评分</text>
+  <rect x="1210" y="256" width="120" height="40" rx="6" fill="#ffffff" stroke="#fcd34d"/>
+  <text x="1270" y="274" text-anchor="middle" class="box-txt" font-weight="700">③ Policy Loop</text>
+  <text x="1270" y="290" text-anchor="middle" class="box-txt">想象 RL/门控</text>
+  <rect x="1340" y="256" width="120" height="40" rx="6" fill="#ffffff" stroke="#fcd34d"/>
+  <text x="1400" y="274" text-anchor="middle" class="box-txt" font-weight="700">④ Model-Self</text>
+  <text x="1400" y="290" text-anchor="middle" class="box-txt">误差验证自修</text>
+
+  <!-- Feedback arc -->
+  <path d="M 1335 308 L 1335 344 L 131 344 L 131 312" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrowRose)"/>
+  <rect x="554" y="330" width="420" height="26" rx="13" fill="#fff1f2" stroke="#fda4af"/>
+  <text x="764" y="347" text-anchor="middle" class="warn">真实执行反馈（Predicted vs. Observed 残差 / 惊喜度）驱动第 k+1 轮迭代</text>
+
+  <!-- ==================== PANEL B: 3x4 GROUNDING-IMPROVEMENT MATRIX ==================== -->
+  <rect x="24" y="388" width="1472" height="318" rx="12" fill="#ffffff" stroke="#e2e8f0" filter="url(#sh)"/>
+  <text x="44" y="416" class="panel-hdr">B. 3 × 4 锚定-改进矩阵（Table 2 &amp; Table 3）：预测内容 × 闭环路径 × 自强化失效风险</text>
+
+  <!-- Table Header -->
+  <rect x="44" y="430" width="152" height="38" rx="6" fill="#0f172a"/>
+  <text x="120" y="454" text-anchor="middle" class="th">锚定维度 \ 改进环</text>
+  <rect x="202" y="430" width="312" height="38" rx="6" fill="#1d4ed8"/>
+  <text x="358" y="454" text-anchor="middle" class="th">Data Loop (§7.1 · 数据获取与合成)</text>
+  <rect x="520" y="430" width="312" height="38" rx="6" fill="#0f766e"/>
+  <text x="676" y="454" text-anchor="middle" class="th">Reward / Critic Loop (§7.2 · 价值评判)</text>
+  <rect x="838" y="430" width="312" height="38" rx="6" fill="#b45309"/>
+  <text x="994" y="454" text-anchor="middle" class="th">Policy Loop (§7.3 · 想象训练与规划)</text>
+  <rect x="1156" y="430" width="320" height="38" rx="6" fill="#9f1239"/>
+  <text x="1316" y="454" text-anchor="middle" class="th">Model-Self Loop (§7.4 · 误差自修复)</text>
+
+  <!-- Row 1: Geometry -->
+  <rect x="44" y="474" width="152" height="58" rx="6" fill="#eef2ff" stroke="#818cf8"/>
+  <text x="120" y="499" text-anchor="middle" class="td-row" fill="#3730a3">Geometry 几何</text>
+  <text x="120" y="519" text-anchor="middle" class="td" fill="#4f46e5">位姿/占据/3D-4D</text>
+
+  <rect x="202" y="474" width="312" height="58" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="214" y="497" class="td">采集多视角、遮挡重现与拓扑变化样本，</text>
+  <text x="214" y="517" class="td">消除空间歧义（如 GigaWorld-0）。</text>
+
+  <rect x="520" y="474" width="312" height="58" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="532" y="497" class="td">对碰撞、可见性、可达性与空间进度打分，</text>
+  <text x="532" y="517" class="td">替代稀疏终端奖励。</text>
+
+  <rect x="838" y="474" width="312" height="58" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="850" y="497" class="td">选择/学习维持可行路径与物体空间关系的</text>
+  <text x="850" y="517" class="td">无碰撞动作序列。</text>
+
+  <rect x="1156" y="474" width="320" height="58" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="1168" y="497" class="td">观测失配后修正地图、实体身份与持久</text>
+  <text x="1168" y="517" class="td">3D 场景记忆状态。</text>
+
+  <!-- Row 2: Physics -->
+  <rect x="44" y="538" width="152" height="58" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="120" y="563" text-anchor="middle" class="td-row" fill="#065f46">Physics 物理</text>
+  <text x="120" y="583" text-anchor="middle" class="td" fill="#059669">接触/力/摩擦/材质</text>
+
+  <rect x="202" y="538" width="312" height="58" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="214" y="561" class="td">定向采集接触、滑移、形变、力矩与罕见</text>
+  <text x="214" y="581" class="td">失败转换（如 Dream2Fix）。</text>
+
+  <rect x="520" y="538" width="312" height="58" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="532" y="561" class="td">评估稳定性、物理可行性、能耗与力限，</text>
+  <text x="532" y="581" class="td">拦截穿模与力学越界。</text>
+
+  <rect x="838" y="538" width="312" height="58" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="850" y="561" class="td">规避不安全或无物理支撑的轨迹，提升</text>
+  <text x="850" y="581" class="td">接触丰富操作可执行性。</text>
+
+  <rect x="1156" y="538" width="320" height="58" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="1168" y="561" class="td">修正局部动力学与接触参数，并在固定</text>
+  <text x="1168" y="581" class="td">审计集上做回归防退化测试。</text>
+
+  <!-- Row 3: Action -->
+  <rect x="44" y="602" width="152" height="58" rx="6" fill="#fffbeb" stroke="#fbbf24"/>
+  <text x="120" y="627" text-anchor="middle" class="td-row" fill="#92400e">Action 动作</text>
+  <text x="120" y="647" text-anchor="middle" class="td" fill="#b45309">指令/时序/因果</text>
+
+  <rect x="202" y="602" width="312" height="58" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="214" y="625" class="td">采集改变指令、时机、幅度、组合或本体的</text>
+  <text x="214" y="645" class="td">成对反事实干预数据。</text>
+
+  <rect x="520" y="602" width="312" height="58" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="532" y="625" class="td">评估指令遵循度、任务进度、长期价值与</text>
+  <text x="532" y="645" class="td">动作风险（如 GE-Sim 2.0 / RISE）。</text>
+
+  <rect x="838" y="602" width="312" height="58" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="850" y="625" class="td">基于受支持反事实后果择优或强化学习</text>
+  <text x="850" y="645" class="td">（如 Cosmos Policy / WoVR / GigaBrain）。</text>
+
+  <rect x="1156" y="602" width="320" height="58" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="1168" y="625" class="td">修正动作语义、通信延迟与动作条件转移</text>
+  <text x="1168" y="645" class="td">偏差（如 RLVR-World / WAV）。</text>
+
+  <!-- Failure Risk Strip (Table 3) -->
+  <rect x="44" y="668" width="152" height="28" rx="5" fill="#ffe4e6"/>
+  <text x="120" y="686" text-anchor="middle" class="warn">自强化失效风险</text>
+  <rect x="202" y="668" width="312" height="28" rx="5" fill="#fff1f2"/>
+  <text x="214" y="686" class="warn">⚠ 分布坍缩至模型已擅长渲染的区域</text>
+  <rect x="520" y="668" width="312" height="28" rx="5" fill="#fff1f2"/>
+  <text x="532" y="686" class="warn">⚠ 奖励黑客：策略讨好打分器而非完成任务</text>
+  <rect x="838" y="668" width="312" height="28" rx="5" fill="#fff1f2"/>
+  <text x="850" y="686" class="warn">⚠ 模型利用：想象分数暴涨但真机性能退化</text>
+  <rect x="1156" y="668" width="320" height="28" rx="5" fill="#fff1f2"/>
+  <text x="1168" y="686" class="warn">⚠ 遗忘罕见动力学并固化当前策略偏差</text>
+
+  <!-- ==================== PANEL C: 6 OPTIMIZATION EVOLUTION CHAINS ==================== -->
+  <rect x="24" y="722" width="1472" height="316" rx="12" fill="#ffffff" stroke="#e2e8f0" filter="url(#sh)"/>
+  <text x="44" y="750" class="panel-hdr">C. 六条核心算法优化演进脉络（Bottleneck 瓶颈 → Fix 改进方案 → Gain 收益 / Tradeoff 新权衡）</text>
+
+  <!-- 2 rows x 3 cols of chain cards -->
+  <!-- Chain 1 -->
+  <rect x="44" y="766" width="466" height="120" rx="10" fill="#f8fafc" stroke="#c7d2fe" stroke-width="1.3"/>
+  <text x="60" y="790" class="chain-hdr" fill="#3730a3">① 长时序误差累积与实体漂移 (§4.4 / §10.1)</text>
+  <text x="60" y="812" class="chain-txt">瓶颈：短窗口自回归导致遮挡后实体消失、背景重绘漂移</text>
+  <text x="60" y="834" class="chain-txt">演进：外置空间记忆检索 [216,270] + 块级 SSM [168] + 跨粒度蒸馏 [202]</text>
+  <text x="60" y="856" class="chain-txt">收益：分钟级场景持久性 ↑ · 新权衡：记忆纠偏不覆写历史仍未闭环</text>
+  <text x="60" y="876" class="chain-txt" fill="#4f46e5">验证协议：Hide-and-Reveal（遮挡→局部改动→重现）</text>
+
+  <!-- Chain 2 -->
+  <rect x="526" y="766" width="466" height="120" rx="10" fill="#f8fafc" stroke="#99f6e4" stroke-width="1.3"/>
+  <text x="542" y="790" class="chain-hdr" fill="#0f766e">② 3D 几何与接触物理失真 (§4.2–4.3 / §5.3)</text>
+  <text x="542" y="812" class="chain-txt">瓶颈：2D 像素逼真但穿模、浮空，视觉不可见力/摩擦误差</text>
+  <text x="542" y="834" class="chain-txt">演进：4D 占据/点流 [88,262] → 可微物理+3DGS [1,123] → 视触觉/力矩 [76,263]</text>
+  <text x="542" y="856" class="chain-txt">收益：米制误差可测、接触可执行 ↑ · 新权衡：高标定/传感/重建成本</text>
+  <text x="542" y="876" class="chain-txt" fill="#0f766e">验证协议：几何-物理-指令冲突测试 (§10.4)</text>
+
+  <!-- Chain 3 -->
+  <rect x="1008" y="766" width="468" height="120" rx="10" fill="#f8fafc" stroke="#fcd34d" stroke-width="1.3"/>
+  <text x="1024" y="790" class="chain-hdr" fill="#92400e">③ 动作条件被忽略与反事实失效 (§5.1–5.2 / §10.2)</text>
+  <text x="1024" y="812" class="chain-txt">瓶颈：演示数据强混杂，视频先验忽略动作条件仍生成“合理”画面</text>
+  <text x="1024" y="834" class="chain-txt">演进：帧级动作注入 [272] → 逆动力学奖励对齐 [200] → 因果分支诊断 [4,39]</text>
+  <text x="1024" y="856" class="chain-txt">收益：干预保真度可量化 · 新权衡：亟需同起点多分支失败干预数据</text>
+  <text x="1024" y="876" class="chain-txt" fill="#b45309">验证协议：Masked / Shuffled / Wrong-Action 对照 (Table 4)</text>
+
+  <!-- Chain 4 -->
+  <rect x="44" y="900" width="466" height="120" rx="10" fill="#f8fafc" stroke="#a7f3d0" stroke-width="1.3"/>
+  <text x="60" y="924" class="chain-hdr" fill="#065f46">④ 跨本体与多视角迁移瓶颈 (§5.2 / §8.5)</text>
+  <text x="60" y="946" class="chain-txt">瓶颈：归一化关节动作向量绑定单机，人类视频无电机标签</text>
+  <text x="60" y="968" class="chain-txt">演进：潜在动作量化 [18,56,146,233] + 物体级 3D 流接口 [238,265]</text>
+  <text x="60" y="990" class="chain-txt">收益：释放互联网/跨机视频规模 · 新权衡：潜动作难跨单位直接度量</text>
+  <text x="60" y="1010" class="chain-txt" fill="#059669">验证协议：三类迁移切分 + 冻结模块与真机适应样本数报告</text>
+
+  <!-- Chain 5 -->
+  <rect x="526" y="900" width="466" height="120" rx="10" fill="#f8fafc" stroke="#fda4af" stroke-width="1.3"/>
+  <text x="542" y="924" class="chain-hdr" fill="#9f1239">⑤ 开环幻想 → 运行时验证、降延迟与恢复 (§6.2 / §6.4)</text>
+  <text x="542" y="946" class="chain-txt">瓶颈：像素视频生成过慢误控期，动作块执行中遇扰动易级联失败</text>
+  <text x="542" y="968" class="chain-txt">演进：无解码潜预测 [27,83,243] + 异步延迟补偿 [19,99] + 验证回溯 [140,148,183]</text>
+  <text x="542" y="990" class="chain-txt">收益：满足实时控制钟与自恢复 · 新权衡：误报警率与算力开销平衡</text>
+  <text x="542" y="1010" class="chain-txt" fill="#be123c">验证协议：固定预算 Regret + 延迟截止错过率 + 恢复成功率</text>
+
+  <!-- Chain 6 -->
+  <rect x="1008" y="900" width="468" height="120" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="1024" y="924" class="chain-hdr" fill="#0f172a">⑥ 视觉拟真指标陷阱 → 能力对齐评测 (§6.3 / §9.2)</text>
+  <text x="1024" y="946" class="chain-txt">瓶颈：FVD/PSNR/LPIPS 无法证明因果控制或闭环策略提升</text>
+  <text x="1024" y="968" class="chain-txt">演进：SIMPLER 真实对齐 [125] → 神经评测 [126,173] → 闭环统一协议 [179,250]</text>
+  <text x="1024" y="990" class="chain-txt">收益：决策效用可证伪 · 新权衡：训练用世界模型不能自证策略（需独立审计）</text>
+  <text x="1024" y="1010" class="chain-txt" fill="#334155">验证协议：无 WM 对照 + 等算力/数据预算 + 独立真机审计</text>
+
+  <!-- Footer -->
+  <text x="24" y="1062" class="footer">出处：基于 Yao et al., arXiv:2609.16697v1 (PDF 第 10–35 页) 提炼绘制；详见交互版 03-wm-arch-evolution.html。</text>
+</svg>
