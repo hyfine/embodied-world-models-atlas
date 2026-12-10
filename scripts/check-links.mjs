@@ -3,7 +3,8 @@ import {resolve, dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 
-process.chdir(fileURLToPath(new URL('../', import.meta.url)));
+const repoRoot = fileURLToPath(new URL('../', import.meta.url));
+process.chdir(repoRoot);
 
 function walk(dir, recursive = false) {
   if (!existsSync(dir)) return [];
@@ -47,7 +48,8 @@ for (const file of files) {
     const [rawPath] = resource.split('?');
     let path = rawPath;
     try { path = decodeURIComponent(rawPath); } catch {}
-    const target = path ? resolve(dirname(file), path) : file;
+    const target = path ? resolve(dirname(file), path) : resolve(file);
+    assert(target.startsWith(resolve(repoRoot)), `${file}: link escapes repository root: ${url}`);
     assert(existsSync(target), `${file}: missing ${url}`);
     // Check explicit HTML id anchors only for core root/docs HTML & root Markdown files (not GitHub auto-slugged headings inside deep-dives)
     if (anchor && !file.startsWith('deep-dives/') && !file.startsWith('open-repos/') && target.endsWith('.html')) {

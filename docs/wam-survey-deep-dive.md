@@ -181,13 +181,13 @@ VLA 把语言语义接入视觉控制，既可以逐 token 产生离散动作，
 
 **覆盖记录：** 使用本地 macOS PDFKit 按物理页分段读取 p. 1–44 全部正文（§1–8，含图表注与结论），并逐页通读 p. 45–69 的书目条目 [1]–[366]；第 69 页为末页，本版本无独立附录。已回看渲染的首页、图 1–7、表 1–9、p. 3/5/7/9 的概率式与 pp. 34–35 的式 (1)–(6)，对照原页确认表格行列和图 7 轴向。其余纯文字页按文本层阅读，未逐页做视觉校对；没有逐一核验表内每个数值的上游来源，没有阅读 366 篇被引全文或复现机器人实验。配图为本文原创讲解，不是原论文的实验图。
 
-[source]: <../../papers/20260512-World%20Action%20Models-%20The%20Next%20Frontier%20in%20Embodied%20AI%20.pdf#page=1>
-[factor]: <../../papers/20260512-World%20Action%20Models-%20The%20Next%20Frontier%20in%20Embodied%20AI%20.pdf#page=3>
-[def]: <../../papers/20260512-World%20Action%20Models-%20The%20Next%20Frontier%20in%20Embodied%20AI%20.pdf#page=5>
-[external]: <../../papers/20260512-World%20Action%20Models-%20The%20Next%20Frontier%20in%20Embodied%20AI%20.pdf#page=12>
-[ctable]: <../../papers/20260512-World%20Action%20Models-%20The%20Next%20Frontier%20in%20Embodied%20AI%20.pdf#page=16>
-[streams]: <../../papers/20260512-World%20Action%20Models-%20The%20Next%20Frontier%20in%20Embodied%20AI%20.pdf#page=21>
-[jtable]: <../../papers/20260512-World%20Action%20Models-%20The%20Next%20Frontier%20in%20Embodied%20AI%20.pdf#page=25>
-[landscape]: <../../papers/20260512-World%20Action%20Models-%20The%20Next%20Frontier%20in%20Embodied%20AI%20.pdf#page=26>
-[metrics]: <../../papers/20260512-World%20Action%20Models-%20The%20Next%20Frontier%20in%20Embodied%20AI%20.pdf#page=34>
-[policy]: <../../papers/20260512-World%20Action%20Models-%20The%20Next%20Frontier%20in%20Embodied%20AI%20.pdf#page=40>
+[source]: https://arxiv.org/pdf/2605.12090v1#page=1
+[factor]: https://arxiv.org/pdf/2605.12090v1#page=3
+[def]: https://arxiv.org/pdf/2605.12090v1#page=5
+[external]: https://arxiv.org/pdf/2605.12090v1#page=12
+[ctable]: https://arxiv.org/pdf/2605.12090v1#page=16
+[streams]: https://arxiv.org/pdf/2605.12090v1#page=21
+[jtable]: https://arxiv.org/pdf/2605.12090v1#page=25
+[landscape]: https://arxiv.org/pdf/2605.12090v1#page=26
+[metrics]: https://arxiv.org/pdf/2605.12090v1#page=34
+[policy]: https://arxiv.org/pdf/2605.12090v1#page=40
