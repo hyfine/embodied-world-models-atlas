@@ -10,10 +10,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/build.mjs --check
-      - run: node scripts/check-links.mjs
-      - run: node --check assets/atlas.js
-      - run: node --check assets/maps.js
-      - run: node --check assets/research.js
-      - run: node --check assets/reader.js
-      - run: node --check scripts/knowledge.mjs
+      - run: npm run validate
+      - run: |
+          for f in assets/*.js scripts/*.mjs data/*.mjs; do
+            node --check "$f"
+          done

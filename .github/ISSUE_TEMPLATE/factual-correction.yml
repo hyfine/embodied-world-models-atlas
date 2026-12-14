@@ -1,0 +1,26 @@
+name: Factual Correction or Broken Link
+description: Report a factual error, outdated version/revision, misattributed citation, or broken link.
+title: "[Fix]: "
+labels: ["correction"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Affected File or Page URL
+      placeholder: "e.g., data/works.tsv (id: dreamzero) or deep-dives/WAM/DreamZero_Deep_Dive.md"
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: What is inaccurate or broken?
+      description: Quote the current text or link and explain the discrepancy.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Primary Source Evidence
+      description: Provide the exact arXiv version, section/table/page number, or commit SHA that supports the correction.
+    validations:
+      required: true

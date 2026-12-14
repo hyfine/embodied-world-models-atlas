@@ -2,9 +2,19 @@
 
 [中文导读](docs/guide.zh-CN.md) · [English guide](docs/guide.en.md) · [Interactive atlas](https://hyfine.github.io/embodied-world-models-atlas/) · [Selection rules](EVIDENCE.md)
 
-45 entries · 2026-11-25. 年份指早期公开版本，source 指链接或标明的发表版本。Year denotes early public release, not necessarily proceedings year. Missing links mean not indexed, not unavailable.
+50 entries · 2026-12-14. 年份指早期公开版本，source 指链接或标明的发表版本。Year denotes early public release, not necessarily proceedings year. Missing links mean not indexed, not unavailable.
 
 ## M · 想象与规划 / Imagination & planning
+
+<a id="supermimic"></a>
+
+### 2026 · SuperMimic
+
+用单一可微世界模型规模化训练人形全身动作跟踪策略，减少逐动作无模型 RL 的高昂采样成本。运动跟踪验证的是身体动力学，而非开放语义操作。
+
+Scale humanoid whole-body motion tracking across large motion datasets with a single differentiable world model. Tracking fidelity validates body dynamics rather than open-ended semantic manipulation.
+
+[arXiv](<https://arxiv.org/abs/2610.28480v3>) · [GitHub](<https://github.com/HybridRobotics/supermimic>)
 
 <a id="dreamerv3"></a>
 
@@ -77,6 +87,26 @@ The learner updates from both experienced and model-generated transitions. The p
 [ACM SIGART Bulletin](<https://doi.org/10.1145/122344.122377>)
 
 ## F · 观测、事件与特征预测 / Predicting observations, events & features
+
+<a id="atlas-wl"></a>
+
+### 2026 · Atlas (World Labs)
+
+用 14B 帧级自回归扩散与刚体不变相机注意力（RICE）统一 3D 场景重建与新视角世界生成。一致的几何视角合成不等于可执行的接触控制策略。
+
+A 14B framewise autoregressive diffusion model with rigid-invariant camera attention (RICE) unifies 3D reconstruction and world generation. Consistent view synthesis does not by itself supply contact control.
+
+[arXiv](<https://arxiv.org/abs/2612.12474v1>)
+
+<a id="dejaworld"></a>
+
+### 2026 · DejaWorld
+
+通过上下文视频—动作示例接地（in-context dynamics grounding），让动作条件视频世界模型适配未见本体、相机位姿与控制约定。上下文接地依赖所选示例与查询场景的可比性。
+
+Adapt action-conditioned video world models to unfamiliar robots, cameras and control conventions via in-context video–action examples. Grounding quality still depends on how representative the retrieved examples are.
+
+[arXiv](<https://arxiv.org/abs/2612.15199v1>)
 
 <a id="dreamtrue"></a>
 
@@ -331,6 +361,26 @@ Train first on the world, then jointly predict RGB, metric depth and actions fro
 Study how action learning affects language–video alignment and compare data mixtures at a fixed training budget. The three physical tasks do not establish a universal scaling law.
 
 [arXiv](<https://arxiv.org/abs/2611.12870v2>) · [GitHub](<https://github.com/shaaaaron/SWAM>)
+
+<a id="wm4vla"></a>
+
+### 2026 · WM4VLA
+
+在异步动作块执行间隙，先由世界模型预测“动作真正生效时刻”的未来观测，再交由 VLA 推理，以缓解观测—执行错位。预测前瞻的有效性受限于世界模型时延与动态漂移。
+
+Forecast the execution-time visual observation with a world model before running VLA inference, mitigating observation–execution staleness in asynchronous chunking. Gains depend on forecast latency and dynamics accuracy.
+
+[arXiv](<https://arxiv.org/abs/2612.17132v2>)
+
+<a id="worldmemory"></a>
+
+### 2026 · WorldMemory
+
+在单个视觉扩散 Transformer WAM 中统一长视野历史回忆与未来预测，解决“当前画面相似、但正确动作取决于早期事件”的长程操作难题。记忆检索仍需与真实长程闭环恢复一起检验。
+
+Unify episodic recall and future prediction inside one visual diffusion WAM for long-horizon tasks where similar views require different actions based on earlier events. Recall gains still need closed-loop recovery tests.
+
+[arXiv](<https://arxiv.org/abs/2612.18403v1>)
 
 <a id="zeta0"></a>
 

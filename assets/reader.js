@@ -35,6 +35,12 @@
       });
     }
     search?.addEventListener('input', applyFilter);
+    document.addEventListener('keydown', e => {
+      if (e.key === '/' && document.activeElement !== search && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) {
+        e.preventDefault();
+        search?.focus();
+      }
+    });
     applyFilter();
   }
 
@@ -45,6 +51,7 @@
     const search = document.querySelector('#repo-search');
     const sortSel = document.querySelector('#repo-sort');
     const countEl = document.querySelector('#repo-count');
+    const emptyEl = document.querySelector('#repo-empty');
     const tbody = document.querySelector('#repo-tbody');
     let activeCat = 'ALL';
 
@@ -70,6 +77,7 @@
         tr.hidden = !(catOk && textOk);
       }
       if (countEl) countEl.textContent = `${shown} / ${repoRows.length}`;
+      if (emptyEl) emptyEl.hidden = shown > 0;
     };
 
     for (const pill of pills) {
@@ -81,6 +89,12 @@
     }
     search?.addEventListener('input', refreshRepos);
     sortSel?.addEventListener('change', refreshRepos);
+    document.addEventListener('keydown', e => {
+      if (e.key === '/' && document.activeElement !== search && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) {
+        e.preventDefault();
+        search?.focus();
+      }
+    });
     refreshRepos();
   }
 
@@ -160,9 +174,11 @@
         const ext = /^https?:/i.test(href) ? ' target="_blank" rel="noopener"' : '';
         return `<a href="${esc(href)}"${ext}>${txt}</a>`;
       });
-      // Bold & italic
+      // Bold, italic, strikethrough, inline math
       s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
       s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+      s = s.replace(/~~([^~\n]+)~~/g, '<del>$1</del>');
+      s = s.replace(/(^|[^\\$])\$([^\s$][^$\n]*?[^\s$\\]|[^\s$\\])\$(?!\d)/g, '$1<span class="md-math-inline">$2</span>');
       // Restore inline code
       s = s.replace(/\u0001CODE(\d+)\u0002/g, (_, idx) => codes[Number(idx)]);
       // Allow safe <br>
@@ -187,10 +203,12 @@
       // Fenced code
       const fence = line.match(/^```(.*)$/);
       if (fence) {
+        const lang = fence[1].trim().split(/\s+/)[0] || '';
         const buf = []; i++;
         while (i < lines.length && !lines[i].startsWith('```')) buf.push(lines[i++]);
         i++;
-        out.push(`<pre><code>${esc(buf.join('\n'))}</code></pre>`);
+        const langAttr = lang ? ` data-lang="${esc(lang)}"` : '';
+        out.push(`<div class="md-code-wrap"${langAttr}><button type="button" class="md-copy" aria-label="Copy code">${lang ? `${esc(lang)} · ` : ''}Copy</button><pre><code>${esc(buf.join('\n'))}</code></pre></div>`);
         continue;
       }
       // Display math $$...$$
@@ -207,8 +225,8 @@
       }
       // Horizontal rule
       if (/^\s*([-*_])\1{2,}\s*$/.test(line)) { out.push('<hr>'); i++; continue; }
-      // Heading
-      const hm = line.match(/^(#{1,4})\s+(.+)$/);
+      // Heading (H1–H5)
+      const hm = line.match(/^(#{1,5})\s+(.+)$/);
       if (hm) {
         const lvl = hm[1].length;
         const txt = hm[2].trim();
@@ -247,7 +265,7 @@
       }
       // Paragraph
       const pbuf = [];
-      while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s|```|\$\$|>|\s*[-*+]\s|\s*\d+\.\s|\s*([-*_])\1{2,}\s*$)/.test(lines[i])) {
+      while (i < lines.length && lines[i].trim() && !/^(#{1,5}\s|```|\$\$|>|\s*[-*+]\s|\s*\d+\.\s|\s*([-*_])\1{2,}\s*$)/.test(lines[i])) {
         if (lines[i].includes('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|/.test(lines[i + 1])) break;
         pbuf.push(lines[i++]);
       }
@@ -256,9 +274,12 @@
     return { html: out.join('\n'), toc };
   }
 
+  const DEFAULT_DOC = 'deep-dives/SURVEY/VLA_Survey_LifeCycle_2026_Deep_Dive.md';
+  const ALLOWED_DOC = /^(?:deep-dives|open-repos|docs)\/[A-Za-z0-9._/-]+\.md$/;
   const params = new URLSearchParams(location.search);
-  const doc = params.get('doc') || 'deep-dives/SURVEY/VLA_Survey_LifeCycle_2026_Deep_Dive.md';
-  const safeDoc = doc.replace(/^\/+/, '').replace(/\.\./g, '');
+  const rawDoc = (params.get('doc') || DEFAULT_DOC).trim().replace(/^\/+/, '');
+  const isSafe = ALLOWED_DOC.test(rawDoc) && !rawDoc.includes('..') && !rawDoc.includes('//');
+  const safeDoc = isSafe ? rawDoc : DEFAULT_DOC;
   const isZh = document.documentElement.lang.startsWith('zh');
   const readerPage = isZh ? 'reader.zh.html' : 'reader.html';
   const ghRoot = 'https://github.com/hyfine/embodied-world-models-atlas/blob/main/';
@@ -267,11 +288,38 @@
   if (srcLink) srcLink.href = ghRoot + safeDoc;
   if (pathBadge) pathBadge.textContent = safeDoc;
 
+  // Sync switcher & build Prev/Next pager
+  const switcher = document.querySelector('#reader-switcher');
+  const pager = document.querySelector('#reader-pager');
+  if (switcher) {
+    const opts = [...switcher.querySelectorAll('option[value]')].filter(o => o.value);
+    const idx = opts.findIndex(o => o.value === safeDoc);
+    if (idx >= 0) {
+      switcher.value = safeDoc;
+      if (pager) {
+        const prev = idx > 0 ? opts[idx - 1] : null;
+        const next = idx < opts.length - 1 ? opts[idx + 1] : null;
+        pager.innerHTML = `${prev ? `<a href="${readerPage}?doc=${encodeURIComponent(prev.value)}">← ${esc(prev.textContent)}</a>` : '<span></span>'}${next ? `<a href="${readerPage}?doc=${encodeURIComponent(next.value)}">${esc(next.textContent)} →</a>` : ''}`;
+        pager.hidden = false;
+      }
+    }
+  }
+
   fetch(safeDoc)
     .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); })
     .then(md => {
       const { html, toc } = parseMarkdown(md, safeDoc, readerPage);
       mount.innerHTML = html;
+      for (const btn of mount.querySelectorAll('.md-copy')) {
+        btn.addEventListener('click', () => {
+          const code = btn.parentElement?.querySelector('code')?.textContent || '';
+          navigator.clipboard?.writeText(code).then(() => {
+            const orig = btn.textContent;
+            btn.textContent = isZh ? '已复制 ✓' : 'Copied ✓';
+            setTimeout(() => { btn.textContent = orig; }, 1400);
+          }).catch(() => {});
+        });
+      }
       const h1 = mount.querySelector('h1');
       if (h1) document.title = `${h1.textContent} · Embodied World Models Atlas`;
       const tocEl = document.querySelector('#reader-toc-list');

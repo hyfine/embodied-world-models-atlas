@@ -1,5 +1,7 @@
 # 检索与证据口径 · Search & evidence
 
+**2026-12-14 · December 2026 frontier & open-repos refresh.** The introductory [catalog](CATALOG.md) now tracks **50 curated records** (adding World Labs *Atlas*, *SuperMimic*, *DejaWorld*, *WM4VLA*, and *WorldMemory*), while [data/open-repos-registry.json](data/open-repos-registry.json) live-refreshes **88 open-source repositories** (via `scripts/refresh-open-repos.mjs` and `gh api`) alongside **15 closed-source landmarks** and **28 deep dives**. All new claims remain anchored to primary arXiv preprints or official upstream repositories and are checked offline in CI by `scripts/validate-repo.mjs`.
+
 **2026-11-25 · WAM convergence update.** The expanded [introductory catalog](CATALOG.md) now includes early video-to-action and joint-prediction work as well as November preprints. The [history and frontier](docs/convergence.en.md) attaches sources to each claim and separates reported results from editorial forecasts. The 390-row workbook and version-pinned PDF shelf below remain independent snapshots. 早期机制、作者用名和综述发表各有日期；本文不据此裁定首创权。未公开本地阅读笔记或第三方全文。
 
 ## Expanded workbook edition · 2026-11-24

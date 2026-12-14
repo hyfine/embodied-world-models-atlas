@@ -83,7 +83,7 @@ function diagramLabel(htmlPath) {
 }
 
 export function scanDeepDives() {
-  if (!existsSync('deep-dives')) return { generatedAt: '2026-12-10', counts: { total: 0, byCategory: {} }, items: [] };
+  if (!existsSync('deep-dives')) return { schemaVersion: 1, counts: { total: 0, interactiveDiagrams: 0, embeddedFigures: 0, byCategory: {} }, categories: [], items: [] };
   const dirs = readdirSync('deep-dives', { withFileTypes: true })
     .filter(d => d.isDirectory() && d.name !== 'figures' && !d.name.startsWith('.'))
     .map(d => d.name);
@@ -243,13 +243,15 @@ export function renderDeepDivesPage(registry, { en, asset, tabNav, local }) {
     </section>`;
   }).join('\n');
 
+  const surveyCount = c.byCategory.SURVEY || 0;
+  const modelCount = c.total - surveyCount;
   return pageShell({
     page: 'deep-dives',
     en,
     title: t('论文与源码深度精读库', 'Paper & Code Deep Dives'),
     lead: t(
-      '收录 VLA、World Models、World Action Models 三大方向的 2026 旗舰综述精读、25 篇核心开源/闭源里程碑深度剖析（含 World Labs Atlas 最新 3D 自回归视图合成），支持网页直读、原图对照与离线交互图解。',
-      'In-depth Chinese reading guides (with English filenames, original paper figures, and offline interactive SVG/HTML diagrams) covering 3 flagship 2026 surveys and 25 core VLA / WM / WAM papers & codebases—including World Labs Atlas.'
+      `收录 VLA、World Models、World Action Models 三大方向的 ${surveyCount} 篇 2026 旗舰综述精读与 ${modelCount} 篇核心开源/闭源里程碑深度剖析（含 World Labs Atlas 最新 3D 自回归视图合成），支持网页直读、原图对照与离线交互图解。`,
+      `In-depth Chinese reading guides (with English filenames, original paper figures, and offline interactive SVG/HTML diagrams) covering ${surveyCount} flagship 2026 surveys and ${modelCount} core VLA / WM / WAM papers & codebases—including World Labs Atlas.`
     ),
     body: statsHtml + pillsHtml + sectionsHtml,
     asset, tabNav, local,
@@ -262,7 +264,7 @@ export function renderReaderPage(registry, { en, asset, tabNav, local }) {
   const t = (zh, eng) => en ? eng : zh;
   const readerPage = en ? 'reader.html' : 'reader.zh.html';
   const ddList = en ? 'deep-dives.html' : 'deep-dives.zh.html';
-  const switcher = `<label>${t('快速切换精读：', 'Jump to deep dive: ')}<select onchange="if(this.value)location.href='${readerPage}?doc='+encodeURIComponent(this.value)">
+  const switcher = `<label>${t('快速切换精读：', 'Jump to deep dive: ')}<select id="reader-switcher" onchange="if(this.value)location.href='${readerPage}?doc='+encodeURIComponent(this.value)">
     <option value="">— ${t(`全部 ${registry.counts.total} 篇`, `All ${registry.counts.total} deep dives`)} —</option>
     ${registry.categories.map(cat => `<optgroup label="${cat}">${registry.items.filter(x => x.category === cat).map(x => `<option value="${esc(x.path)}">${esc(x.title.slice(0, 60))}</option>`).join('')}</optgroup>`).join('')}
   </select></label>`;
@@ -279,9 +281,12 @@ export function renderReaderPage(registry, { en, asset, tabNav, local }) {
         <h2>${t('章节目录 · TOC', 'Contents · TOC')}</h2>
         <ul id="reader-toc-list"><li>${t('正在加载目录…', 'Loading contents…')}</li></ul>
       </aside>
-      <article id="reader-mount" class="reader-main md-body">
-        <p>${t('正在加载精读正文…', 'Loading deep dive…')}</p>
-      </article>
+      <div class="reader-column">
+        <article id="reader-mount" class="reader-main md-body">
+          <p>${t('正在加载精读正文…', 'Loading deep dive…')}</p>
+        </article>
+        <nav id="reader-pager" class="reader-pager" aria-label="${t('上下篇精读导航', 'Adjacent deep dives')}" hidden></nav>
+      </div>
     </div>`;
 
   return pageShell({
@@ -299,16 +304,17 @@ export function renderReaderPage(registry, { en, asset, tabNav, local }) {
 export function renderOpenReposPage({ en, asset, tabNav, local }) {
   const t = (zh, eng) => en ? eng : zh;
   const regPath = 'data/open-repos-registry.json';
-  assert(existsSync(regPath), `Missing ${regPath}; run python3 scripts/sync-from-workspace.py`);
+  assert(existsSync(regPath), `Missing ${regPath}; run node scripts/refresh-open-repos.mjs`);
   const reg = JSON.parse(readFileSync(regPath, 'utf8'));
   const readerPage = en ? 'reader.html' : 'reader.zh.html';
   const c = reg.counts;
+  const updatedAt = reg.updatedAt || '2026-12';
 
   const statsHtml = `<div class="dd-stats">
-    <div class="dd-stat"><strong>${c.openTotal}</strong><span>${t('个精选开源仓库（按 Star + 新近度排序）', 'Curated open-source repositories')}</span></div>
+    <div class="dd-stat"><strong>${c.openTotal}</strong><span>${t(`个精选开源仓库（刷新于 ${updatedAt}）`, `Curated open-source repos (as of ${updatedAt})`)}</span></div>
     <div class="dd-stat"><strong>${c.closedTotal}</strong><span>${t('个高影响力闭源里程碑档案', 'High-impact closed-source landmarks')}</span></div>
     <div class="dd-stat"><strong>VLA ${c.byCategory.VLA.open} / WM ${c.byCategory.WM.open} / WAM ${c.byCategory.WAM.open}</strong><span>${t('三大方向开源覆盖分布', 'Open-source coverage by paradigm')}</span></div>
-    <div class="dd-stat"><strong>3 Excel</strong><span>${t('可下载完整排序工作簿', 'Downloadable Excel summaries')}</span></div>
+    <div class="dd-stat"><strong>3 Excel</strong><span>${t('可下载历史排序工作簿', 'Downloadable Excel snapshots')}</span></div>
   </div>
   <div class="repo-downloads">
     <a href="open-repos/VLA_OpenSource_Repos_2026.xlsx">⬇ VLA_OpenSource_Repos_2026.xlsx</a>
@@ -329,9 +335,10 @@ export function renderOpenReposPage({ en, asset, tabNav, local }) {
       <option value="stars">${t('GitHub Stars 降序', 'GitHub Stars')}</option>
       <option value="date">${t('发布日期最新', 'Newest first')}</option>
     </select></label>
-    <label class="dd-search"><span class="skip">${t('搜索仓库', 'Search repos')}</span><input id="repo-search" type="search" placeholder="${t('按项目、机构、技术关键词过滤…', 'Filter by project, org, or keyword…')}"></label>
+    <label class="dd-search"><span class="skip">${t('搜索仓库', 'Search repos')}</span><input id="repo-search" type="search" placeholder="${t('按项目、机构、技术关键词过滤（按 / 聚焦）…', 'Filter by project, org, or keyword (press /)…')}"></label>
     <output id="repo-count" class="dd-count" aria-live="polite">${c.openTotal} / ${c.openTotal}</output>
-  </div>`;
+  </div>
+  <p id="repo-empty" hidden>${t('没有匹配的开源仓库，请清空搜索词或切换方向。', 'No matching open-source repositories. Clear the query or switch track.')}</p>`;
 
   const openRows = reg.openRepos.map(r => {
     const searchBlob = `${r.category} ${r.name} ${r.repo} ${r.org} ${r.summary}`.toLowerCase();
@@ -339,6 +346,9 @@ export function renderOpenReposPage({ en, asset, tabNav, local }) {
       ? `<a href="${readerPage}?doc=${encodeURIComponent(r.deepDive)}">${t('精读 →', 'Deep dive →')}</a>`
       : '';
     const ghLink = r.github ? `<a href="${esc(r.github)}" target="_blank" rel="noopener">GitHub ↗</a>` : '';
+    const paperLink = r.paper && r.paper !== r.github && /^https?:\/\//.test(r.paper)
+      ? `<a href="${esc(r.paper)}" target="_blank" rel="noopener">${t('论文 ↗', 'Paper ↗')}</a>`
+      : '';
     return `<tr data-repo-row data-category="${r.category}" data-stars="${r.stars}" data-score="${r.score}" data-date="${esc(r.date)}" data-search="${esc(searchBlob)}">
       <td><span class="repo-cat cat-${r.category}">${r.category}</span></td>
       <td><strong>${esc(r.name)}</strong><br><small>${esc(r.repo)}</small></td>
@@ -347,7 +357,7 @@ export function renderOpenReposPage({ en, asset, tabNav, local }) {
       <td class="repo-num">${esc(r.date)}</td>
       <td class="repo-num">${r.score.toFixed(1)}</td>
       <td>${esc(r.summary)}</td>
-      <td><div class="repo-links">${ghLink}${ddLink}</div></td>
+      <td><div class="repo-links">${ghLink}${paperLink}${ddLink}</div></td>
     </tr>`;
   }).join('\n');
 
@@ -371,7 +381,7 @@ export function renderOpenReposPage({ en, asset, tabNav, local }) {
   }).join('\n');
 
   const tablesHtml = `<h2>${t('开源代码仓库总览（按 Star 与发布时间综合排序）', 'Open-Source Repositories (Sorted by Stars & Recency)')}</h2>
-  <p class="locator">${t('仓库本体保留上游 GitHub 链接，不向本图谱仓库复制第三方代码或权重；已配套源码级精读的项目可直接点击右侧「精读 →」。', 'Links point directly to upstream GitHub repositories (no third-party source trees or weights are vendored here). Jump directly to matching code-and-paper deep dives on the right.')}</p>
+  <p class="locator">${t('仓库本体保留上游 GitHub 链接，不向本图谱仓库复制第三方代码或权重；可通过 <code>node scripts/refresh-open-repos.mjs</code> 一键刷新实时 Star 与综合分。', 'Links point directly to upstream GitHub repositories (no third-party source trees or weights are vendored here). Run <code>node scripts/refresh-open-repos.mjs</code> anytime to refresh live stars and scores.')}</p>
   <div class="repo-table-wrap"><table class="repo-table">
     <thead><tr><th>${t('方向', 'Track')}</th><th>${t('项目与仓库', 'Project / Repo')}</th><th>${t('机构', 'Org')}</th><th class="repo-num">Stars</th><th class="repo-num">${t('日期', 'Date')}</th><th class="repo-num">${t('综合分', 'Score')}</th><th>${t('核心定位', 'Highlights')}</th><th>${t('入口', 'Links')}</th></tr></thead>
     <tbody id="repo-tbody">${openRows}</tbody>
@@ -387,8 +397,8 @@ export function renderOpenReposPage({ en, asset, tabNav, local }) {
     en,
     title: t('VLA / WM / WAM 开源仓库与闭源档案库', 'Open-Source Repos & Closed Landmarks'),
     lead: t(
-      '汇总截至 2026 年 12 月 VLA、WM、WAM 三大方向最具代表性的 69 个开源仓库（附 GitHub Stars、发布日期与综合排序）及 15 个高影响力闭源里程碑，与深度精读逐一联动。',
-      'Curated registry of 69 top open-source repositories (ranked by GitHub stars & recency) and 15 closed-source milestones across VLA, World Models, and World Action Models, linked directly to deep dives and downloadable Excel sheets.'
+      `汇总截至 ${updatedAt} VLA、WM、WAM 三大方向最具代表性的 ${c.openTotal} 个开源仓库（附实时 GitHub Stars、发布日期与透明综合分排序）及 ${c.closedTotal} 个高影响力闭源里程碑，与深度精读逐一联动。`,
+      `Curated registry of ${c.openTotal} top open-source repositories (ranked by live GitHub stars & recency as of ${updatedAt}) and ${c.closedTotal} closed-source milestones across VLA, World Models, and World Action Models, linked directly to deep dives and closed-source dossiers.`
     ),
     body: statsHtml + toolbar + tablesHtml,
     asset, tabNav, local,
@@ -397,11 +407,72 @@ export function renderOpenReposPage({ en, asset, tabNav, local }) {
   });
 }
 
+export function renderOpenReposMarkdown(reg) {
+  const updatedAt = reg.updatedAt || '2026-12';
+  const c = reg.counts;
+  const trackTitles = {
+    VLA: '1. VLA · 视觉-语言-动作策略',
+    WM: '2. WM · 世界模型（动力学 / JEPA / 视频 / 3D）',
+    WAM: '3. WAM · 世界动作模型（级联 / 联合 / 弹性推理）',
+  };
+  const cell = s => String(s ?? '').replaceAll('|', '\\|').replace(/\s+/g, ' ').trim();
+  const relFromOpenRepos = p => p ? (p.startsWith('open-repos/') ? `./${p.slice('open-repos/'.length)}` : `../${p}`) : '';
+
+  const sections = ['VLA', 'WM', 'WAM'].map(cat => {
+    const items = reg.openRepos.filter(r => r.category === cat);
+    const closed = reg.closedLandmarks.filter(r => r.category === cat);
+    const openRows = items.map(r => {
+      const dd = r.deepDive && existsSync(r.deepDive) ? `[精读](${relFromOpenRepos(r.deepDive)})` : '—';
+      const paper = r.paper && r.paper !== r.github ? `[Paper](${r.paper})` : '—';
+      return `| ${r.rank} | [**${cell(r.name)}**](${r.github}) (\`${cell(r.repo)}\`) | ${cell(r.org)} | ${r.stars.toLocaleString('en-US')} | ${cell(r.date)} | ${r.score.toFixed(1)} | ${cell(r.summary)} | ${paper} · ${dd} |`;
+    }).join('\n');
+    const closedRows = closed.map(r => {
+      const dos = r.dossier && existsSync(r.dossier) ? `[档案](${relFromOpenRepos(r.dossier)})` : '—';
+      const dd = r.deepDive && existsSync(r.deepDive) ? `[精读](${relFromOpenRepos(r.deepDive)})` : '—';
+      const src = /^https?:\/\//.test(r.link) ? `[官方](${r.link})` : '—';
+      return `| **${cell(r.name)}** | ${cell(r.org)} | ${cell(r.date)} | ${cell(r.summary)} | ${src} · ${dos} · ${dd} |`;
+    }).join('\n');
+    return `### ${trackTitles[cat]}（${items.length} 开源 + ${closed.length} 闭源）
+
+| # | 项目与仓库 | 机构 | Stars | 发布 | 综合分 | 核心定位 | 论文 / 精读 |
+|---:|---|---|---:|---|---:|---|---|
+${openRows}
+
+#### ${cat} 高影响力闭源里程碑
+| 模型 / 系列 | 机构 | 时间 | 核心贡献与行业影响 | 入口 |
+|---|---|---|---|---|
+${closedRows}`;
+  }).join('\n\n---\n\n');
+
+  return `<!-- Auto-generated by scripts/build.mjs from data/open-repos-registry.json — do not edit by hand -->
+# VLA / WM / WAM 开源仓库与高影响力闭源档案（${updatedAt}）
+
+本目录汇总 **${c.openTotal} 个精选开源仓库**（VLA ${c.byCategory.VLA.open} / WM ${c.byCategory.WM.open} / WAM ${c.byCategory.WAM.open}）与 **${c.closedTotal} 个高影响力闭源里程碑**，数据由单一事实源 [\`data/open-repos-registry.json\`](../data/open-repos-registry.json) 驱动，与[在线交互仓库浏览器](https://hyfine.github.io/embodied-world-models-atlas/repos.zh.html)及[深度精读库](../deep-dives/README.md)自动同步。
+
+> **收录与排序说明**
+> - 本仓库不复制第三方代码库或模型权重，全部条目直接链接至上游官方 GitHub 仓库与原始论文。
+> - 透明综合分公式：\`${reg.scoringFormula || 'round(25 * log10(stars + 1) + max(0, 30 - 0.8 * ageMonths), 1)'}\`（兼顾社区影响力与新近度）。
+> - 运行 \`node scripts/refresh-open-repos.mjs && node scripts/build.mjs\` 即可实时刷新全部仓库的 Star 数、最近提交与排序。
+
+## 历史 Excel 工作簿快照下载
+
+- [VLA_OpenSource_Repos_2026.xlsx](./VLA_OpenSource_Repos_2026.xlsx)
+- [WM_OpenSource_Repos_2026.xlsx](./WM_OpenSource_Repos_2026.xlsx)
+- [WAM_OpenSource_Repos_2026.xlsx](./WAM_OpenSource_Repos_2026.xlsx)
+
+---
+
+${sections}
+`;
+}
+
 export function knowledgeOutputs({ asset, tabNav, local }) {
   const registry = scanDeepDives();
   const registryJson = JSON.stringify(registry, null, 2) + '\n';
+  const openReg = JSON.parse(readFileSync('data/open-repos-registry.json', 'utf8'));
   return [
     ['data/deep-dives-registry.json', registryJson],
+    ['open-repos/README.md', renderOpenReposMarkdown(openReg)],
     ['deep-dives.html', renderDeepDivesPage(registry, { en: true, asset, tabNav, local })],
     ['deep-dives.zh.html', renderDeepDivesPage(registry, { en: false, asset, tabNav, local })],
     ['reader.html', renderReaderPage(registry, { en: true, asset, tabNav, local })],

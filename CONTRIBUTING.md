@@ -9,9 +9,15 @@ Open an issue or pull request with the work's original paper, the proposed decis
 4. From the repository root, with Node.js 20+ and no package install:
 
    ```sh
-   node scripts/build.mjs
-   node scripts/build.mjs --check
-   node scripts/check-links.mjs
+   npm run build     # node scripts/build.mjs
+   npm run validate  # build --check + check-links.mjs + validate-repo.mjs
+   ```
+
+   For routine updates (discovering new arXiv papers/GitHub repos and refreshing live stars), use the built-in pure-Node helpers or invoke the [`.github/skills/atlas-auto-update/SKILL.md`](.github/skills/atlas-auto-update/SKILL.md) agent skill:
+
+   ```sh
+   npm run discover       # arXiv + GitHub candidate report (auto-deduped)
+   npm run refresh:repos  # live GitHub stars, dates, licenses & composite scores
    ```
 
 5. Open `index.html` (English) and `zh.html` (Chinese); `en.html` remains an English compatibility URL. Test the language switch, action demo, decision animation/replay, reduced-motion still diagram, combined family/text filter and empty state. Commit both input and generated files. CI checks the generated pages and local reading links without network access.

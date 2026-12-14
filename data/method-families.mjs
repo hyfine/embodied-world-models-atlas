@@ -2,7 +2,7 @@
 export const layouts = {
   M: {
     branches: [
-      ['模型生成训练经验', 'Model-generated experience', 'dyna world-models dreamer dreamerv3'],
+      ['模型生成训练经验', 'Model-generated experience', 'dyna world-models dreamer dreamerv3 supermimic'],
       ['决策时搜索', 'Search at decision time', 'planet muzero tdmpc2'],
     ],
     flow: [
@@ -16,7 +16,7 @@ export const layouts = {
   },
   F: {
     branches: [
-      ['视觉未来与干预', 'Future views & interventions', 'foresight genie diamond cosmos dreamtrue'],
+      ['视觉未来与干预', 'Future views & interventions', 'foresight genie diamond cosmos dreamtrue atlas-wl dejaworld'],
       ['预测任务特征', 'Predict task features', 'vjepa2'],
       ['局部结果预测', 'Predict a task outcome', 'touch'],
     ],
@@ -47,8 +47,8 @@ export const layouts = {
   },
   J: {
     branches: [
-      ['联合状态与动作建模', 'Joint state & action modeling', 'gr1 uwm dreamzero spatialumi phoenix swam fastwam zeta0'],
-      ['级联：未来作为接口', 'Cascade: future as interface', 'unipi susie geact'],
+      ['联合状态与动作建模', 'Joint state & action modeling', 'gr1 uwm dreamzero spatialumi phoenix swam fastwam zeta0 worldmemory'],
+      ['级联：未来作为接口', 'Cascade: future as interface', 'unipi susie geact wm4vla'],
     ],
     flow: [
       ['观测、指令、本体状态', 'Observation, instruction, state'],

@@ -1,0 +1,54 @@
+name: Submit a Paper, Repo, or Deep Dive
+description: Propose a new VLA, World Model, or World Action Model paper, open-source repository, or deep dive.
+title: "[Add]: "
+labels: ["content", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping keep the Atlas rigorous and current! Please link **primary sources** (arXiv, proceedings, or official author repo) rather than reposts or leaderboards.
+  - type: dropdown
+    id: track
+    attributes:
+      label: Primary Track / Family
+      options:
+        - "VLA (P · Skills & Policies)"
+        - "WM (M · Imagination & Planning / F · Future Prediction)"
+        - "WAM (J · World-Action Coupling)"
+        - "Infrastructure / Dataset / Benchmark (E)"
+        - "Survey (S)"
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Method / Project Name & Release Date (YYYY-MM)
+      placeholder: "e.g., WorldMemory (2026-12)"
+    validations:
+      required: true
+  - type: input
+    id: paper
+    attributes:
+      label: Primary Paper URL (arXiv / Proceedings / DOI)
+      placeholder: "https://arxiv.org/abs/2612.xxxxx"
+    validations:
+      required: true
+  - type: input
+    id: github
+    attributes:
+      label: Official GitHub / Hugging Face URL (optional)
+      placeholder: "https://github.com/owner/repo"
+  - type: textarea
+    id: contribution
+    attributes:
+      label: What technical question or interface does this work clarify?
+      description: State what is predicted, how actions are produced, and what embodiment/benchmark was tested.
+    validations:
+      required: true
+  - type: textarea
+    id: limitation
+    attributes:
+      label: One concrete limitation or boundary condition
+      description: Every Atlas record states at least one explicit boundary or falsifiable caveat.
+    validations:
+      required: true

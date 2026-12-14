@@ -1,0 +1,19 @@
+{
+  "name": "embodied-world-models-atlas",
+  "version": "2026.12.14",
+  "private": true,
+  "type": "module",
+  "description": "Embodied AI × World Models Atlas: bilingual interactive field guide, deep dives library, and open-source ecosystem index.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check",
+    "check:links": "node scripts/check-links.mjs",
+    "validate": "node scripts/build.mjs --check && node scripts/check-links.mjs && node scripts/validate-repo.mjs",
+    "refresh:repos": "node scripts/refresh-open-repos.mjs",
+    "discover": "node scripts/discover-latest.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}

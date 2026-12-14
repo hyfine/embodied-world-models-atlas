@@ -1,0 +1,37 @@
+# Changelog
+
+All notable updates to the **Embodied AI × World Models Atlas** are documented here. Dates reflect the verification cutoff of primary sources.
+
+## [2026-12-14] — December 2026 Frontier Refresh, Global Refactor & AI Auto-Update Skill
+
+### Added
+- **5 curated milestone works** in [data/works.tsv](data/works.tsv) (45 → **50** records), integrated into the family tree, swimlanes, 5-axis coordinate table, and [December 2026 frontier watch](docs/convergence.en.md#frontier):
+  - **Atlas (World Labs)** (`arXiv:2612.12474v1`, family `F`) — 14B framewise autoregressive diffusion unifying 3D reconstruction & world generation.
+  - **SuperMimic** (`arXiv:2610.28480v3`, `HybridRobotics/supermimic`, family `M`) — Single differentiable world model scaling humanoid whole-body motion tracking.
+  - **DejaWorld** (`arXiv:2612.15199v1`, family `F`) — In-context dynamics grounding for action-conditioned world models across unfamiliar embodiments & cameras.
+  - **WM4VLA** (`arXiv:2612.17132v2`, family `J`) — World-model forecasting of execution-time observations to offset asynchronous VLA chunk staleness.
+  - **WorldMemory** (`arXiv:2612.18403v1`, family `J`) — Native episodic recall unified with future prediction in a single visual diffusion WAM.
+- **19 verified 2026 open-source repositories** across VLA (+7), WM (+7), and WAM (+5) in [data/open-repos-registry.json](data/open-repos-registry.json) (69 → **88** open-source repos, live-refreshed via GitHub API), including `OpenDM`, `LingBot-VLA 2.0`, `TurboVLA`, `τ0-VLA`, `StreamPI`, `REKI`, `Alpamayo 2 Edge (Robotics)`, `SuperMimic`, `OpenDW`, `WorldCrafter`, `CleanJepa`, `WorldFoundry`, `Terrain-Grounded Imagination`, `Ropedia W0`, `UnifoLM-WMA`, `Motus2`, `VLA-JEPA`, `LeWAM`, and `Flex-π`.
+- **Self-contained pure Node.js automation & governance tooling** (zero npm dependencies):
+  - [scripts/discover-latest.mjs](scripts/discover-latest.mjs) — Queries arXiv Atom API + GitHub Search and auto-deduplicates against the Atlas.
+  - [scripts/refresh-open-repos.mjs](scripts/refresh-open-repos.mjs) — Live-refreshes GitHub Stars, pushed dates, licenses, and transparent composite scores for all tracked repos.
+  - [scripts/validate-repo.mjs](scripts/validate-repo.mjs) — Offline CI validator enforcing cross-registry, README count, deep-dive index, and skill metadata consistency.
+  - [package.json](package.json) — Zero-install npm script shortcuts (`build`, `check`, `check:links`, `validate`, `refresh:repos`, `discover`).
+- **Reusable AI Auto-Update & Refactor Skill** at [.github/skills/atlas-auto-update/SKILL.md](.github/skills/atlas-auto-update/SKILL.md) with companion audit checklist and bilingual usage instructions in [README.md](README.md) and [README.zh-CN.md](README.zh-CN.md).
+- GitHub Issue & PR templates (`.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`).
+
+### Fixed & Refactored
+- **Fixed 7 broken `dossier` paths** in [data/open-repos-registry.json](data/open-repos-registry.json) and patched path slicing in [scripts/sync-from-workspace.py](scripts/sync-from-workspace.py) so closed-source dossier links now render properly on `repos.html` / `repos.zh.html`.
+- **Linked World Labs `Marble / Atlas`** in `closedLandmarks` directly to `arXiv:2612.12474` and [Atlas_WorldLabs_Deep_Dive.md](deep-dives/WM/Atlas_WorldLabs_Deep_Dive.md).
+- **Eliminated count & date drift**: made [scripts/knowledge.mjs](scripts/knowledge.mjs) compute all counts/dates dynamically, auto-generated [open-repos/README.md](open-repos/README.md) from `data/open-repos-registry.json` (removing stale local-clone wording), and fixed the `24 篇` → `25 篇` heading drift in [deep-dives/README.md](deep-dives/README.md).
+- **Hardened & upgraded the offline Markdown reader** ([assets/reader.js](assets/reader.js), [assets/knowledge.css](assets/knowledge.css)): added strict allowlist validation on `?doc=` (blocking external URL injection), added H5 / strikethrough / inline-math styling, one-click code Copy buttons, Prev/Next deep-dive navigation, `/` search focus shortcut, and `#repo-empty` empty state.
+
+## [2026-12-10] — Scalable Deep Dives & Open Repos Library
+- Added 28 full paper/code deep dives (3 flagship 2026 surveys + 25 VLA/WM/WAM models including World Labs *Atlas*), 99 cropped primary figures, 11 offline interactive HTML/SVG diagrams, and 69 open-source + 15 closed-source ecosystem entries.
+- Added zero-dependency in-browser Markdown reader (`reader.html` / `reader.zh.html`) and hardened `scripts/check-links.mjs` against repository-root escape.
+
+## [2026-11-25] — WAM Convergence & Expanded Research Desk
+- Expanded introductory catalog to 45 records, added WAM origins & November frontier watch (`convergence.html`), 9-survey perspectives (`perspectives.html`), 15-direction runtime plates (`runtime.html`), 390-row workbook evidence ledger (`evidence.html`), and versioned PDF shelf catalog (`shelf.html`).
+
+## [2026-11-23] — Initial Release
+- Launched bilingual static field guide (`index.html` / `zh.html`), tabletop Cup Lab MPC demo, interactive family tree / trajectory / swimlane plates, and pure-Node static site generator (`scripts/build.mjs`).

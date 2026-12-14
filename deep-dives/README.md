@@ -2,12 +2,12 @@
 
 本目录包含两大模块，帮助你**先建全局脉络，再攻源码与核心算法**：
 1. **三大方向 2026 旗舰 Survey 深度精读（[SURVEY/](./SURVEY/README.md)，3 篇 + 9 组交互图解）**：精选 VLA / WM / WAM 最新、最高质量的 3 篇旗舰综述进行全文精读，内嵌 21 张原论文裁剪图与 9 组自包含离线交互 HTML / 静态 SVG 图解（算法家族树形图、发展时间泳道图、模型架构与优化演进脉络图）。
-2. **核心算法代码 + 论文深度剖析（25 篇：VLA 8 篇 / WM 9 篇 / WAM 8 篇）**：覆盖 Top 8 开源仓库源码级精读 + 业内影响最大的闭源里程碑（含 World Labs **Atlas** `arXiv:2612.12474` 最新 3D 自回归视图合成世界模型），结合本地浅克隆真实源码与原始 Paper PDF 撰写，嵌入 78 张高清原图（位于 [figures/](./figures)）。
+2. **核心算法代码 + 论文深度剖析（25 篇：VLA 8 篇 / WM 9 篇 / WAM 8 篇）**：覆盖 Top 8 开源仓库源码级精读 + 业内影响最大的闭源里程碑（含 World Labs **Atlas** `arXiv:2612.12474` 最新 3D 自回归视图合成世界模型），结合上游开源源码与原始 Paper PDF 撰写，嵌入 78 张高清原图（位于 [figures/](./figures)）。
 
 > 配套资源：
-> - 开源仓库与 Star+日期排序汇总表：[open_repos/README.md](../open-repos/README.md)（含 [VLA](../open-repos/VLA_OpenSource_Repos_2026.xlsx) / [WM](../open-repos/WM_OpenSource_Repos_2026.xlsx) / [WAM](../open-repos/WAM_OpenSource_Repos_2026.xlsx) Excel）
-> - 评测基准、Pipeline 与指标精讲：[benchmarks/README.md](../evidence.zh.html)（含 [VLA](../evidence.zh.html) / [WM](../evidence.zh.html) / [WAM](../evidence.zh.html) 指南与 Excel）
-> - 本地原始论文书架：[papers/INDEX.md](../shelf.zh.html)
+> - 开源仓库与实时 Star + 日期排序汇总表：[open-repos/README.md](../open-repos/README.md)（含 [VLA](../open-repos/VLA_OpenSource_Repos_2026.xlsx) / [WM](../open-repos/WM_OpenSource_Repos_2026.xlsx) / [WAM](../open-repos/WAM_OpenSource_Repos_2026.xlsx) Excel）
+> - 评测基准、逐项证据与指标精讲：[evidence.zh.html](../evidence.zh.html)
+> - 论文书架版本索引：[shelf.zh.html](../shelf.zh.html)
 
 ---
 
@@ -34,7 +34,7 @@
 
 ---
 
-## 二、24 篇深度剖析目录
+## 二、25 篇核心算法深度剖析目录
 
 ### 1. VLA 方向（8 篇，[VLA/](./VLA)）
 

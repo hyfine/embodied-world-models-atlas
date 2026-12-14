@@ -2,7 +2,7 @@ import {layouts} from '../data/method-families.mjs';
 
 const colors={M:'#77e5bd',F:'#7bd5ed',P:'#ffbf78',J:'#fd9cab',E:'#bac0ff',S:'#e8d386'};
 const familyName={M:['想象与规划','Planning'],F:['未来预测','Prediction'],P:['动作策略','Policy'],J:['世界—动作','World-action'],E:['环境与评测','Evaluation'],S:['综述视角','Survey lenses']};
-const short={legged:'Legged Gym',cosmos:'Cosmos',touch:'Feeling of Success',brooks:'Brooks', 'survey-vla':'VLA survey','survey-wm':'WM survey',oxe:'OXE / RT-X',foresight:'Visual Foresight',vjepa2:'V-JEPA 2-AC',r2r:'Room-to-Room',spatialumi:'Spatial-UMI-Dream'};
+const short={legged:'Legged Gym',cosmos:'Cosmos',touch:'Feeling of Success',brooks:'Brooks', 'survey-vla':'VLA survey','survey-wm':'WM survey',oxe:'OXE / RT-X',foresight:'Visual Foresight',vjepa2:'V-JEPA 2-AC',r2r:'Room-to-Room',spatialumi:'Spatial-UMI-Dream','atlas-wl':'Atlas (WL)'};
 const xml=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const name=r=>xml(short[r.id]||r.name);
 const chronological=(a,b)=>a.year-b.year||a.id.localeCompare(b.id,'en');

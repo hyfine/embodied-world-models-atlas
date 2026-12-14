@@ -75,14 +75,23 @@
 .md-body h2{font:650 1.42rem/1.3 Georgia,"Songti SC",serif;margin:1.75em 0 .65em;padding-bottom:.3rem;border-bottom:1px solid #d5e0d4;color:#143b38;scroll-margin-top:1rem}
 .md-body h3{font:650 1.15rem/1.35 system-ui,sans-serif;margin:1.35em 0 .5em;color:#194943;scroll-margin-top:1rem}
 .md-body h4{font:650 1.02rem/1.35 system-ui,sans-serif;margin:1.1em 0 .4em;color:#26544d}
+.md-body h5{font:650 .94rem/1.35 system-ui,sans-serif;margin:.95em 0 .35em;color:#336158}
 .md-body p{margin:.65em 0;max-width:none}
 .md-body blockquote{margin:.9em 0;padding:.75rem 1rem;border-left:4px solid #24725e;background:#eff5ec;border-radius:0 8px 8px 0;color:#20413f}
 .md-body blockquote p{margin:.25em 0}
 .md-body img{max-width:100%;height:auto;display:block;margin:1rem auto;border:1px solid #cfdcd0;border-radius:8px;background:#fff;padding:.3rem}
-.md-body pre{overflow-x:auto;padding:.9rem 1rem;border-radius:8px;background:#152c2f;color:#eef7f0;font:.85rem/1.55 var(--mono);margin:1rem 0}
+.md-body .md-code-wrap{position:relative;margin:1rem 0}
+.md-body .md-copy{position:absolute;top:.45rem;right:.55rem;cursor:pointer;border:1px solid #3c6564;background:#1e3d40;color:#d6f1e4;border-radius:5px;padding:.18rem .52rem;font:600 .72rem var(--mono)}
+.md-body .md-copy:hover{background:#295559}
+.md-body pre{overflow-x:auto;padding:2.1rem 1rem .9rem;border-radius:8px;background:#152c2f;color:#eef7f0;font:.85rem/1.55 var(--mono);margin:0}
 .md-body code{font-family:var(--mono);font-size:.88em;background:#eaf1e6;padding:.12em .36em;border-radius:4px;color:#17453c}
 .md-body pre code{background:transparent;padding:0;color:inherit}
+.md-body .md-math-inline{font-family:var(--mono);font-size:.9em;background:#f0f6ee;padding:.08em .32em;border-radius:4px;color:#18423b}
 .md-body .md-math-block{overflow-x:auto;padding:.75rem 1rem;margin:.9rem 0;border:1px solid #d2dfd4;border-radius:8px;background:#f4f8f1;font:.92rem/1.6 var(--mono);color:#173d38}
+.reader-column{min-width:0}
+.reader-pager{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1.1rem;padding:.85rem 1rem;border:1px solid var(--line);border-radius:10px;background:#fffdf5;font:600 .86rem var(--mono)}
+.reader-pager a{text-decoration:none;color:#175044;max-width:48%}
+.reader-pager a:hover{text-decoration:underline}
 .md-body .md-table-wrap{overflow-x:auto;margin:1rem 0;border:1px solid var(--line);border-radius:8px}
 .md-body table{width:100%;border-collapse:collapse;font-size:.9rem;background:#fff}
 .md-body th,.md-body td{padding:.55rem .72rem;border-bottom:1px solid #e1e8de;text-align:left;vertical-align:top}

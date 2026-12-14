@@ -60,6 +60,11 @@ export const coordinates = {
   fastwam:'J F P|image|continuous|chunk|sim real',
   swam:'J F P|image|continuous|unspecified|sim real',
   zeta0:'J F P|state|continuous|unspecified|sim real',
+  'atlas-wl':'F|image geometry|na|na|offline',
+  supermimic:'M F P|state|continuous|step|sim real',
+  dejaworld:'F|image|continuous|na|offline sim',
+  wm4vla:'J F P|image|continuous|chunk|sim real',
+  worldmemory:'J F P|image state|continuous|chunk|sim real',
 };
 // These comparisons apply a survey's question. They are not its own labels or an assertion of citation.
 export const surveyLenses = [

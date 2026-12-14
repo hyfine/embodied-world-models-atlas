@@ -144,10 +144,9 @@ def parse_open_repos_excels(open_repos_src: Path) -> dict:
                 dossier_raw = str(row.get('本地归档目录') or '').strip()
                 dossier_norm = ''
                 if dossier_raw and 'closed_source' in dossier_raw:
-                    # e.g. VLA/closed_source/RT-2 -> open-repos/closed-source/VLA/RT-2/README.md
-                    parts = Path(dossier_raw.strip('/')).parts
-                    if len(parts) >= 3:
-                        dossier_norm = f'open-repos/closed-source/{parts[0]}/{parts[2]}/README.md'
+                    m_dos = re.search(r'(VLA|WM|WAM)/closed_source/([^/]+)', dossier_raw.replace('\\', '/'))
+                    if m_dos:
+                        dossier_norm = f'open-repos/closed-source/{m_dos.group(1)}/{m_dos.group(2)}/README.md'
                 closed_items.append({
                     'category': cat,
                     'name': name,
