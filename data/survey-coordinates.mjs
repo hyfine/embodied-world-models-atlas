@@ -65,6 +65,11 @@ export const coordinates = {
   dejaworld:'F|image|continuous|na|offline sim',
   wm4vla:'J F P|image|continuous|chunk|sim real',
   worldmemory:'J F P|image state|continuous|chunk|sim real',
+  slotworld:'M F|state|continuous|step|sim real',
+  'act-by-drawing':'J F P|image|continuous|chunk|sim real',
+  'drift-wam':'J F P|state|continuous|chunk|sim real',
+  'action-free-trap':'E J|image|continuous|chunk|sim real',
+  'blind-floor':'E P|none|continuous|chunk|sim',
 };
 // These comparisons apply a survey's question. They are not its own labels or an assertion of citation.
 export const surveyLenses = [

@@ -1,6 +1,6 @@
 {
   "name": "embodied-world-models-atlas",
-  "version": "2026.12.14",
+  "version": "2026.12.22",
   "private": true,
   "type": "module",
   "description": "Embodied AI × World Models Atlas: bilingual interactive field guide, deep dives library, and open-source ecosystem index.",

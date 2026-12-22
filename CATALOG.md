@@ -2,9 +2,19 @@
 
 [中文导读](docs/guide.zh-CN.md) · [English guide](docs/guide.en.md) · [Interactive atlas](https://hyfine.github.io/embodied-world-models-atlas/) · [Selection rules](EVIDENCE.md)
 
-50 entries · 2026-12-14. 年份指早期公开版本，source 指链接或标明的发表版本。Year denotes early public release, not necessarily proceedings year. Missing links mean not indexed, not unavailable.
+55 entries · 2026-12-22. 年份指早期公开版本，source 指链接或标明的发表版本。Year denotes early public release, not necessarily proceedings year. Missing links mean not indexed, not unavailable.
 
 ## M · 想象与规划 / Imagination & planning
+
+<a id="slotworld"></a>
+
+### 2026 · SlotWorld
+
+将每帧联合学习为少量对象槽（object slots）及其动作条件动力学，推理推演速度较视频世界模型提升约两个数量级，可在数秒内完成想象中 RL。紧凑对象槽假设场景可分解为少量离散物体，复杂形变或密集接触仍需真机核验。
+
+Jointly learn compact object slots and action-conditioned dynamics per frame, speeding rollouts by roughly two orders of magnitude for fast imagination RL. Compact slot states assume clean object decomposition; deformable or cluttered contact still needs physical calibration.
+
+[arXiv](<https://arxiv.org/abs/2612.32619v1>)
 
 <a id="supermimic"></a>
 
@@ -302,6 +312,16 @@ Start with layers of situated sensor-to-action behavior rather than a single cen
 
 ## J · 世界—动作耦合 / World-action coupling
 
+<a id="act-by-drawing"></a>
+
+### 2026 · Act by Drawing
+
+将本体状态与未来 6-DoF 末端动作直接渲染为视频画布内的规范像素面板（action panel），不引入额外动作模块即可由视频模型联合生成并解析解码。像素带编码舍弃了原生高频力矩/触觉信号，推理仍受视频扩散延迟约束。
+
+Render proprioceptive states and future 6-DoF actions as a canonical pixel tile inside the video canvas, keeping pretrained video generators intact with analytical decoding. Pixel-band encoding omits native force/torque feedback and still incurs video-diffusion latency.
+
+[arXiv](<https://arxiv.org/abs/2612.32223v1>)
+
 <a id="dreamzero"></a>
 
 ### 2026 · DreamZero
@@ -311,6 +331,16 @@ Start with layers of situated sensor-to-action behavior rather than a single cen
 Use a video-diffusion backbone to jointly predict visual futures and actions. Distinguish task progress from complete success and compare the correct embodiment checkpoint.
 
 [arXiv](<https://arxiv.org/abs/2602.15922>) · [GitHub](<https://github.com/dreamzero0/dreamzero>) · [Hugging Face](<https://huggingface.co/GEAR-Dreams/DreamZero-DROID>)
+
+<a id="drift-wam"></a>
+
+### 2026 · Drift-WAM
+
+无需多步教师蒸馏的单步 WAM：视频分支用 Future Video Alignment 对齐单次前向特征与真值未来，动作分支用逐分量漂移损失实现 45.5 ms 单步多模态动作采样。单步对齐仍依赖训练期真值未来监督，长程扰动恢复有待进一步验证。
+
+Train a one-step WAM without a multi-step teacher via Future Video Alignment for single-pass video features and a per-component drifting loss for 45.5 ms multimodal action chunks. Training still requires ground-truth future supervision and needs long-horizon recovery stress tests.
+
+[arXiv](<https://arxiv.org/abs/2612.29867v1>)
 
 <a id="fastwam"></a>
 
@@ -433,6 +463,26 @@ Generate a desired video trajectory from an image and instruction, then extract 
 [NeurIPS 2023 · preprint](<https://arxiv.org/abs/2302.00111>)
 
 ## E · 环境、数据与评测 / Environments, data & evaluation
+
+<a id="action-free-trap"></a>
+
+### 2026 · Action-Free Vision Misleads WAMs
+
+对照实验表明：含偏差静态未来的无动作视频监督可将 WAM 在特定视觉标记下的成功率从 95.5% 压低至 0.2%，而动作标注位置决定该偏差是否显化为控制失效。受控标记实验揭示了失效机制，尚不等同于自然网络视频中偏差的普遍比例。
+
+Controlled interventions show biased static-future action-free video can drop WAM task success from 95.5% to 0.2% under visual markers, while action-label placement governs whether the bias surfaces in control. Synthetic markers isolate the mechanism rather than measuring natural web-video prevalence.
+
+[arXiv](<https://arxiv.org/abs/2612.30659v1>)
+
+<a id="blind-floor"></a>
+
+### 2026 · Blind Floor
+
+用全零图像的“盲策略”作为基线下限评测 156 个视觉运动策略：盲策略在未扰动 LIBERO 上可达 62.5–82.1%，而含 SmolVLA 在内的视觉策略在光照/视角/噪声扰动下常跌破盲基线。该下限反映固定桌面基准的本体先验，开放非结构化场景的盲基线更低。
+
+Evaluate 156 visuomotor policies against zeroed-camera blind counterparts: blind policies solve 62.5–82.1% of unperturbed LIBERO episodes, yet sighted policies including SmolVLA drop below that floor under appearance or viewpoint shifts. Fixed-layout benchmarks inflate proprioceptive priors relative to unstructured scenes.
+
+[arXiv](<https://arxiv.org/abs/2612.34519v1>)
 
 <a id="droid"></a>
 

@@ -78,6 +78,8 @@ function parseAtomEntries(xml) {
   return entries;
 }
 
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
 async function fetchArxiv(track, query, maxResults = 20) {
   const params = new URLSearchParams({
     search_query: query,
@@ -85,13 +87,23 @@ async function fetchArxiv(track, query, maxResults = 20) {
     sortOrder: 'descending',
     max_results: String(maxResults),
   });
-  const res = await fetch(`https://export.arxiv.org/api/query?${params}`, {
-    headers: {'User-Agent': 'embodied-world-models-atlas/1.0'},
-    signal: AbortSignal.timeout(25_000),
-  });
-  if (!res.ok) throw new Error(`arXiv HTTP ${res.status} for ${track}`);
-  const xml = await res.text();
-  return parseAtomEntries(xml).map(e => ({track, ...e}));
+  const url = `https://export.arxiv.org/api/query?${params}`;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const res = await fetch(url, {
+      headers: {'User-Agent': 'embodied-world-models-atlas/1.0'},
+      signal: AbortSignal.timeout(25_000),
+    });
+    if (res.ok) {
+      const xml = await res.text();
+      return parseAtomEntries(xml).map(e => ({track, ...e}));
+    }
+    if ((res.status === 429 || res.status === 503) && attempt === 0) {
+      await sleep(3000);
+      continue;
+    }
+    throw new Error(`arXiv HTTP ${res.status} for ${track}`);
+  }
+  return [];
 }
 
 function searchGithub(track, query, extraArgs = []) {
@@ -127,7 +139,8 @@ async function main() {
 
   const paperMap = new Map();
   const paperErrors = [];
-  for (const [track, q] of arxivQueries) {
+  for (const [idx, [track, q]] of arxivQueries.entries()) {
+    if (idx > 0) await sleep(1200);
     try {
       const items = await fetchArxiv(track, q, 18);
       for (const item of items) {

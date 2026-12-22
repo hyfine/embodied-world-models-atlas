@@ -1,12 +1,12 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Open-Source Repos &amp; Closed Landmarks · Embodied World Models Atlas</title>
 <link rel="stylesheet" href="assets/atlas.css?v=4a324a6abe"><link rel="stylesheet" href="assets/research.css?v=aa84850f4e"><link rel="stylesheet" href="assets/knowledge.css?v=e4ca41c48a">
-<script defer src="assets/research.js?v=8ffa759348"></script><script defer src="assets/reader.js?v=b01dde2ece"></script>
+<script defer src="assets/research.js?v=f53a5e47e4"></script><script defer src="assets/reader.js?v=b01dde2ece"></script>
 <body><header><div class="bar"><a class="wordmark" href="index.html">◉ FIELD ATLAS</a><nav><a href="https://github.com/hyfine/embodied-world-models-atlas">GitHub</a><a href="repos.zh.html">中文</a></nav></div></header>
-<main class="wrap desk"><nav class="desk-tabs" aria-label="Atlas sections"><a href="index.html">Overview</a><a href="convergence.html">WAM: origins & frontier</a><a href="deep-dives.html">Deep dives</a><a href="repos.html" aria-current="page">Open repos</a><a href="research.html">Reading guide</a><a href="runtime.html">Runtime plates</a><a href="perspectives.html">Survey perspectives</a><a href="evidence.html">Evidence ledger</a><a href="shelf.html">PDF shelf</a></nav><div class="kicker">KNOWLEDGE LIBRARY　/　SCALABLE EDITION</div><h1>Open-Source Repos &amp; Closed Landmarks</h1><p class="lead">Curated registry of 88 top open-source repositories (ranked by live GitHub stars & recency as of 2026-12-14) and 15 closed-source milestones across VLA, World Models, and World Action Models, linked directly to deep dives and closed-source dossiers.</p><div class="dd-stats">
-    <div class="dd-stat"><strong>88</strong><span>Curated open-source repos (as of 2026-12-14)</span></div>
+<main class="wrap desk"><nav class="desk-tabs" aria-label="Atlas sections"><a href="index.html">Overview</a><a href="convergence.html">WAM: origins & frontier</a><a href="deep-dives.html">Deep dives</a><a href="repos.html" aria-current="page">Open repos</a><a href="research.html">Reading guide</a><a href="runtime.html">Runtime plates</a><a href="perspectives.html">Survey perspectives</a><a href="evidence.html">Evidence ledger</a><a href="shelf.html">PDF shelf</a></nav><div class="kicker">KNOWLEDGE LIBRARY　/　SCALABLE EDITION</div><h1>Open-Source Repos &amp; Closed Landmarks</h1><p class="lead">Curated registry of 110 top open-source repositories (ranked by live GitHub stars & recency as of 2026-12-22) and 15 closed-source milestones across VLA, World Models, and World Action Models, linked directly to deep dives and closed-source dossiers.</p><div class="dd-stats">
+    <div class="dd-stat"><strong>110</strong><span>Curated open-source repos (as of 2026-12-22)</span></div>
     <div class="dd-stat"><strong>15</strong><span>High-impact closed-source landmarks</span></div>
-    <div class="dd-stat"><strong>VLA 29 / WM 29 / WAM 30</strong><span>Open-source coverage by paradigm</span></div>
+    <div class="dd-stat"><strong>VLA 36 / WM 34 / WAM 40</strong><span>Open-source coverage by paradigm</span></div>
     <div class="dd-stat"><strong>3 Excel</strong><span>Downloadable Excel snapshots</span></div>
   </div>
   <div class="repo-downloads">
@@ -16,10 +16,10 @@
     <a href="reader.html?doc=open-repos%2FREADME.md">Read open-repos README →</a>
   </div><div class="dd-toolbar">
     <div class="dd-pills">
-      <button type="button" class="dd-pill" data-repo-cat="ALL" aria-pressed="true">All (88)</button>
-      <button type="button" class="dd-pill" data-repo-cat="VLA" aria-pressed="false">VLA (29)</button>
-      <button type="button" class="dd-pill" data-repo-cat="WM" aria-pressed="false">WM (29)</button>
-      <button type="button" class="dd-pill" data-repo-cat="WAM" aria-pressed="false">WAM (30)</button>
+      <button type="button" class="dd-pill" data-repo-cat="ALL" aria-pressed="true">All (110)</button>
+      <button type="button" class="dd-pill" data-repo-cat="VLA" aria-pressed="false">VLA (36)</button>
+      <button type="button" class="dd-pill" data-repo-cat="WM" aria-pressed="false">WM (34)</button>
+      <button type="button" class="dd-pill" data-repo-cat="WAM" aria-pressed="false">WAM (40)</button>
     </div>
     <label>Sort <select id="repo-sort">
       <option value="score">Composite score</option>
@@ -27,167 +27,197 @@
       <option value="date">Newest first</option>
     </select></label>
     <label class="dd-search"><span class="skip">Search repos</span><input id="repo-search" type="search" placeholder="Filter by project, org, or keyword (press /)…"></label>
-    <output id="repo-count" class="dd-count" aria-live="polite">88 / 88</output>
+    <output id="repo-count" class="dd-count" aria-live="polite">110 / 110</output>
   </div>
   <p id="repo-empty" hidden>No matching open-source repositories. Clear the query or switch track.</p><h2>Open-Source Repositories (Sorted by Stars & Recency)</h2>
   <p class="locator">Links point directly to upstream GitHub repositories (no third-party source trees or weights are vendored here). Run <code>node scripts/refresh-open-repos.mjs</code> anytime to refresh live stars and scores.</p>
   <div class="repo-table-wrap"><table class="repo-table">
     <thead><tr><th>Track</th><th>Project / Repo</th><th>Org</th><th class="repo-num">Stars</th><th class="repo-num">Date</th><th class="repo-num">Score</th><th>Highlights</th><th>Links</th></tr></thead>
-    <tbody id="repo-tbody"><tr data-repo-row data-category="VLA" data-stars="29434" data-score="127.3" data-date="2025-06" data-search="vla lerobot (smolvla / act / dp) huggingface/lerobot hugging face 统一机器人学习库 / 紧凑 vla (450m) + 异步推理">
+    <tbody id="repo-tbody"><tr data-repo-row data-category="VLA" data-stars="29635" data-score="127.4" data-date="2025-06" data-search="vla lerobot (smolvla / act / dp) huggingface/lerobot hugging face 统一机器人学习库 / 紧凑 vla (450m) + 异步推理">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>LeRobot (SmolVLA / ACT / DP)</strong><br><small>huggingface/lerobot</small></td>
       <td>Hugging Face</td>
-      <td class="repo-num"><strong>29,434</strong></td>
+      <td class="repo-num"><strong>29,635</strong></td>
       <td class="repo-num">2025-06</td>
-      <td class="repo-num">127.3</td>
+      <td class="repo-num">127.4</td>
       <td>统一机器人学习库 / 紧凑 VLA (450M) + 异步推理</td>
       <td><div class="repo-links"><a href="https://github.com/huggingface/lerobot" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2506.01844" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FVLA%2FLeRobot_SmolVLA_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="8475" data-score="121.8" data-date="2026-04" data-search="vla isaac-gr00t (gr00t n1–n1.7) nvidia/isaac-gr00t nvidia (gear) 双系统 vlm (eagle) + dit flow head (n1→n1.7)">
+<tr data-repo-row data-category="VLA" data-stars="8521" data-score="121.9" data-date="2026-04" data-search="vla isaac-gr00t (gr00t n1–n1.7) nvidia/isaac-gr00t nvidia (gear) 双系统 vlm (eagle) + dit flow head (n1→n1.7)">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>Isaac-GR00T (GR00T N1–N1.7)</strong><br><small>NVIDIA/Isaac-GR00T</small></td>
       <td>NVIDIA (GEAR)</td>
-      <td class="repo-num"><strong>8,475</strong></td>
+      <td class="repo-num"><strong>8,521</strong></td>
       <td class="repo-num">2026-04</td>
-      <td class="repo-num">121.8</td>
+      <td class="repo-num">121.9</td>
       <td>双系统 VLM (Eagle) + DiT Flow Head (N1→N1.7)</td>
       <td><div class="repo-links"><a href="https://github.com/NVIDIA/Isaac-GR00T" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2503.14734" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FVLA%2FIsaac_GR00T_N1_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="14936" data-score="118.4" data-date="2025-04" data-search="vla openpi (π0 / π0-fast / π0.5) physical-intelligence/openpi physical intelligence vlm (paligemma) + flow matching action expert / fast token">
+<tr data-repo-row data-category="VLA" data-stars="15073" data-score="118.5" data-date="2025-04" data-search="vla openpi (π0 / π0-fast / π0.5) physical-intelligence/openpi physical intelligence vlm (paligemma) + flow matching action expert / fast token">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>openpi (π0 / π0-FAST / π0.5)</strong><br><small>Physical-Intelligence/openpi</small></td>
       <td>Physical Intelligence</td>
-      <td class="repo-num"><strong>14,936</strong></td>
+      <td class="repo-num"><strong>15,073</strong></td>
       <td class="repo-num">2025-04</td>
-      <td class="repo-num">118.4</td>
+      <td class="repo-num">118.5</td>
       <td>VLM (PaliGemma) + Flow Matching Action Expert / FAST Token</td>
       <td><div class="repo-links"><a href="https://github.com/Physical-Intelligence/openpi" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2504.16054" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FVLA%2FPi0_OpenPI_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="4039" data-score="113" data-date="2026-03" data-search="vla starvla starvla/starvla starvla community 模块化 lego 式 vla 开发框架">
+<tr data-repo-row data-category="VLA" data-stars="4048" data-score="113" data-date="2026-03" data-search="vla starvla starvla/starvla starvla community 模块化 lego 式 vla 开发框架">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>StarVLA</strong><br><small>starVLA/starVLA</small></td>
       <td>StarVLA Community</td>
-      <td class="repo-num"><strong>4,039</strong></td>
+      <td class="repo-num"><strong>4,048</strong></td>
       <td class="repo-num">2026-03</td>
       <td class="repo-num">113.0</td>
       <td>模块化 Lego 式 VLA 开发框架</td>
       <td><div class="repo-links"><a href="https://github.com/starVLA/starVLA" target="_blank" rel="noopener">GitHub ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="2739" data-score="111.9" data-date="2026-07" data-search="vla opendm dexmal/opendm dexmal 面向通用具身智能的开放世界基础操作模型与训练栈">
+<tr data-repo-row data-category="VLA" data-stars="2597" data-score="111.4" data-date="2026-07" data-search="vla opendm dexmal/opendm dexmal 面向通用具身智能的开放世界基础操作模型与训练栈">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>OpenDM</strong><br><small>dexmal/opendm</small></td>
       <td>Dexmal</td>
-      <td class="repo-num"><strong>2,739</strong></td>
+      <td class="repo-num"><strong>2,597</strong></td>
       <td class="repo-num">2026-07</td>
-      <td class="repo-num">111.9</td>
+      <td class="repo-num">111.4</td>
       <td>面向通用具身智能的开放世界基础操作模型与训练栈</td>
       <td><div class="repo-links"><a href="https://github.com/dexmal/opendm" target="_blank" rel="noopener">GitHub ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="3198" data-score="106.4" data-date="2025-10" data-search="vla dexbotic dexmal/dexbotic dexmal 开源 vla 工具箱与真机部署栈">
+<tr data-repo-row data-category="VLA" data-stars="1464" data-score="108.3" data-date="2026-11" data-search="vla pear mit-han-lab/pear mit han lab 异步仿真强化学习后训练引擎，使 27b 推理模型零示范学会原生操控真机">
+      <td><span class="repo-cat cat-VLA">VLA</span></td>
+      <td><strong>PEAR</strong><br><small>mit-han-lab/pear</small></td>
+      <td>MIT Han Lab</td>
+      <td class="repo-num"><strong>1,464</strong></td>
+      <td class="repo-num">2026-11</td>
+      <td class="repo-num">108.3</td>
+      <td>异步仿真强化学习后训练引擎，使 27B 推理模型零示范学会原生操控真机</td>
+      <td><div class="repo-links"><a href="https://github.com/mit-han-lab/pear" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2611.18562" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="VLA" data-stars="3045" data-score="105.9" data-date="2025-10" data-search="vla dexbotic dexmal/dexbotic dexmal 开源 vla 工具箱与真机部署栈">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>Dexbotic</strong><br><small>dexmal/dexbotic</small></td>
       <td>Dexmal</td>
-      <td class="repo-num"><strong>3,198</strong></td>
+      <td class="repo-num"><strong>3,045</strong></td>
       <td class="repo-num">2025-10</td>
-      <td class="repo-num">106.4</td>
+      <td class="repo-num">105.9</td>
       <td>开源 VLA 工具箱与真机部署栈</td>
       <td><div class="repo-links"><a href="https://github.com/dexmal/dexbotic" target="_blank" rel="noopener">GitHub ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="1915" data-score="103.3" data-date="2026-01" data-search="vla lingbot-vla robbyant/lingbot-vla robbyant (ant group) qwen2.5-vl + mot flow matching + 深度感知对齐">
+<tr data-repo-row data-category="VLA" data-stars="943" data-score="104.4" data-date="2026-12" data-search="vla fast-rua roboterax/fast-rua robotera (星动纪元) 面向实时部署的机器人智能体（rua）后训练与低延迟推理框架">
+      <td><span class="repo-cat cat-VLA">VLA</span></td>
+      <td><strong>Fast-RUA</strong><br><small>roboterax/Fast-RUA</small></td>
+      <td>RobotEra (星动纪元)</td>
+      <td class="repo-num"><strong>943</strong></td>
+      <td class="repo-num">2026-12</td>
+      <td class="repo-num">104.4</td>
+      <td>面向实时部署的机器人智能体（RUA）后训练与低延迟推理框架</td>
+      <td><div class="repo-links"><a href="https://github.com/roboterax/Fast-RUA" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2612.06021" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="VLA" data-stars="1925" data-score="103.3" data-date="2026-01" data-search="vla lingbot-vla robbyant/lingbot-vla robbyant (ant group) qwen2.5-vl + mot flow matching + 深度感知对齐">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>LingBot-VLA</strong><br><small>Robbyant/lingbot-vla</small></td>
       <td>Robbyant (Ant Group)</td>
-      <td class="repo-num"><strong>1,915</strong></td>
+      <td class="repo-num"><strong>1,925</strong></td>
       <td class="repo-num">2026-01</td>
       <td class="repo-num">103.3</td>
       <td>Qwen2.5-VL + MoT Flow Matching + 深度感知对齐</td>
       <td><div class="repo-links"><a href="https://github.com/Robbyant/lingbot-vla" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2601.18692" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FVLA%2FLingBot_VLA_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="7399" data-score="102.7" data-date="2024-06" data-search="vla openvla openvla/openvla stanford / uc berkeley / tri prismatic vlm (dinov2+siglip+llama2-7b) + 256-bin 离散动作">
+<tr data-repo-row data-category="VLA" data-stars="7437" data-score="102.8" data-date="2024-06" data-search="vla openvla openvla/openvla stanford / uc berkeley / tri prismatic vlm (dinov2+siglip+llama2-7b) + 256-bin 离散动作">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>OpenVLA</strong><br><small>openvla/openvla</small></td>
       <td>Stanford / UC Berkeley / TRI</td>
-      <td class="repo-num"><strong>7,399</strong></td>
+      <td class="repo-num"><strong>7,437</strong></td>
       <td class="repo-num">2024-06</td>
-      <td class="repo-num">102.7</td>
+      <td class="repo-num">102.8</td>
       <td>Prismatic VLM (DINOv2+SigLIP+Llama2-7B) + 256-bin 离散动作</td>
       <td><div class="repo-links"><a href="https://github.com/openvla/openvla" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2406.09246" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FVLA%2FOpenVLA_and_OFT_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="1162" data-score="102.6" data-date="2026-07" data-search="vla lingbot-vla 2.0 robbyant/lingbot-vla-v2 robbyant (ant group) 面向真实产线落地的 vla 2.0：连接实验室基座模型与实际部署可靠性">
+<tr data-repo-row data-category="VLA" data-stars="1166" data-score="102.7" data-date="2026-07" data-search="vla lingbot-vla 2.0 robbyant/lingbot-vla-v2 robbyant (ant group) 面向真实产线落地的 vla 2.0：连接实验室基座模型与实际部署可靠性">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>LingBot-VLA 2.0</strong><br><small>Robbyant/lingbot-vla-v2</small></td>
       <td>Robbyant (Ant Group)</td>
-      <td class="repo-num"><strong>1,162</strong></td>
+      <td class="repo-num"><strong>1,166</strong></td>
       <td class="repo-num">2026-07</td>
-      <td class="repo-num">102.6</td>
+      <td class="repo-num">102.7</td>
       <td>面向真实产线落地的 VLA 2.0：连接实验室基座模型与实际部署可靠性</td>
       <td><div class="repo-links"><a href="https://github.com/Robbyant/lingbot-vla-v2" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2607.06403" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="2354" data-score="102.3" data-date="2025-09" data-search="vla vla-adapter openhelix-team/vla-adapter openhelix 轻量级 bridge attention 适配小规模 vla">
+<tr data-repo-row data-category="VLA" data-stars="872" data-score="102.7" data-date="2026-11" data-search="vla lingbot-touch robbyant/lingbot-touch robbyant (ant group) 面向通用灵巧操作的异构触觉表征基础模型与跨传感器数据接口">
+      <td><span class="repo-cat cat-VLA">VLA</span></td>
+      <td><strong>LingBot-Touch</strong><br><small>Robbyant/lingbot-touch</small></td>
+      <td>Robbyant (Ant Group)</td>
+      <td class="repo-num"><strong>872</strong></td>
+      <td class="repo-num">2026-11</td>
+      <td class="repo-num">102.7</td>
+      <td>面向通用灵巧操作的异构触觉表征基础模型与跨传感器数据接口</td>
+      <td><div class="repo-links"><a href="https://github.com/Robbyant/lingbot-touch" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2611.12806" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="VLA" data-stars="2355" data-score="102.3" data-date="2025-09" data-search="vla vla-adapter openhelix-team/vla-adapter openhelix 轻量级 bridge attention 适配小规模 vla">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>VLA-Adapter</strong><br><small>OpenHelix-Team/VLA-Adapter</small></td>
       <td>OpenHelix</td>
-      <td class="repo-num"><strong>2,354</strong></td>
+      <td class="repo-num"><strong>2,355</strong></td>
       <td class="repo-num">2025-09</td>
       <td class="repo-num">102.3</td>
       <td>轻量级 Bridge Attention 适配小规模 VLA</td>
       <td><div class="repo-links"><a href="https://github.com/OpenHelix-Team/VLA-Adapter" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2509.09372" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="3235" data-score="101" data-date="2025-03" data-search="vla agibot-world / go-1 opendrivelab/agibot-world agibot / opendrivelab villa (latent action planner + moe action expert)">
+<tr data-repo-row data-category="VLA" data-stars="3239" data-score="101" data-date="2025-03" data-search="vla agibot-world / go-1 opendrivelab/agibot-world agibot / opendrivelab villa (latent action planner + moe action expert)">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>AgiBot-World / GO-1</strong><br><small>OpenDriveLab/AgiBot-World</small></td>
       <td>AgiBot / OpenDriveLab</td>
-      <td class="repo-num"><strong>3,235</strong></td>
+      <td class="repo-num"><strong>3,239</strong></td>
       <td class="repo-num">2025-03</td>
       <td class="repo-num">101.0</td>
       <td>ViLLA (Latent Action Planner + MoE Action Expert)</td>
       <td><div class="repo-links"><a href="https://github.com/OpenDriveLab/AgiBot-World" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2503.06669" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="775" data-score="98.2" data-date="2026-07" data-search="vla xiaomi-robotics-1 xiaomirobotics/xiaomi-robotics-1 xiaomi robotics 5b 开源 vla + 10万小时 umi 数据配方">
+<tr data-repo-row data-category="VLA" data-stars="782" data-score="98.3" data-date="2026-07" data-search="vla xiaomi-robotics-1 xiaomirobotics/xiaomi-robotics-1 xiaomi robotics 5b 开源 vla + 10万小时 umi 数据配方">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>Xiaomi-Robotics-1</strong><br><small>XiaomiRobotics/Xiaomi-Robotics-1</small></td>
       <td>Xiaomi Robotics</td>
-      <td class="repo-num"><strong>775</strong></td>
+      <td class="repo-num"><strong>782</strong></td>
       <td class="repo-num">2026-07</td>
-      <td class="repo-num">98.2</td>
+      <td class="repo-num">98.3</td>
       <td>5B 开源 VLA + 10万小时 UMI 数据配方</td>
       <td><div class="repo-links"><a href="https://github.com/XiaomiRobotics/Xiaomi-Robotics-1" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2607.15330" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="735" data-score="97.7" data-date="2026-07" data-search="vla turbovla h-embodvis/turbovla h-embodvis 极轻量实时 vla：rtx 4090 上 32 hz 运行且显存占用低于 1 gb">
+<tr data-repo-row data-category="VLA" data-stars="738" data-score="97.7" data-date="2026-07" data-search="vla turbovla h-embodvis/turbovla h-embodvis 极轻量实时 vla：rtx 4090 上 32 hz 运行且显存占用低于 1 gb">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>TurboVLA</strong><br><small>H-EmbodVis/TurboVLA</small></td>
       <td>H-EmbodVis</td>
-      <td class="repo-num"><strong>735</strong></td>
+      <td class="repo-num"><strong>738</strong></td>
       <td class="repo-num">2026-07</td>
       <td class="repo-num">97.7</td>
       <td>极轻量实时 VLA：RTX 4090 上 32 Hz 运行且显存占用低于 1 GB</td>
       <td><div class="repo-links"><a href="https://github.com/H-EmbodVis/TurboVLA" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2607.27205" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="649" data-score="97.1" data-date="2026-08" data-search="vla τ0-vla sii-research/tau-0-vla sii research 引入世界模型引导测试时计算（test-time compute）的分层机器人基础模型">
-      <td><span class="repo-cat cat-VLA">VLA</span></td>
-      <td><strong>τ0-VLA</strong><br><small>sii-research/tau-0-vla</small></td>
-      <td>SII Research</td>
-      <td class="repo-num"><strong>649</strong></td>
-      <td class="repo-num">2026-08</td>
-      <td class="repo-num">97.1</td>
-      <td>引入世界模型引导测试时计算（Test-Time Compute）的分层机器人基础模型</td>
-      <td><div class="repo-links"><a href="https://github.com/sii-research/tau-0-vla" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2608.16885" target="_blank" rel="noopener">Paper ↗</a></div></td>
-    </tr>
-<tr data-repo-row data-category="VLA" data-stars="784" data-score="96.8" data-date="2026-05" data-search="vla qwen-vla qwenlm/qwen-vla alibaba qwen team qwen-vl 底座原生 vla 扩展">
+<tr data-repo-row data-category="VLA" data-stars="783" data-score="96.8" data-date="2026-05" data-search="vla qwen-vla qwenlm/qwen-vla alibaba qwen team qwen-vl 底座原生 vla 扩展">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>Qwen-VLA</strong><br><small>QwenLM/Qwen-VLA</small></td>
       <td>Alibaba Qwen Team</td>
-      <td class="repo-num"><strong>784</strong></td>
+      <td class="repo-num"><strong>783</strong></td>
       <td class="repo-num">2026-05</td>
       <td class="repo-num">96.8</td>
       <td>Qwen-VL 底座原生 VLA 扩展</td>
       <td><div class="repo-links"><a href="https://github.com/QwenLM/Qwen-VLA" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2605.30280" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="1380" data-score="96.5" data-date="2025-09" data-search="vla wall-oss x-square-robot/wall-x x square robot (自变量) 紧耦合多模态统一空间推理 + flow matching vla">
+<tr data-repo-row data-category="VLA" data-stars="626" data-score="96.7" data-date="2026-08" data-search="vla τ0-vla sii-research/tau-0-vla sii research 引入世界模型引导测试时计算（test-time compute）的分层机器人基础模型">
+      <td><span class="repo-cat cat-VLA">VLA</span></td>
+      <td><strong>τ0-VLA</strong><br><small>sii-research/tau-0-vla</small></td>
+      <td>SII Research</td>
+      <td class="repo-num"><strong>626</strong></td>
+      <td class="repo-num">2026-08</td>
+      <td class="repo-num">96.7</td>
+      <td>引入世界模型引导测试时计算（Test-Time Compute）的分层机器人基础模型</td>
+      <td><div class="repo-links"><a href="https://github.com/sii-research/tau-0-vla" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2608.16885" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="VLA" data-stars="1383" data-score="96.5" data-date="2025-09" data-search="vla wall-oss x-square-robot/wall-x x square robot (自变量) 紧耦合多模态统一空间推理 + flow matching vla">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>WALL-OSS</strong><br><small>X-Square-Robot/wall-x</small></td>
       <td>X Square Robot (自变量)</td>
-      <td class="repo-num"><strong>1,380</strong></td>
+      <td class="repo-num"><strong>1,383</strong></td>
       <td class="repo-num">2025-09</td>
       <td class="repo-num">96.5</td>
       <td>紧耦合多模态统一空间推理 + Flow Matching VLA</td>
@@ -203,23 +233,23 @@
       <td>并行解码 + Action Chunking + 连续 L1 回归 + FiLM</td>
       <td><div class="repo-links"><a href="https://github.com/moojink/openvla-oft" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2502.19645" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FVLA%2FOpenVLA_and_OFT_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="1147" data-score="91.3" data-date="2025-05" data-search="vla univla opendrivelab/univla opendrivelab / hku / agibot 任务中心 latent action（无动作视频预训练）">
+<tr data-repo-row data-category="VLA" data-stars="1148" data-score="91.3" data-date="2025-05" data-search="vla univla opendrivelab/univla opendrivelab / hku / agibot 任务中心 latent action（无动作视频预训练）">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>UniVLA</strong><br><small>OpenDriveLab/UniVLA</small></td>
       <td>OpenDriveLab / HKU / AgiBot</td>
-      <td class="repo-num"><strong>1,147</strong></td>
+      <td class="repo-num"><strong>1,148</strong></td>
       <td class="repo-num">2025-05</td>
       <td class="repo-num">91.3</td>
       <td>任务中心 Latent Action（无动作视频预训练）</td>
       <td><div class="repo-links"><a href="https://github.com/OpenDriveLab/UniVLA" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2505.06111" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="766" data-score="90.9" data-date="2025-10" data-search="vla x-vla 2toinf/x-vla tsinghua air / shanghai ai lab soft-prompt 跨本体适配 flow matching vla">
+<tr data-repo-row data-category="VLA" data-stars="769" data-score="91" data-date="2025-10" data-search="vla x-vla 2toinf/x-vla tsinghua air / shanghai ai lab soft-prompt 跨本体适配 flow matching vla">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>X-VLA</strong><br><small>2toinf/X-VLA</small></td>
       <td>Tsinghua AIR / Shanghai AI Lab</td>
-      <td class="repo-num"><strong>766</strong></td>
+      <td class="repo-num"><strong>769</strong></td>
       <td class="repo-num">2025-10</td>
-      <td class="repo-num">90.9</td>
+      <td class="repo-num">91.0</td>
       <td>Soft-Prompt 跨本体适配 Flow Matching VLA</td>
       <td><div class="repo-links"><a href="https://github.com/2toinf/X-VLA" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2510.10274" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
@@ -263,35 +293,65 @@
       <td>双系统 VLM 规划 + VLA 动作执行</td>
       <td><div class="repo-links"><a href="https://github.com/OpenGalaxea/GalaxeaVLA" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2508.05586" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="1868" data-score="87" data-date="2024-05" data-search="vla octo octo-models/octo uc berkeley / stanford 跨本体 transformer + 轻量 diffusion action head">
+<tr data-repo-row data-category="VLA" data-stars="293" data-score="89.3" data-date="2026-09" data-search="vla dobot nexus embodied-dobot/dobot-nexus dobot 统一 vla / wm / wam / rua 的模块化 pytorch 训练、recap rl 与真机部署平台">
+      <td><span class="repo-cat cat-VLA">VLA</span></td>
+      <td><strong>Dobot Nexus</strong><br><small>embodied-dobot/dobot-nexus</small></td>
+      <td>Dobot</td>
+      <td class="repo-num"><strong>293</strong></td>
+      <td class="repo-num">2026-09</td>
+      <td class="repo-num">89.3</td>
+      <td>统一 VLA / WM / WAM / RUA 的模块化 PyTorch 训练、RECAP RL 与真机部署平台</td>
+      <td><div class="repo-links"><a href="https://github.com/embodied-dobot/dobot-nexus" target="_blank" rel="noopener">GitHub ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="VLA" data-stars="1877" data-score="87" data-date="2024-05" data-search="vla octo octo-models/octo uc berkeley / stanford 跨本体 transformer + 轻量 diffusion action head">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>Octo</strong><br><small>octo-models/octo</small></td>
       <td>UC Berkeley / Stanford</td>
-      <td class="repo-num"><strong>1,868</strong></td>
+      <td class="repo-num"><strong>1,877</strong></td>
       <td class="repo-num">2024-05</td>
       <td class="repo-num">87.0</td>
       <td>跨本体 Transformer + 轻量 Diffusion Action Head</td>
       <td><div class="repo-links"><a href="https://github.com/octo-models/octo" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2405.12213" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FVLA%2FOcto_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="207" data-score="84.8" data-date="2026-08" data-search="vla streampi hku-sail/streampi hku sail neurips 2026：面向 vla 的流式多模态时序历史建模架构">
+<tr data-repo-row data-category="VLA" data-stars="200" data-score="84.4" data-date="2026-08" data-search="vla streampi hku-sail/streampi hku sail neurips 2026：面向 vla 的流式多模态时序历史建模架构">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>StreamPI</strong><br><small>hku-sail/StreamPI</small></td>
       <td>HKU SAIL</td>
-      <td class="repo-num"><strong>207</strong></td>
+      <td class="repo-num"><strong>200</strong></td>
       <td class="repo-num">2026-08</td>
-      <td class="repo-num">84.8</td>
+      <td class="repo-num">84.4</td>
       <td>NeurIPS 2026：面向 VLA 的流式多模态时序历史建模架构</td>
       <td><div class="repo-links"><a href="https://github.com/hku-sail/StreamPI" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2608.26067" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="736" data-score="83.3" data-date="2025-01" data-search="vla spatialvla spatialvla/spatialvla shanghai ai lab / internrobotics ego3d 位置编码 + 自适应空间动作网格">
+<tr data-repo-row data-category="VLA" data-stars="739" data-score="83.3" data-date="2025-01" data-search="vla spatialvla spatialvla/spatialvla shanghai ai lab / internrobotics ego3d 位置编码 + 自适应空间动作网格">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>SpatialVLA</strong><br><small>SpatialVLA/SpatialVLA</small></td>
       <td>Shanghai AI Lab / InternRobotics</td>
-      <td class="repo-num"><strong>736</strong></td>
+      <td class="repo-num"><strong>739</strong></td>
       <td class="repo-num">2025-01</td>
       <td class="repo-num">83.3</td>
       <td>Ego3D 位置编码 + 自适应空间动作网格</td>
       <td><div class="repo-links"><a href="https://github.com/SpatialVLA/SpatialVLA" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2501.15830" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="VLA" data-stars="144" data-score="83.2" data-date="2026-11" data-search="vla x-harness (x-as-policies) google-research/x-as-policies google research 面向机器人智能体的模块化策略编排框架与 8 仿真基准评测套件">
+      <td><span class="repo-cat cat-VLA">VLA</span></td>
+      <td><strong>X-Harness (X-as-Policies)</strong><br><small>google-research/x-as-policies</small></td>
+      <td>Google Research</td>
+      <td class="repo-num"><strong>144</strong></td>
+      <td class="repo-num">2026-11</td>
+      <td class="repo-num">83.2</td>
+      <td>面向机器人智能体的模块化策略编排框架与 8 仿真基准评测套件</td>
+      <td><div class="repo-links"><a href="https://github.com/google-research/x-as-policies" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2611.34778" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="VLA" data-stars="161" data-score="82" data-date="2026-08" data-search="vla vlact starvla/vlact starvla community neurips 2026：超越单纯扩数据的表征中心 vla 持续预训练框架">
+      <td><span class="repo-cat cat-VLA">VLA</span></td>
+      <td><strong>VLAct</strong><br><small>starVLA/VLAct</small></td>
+      <td>StarVLA Community</td>
+      <td class="repo-num"><strong>161</strong></td>
+      <td class="repo-num">2026-08</td>
+      <td class="repo-num">82.0</td>
+      <td>NeurIPS 2026：超越单纯扩数据的表征中心 VLA 持续预训练框架</td>
+      <td><div class="repo-links"><a href="https://github.com/starVLA/VLAct" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2608.27550" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
 <tr data-repo-row data-category="VLA" data-stars="435" data-score="76" data-date="2024-11" data-search="vla cogact microsoft/cogact microsoft research asia 解耦认知 vlm + 扩散动作模块">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
@@ -303,165 +363,205 @@
       <td>解耦认知 VLM + 扩散动作模块</td>
       <td><div class="repo-links"><a href="https://github.com/microsoft/CogACT" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2411.19650" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="57" data-score="72.5" data-date="2026-10" data-search="vla reki kyutai-labs/reki kyutai labs 仅用公开数据预训练的 2.4b 紧凑 vla，以极低开销引入近期历史记忆寄存器">
+<tr data-repo-row data-category="VLA" data-stars="58" data-score="72.7" data-date="2026-10" data-search="vla reki kyutai-labs/reki kyutai labs 仅用公开数据预训练的 2.4b 紧凑 vla，以极低开销引入近期历史记忆寄存器">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>REKI</strong><br><small>kyutai-labs/reki</small></td>
       <td>Kyutai Labs</td>
-      <td class="repo-num"><strong>57</strong></td>
+      <td class="repo-num"><strong>58</strong></td>
       <td class="repo-num">2026-10</td>
-      <td class="repo-num">72.5</td>
+      <td class="repo-num">72.7</td>
       <td>仅用公开数据预训练的 2.4B 紧凑 VLA，以极低开销引入近期历史记忆寄存器</td>
       <td><div class="repo-links"><a href="https://github.com/kyutai-labs/reki" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2610.22178" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="VLA" data-stars="33" data-score="68.3" data-date="2026-12" data-search="vla alpamayo 2 edge (robotics) nvlabs/alpamayo2-edge-robotics nvidia research nvidia 2b 端侧推理型 vla，面向跨本体空间推理与语言导航部署">
+<tr data-repo-row data-category="VLA" data-stars="134" data-score="72.1" data-date="2025-10" data-search="vla fpo (flow policy optimization) tuotuolyu/fpo fpo authors icra 2026：面向 π0 等流匹配 vla 策略的强化学习微调算法与实现">
+      <td><span class="repo-cat cat-VLA">VLA</span></td>
+      <td><strong>FPO (Flow Policy Optimization)</strong><br><small>tuotuoLyu/FPO</small></td>
+      <td>FPO Authors</td>
+      <td class="repo-num"><strong>134</strong></td>
+      <td class="repo-num">2025-10</td>
+      <td class="repo-num">72.1</td>
+      <td>ICRA 2026：面向 π0 等流匹配 VLA 策略的强化学习微调算法与实现</td>
+      <td><div class="repo-links"><a href="https://github.com/tuotuoLyu/FPO" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2510.09976" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="VLA" data-stars="39" data-score="70.1" data-date="2026-12" data-search="vla alpamayo 2 edge (robotics) nvlabs/alpamayo2-edge-robotics nvidia research nvidia 2b 端侧推理型 vla，面向跨本体空间推理与语言导航部署">
       <td><span class="repo-cat cat-VLA">VLA</span></td>
       <td><strong>Alpamayo 2 Edge (Robotics)</strong><br><small>NVlabs/alpamayo2-edge-robotics</small></td>
       <td>NVIDIA Research</td>
-      <td class="repo-num"><strong>33</strong></td>
+      <td class="repo-num"><strong>39</strong></td>
       <td class="repo-num">2026-12</td>
-      <td class="repo-num">68.3</td>
+      <td class="repo-num">70.1</td>
       <td>NVIDIA 2B 端侧推理型 VLA，面向跨本体空间推理与语言导航部署</td>
       <td><div class="repo-links"><a href="https://github.com/NVlabs/alpamayo2-edge-robotics" target="_blank" rel="noopener">GitHub ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="12610" data-score="126.9" data-date="2026-05" data-search="wm nvidia cosmos (wfm / cosmos 3) nvidia/cosmos nvidia wfm 平台（predict diffusion/ar + cosmos 3 mot 全模态）">
+<tr data-repo-row data-category="WM" data-stars="12679" data-score="127" data-date="2026-05" data-search="wm nvidia cosmos (wfm / cosmos 3) nvidia/cosmos nvidia wfm 平台（predict diffusion/ar + cosmos 3 mot 全模态）">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>NVIDIA Cosmos (WFM / Cosmos 3)</strong><br><small>NVIDIA/cosmos</small></td>
       <td>NVIDIA</td>
-      <td class="repo-num"><strong>12,610</strong></td>
+      <td class="repo-num"><strong>12,679</strong></td>
       <td class="repo-num">2026-05</td>
-      <td class="repo-num">126.9</td>
+      <td class="repo-num">127.0</td>
       <td>WFM 平台（Predict Diffusion/AR + Cosmos 3 MoT 全模态）</td>
       <td><div class="repo-links"><a href="https://github.com/NVIDIA/cosmos" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2501.03575" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FWM%2FNVIDIA_Cosmos_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="4983" data-score="115.2" data-date="2026-03" data-search="wm v-jepa 2 / 2-ac / 2.1 facebookresearch/vjepa2 meta fair / mila jepa 表征预测 + 300m 动作条件预测器 + cem-mpc">
+<tr data-repo-row data-category="WM" data-stars="5050" data-score="115.4" data-date="2026-03" data-search="wm v-jepa 2 / 2-ac / 2.1 facebookresearch/vjepa2 meta fair / mila jepa 表征预测 + 300m 动作条件预测器 + cem-mpc">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>V-JEPA 2 / 2-AC / 2.1</strong><br><small>facebookresearch/vjepa2</small></td>
       <td>Meta FAIR / Mila</td>
-      <td class="repo-num"><strong>4,983</strong></td>
+      <td class="repo-num"><strong>5,050</strong></td>
       <td class="repo-num">2026-03</td>
-      <td class="repo-num">115.2</td>
+      <td class="repo-num">115.4</td>
       <td>JEPA 表征预测 + 300M 动作条件预测器 + CEM-MPC</td>
       <td><div class="repo-links"><a href="https://github.com/facebookresearch/vjepa2" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2506.09985" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FWM%2FVJEPA2_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="4702" data-score="114.6" data-date="2026-03" data-search="wm leworldmodel (lewm) lucas-maes/le-wm mila / nyu / brown / samsung sail sigreg 防坍塌端到端像素级 jepa 世界模型 (15m)">
+<tr data-repo-row data-category="WM" data-stars="4730" data-score="114.7" data-date="2026-03" data-search="wm leworldmodel (lewm) lucas-maes/le-wm mila / nyu / brown / samsung sail sigreg 防坍塌端到端像素级 jepa 世界模型 (15m)">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>LeWorldModel (LeWM)</strong><br><small>lucas-maes/le-wm</small></td>
       <td>Mila / NYU / Brown / Samsung SAIL</td>
-      <td class="repo-num"><strong>4,702</strong></td>
+      <td class="repo-num"><strong>4,730</strong></td>
       <td class="repo-num">2026-03</td>
-      <td class="repo-num">114.6</td>
+      <td class="repo-num">114.7</td>
       <td>SIGReg 防坍塌端到端像素级 JEPA 世界模型 (15M)</td>
       <td><div class="repo-links"><a href="https://github.com/lucas-maes/le-wm" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2603.19312" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FWM%2FLeWorldModel_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="4611" data-score="112.8" data-date="2026-01" data-search="wm lingbot-world robbyant/lingbot-world robbyant (ant group) 开源实时长时一致交互式视频世界模拟器">
+<tr data-repo-row data-category="WM" data-stars="2469" data-score="113.2" data-date="2026-10" data-search="wm supermimic hybridrobotics/supermimic hybrid robotics / uc berkeley 单一可微物理/动力学世界模型规模化扩展人形机器人全身动作跟踪控制">
+      <td><span class="repo-cat cat-WM">WM</span></td>
+      <td><strong>SuperMimic</strong><br><small>HybridRobotics/supermimic</small></td>
+      <td>Hybrid Robotics / UC Berkeley</td>
+      <td class="repo-num"><strong>2,469</strong></td>
+      <td class="repo-num">2026-10</td>
+      <td class="repo-num">113.2</td>
+      <td>单一可微物理/动力学世界模型规模化扩展人形机器人全身动作跟踪控制</td>
+      <td><div class="repo-links"><a href="https://github.com/HybridRobotics/supermimic" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2610.28480" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="WM" data-stars="4616" data-score="112.8" data-date="2026-01" data-search="wm lingbot-world robbyant/lingbot-world robbyant (ant group) 开源实时长时一致交互式视频世界模拟器">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>LingBot-World</strong><br><small>Robbyant/lingbot-world</small></td>
       <td>Robbyant (Ant Group)</td>
-      <td class="repo-num"><strong>4,611</strong></td>
+      <td class="repo-num"><strong>4,616</strong></td>
       <td class="repo-num">2026-01</td>
       <td class="repo-num">112.8</td>
       <td>开源实时长时一致交互式视频世界模拟器</td>
       <td><div class="repo-links"><a href="https://github.com/Robbyant/lingbot-world" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2601.20540" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FWM%2FLingBot_World_and_MatrixGame_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="2374" data-score="112.8" data-date="2026-10" data-search="wm supermimic hybridrobotics/supermimic hybrid robotics / uc berkeley 单一可微物理/动力学世界模型规模化扩展人形机器人全身动作跟踪控制">
-      <td><span class="repo-cat cat-WM">WM</span></td>
-      <td><strong>SuperMimic</strong><br><small>HybridRobotics/supermimic</small></td>
-      <td>Hybrid Robotics / UC Berkeley</td>
-      <td class="repo-num"><strong>2,374</strong></td>
-      <td class="repo-num">2026-10</td>
-      <td class="repo-num">112.8</td>
-      <td>单一可微物理/动力学世界模型规模化扩展人形机器人全身动作跟踪控制</td>
-      <td><div class="repo-links"><a href="https://github.com/HybridRobotics/supermimic" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2610.28480" target="_blank" rel="noopener">Paper ↗</a></div></td>
-    </tr>
-<tr data-repo-row data-category="WM" data-stars="3053" data-score="110.7" data-date="2026-04" data-search="wm matrix-game (2.0 / 3.0) skyworkai/matrix-game skywork ai (昆仑万维) self-forcing / dmd 实时流式交互世界模型 + 长时记忆">
+<tr data-repo-row data-category="WM" data-stars="3084" data-score="110.8" data-date="2026-04" data-search="wm matrix-game (2.0 / 3.0) skyworkai/matrix-game skywork ai (昆仑万维) self-forcing / dmd 实时流式交互世界模型 + 长时记忆">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>Matrix-Game (2.0 / 3.0)</strong><br><small>SkyworkAI/Matrix-Game</small></td>
       <td>Skywork AI (昆仑万维)</td>
-      <td class="repo-num"><strong>3,053</strong></td>
+      <td class="repo-num"><strong>3,084</strong></td>
       <td class="repo-num">2026-04</td>
-      <td class="repo-num">110.7</td>
+      <td class="repo-num">110.8</td>
       <td>Self-Forcing / DMD 实时流式交互世界模型 + 长时记忆</td>
       <td><div class="repo-links"><a href="https://github.com/SkyworkAI/Matrix-Game" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2604.08995" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FWM%2FLingBot_World_and_MatrixGame_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="2952" data-score="110.4" data-date="2026-04" data-search="wm hunyuanworld-1.0 / hy-world-2.0 tencent-hunyuan/hy-world-2.0 tencent hunyuan 可导出 3d 资产（3dgs/mesh）的持久化空间世界生成">
+<tr data-repo-row data-category="WM" data-stars="2973" data-score="110.4" data-date="2026-04" data-search="wm hunyuanworld-1.0 / hy-world-2.0 tencent-hunyuan/hy-world-2.0 tencent hunyuan 可导出 3d 资产（3dgs/mesh）的持久化空间世界生成">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>HunyuanWorld-1.0 / HY-World-2.0</strong><br><small>Tencent-Hunyuan/HY-World-2.0</small></td>
       <td>Tencent Hunyuan</td>
-      <td class="repo-num"><strong>2,952</strong></td>
+      <td class="repo-num"><strong>2,973</strong></td>
       <td class="repo-num">2026-04</td>
       <td class="repo-num">110.4</td>
       <td>可导出 3D 资产（3DGS/Mesh）的持久化空间世界生成</td>
       <td><div class="repo-links"><a href="https://github.com/Tencent-Hunyuan/HY-World-2.0" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2507.21809" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="5199" data-score="106.1" data-date="2025-03" data-search="wm spatiallm manycore-research/spatiallm manycore (群核) 点云输入 → 结构化 3d 室内场景语言模型">
+<tr data-repo-row data-category="WM" data-stars="5210" data-score="106.1" data-date="2025-03" data-search="wm spatiallm manycore-research/spatiallm manycore (群核) 点云输入 → 结构化 3d 室内场景语言模型">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>SpatialLM</strong><br><small>manycore-research/SpatialLM</small></td>
       <td>Manycore (群核)</td>
-      <td class="repo-num"><strong>5,199</strong></td>
+      <td class="repo-num"><strong>5,210</strong></td>
       <td class="repo-num">2025-03</td>
       <td class="repo-num">106.1</td>
       <td>点云输入 → 结构化 3D 室内场景语言模型</td>
       <td><div class="repo-links"><a href="https://github.com/manycore-research/SpatialLM" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2506.07491" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="4069" data-score="104.2" data-date="2025-04" data-search="wm dreamerv3 danijar/dreamerv3 google deepmind / uoft rssm 隐空间动力学 + imagination actor-critic（nature 2025）">
+<tr data-repo-row data-category="WM" data-stars="4081" data-score="104.3" data-date="2025-04" data-search="wm dreamerv3 danijar/dreamerv3 google deepmind / uoft rssm 隐空间动力学 + imagination actor-critic（nature 2025）">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>DreamerV3</strong><br><small>danijar/dreamerv3</small></td>
       <td>Google DeepMind / UofT</td>
-      <td class="repo-num"><strong>4,069</strong></td>
+      <td class="repo-num"><strong>4,081</strong></td>
       <td class="repo-num">2025-04</td>
-      <td class="repo-num">104.2</td>
+      <td class="repo-num">104.3</td>
       <td>RSSM 隐空间动力学 + Imagination Actor-Critic（Nature 2025）</td>
       <td><div class="repo-links"><a href="https://github.com/danijar/dreamerv3" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2301.04104" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FWM%2FDreamerV3_and_Dreamer4_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="1648" data-score="100.8" data-date="2025-12" data-search="wm hy-worldplay (hy-world 1.5) tencent-hunyuan/hy-worldplay tencent hunyuan 实时交互视频世界模型">
+<tr data-repo-row data-category="WM" data-stars="765" data-score="101.3" data-date="2026-11" data-search="wm cleanjepa happyfox001/cleanjepa open community 零框架臃肿的纯 pytorch jepa 与潜空间世界模型研究库（lewm / v-jepa / dino-wm）">
+      <td><span class="repo-cat cat-WM">WM</span></td>
+      <td><strong>CleanJepa</strong><br><small>HappyFox001/CleanJepa</small></td>
+      <td>Open Community</td>
+      <td class="repo-num"><strong>765</strong></td>
+      <td class="repo-num">2026-11</td>
+      <td class="repo-num">101.3</td>
+      <td>零框架臃肿的纯 PyTorch JEPA 与潜空间世界模型研究库（LeWM / V-JEPA / DINO-WM）</td>
+      <td><div class="repo-links"><a href="https://github.com/HappyFox001/CleanJepa" target="_blank" rel="noopener">GitHub ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="WM" data-stars="1650" data-score="100.8" data-date="2025-12" data-search="wm hy-worldplay (hy-world 1.5) tencent-hunyuan/hy-worldplay tencent hunyuan 实时交互视频世界模型">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>HY-WorldPlay (HY-World 1.5)</strong><br><small>Tencent-Hunyuan/HY-WorldPlay</small></td>
       <td>Tencent Hunyuan</td>
-      <td class="repo-num"><strong>1,648</strong></td>
+      <td class="repo-num"><strong>1,650</strong></td>
       <td class="repo-num">2025-12</td>
       <td class="repo-num">100.8</td>
       <td>实时交互视频世界模型</td>
       <td><div class="repo-links"><a href="https://github.com/Tencent-Hunyuan/HY-WorldPlay" target="_blank" rel="noopener">GitHub ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="963" data-score="100.6" data-date="2026-07" data-search="wm opendw dexmal/opendw dexmal 面向动作条件具身智能的开源世界模型基座">
+<tr data-repo-row data-category="WM" data-stars="945" data-score="100.4" data-date="2026-07" data-search="wm opendw dexmal/opendw dexmal 面向动作条件具身智能的开源世界模型基座">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>OpenDW</strong><br><small>dexmal/opendw</small></td>
       <td>Dexmal</td>
-      <td class="repo-num"><strong>963</strong></td>
+      <td class="repo-num"><strong>945</strong></td>
       <td class="repo-num">2026-07</td>
-      <td class="repo-num">100.6</td>
+      <td class="repo-num">100.4</td>
       <td>面向动作条件具身智能的开源世界模型基座</td>
       <td><div class="repo-links"><a href="https://github.com/dexmal/opendw" target="_blank" rel="noopener">GitHub ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="1410" data-score="97.5" data-date="2025-10" data-search="wm cosmos-predict2.5 nvidia-cosmos/cosmos-predict2.5 nvidia physical ai 视频预测基座（2b/14b flow dit）">
+<tr data-repo-row data-category="WM" data-stars="522" data-score="98" data-date="2026-12" data-search="wm worldaakit masslab-sii/worldaakit masslab / sii worldaa 统一世界模型评测套件，覆盖视觉理解、视频生成、交互响应与控制">
+      <td><span class="repo-cat cat-WM">WM</span></td>
+      <td><strong>WorldAAKit</strong><br><small>MassLab-SII/WorldAAKit</small></td>
+      <td>MassLab / SII</td>
+      <td class="repo-num"><strong>522</strong></td>
+      <td class="repo-num">2026-12</td>
+      <td class="repo-num">98.0</td>
+      <td>WorldAA 统一世界模型评测套件，覆盖视觉理解、视频生成、交互响应与控制</td>
+      <td><div class="repo-links"><a href="https://github.com/MassLab-SII/WorldAAKit" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2612.13258" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="WM" data-stars="1412" data-score="97.6" data-date="2025-10" data-search="wm cosmos-predict2.5 nvidia-cosmos/cosmos-predict2.5 nvidia physical ai 视频预测基座（2b/14b flow dit）">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>Cosmos-Predict2.5</strong><br><small>nvidia-cosmos/cosmos-predict2.5</small></td>
       <td>NVIDIA</td>
-      <td class="repo-num"><strong>1,410</strong></td>
+      <td class="repo-num"><strong>1,412</strong></td>
       <td class="repo-num">2025-10</td>
-      <td class="repo-num">97.5</td>
+      <td class="repo-num">97.6</td>
       <td>Physical AI 视频预测基座（2B/14B Flow DiT）</td>
       <td><div class="repo-links"><a href="https://github.com/nvidia-cosmos/cosmos-predict2.5" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2511.00062" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="578" data-score="96.7" data-date="2026-09" data-search="wm worldcrafter tencentarc/worldcrafter tencent arc lab 带可相机查询隐式 3d 记忆的长时跨视角一致视频世界模型">
+<tr data-repo-row data-category="WM" data-stars="585" data-score="96.8" data-date="2026-09" data-search="wm worldcrafter tencentarc/worldcrafter tencent arc lab 带可相机查询隐式 3d 记忆的长时跨视角一致视频世界模型">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>WorldCrafter</strong><br><small>TencentARC/WorldCrafter</small></td>
       <td>Tencent ARC Lab</td>
-      <td class="repo-num"><strong>578</strong></td>
+      <td class="repo-num"><strong>585</strong></td>
       <td class="repo-num">2026-09</td>
-      <td class="repo-num">96.7</td>
+      <td class="repo-num">96.8</td>
       <td>带可相机查询隐式 3D 记忆的长时跨视角一致视频世界模型</td>
       <td><div class="repo-links"><a href="https://github.com/TencentARC/WorldCrafter" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2609.24984" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="489" data-score="96.5" data-date="2026-11" data-search="wm cleanjepa happyfox001/cleanjepa open community 零框架臃肿的纯 pytorch jepa 与潜空间世界模型研究库（lewm / v-jepa / dino-wm）">
+<tr data-repo-row data-category="WM" data-stars="429" data-score="95" data-date="2026-11" data-search="wm sadl zju3dv/sadl zhejiang university (3dv) 面向 jepa 世界模型的供需损失（sadl），零架构修改与零新增参数抑制表征坍塌">
       <td><span class="repo-cat cat-WM">WM</span></td>
-      <td><strong>CleanJepa</strong><br><small>HappyFox001/CleanJepa</small></td>
-      <td>Open Community</td>
-      <td class="repo-num"><strong>489</strong></td>
+      <td><strong>SADL</strong><br><small>zju3dv/SADL</small></td>
+      <td>Zhejiang University (3DV)</td>
+      <td class="repo-num"><strong>429</strong></td>
       <td class="repo-num">2026-11</td>
-      <td class="repo-num">96.5</td>
-      <td>零框架臃肿的纯 PyTorch JEPA 与潜空间世界模型研究库（LeWM / V-JEPA / DINO-WM）</td>
-      <td><div class="repo-links"><a href="https://github.com/HappyFox001/CleanJepa" target="_blank" rel="noopener">GitHub ↗</a></div></td>
+      <td class="repo-num">95.0</td>
+      <td>面向 JEPA 世界模型的供需损失（SADL），零架构修改与零新增参数抑制表征坍塌</td>
+      <td><div class="repo-links"><a href="https://github.com/zju3dv/SADL" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2611.21596" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="WM" data-stars="382" data-score="93.8" data-date="2026-11" data-search="wm terrain-grounded imagination leggedrobotics/terrain-grounded-imagination eth zurich (rsl) 带可微地形查询的足式机器人 3d 复杂地形想象世界模型训练框架">
+      <td><span class="repo-cat cat-WM">WM</span></td>
+      <td><strong>Terrain-Grounded Imagination</strong><br><small>leggedrobotics/terrain-grounded-imagination</small></td>
+      <td>ETH Zurich (RSL)</td>
+      <td class="repo-num"><strong>382</strong></td>
+      <td class="repo-num">2026-11</td>
+      <td class="repo-num">93.8</td>
+      <td>带可微地形查询的足式机器人 3D 复杂地形想象世界模型训练框架</td>
+      <td><div class="repo-links"><a href="https://github.com/leggedrobotics/terrain-grounded-imagination" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2611.41771" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
 <tr data-repo-row data-category="WM" data-stars="381" data-score="93.8" data-date="2026-11" data-search="wm worldfoundry openenvision/worldfoundry openenvision 统一世界模型推理与状态持久性/物理一致性评测基础设施">
       <td><span class="repo-cat cat-WM">WM</span></td>
@@ -473,45 +573,45 @@
       <td>统一世界模型推理与状态持久性/物理一致性评测基础设施</td>
       <td><div class="repo-links"><a href="https://github.com/OpenEnvision/WorldFoundry" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2611.10771" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="361" data-score="93.2" data-date="2026-11" data-search="wm terrain-grounded imagination leggedrobotics/terrain-grounded-imagination eth zurich (rsl) 带可微地形查询的足式机器人 3d 复杂地形想象世界模型训练框架">
-      <td><span class="repo-cat cat-WM">WM</span></td>
-      <td><strong>Terrain-Grounded Imagination</strong><br><small>leggedrobotics/terrain-grounded-imagination</small></td>
-      <td>ETH Zurich (RSL)</td>
-      <td class="repo-num"><strong>361</strong></td>
-      <td class="repo-num">2026-11</td>
-      <td class="repo-num">93.2</td>
-      <td>带可微地形查询的足式机器人 3D 复杂地形想象世界模型训练框架</td>
-      <td><div class="repo-links"><a href="https://github.com/leggedrobotics/terrain-grounded-imagination" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2611.41771" target="_blank" rel="noopener">Paper ↗</a></div></td>
-    </tr>
-<tr data-repo-row data-category="WM" data-stars="1473" data-score="92.4" data-date="2025-03" data-search="wm gen3c nv-tlabs/gen3c nvidia / uoft 3d 点云缓存条件化视频扩散（相机精确控制）">
+<tr data-repo-row data-category="WM" data-stars="1476" data-score="92.4" data-date="2025-03" data-search="wm gen3c nv-tlabs/gen3c nvidia / uoft 3d 点云缓存条件化视频扩散（相机精确控制）">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>GEN3C</strong><br><small>nv-tlabs/GEN3C</small></td>
       <td>NVIDIA / UofT</td>
-      <td class="repo-num"><strong>1,473</strong></td>
+      <td class="repo-num"><strong>1,476</strong></td>
       <td class="repo-num">2025-03</td>
       <td class="repo-num">92.4</td>
       <td>3D 点云缓存条件化视频扩散（相机精确控制）</td>
       <td><div class="repo-links"><a href="https://github.com/nv-tlabs/GEN3C" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2503.03751" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="298" data-score="90.3" data-date="2026-10" data-search="wm ropedia w0 ropedia/ropedia-w0 ropedia 结合人类经验跨本体扩展移动操作（loco-manipulation）世界模型">
+<tr data-repo-row data-category="WM" data-stars="300" data-score="90.4" data-date="2026-10" data-search="wm ropedia w0 ropedia/ropedia-w0 ropedia 结合人类经验跨本体扩展移动操作（loco-manipulation）世界模型">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>Ropedia W0</strong><br><small>Ropedia/ropedia-w0</small></td>
       <td>Ropedia</td>
-      <td class="repo-num"><strong>298</strong></td>
+      <td class="repo-num"><strong>300</strong></td>
       <td class="repo-num">2026-10</td>
-      <td class="repo-num">90.3</td>
+      <td class="repo-num">90.4</td>
       <td>结合人类经验跨本体扩展移动操作（Loco-Manipulation）世界模型</td>
       <td><div class="repo-links"><a href="https://github.com/Ropedia/ropedia-w0" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2610.26855" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="263" data-score="88.9" data-date="2026-10" data-search="wm h-jepa kevinghst/h-jepa ami labs / nyu / inria 端到端分层多时间尺度 jepa 视觉规划">
+<tr data-repo-row data-category="WM" data-stars="267" data-score="89.1" data-date="2026-10" data-search="wm h-jepa kevinghst/h-jepa ami labs / nyu / inria 端到端分层多时间尺度 jepa 视觉规划">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>H-JEPA</strong><br><small>kevinghst/H-JEPA</small></td>
       <td>AMI Labs / NYU / INRIA</td>
-      <td class="repo-num"><strong>263</strong></td>
+      <td class="repo-num"><strong>267</strong></td>
       <td class="repo-num">2026-10</td>
-      <td class="repo-num">88.9</td>
+      <td class="repo-num">89.1</td>
       <td>端到端分层多时间尺度 JEPA 视觉规划</td>
       <td><div class="repo-links"><a href="https://github.com/kevinghst/H-JEPA" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2610.06805" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="WM" data-stars="237" data-score="88.6" data-date="2026-11" data-search="wm xmimic nico-bohlinger/xmimic tu darmstadt jax 重构的可微世界模型人形全身动作跟踪训练器，unitree g1 训练提速至秒级">
+      <td><span class="repo-cat cat-WM">WM</span></td>
+      <td><strong>XMimic</strong><br><small>nico-bohlinger/xmimic</small></td>
+      <td>TU Darmstadt</td>
+      <td class="repo-num"><strong>237</strong></td>
+      <td class="repo-num">2026-11</td>
+      <td class="repo-num">88.6</td>
+      <td>JAX 重构的可微世界模型人形全身动作跟踪训练器，Unitree G1 训练提速至秒级</td>
+      <td><div class="repo-links"><a href="https://github.com/nico-bohlinger/xmimic" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2611.20452" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
 <tr data-repo-row data-category="WM" data-stars="2140" data-score="88.5" data-date="2024-05" data-search="wm diamond eloialonso/diamond univ. of geneva / msr 像素空间 edm diffusion 世界模型 + rl 策略训练">
       <td><span class="repo-cat cat-WM">WM</span></td>
@@ -523,13 +623,33 @@
       <td>像素空间 EDM Diffusion 世界模型 + RL 策略训练</td>
       <td><div class="repo-links"><a href="https://github.com/eloialonso/diamond" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2405.12399" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FWM%2FDIAMOND_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="143" data-score="83.2" data-date="2026-11" data-search="wm pan 2 ifm-ai/pan2 mbzuai ifm llm 概念推理 + 29b mmdit 感知生成（apache 2.0）">
+<tr data-repo-row data-category="WM" data-stars="215" data-score="87.6" data-date="2026-11" data-search="wm nopeworld yuhangdai427/nopeworld nopeworld authors 防穿模物理约束视频世界模型及障碍物穿墙检测基准 nopebench">
+      <td><span class="repo-cat cat-WM">WM</span></td>
+      <td><strong>NoPeWorld</strong><br><small>yuhangdai427/NoPeWorld</small></td>
+      <td>NoPeWorld Authors</td>
+      <td class="repo-num"><strong>215</strong></td>
+      <td class="repo-num">2026-11</td>
+      <td class="repo-num">87.6</td>
+      <td>防穿模物理约束视频世界模型及障碍物穿墙检测基准 NoPeBench</td>
+      <td><div class="repo-links"><a href="https://github.com/yuhangdai427/NoPeWorld" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2611.27963" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="WM" data-stars="192" data-score="86.3" data-date="2026-11" data-search="wm anymotion (blinkmimic 2) fan-ziqi/anymotion anymotion team 声明式全身轨迹优化与跨 8 款机器人的可微世界模型运动跟踪框架">
+      <td><span class="repo-cat cat-WM">WM</span></td>
+      <td><strong>AnyMotion (BlinkMimic 2)</strong><br><small>fan-ziqi/anymotion</small></td>
+      <td>AnyMotion Team</td>
+      <td class="repo-num"><strong>192</strong></td>
+      <td class="repo-num">2026-11</td>
+      <td class="repo-num">86.3</td>
+      <td>声明式全身轨迹优化与跨 8 款机器人的可微世界模型运动跟踪框架</td>
+      <td><div class="repo-links"><a href="https://github.com/fan-ziqi/anymotion" target="_blank" rel="noopener">GitHub ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="WM" data-stars="149" data-score="83.6" data-date="2026-11" data-search="wm pan 2 ifm-ai/pan2 mbzuai ifm llm 概念推理 + 29b mmdit 感知生成（apache 2.0）">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>PAN 2</strong><br><small>ifm-ai/PAN2</small></td>
       <td>MBZUAI IFM</td>
-      <td class="repo-num"><strong>143</strong></td>
+      <td class="repo-num"><strong>149</strong></td>
       <td class="repo-num">2026-11</td>
-      <td class="repo-num">83.2</td>
+      <td class="repo-num">83.6</td>
       <td>LLM 概念推理 + 29B MMDiT 感知生成（Apache 2.0）</td>
       <td><div class="repo-links"><a href="https://github.com/ifm-ai/PAN2" target="_blank" rel="noopener">GitHub ↗</a><a href="https://ifm.ai/blog/pan2/" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
@@ -543,33 +663,33 @@
       <td>纯合成数据训练的几何感知统一 4D 世界模型</td>
       <td><div class="repo-links"><a href="https://github.com/Sage-PhysicalAI/Aether" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2503.18945" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="711" data-score="82.1" data-date="2024-12" data-search="wm nwm facebookresearch/nwm meta fair / nyu / uc berkeley conditional diffusion transformer 导航世界模型">
+<tr data-repo-row data-category="WM" data-stars="712" data-score="82.1" data-date="2024-12" data-search="wm nwm facebookresearch/nwm meta fair / nyu / uc berkeley conditional diffusion transformer 导航世界模型">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>NWM</strong><br><small>facebookresearch/nwm</small></td>
       <td>Meta FAIR / NYU / UC Berkeley</td>
-      <td class="repo-num"><strong>711</strong></td>
+      <td class="repo-num"><strong>712</strong></td>
       <td class="repo-num">2024-12</td>
       <td class="repo-num">82.1</td>
       <td>Conditional Diffusion Transformer 导航世界模型</td>
       <td><div class="repo-links"><a href="https://github.com/facebookresearch/nwm" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2412.03572" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="641" data-score="80.2" data-date="2024-11" data-search="wm dino-wm gaoyuezhou/dino_wm nyu / meta fair 冻结 dinov2 patch 特征上学习潜动力学 + 零样本 mpc">
+<tr data-repo-row data-category="WM" data-stars="644" data-score="80.2" data-date="2024-11" data-search="wm dino-wm gaoyuezhou/dino_wm nyu / meta fair 冻结 dinov2 patch 特征上学习潜动力学 + 零样本 mpc">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>DINO-WM</strong><br><small>gaoyuezhou/dino_wm</small></td>
       <td>NYU / Meta FAIR</td>
-      <td class="repo-num"><strong>641</strong></td>
+      <td class="repo-num"><strong>644</strong></td>
       <td class="repo-num">2024-11</td>
       <td class="repo-num">80.2</td>
       <td>冻结 DINOv2 Patch 特征上学习潜动力学 + 零样本 MPC</td>
       <td><div class="repo-links"><a href="https://github.com/gaoyuezhou/dino_wm" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2411.04983" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="921" data-score="79.3" data-date="2024-05" data-search="wm vista opendrivelab/vista hkust / opendrivelab svd 底座高保真多粒度动作可控驾驶世界模型">
+<tr data-repo-row data-category="WM" data-stars="924" data-score="79.4" data-date="2024-05" data-search="wm vista opendrivelab/vista hkust / opendrivelab svd 底座高保真多粒度动作可控驾驶世界模型">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>Vista</strong><br><small>OpenDriveLab/Vista</small></td>
       <td>HKUST / OpenDriveLab</td>
-      <td class="repo-num"><strong>921</strong></td>
+      <td class="repo-num"><strong>924</strong></td>
       <td class="repo-num">2024-05</td>
-      <td class="repo-num">79.3</td>
+      <td class="repo-num">79.4</td>
       <td>SVD 底座高保真多粒度动作可控驾驶世界模型</td>
       <td><div class="repo-links"><a href="https://github.com/OpenDriveLab/Vista" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2405.17398" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
@@ -583,105 +703,105 @@
       <td>单图交互式分层 3DGS 场景扩展（~10秒/场景）</td>
       <td><div class="repo-links"><a href="https://github.com/KovenYu/WonderWorld" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2406.09394" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="1163" data-score="76.6" data-date="2023-10" data-search="wm magicdrive cure-lab/magicdrive cuhk / hkust / huawei 3d 几何（路图+框+相机）条件多视角街景生成">
+<tr data-repo-row data-category="WM" data-stars="1164" data-score="76.7" data-date="2023-10" data-search="wm magicdrive cure-lab/magicdrive cuhk / hkust / huawei 3d 几何（路图+框+相机）条件多视角街景生成">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>MagicDrive</strong><br><small>cure-lab/MagicDrive</small></td>
       <td>CUHK / HKUST / Huawei</td>
-      <td class="repo-num"><strong>1,163</strong></td>
+      <td class="repo-num"><strong>1,164</strong></td>
       <td class="repo-num">2023-10</td>
-      <td class="repo-num">76.6</td>
+      <td class="repo-num">76.7</td>
       <td>3D 几何（路图+框+相机）条件多视角街景生成</td>
       <td><div class="repo-links"><a href="https://github.com/cure-lab/MagicDrive" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2310.02601" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="1018" data-score="75.2" data-date="2023-10" data-search="wm td-mpc2 nicklashansen/tdmpc2 uc san diego decoder-free 隐式世界模型 + td 价值 + mppi 规划">
+<tr data-repo-row data-category="WM" data-stars="1024" data-score="75.3" data-date="2023-10" data-search="wm td-mpc2 nicklashansen/tdmpc2 uc san diego decoder-free 隐式世界模型 + td 价值 + mppi 规划">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>TD-MPC2</strong><br><small>nicklashansen/tdmpc2</small></td>
       <td>UC San Diego</td>
-      <td class="repo-num"><strong>1,018</strong></td>
+      <td class="repo-num"><strong>1,024</strong></td>
       <td class="repo-num">2023-10</td>
-      <td class="repo-num">75.2</td>
+      <td class="repo-num">75.3</td>
       <td>Decoder-Free 隐式世界模型 + TD 价值 + MPPI 规划</td>
       <td><div class="repo-links"><a href="https://github.com/nicklashansen/tdmpc2" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2310.16828" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FWM%2FTDMPC2_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="WM" data-stars="601" data-score="69.9" data-date="2023-11" data-search="wm occworld wzzheng/occworld tsinghua university 3d 占用栅格 token 自回归驾驶世界模型">
+<tr data-repo-row data-category="WM" data-stars="603" data-score="69.9" data-date="2023-11" data-search="wm occworld wzzheng/occworld tsinghua university 3d 占用栅格 token 自回归驾驶世界模型">
       <td><span class="repo-cat cat-WM">WM</span></td>
       <td><strong>OccWorld</strong><br><small>wzzheng/OccWorld</small></td>
       <td>Tsinghua University</td>
-      <td class="repo-num"><strong>601</strong></td>
+      <td class="repo-num"><strong>603</strong></td>
       <td class="repo-num">2023-11</td>
       <td class="repo-num">69.9</td>
       <td>3D 占用栅格 Token 自回归驾驶世界模型</td>
       <td><div class="repo-links"><a href="https://github.com/wzzheng/OccWorld" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2311.16038" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WAM" data-stars="2811" data-score="108.2" data-date="2026-02" data-search="wam dreamzero dreamzero0/dreamzero nvidia gear lab 14b 自回归视频扩散 (wan2.1) 联合预测未来视频与动作块">
+<tr data-repo-row data-category="WAM" data-stars="2820" data-score="108.3" data-date="2026-02" data-search="wam dreamzero dreamzero0/dreamzero nvidia gear lab 14b 自回归视频扩散 (wan2.1) 联合预测未来视频与动作块">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
       <td><strong>DreamZero</strong><br><small>dreamzero0/dreamzero</small></td>
       <td>NVIDIA GEAR Lab</td>
-      <td class="repo-num"><strong>2,811</strong></td>
+      <td class="repo-num"><strong>2,820</strong></td>
       <td class="repo-num">2026-02</td>
-      <td class="repo-num">108.2</td>
+      <td class="repo-num">108.3</td>
       <td>14B 自回归视频扩散 (Wan2.1) 联合预测未来视频与动作块</td>
       <td><div class="repo-links"><a href="https://github.com/dreamzero0/dreamzero" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2602.15922" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FWAM%2FDreamZero_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="WAM" data-stars="2678" data-score="105.3" data-date="2025-11" data-search="wam gigabrain-0 open-gigaai/giga-brain-0 gigaai (极佳科技) 世界模型驱动的 vla 与合成数据闭环系统">
+<tr data-repo-row data-category="WAM" data-stars="2682" data-score="105.3" data-date="2025-11" data-search="wam gigabrain-0 open-gigaai/giga-brain-0 gigaai (极佳科技) 世界模型驱动的 vla 与合成数据闭环系统">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
       <td><strong>GigaBrain-0</strong><br><small>open-gigaai/giga-brain-0</small></td>
       <td>GigaAI (极佳科技)</td>
-      <td class="repo-num"><strong>2,678</strong></td>
+      <td class="repo-num"><strong>2,682</strong></td>
       <td class="repo-num">2025-11</td>
       <td class="repo-num">105.3</td>
       <td>世界模型驱动的 VLA 与合成数据闭环系统</td>
       <td><div class="repo-links"><a href="https://github.com/open-gigaai/giga-brain-0" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2510.19430" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WAM" data-stars="2014" data-score="103.8" data-date="2026-01" data-search="wam lingbot-va robbyant/lingbot-va robbyant (ant group) 因果自回归扩散 mot + 真实反馈闭环 + 异步推理管线">
+<tr data-repo-row data-category="WAM" data-stars="2019" data-score="103.8" data-date="2026-01" data-search="wam lingbot-va robbyant/lingbot-va robbyant (ant group) 因果自回归扩散 mot + 真实反馈闭环 + 异步推理管线">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
       <td><strong>LingBot-VA</strong><br><small>Robbyant/lingbot-va</small></td>
       <td>Robbyant (Ant Group)</td>
-      <td class="repo-num"><strong>2,014</strong></td>
+      <td class="repo-num"><strong>2,019</strong></td>
       <td class="repo-num">2026-01</td>
       <td class="repo-num">103.8</td>
       <td>因果自回归扩散 MoT + 真实反馈闭环 + 异步推理管线</td>
       <td><div class="repo-links"><a href="https://github.com/Robbyant/lingbot-va" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2601.21998" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FWAM%2FLingBot_VA_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="WAM" data-stars="1699" data-score="103.6" data-date="2026-03" data-search="wam fast-wam yuantianyuan01/fastwam tsinghua / marslab 训练期视频共训 + 推理期跳过视频采样（190ms 实时）">
+<tr data-repo-row data-category="WAM" data-stars="1710" data-score="103.6" data-date="2026-03" data-search="wam fast-wam yuantianyuan01/fastwam tsinghua / marslab 训练期视频共训 + 推理期跳过视频采样（190ms 实时）">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
       <td><strong>Fast-WAM</strong><br><small>yuantianyuan01/FastWAM</small></td>
       <td>Tsinghua / MarsLab</td>
-      <td class="repo-num"><strong>1,699</strong></td>
+      <td class="repo-num"><strong>1,710</strong></td>
       <td class="repo-num">2026-03</td>
       <td class="repo-num">103.6</td>
       <td>训练期视频共训 + 推理期跳过视频采样（190ms 实时）</td>
       <td><div class="repo-links"><a href="https://github.com/yuantianyuan01/FastWAM" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2603.16666" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FWAM%2FFastWAM_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="WAM" data-stars="1244" data-score="102.6" data-date="2026-06" data-search="wam openwam openwam-official/openwam openwam team 模块化系统化 wam 预训练探索框架">
+<tr data-repo-row data-category="WAM" data-stars="1253" data-score="102.7" data-date="2026-06" data-search="wam openwam openwam-official/openwam openwam team 模块化系统化 wam 预训练探索框架">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
       <td><strong>OpenWAM</strong><br><small>OpenWAM-Official/OpenWAM</small></td>
       <td>OpenWAM Team</td>
-      <td class="repo-num"><strong>1,244</strong></td>
+      <td class="repo-num"><strong>1,253</strong></td>
       <td class="repo-num">2026-06</td>
-      <td class="repo-num">102.6</td>
+      <td class="repo-num">102.7</td>
       <td>模块化系统化 WAM 预训练探索框架</td>
       <td><div class="repo-links"><a href="https://github.com/OpenWAM-Official/OpenWAM" target="_blank" rel="noopener">GitHub ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WAM" data-stars="1425" data-score="101.7" data-date="2026-03" data-search="wam gigaworld-policy open-gigaai/giga-world-policy gigaai 以动作为中心的高效 wam（训练联合去噪，推理轻量解耦）">
+<tr data-repo-row data-category="WAM" data-stars="1077" data-score="102.6" data-date="2026-08" data-search="wam motus2 shengshu-ai/motus2 shengshu ai / tsinghua 面向灵巧操作的自演化通用世界动作模型：感知-预测-执行-评估-改进闭环">
+      <td><span class="repo-cat cat-WAM">WAM</span></td>
+      <td><strong>Motus2</strong><br><small>shengshu-ai/Motus2</small></td>
+      <td>Shengshu AI / Tsinghua</td>
+      <td class="repo-num"><strong>1,077</strong></td>
+      <td class="repo-num">2026-08</td>
+      <td class="repo-num">102.6</td>
+      <td>面向灵巧操作的自演化通用世界动作模型：感知-预测-执行-评估-改进闭环</td>
+      <td><div class="repo-links"><a href="https://github.com/shengshu-ai/Motus2" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2608.30237" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="WAM" data-stars="1426" data-score="101.7" data-date="2026-03" data-search="wam gigaworld-policy open-gigaai/giga-world-policy gigaai 以动作为中心的高效 wam（训练联合去噪，推理轻量解耦）">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
       <td><strong>GigaWorld-Policy</strong><br><small>open-gigaai/giga-world-policy</small></td>
       <td>GigaAI</td>
-      <td class="repo-num"><strong>1,425</strong></td>
+      <td class="repo-num"><strong>1,426</strong></td>
       <td class="repo-num">2026-03</td>
       <td class="repo-num">101.7</td>
       <td>以动作为中心的高效 WAM（训练联合去噪，推理轻量解耦）</td>
       <td><div class="repo-links"><a href="https://github.com/open-gigaai/giga-world-policy" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2603.17240" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FWAM%2FMotus_and_GigaWorldPolicy_Deep_Dive.md">Deep dive →</a></div></td>
-    </tr>
-<tr data-repo-row data-category="WAM" data-stars="963" data-score="101.4" data-date="2026-08" data-search="wam motus2 shengshu-ai/motus2 shengshu ai / tsinghua 面向灵巧操作的自演化通用世界动作模型：感知-预测-执行-评估-改进闭环">
-      <td><span class="repo-cat cat-WAM">WAM</span></td>
-      <td><strong>Motus2</strong><br><small>shengshu-ai/Motus2</small></td>
-      <td>Shengshu AI / Tsinghua</td>
-      <td class="repo-num"><strong>963</strong></td>
-      <td class="repo-num">2026-08</td>
-      <td class="repo-num">101.4</td>
-      <td>面向灵巧操作的自演化通用世界动作模型：感知-预测-执行-评估-改进闭环</td>
-      <td><div class="repo-links"><a href="https://github.com/shengshu-ai/Motus2" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2608.30237" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
 <tr data-repo-row data-category="WAM" data-stars="1621" data-score="99.9" data-date="2025-11" data-search="wam gigaworld-0 open-gigaai/giga-world-0 gigaai 视频+3d物理双分支具身世界数据引擎">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
@@ -693,13 +813,13 @@
       <td>视频+3D物理双分支具身世界数据引擎</td>
       <td><div class="repo-links"><a href="https://github.com/open-gigaai/giga-world-0" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2511.19861" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WAM" data-stars="1323" data-score="98.4" data-date="2025-12" data-search="wam motus thu-ml/motus tsinghua university (tsail) 三专家 mot（vlm+video+action）+ unidiffuser 独立噪声日程">
+<tr data-repo-row data-category="WAM" data-stars="1324" data-score="98.5" data-date="2025-12" data-search="wam motus thu-ml/motus tsinghua university (tsail) 三专家 mot（vlm+video+action）+ unidiffuser 独立噪声日程">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
       <td><strong>Motus</strong><br><small>thu-ml/Motus</small></td>
       <td>Tsinghua University (TSAIL)</td>
-      <td class="repo-num"><strong>1,323</strong></td>
+      <td class="repo-num"><strong>1,324</strong></td>
       <td class="repo-num">2025-12</td>
-      <td class="repo-num">98.4</td>
+      <td class="repo-num">98.5</td>
       <td>三专家 MoT（VLM+Video+Action）+ UniDiffuser 独立噪声日程</td>
       <td><div class="repo-links"><a href="https://github.com/thu-ml/Motus" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2512.13030" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FWAM%2FMotus_and_GigaWorldPolicy_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
@@ -713,23 +833,23 @@
       <td>统一自回归离散图文动作流 + 连续动作块加速头</td>
       <td><div class="repo-links"><a href="https://github.com/alibaba-damo-academy/RynnVLA-002" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2506.21539" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FWAM%2FRynnVLA002_WorldVLA_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="WAM" data-stars="902" data-score="95.1" data-date="2026-01" data-search="wam cosmos policy nvlabs/cosmos-policy nvidia / stanford 单阶段后训练 cosmos-predict2（动作/状态/价值编码为潜帧）">
+<tr data-repo-row data-category="WAM" data-stars="904" data-score="95.1" data-date="2026-01" data-search="wam cosmos policy nvlabs/cosmos-policy nvidia / stanford 单阶段后训练 cosmos-predict2（动作/状态/价值编码为潜帧）">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
       <td><strong>Cosmos Policy</strong><br><small>NVlabs/cosmos-policy</small></td>
       <td>NVIDIA / Stanford</td>
-      <td class="repo-num"><strong>902</strong></td>
+      <td class="repo-num"><strong>904</strong></td>
       <td class="repo-num">2026-01</td>
       <td class="repo-num">95.1</td>
       <td>单阶段后训练 Cosmos-Predict2（动作/状态/价值编码为潜帧）</td>
       <td><div class="repo-links"><a href="https://github.com/NVlabs/cosmos-policy" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2601.16163" target="_blank" rel="noopener">Paper ↗</a><a href="reader.html?doc=deep-dives%2FWAM%2FCosmos_Policy_Deep_Dive.md">Deep dive →</a></div></td>
     </tr>
-<tr data-repo-row data-category="WAM" data-stars="458" data-score="94.9" data-date="2026-10" data-search="wam zero-wam robbyant-research/zero-wam robbyant research 从人类视频进行上下文世界—动作建模的开放泛化">
+<tr data-repo-row data-category="WAM" data-stars="460" data-score="95" data-date="2026-10" data-search="wam zero-wam robbyant-research/zero-wam robbyant research 从人类视频进行上下文世界—动作建模的开放泛化">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
       <td><strong>Zero-WAM</strong><br><small>robbyant-research/Zero-WAM</small></td>
       <td>Robbyant Research</td>
-      <td class="repo-num"><strong>458</strong></td>
+      <td class="repo-num"><strong>460</strong></td>
       <td class="repo-num">2026-10</td>
-      <td class="repo-num">94.9</td>
+      <td class="repo-num">95.0</td>
       <td>从人类视频进行上下文世界—动作建模的开放泛化</td>
       <td><div class="repo-links"><a href="https://github.com/robbyant-research/Zero-WAM" target="_blank" rel="noopener">GitHub ↗</a></div></td>
     </tr>
@@ -743,55 +863,75 @@
       <td>宇树科技开源世界模型-动作统一架构，面向人形与多本体真机控制</td>
       <td><div class="repo-links"><a href="https://github.com/unitreerobotics/unifolm-world-model-action" target="_blank" rel="noopener">GitHub ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WAM" data-stars="365" data-score="92.5" data-date="2026-10" data-search="wam lewam minghaofu/lewam lewam authors 基于 jepa 的端到端世界与动作联合建模，摆脱像素重建与多阶段分离训练">
+<tr data-repo-row data-category="WAM" data-stars="407" data-score="93.7" data-date="2026-10" data-search="wam lewam minghaofu/lewam lewam authors 基于 jepa 的端到端世界与动作联合建模，摆脱像素重建与多阶段分离训练">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
       <td><strong>LeWAM</strong><br><small>MinghaoFu/lewam</small></td>
       <td>LeWAM Authors</td>
-      <td class="repo-num"><strong>365</strong></td>
+      <td class="repo-num"><strong>407</strong></td>
       <td class="repo-num">2026-10</td>
-      <td class="repo-num">92.5</td>
+      <td class="repo-num">93.7</td>
       <td>基于 JEPA 的端到端世界与动作联合建模，摆脱像素重建与多阶段分离训练</td>
       <td><div class="repo-links"><a href="https://github.com/MinghaoFu/lewam" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2610.12818" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WAM" data-stars="420" data-score="92.4" data-date="2026-08" data-search="wam easywam openmoss/easywam fudan openmoss wam 统一训练、微调与评测代码框架">
-      <td><span class="repo-cat cat-WAM">WAM</span></td>
-      <td><strong>EasyWAM</strong><br><small>OpenMOSS/EasyWAM</small></td>
-      <td>Fudan OpenMOSS</td>
-      <td class="repo-num"><strong>420</strong></td>
-      <td class="repo-num">2026-08</td>
-      <td class="repo-num">92.4</td>
-      <td>WAM 统一训练、微调与评测代码框架</td>
-      <td><div class="repo-links"><a href="https://github.com/OpenMOSS/EasyWAM" target="_blank" rel="noopener">GitHub ↗</a></div></td>
-    </tr>
-<tr data-repo-row data-category="WAM" data-stars="639" data-score="92.2" data-date="2026-02" data-search="wam vla-jepa ginwind/vla-jepa vla-jepa authors eccv 2026：用 jepa 潜空间世界模型增强 vla，对齐动作相关的状态转移而非像素变化">
+<tr data-repo-row data-category="WAM" data-stars="646" data-score="92.3" data-date="2026-02" data-search="wam vla-jepa ginwind/vla-jepa vla-jepa authors eccv 2026：用 jepa 潜空间世界模型增强 vla，对齐动作相关的状态转移而非像素变化">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
       <td><strong>VLA-JEPA</strong><br><small>ginwind/VLA-JEPA</small></td>
       <td>VLA-JEPA Authors</td>
-      <td class="repo-num"><strong>639</strong></td>
+      <td class="repo-num"><strong>646</strong></td>
       <td class="repo-num">2026-02</td>
-      <td class="repo-num">92.2</td>
+      <td class="repo-num">92.3</td>
       <td>ECCV 2026：用 JEPA 潜空间世界模型增强 VLA，对齐动作相关的状态转移而非像素变化</td>
       <td><div class="repo-links"><a href="https://github.com/ginwind/VLA-JEPA" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2602.10098" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WAM" data-stars="255" data-score="90.2" data-date="2026-12" data-search="wam flux 3 action black-forest-labs/flux-action black forest labs 7b 开放权重图像/视频底座 wam（droid/so-101/游戏）">
+<tr data-repo-row data-category="WAM" data-stars="399" data-score="91.9" data-date="2026-08" data-search="wam easywam openmoss/easywam fudan openmoss wam 统一训练、微调与评测代码框架">
+      <td><span class="repo-cat cat-WAM">WAM</span></td>
+      <td><strong>EasyWAM</strong><br><small>OpenMOSS/EasyWAM</small></td>
+      <td>Fudan OpenMOSS</td>
+      <td class="repo-num"><strong>399</strong></td>
+      <td class="repo-num">2026-08</td>
+      <td class="repo-num">91.9</td>
+      <td>WAM 统一训练、微调与评测代码框架</td>
+      <td><div class="repo-links"><a href="https://github.com/OpenMOSS/EasyWAM" target="_blank" rel="noopener">GitHub ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="WAM" data-stars="262" data-score="90.5" data-date="2026-12" data-search="wam flux 3 action black-forest-labs/flux-action black forest labs 7b 开放权重图像/视频底座 wam（droid/so-101/游戏）">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
       <td><strong>FLUX 3 Action</strong><br><small>black-forest-labs/flux-action</small></td>
       <td>Black Forest Labs</td>
-      <td class="repo-num"><strong>255</strong></td>
+      <td class="repo-num"><strong>262</strong></td>
       <td class="repo-num">2026-12</td>
-      <td class="repo-num">90.2</td>
+      <td class="repo-num">90.5</td>
       <td>7B 开放权重图像/视频底座 WAM（DROID/SO-101/游戏）</td>
       <td><div class="repo-links"><a href="https://github.com/black-forest-labs/flux-action" target="_blank" rel="noopener">GitHub ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WAM" data-stars="592" data-score="88.1" data-date="2025-10" data-search="wam ctrl-world robert-gyj/ctrl-world stanford / tsinghua 多视角姿势条件可控机器人世界模型（策略评测器）">
+<tr data-repo-row data-category="WAM" data-stars="269" data-score="89.2" data-date="2026-10" data-search="wam openwam (stanford) openwam/openwam stanford university 可组合模块化世界动作模型框架，支持受控拆解视频骨干、交互耦合与推理策略">
+      <td><span class="repo-cat cat-WAM">WAM</span></td>
+      <td><strong>OpenWAM (Stanford)</strong><br><small>OpenWAM/OpenWAM</small></td>
+      <td>Stanford University</td>
+      <td class="repo-num"><strong>269</strong></td>
+      <td class="repo-num">2026-10</td>
+      <td class="repo-num">89.2</td>
+      <td>可组合模块化世界动作模型框架，支持受控拆解视频骨干、交互耦合与推理策略</td>
+      <td><div class="repo-links"><a href="https://github.com/OpenWAM/OpenWAM" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2610.07922" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="WAM" data-stars="596" data-score="88.2" data-date="2025-10" data-search="wam ctrl-world robert-gyj/ctrl-world stanford / tsinghua 多视角姿势条件可控机器人世界模型（策略评测器）">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
       <td><strong>Ctrl-World</strong><br><small>Robert-gyj/Ctrl-World</small></td>
       <td>Stanford / Tsinghua</td>
-      <td class="repo-num"><strong>592</strong></td>
+      <td class="repo-num"><strong>596</strong></td>
       <td class="repo-num">2025-10</td>
-      <td class="repo-num">88.1</td>
+      <td class="repo-num">88.2</td>
       <td>多视角姿势条件可控机器人世界模型（策略评测器）</td>
       <td><div class="repo-links"><a href="https://github.com/Robert-gyj/Ctrl-World" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2510.10125" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="WAM" data-stars="215" data-score="86.8" data-date="2026-10" data-search="wam aw-0 (agentic wam) zhuoyangliu2005/agentic-wam uc berkeley / nvidia 结合智能体推理与世界动作建模的开放具身基础模型（aw-0）">
+      <td><span class="repo-cat cat-WAM">WAM</span></td>
+      <td><strong>AW-0 (Agentic WAM)</strong><br><small>ZhuoyangLiu2005/agentic-wam</small></td>
+      <td>UC Berkeley / NVIDIA</td>
+      <td class="repo-num"><strong>215</strong></td>
+      <td class="repo-num">2026-10</td>
+      <td class="repo-num">86.8</td>
+      <td>结合智能体推理与世界动作建模的开放具身基础模型（AW-0）</td>
+      <td><div class="repo-links"><a href="https://github.com/ZhuoyangLiu2005/agentic-wam" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2610.30136" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
 <tr data-repo-row data-category="WAM" data-stars="594" data-score="86.6" data-date="2025-08" data-search="wam genie envisioner (ge-1) agibottech/genie-envisioner-v1 agibot / nus / buaa 统一视频世界模型平台（ge-base + ge-act + ge-sim）">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
@@ -803,35 +943,105 @@
       <td>统一视频世界模型平台（GE-Base + GE-Act + GE-Sim）</td>
       <td><div class="repo-links"><a href="https://github.com/AgibotTech/Genie-Envisioner-V1" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2508.05635" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WAM" data-stars="241" data-score="86.4" data-date="2026-08" data-search="wam flex-π geyan21/flex-pi flex-π authors 计算弹性的多流 wam：同一份权重可按需部署为纯 vla、完整世界模型或中间态">
+<tr data-repo-row data-category="WAM" data-stars="242" data-score="86.4" data-date="2026-08" data-search="wam flex-π geyan21/flex-pi flex-π authors 计算弹性的多流 wam：同一份权重可按需部署为纯 vla、完整世界模型或中间态">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
       <td><strong>Flex-π</strong><br><small>geyan21/flex-pi</small></td>
       <td>Flex-π Authors</td>
-      <td class="repo-num"><strong>241</strong></td>
+      <td class="repo-num"><strong>242</strong></td>
       <td class="repo-num">2026-08</td>
       <td class="repo-num">86.4</td>
       <td>计算弹性的多流 WAM：同一份权重可按需部署为纯 VLA、完整世界模型或中间态</td>
       <td><div class="repo-links"><a href="https://github.com/geyan21/flex-pi" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2608.10860" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WAM" data-stars="633" data-score="84.9" data-date="2025-05" data-search="wam gr00t-dreams (dreamgen) nvidia/gr00t-dreams nvidia gear 世界模型合成神经轨迹 + 潜动作/idm 伪标注数据引擎">
+<tr data-repo-row data-category="WAM" data-stars="200" data-score="86" data-date="2026-10" data-search="wam e0.5 x-eraai/e05 x-era ai lab 基于 3d 基础模型未来几何预测与多骨干混合的可扩展世界动作模型">
+      <td><span class="repo-cat cat-WAM">WAM</span></td>
+      <td><strong>E0.5</strong><br><small>X-EraAI/e05</small></td>
+      <td>X-Era AI Lab</td>
+      <td class="repo-num"><strong>200</strong></td>
+      <td class="repo-num">2026-10</td>
+      <td class="repo-num">86.0</td>
+      <td>基于 3D 基础模型未来几何预测与多骨干混合的可扩展世界动作模型</td>
+      <td><div class="repo-links"><a href="https://github.com/X-EraAI/e05" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2610.36011" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="WAM" data-stars="634" data-score="84.9" data-date="2025-05" data-search="wam gr00t-dreams (dreamgen) nvidia/gr00t-dreams nvidia gear 世界模型合成神经轨迹 + 潜动作/idm 伪标注数据引擎">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
       <td><strong>GR00T-Dreams (DreamGen)</strong><br><small>NVIDIA/GR00T-Dreams</small></td>
       <td>NVIDIA GEAR</td>
-      <td class="repo-num"><strong>633</strong></td>
+      <td class="repo-num"><strong>634</strong></td>
       <td class="repo-num">2025-05</td>
       <td class="repo-num">84.9</td>
       <td>世界模型合成神经轨迹 + 潜动作/IDM 伪标注数据引擎</td>
       <td><div class="repo-links"><a href="https://github.com/NVIDIA/GR00T-Dreams" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2505.12705" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WAM" data-stars="130" data-score="82.1" data-date="2026-11" data-search="wam ζ0 (zeta0) chenyizhi123/zeta0 tsinghua et al. 场景视觉+人形关节轨迹双前瞻潜空间 wam">
+<tr data-repo-row data-category="WAM" data-stars="208" data-score="84" data-date="2026-07" data-search="wam n₀-twam neoteai/n0-twam fudan teai 面向高接触精细操作的原生触觉世界动作模型">
+      <td><span class="repo-cat cat-WAM">WAM</span></td>
+      <td><strong>N₀-TWAM</strong><br><small>neoteai/N0-TWAM</small></td>
+      <td>Fudan TEAI</td>
+      <td class="repo-num"><strong>208</strong></td>
+      <td class="repo-num">2026-07</td>
+      <td class="repo-num">84.0</td>
+      <td>面向高接触精细操作的原生触觉世界动作模型</td>
+      <td><div class="repo-links"><a href="https://github.com/neoteai/N0-TWAM" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2607.23783" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="WAM" data-stars="156" data-score="82.5" data-date="2026-09" data-search="wam internw0-δ sage-physicalai/internw0-delta shanghai ai lab 基于 2 万小时开源数据桥接预测动力学与动作生成的通用 wam">
+      <td><span class="repo-cat cat-WAM">WAM</span></td>
+      <td><strong>InternW0-Δ</strong><br><small>Sage-PhysicalAI/InternW0-Delta</small></td>
+      <td>Shanghai AI Lab</td>
+      <td class="repo-num"><strong>156</strong></td>
+      <td class="repo-num">2026-09</td>
+      <td class="repo-num">82.5</td>
+      <td>基于 2 万小时开源数据桥接预测动力学与动作生成的通用 WAM</td>
+      <td><div class="repo-links"><a href="https://github.com/Sage-PhysicalAI/InternW0-Delta" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2609.31394" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="WAM" data-stars="142" data-score="82.3" data-date="2026-10" data-search="wam uniwam uniwam/uniwam uniwam authors iclr 2027：统一视觉语言理解、世界动力学预测与动作生成的 wam 架构">
+      <td><span class="repo-cat cat-WAM">WAM</span></td>
+      <td><strong>UniWAM</strong><br><small>UniWAM/UniWAM</small></td>
+      <td>UniWAM Authors</td>
+      <td class="repo-num"><strong>142</strong></td>
+      <td class="repo-num">2026-10</td>
+      <td class="repo-num">82.3</td>
+      <td>ICLR 2027：统一视觉语言理解、世界动力学预测与动作生成的 WAM 架构</td>
+      <td><div class="repo-links"><a href="https://github.com/UniWAM/UniWAM" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2610.02054" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="WAM" data-stars="120" data-score="82.1" data-date="2026-12" data-search="wam dexwam zhaorw02/dexwam dexwam authors 从第一视角人类操作视频学习的通用灵巧手世界动作模型">
+      <td><span class="repo-cat cat-WAM">WAM</span></td>
+      <td><strong>DexWAM</strong><br><small>zhaorw02/DexWAM</small></td>
+      <td>DexWAM Authors</td>
+      <td class="repo-num"><strong>120</strong></td>
+      <td class="repo-num">2026-12</td>
+      <td class="repo-num">82.1</td>
+      <td>从第一视角人类操作视频学习的通用灵巧手世界动作模型</td>
+      <td><div class="repo-links"><a href="https://github.com/zhaorw02/DexWAM" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2612.09718" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="WAM" data-stars="128" data-score="82" data-date="2026-11" data-search="wam ζ0 (zeta0) chenyizhi123/zeta0 tsinghua et al. 场景视觉+人形关节轨迹双前瞻潜空间 wam">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
       <td><strong>ζ0 (Zeta0)</strong><br><small>chenyizhi123/Zeta0</small></td>
       <td>Tsinghua et al.</td>
-      <td class="repo-num"><strong>130</strong></td>
+      <td class="repo-num"><strong>128</strong></td>
       <td class="repo-num">2026-11</td>
-      <td class="repo-num">82.1</td>
+      <td class="repo-num">82.0</td>
       <td>场景视觉+人形关节轨迹双前瞻潜空间 WAM</td>
       <td><div class="repo-links"><a href="https://github.com/chenyizhi123/Zeta0" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2611.29277" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="WAM" data-stars="115" data-score="81.6" data-date="2026-12" data-search="wam touchwam phanesai/touchwam phanesai 以统一多模态表示规模化扩展触觉灵巧操作世界动作模型">
+      <td><span class="repo-cat cat-WAM">WAM</span></td>
+      <td><strong>TouchWAM</strong><br><small>PhanesAI/TouchWAM</small></td>
+      <td>PhanesAI</td>
+      <td class="repo-num"><strong>115</strong></td>
+      <td class="repo-num">2026-12</td>
+      <td class="repo-num">81.6</td>
+      <td>以统一多模态表示规模化扩展触觉灵巧操作世界动作模型</td>
+      <td><div class="repo-links"><a href="https://github.com/PhanesAI/TouchWAM" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2612.09653" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
+<tr data-repo-row data-category="WAM" data-stars="122" data-score="80.6" data-date="2026-10" data-search="wam unitas dexforce/unitas dexforce 面向具身操作的 3d 原生世界动作模型">
+      <td><span class="repo-cat cat-WAM">WAM</span></td>
+      <td><strong>UNITAS</strong><br><small>DexForce/UNITAS</small></td>
+      <td>DexForce</td>
+      <td class="repo-num"><strong>122</strong></td>
+      <td class="repo-num">2026-10</td>
+      <td class="repo-num">80.6</td>
+      <td>面向具身操作的 3D 原生世界动作模型</td>
+      <td><div class="repo-links"><a href="https://github.com/DexForce/UNITAS" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2610.12099" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
 <tr data-repo-row data-category="WAM" data-stars="169" data-score="79.4" data-date="2026-04" data-search="wam ge-sim 2.0 agibottech/ge-sim-v2 agibot / buaa / nus 本体状态专家 + 世界评委的动作条件神经模拟器">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
@@ -853,6 +1063,16 @@
       <td>共享视频-动作潜表征 + 解耦双扩散头（推理可跳视频）</td>
       <td><div class="repo-links"><a href="https://github.com/ShuangLI59/unified_video_action" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2503.00200" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
+<tr data-repo-row data-category="WAM" data-stars="100" data-score="77.7" data-date="2026-09" data-search="wam simple-wam leaplabthu/simple-wam tsinghua university (leaplab) 系统实证剖析测试时未来建模究竟如何影响 wam 泛化能力">
+      <td><span class="repo-cat cat-WAM">WAM</span></td>
+      <td><strong>Simple-WAM</strong><br><small>LeapLabTHU/Simple-WAM</small></td>
+      <td>Tsinghua University (LeapLab)</td>
+      <td class="repo-num"><strong>100</strong></td>
+      <td class="repo-num">2026-09</td>
+      <td class="repo-num">77.7</td>
+      <td>系统实证剖析测试时未来建模究竟如何影响 WAM 泛化能力</td>
+      <td><div class="repo-links"><a href="https://github.com/LeapLabTHU/Simple-WAM" target="_blank" rel="noopener">GitHub ↗</a><a href="https://arxiv.org/abs/2609.34981" target="_blank" rel="noopener">Paper ↗</a></div></td>
+    </tr>
 <tr data-repo-row data-category="WAM" data-stars="568" data-score="77.3" data-date="2024-09" data-search="wam 1x world model (1xgpt) 1x-technologies/1xgpt 1x technologies 人形机器人视频预测世界模型评测与开源代码">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
       <td><strong>1X World Model (1xgpt)</strong><br><small>1x-technologies/1xgpt</small></td>
@@ -863,11 +1083,11 @@
       <td>人形机器人视频预测世界模型评测与开源代码</td>
       <td><div class="repo-links"><a href="https://github.com/1x-technologies/1xgpt" target="_blank" rel="noopener">GitHub ↗</a><a href="https://www.1x.tech/discover/1x-world-model" target="_blank" rel="noopener">Paper ↗</a></div></td>
     </tr>
-<tr data-repo-row data-category="WAM" data-stars="419" data-score="76.4" data-date="2024-12" data-search="wam vpp (video prediction policy) roboterax/video-prediction-policy tsinghua iiis / robotera 提取视频扩散单步前向预测视觉表征驱动动作扩散头">
+<tr data-repo-row data-category="WAM" data-stars="418" data-score="76.4" data-date="2024-12" data-search="wam vpp (video prediction policy) roboterax/video-prediction-policy tsinghua iiis / robotera 提取视频扩散单步前向预测视觉表征驱动动作扩散头">
       <td><span class="repo-cat cat-WAM">WAM</span></td>
       <td><strong>VPP (Video Prediction Policy)</strong><br><small>roboterax/video-prediction-policy</small></td>
       <td>Tsinghua IIIS / RobotEra</td>
-      <td class="repo-num"><strong>419</strong></td>
+      <td class="repo-num"><strong>418</strong></td>
       <td class="repo-num">2024-12</td>
       <td class="repo-num">76.4</td>
       <td>提取视频扩散单步前向预测视觉表征驱动动作扩散头</td>

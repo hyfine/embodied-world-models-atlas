@@ -2,7 +2,7 @@
 export const layouts = {
   M: {
     branches: [
-      ['模型生成训练经验', 'Model-generated experience', 'dyna world-models dreamer dreamerv3 supermimic'],
+      ['模型生成训练经验', 'Model-generated experience', 'dyna world-models dreamer dreamerv3 supermimic slotworld'],
       ['决策时搜索', 'Search at decision time', 'planet muzero tdmpc2'],
     ],
     flow: [
@@ -47,7 +47,7 @@ export const layouts = {
   },
   J: {
     branches: [
-      ['联合状态与动作建模', 'Joint state & action modeling', 'gr1 uwm dreamzero spatialumi phoenix swam fastwam zeta0 worldmemory'],
+      ['联合状态与动作建模', 'Joint state & action modeling', 'gr1 uwm dreamzero spatialumi phoenix swam fastwam zeta0 worldmemory act-by-drawing drift-wam'],
       ['级联：未来作为接口', 'Cascade: future as interface', 'unipi susie geact wm4vla'],
     ],
     flow: [
@@ -64,7 +64,7 @@ export const layouts = {
       ['轨迹与数据集', 'Trajectories & datasets', 'oxe droid'],
       ['仿真平台', 'Simulation platform', 'habitat'],
       ['任务与基准', 'Tasks & benchmarks', 'r2r libero'],
-      ['仿真与实机校准', 'Sim/real calibration', 'simpler'],
+      ['仿真与实机校准', 'Sim/real calibration & diagnostics', 'simpler action-free-trap blind-floor'],
     ],
     flow: [
       ['任务与重置分布', 'Tasks & reset distribution'],

@@ -15,6 +15,12 @@ function filter() {
 }
 search.addEventListener('input', filter);
 family.addEventListener('change', filter);
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== search && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) {
+    e.preventDefault();
+    search.focus();
+  }
+});
 const buttons = [...document.querySelectorAll('#actions button')];
 const prediction = document.querySelector('#prediction');
 for (const button of buttons) {

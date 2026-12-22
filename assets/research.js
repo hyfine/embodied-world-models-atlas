@@ -3,6 +3,7 @@ if (rows.length) {
   const input = document.querySelector('#find-row');
   const family = document.querySelector('#row-family');
   const level = document.querySelector('#row-level');
+  const empty = document.querySelector('#row-empty');
   const filter = () => {
     const q = input.value.trim().toLowerCase();
     let n = 0;
@@ -13,10 +14,17 @@ if (rows.length) {
       if (!row.hidden) n++;
     }
     document.querySelector('#row-count').textContent = `${n} / ${rows.length}`;
+    if (empty) empty.hidden = n > 0;
   };
   input.addEventListener('input', filter);
   family.addEventListener('change', filter);
   level.addEventListener('change', filter);
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== input && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) {
+      e.preventDefault();
+      input.focus();
+    }
+  });
   const reveal = () => {
     const row = document.getElementById(location.hash.slice(1));
     if (row?.matches('[data-row]')) {

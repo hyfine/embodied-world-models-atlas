@@ -7,9 +7,9 @@
 <p align="center">
   <a href="https://github.com/hyfine/embodied-world-models-atlas/actions/workflows/validate.yml"><img src="https://github.com/hyfine/embodied-world-models-atlas/actions/workflows/validate.yml/badge.svg" alt="Validate atlas"></a>
   <a href="https://hyfine.github.io/embodied-world-models-atlas/zh.html"><img src="https://img.shields.io/badge/在线图谱-GitHub_Pages-1b5d50?style=flat" alt="在线图谱"></a>
-  <a href="CATALOG.md"><img src="https://img.shields.io/badge/核心索引-50_篇-184e68?style=flat" alt="50 篇核心条目"></a>
+  <a href="CATALOG.md"><img src="https://img.shields.io/badge/核心索引-55_篇-184e68?style=flat" alt="55 篇核心条目"></a>
   <a href="https://hyfine.github.io/embodied-world-models-atlas/deep-dives.zh.html"><img src="https://img.shields.io/badge/深度精读-28_篇-4c2c72?style=flat" alt="28 篇深度精读"></a>
-  <a href="https://hyfine.github.io/embodied-world-models-atlas/repos.zh.html"><img src="https://img.shields.io/badge/开源仓库-88_个-7a3e1d?style=flat" alt="88 个开源仓库"></a>
+  <a href="https://hyfine.github.io/embodied-world-models-atlas/repos.zh.html"><img src="https://img.shields.io/badge/开源仓库-110_个-7a3e1d?style=flat" alt="110 个开源仓库"></a>
   <a href=".github/skills/atlas-auto-update/SKILL.md"><img src="https://img.shields.io/badge/AI_Skill-atlas--auto--update-0f766e?style=flat" alt="AI 自动更新 Skill"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-334155?style=flat" alt="MIT License"></a>
 </p>
@@ -22,14 +22,14 @@
 
 **按深度进入：** [五个历史转折](docs/convergence.zh-CN.md#origins) · [四条研究路线与经典原作](docs/convergence.zh-CN.md#research-routes) · [2026 年 12 月前沿观察与可推翻预测](docs/convergence.zh-CN.md#frontier) · [术语注解](docs/convergence.zh-CN.md#terms)。
 
-**最新动态（`2026-12-14`，[完整更新日志](CHANGELOG.md)）：**
-- **核心图谱新增 5 篇里程碑工作**（45 → **50** 条）：World Labs [Atlas](https://arxiv.org/abs/2612.12474v1)（14B 帧级自回归扩散统一 3D 重建与世界生成）、[SuperMimic](https://arxiv.org/abs/2610.28480v3)（单一可微世界模型规模化人形全身控制）、[DejaWorld](https://arxiv.org/abs/2612.15199v1)（上下文视频-动作示例跨本体接地）、[WM4VLA](https://arxiv.org/abs/2612.17132v2)（用世界模型预测执行时刻观测，缓解异步动作块错位）与 [WorldMemory](https://arxiv.org/abs/2612.18403v1)（在单扩散 WAM 内统一长程记忆与未来预测）。
-- **开源仓库榜新增 19 个 2026 高影响力项目并实时刷新 Star**（69 → **88** 个开源仓库 + **15** 个闭源里程碑，并修复全部闭源档案跳转链接）：覆盖 `SuperMimic`、`OpenDM`、`LingBot-VLA 2.0`、`UnifoLM-WMA`、`Motus2`、`OpenDW`、`TurboVLA`、`τ0-VLA`、`VLA-JEPA`、`WorldCrafter`、`CleanJepa`、`WorldFoundry`、`Terrain-Grounded Imagination`、`LeWAM` 与 `Flex-π`。
-- **仓库全局重构与 AI 自动维护 Skill**：新增零依赖纯 Node.js 检索（`npm run discover`）、实时刷星（`npm run refresh:repos`）、全仓一致性校验（`npm run validate`）、阅读器路径白名单加固，以及可复用 [`atlas-auto-update`](.github/skills/atlas-auto-update/SKILL.md) Skill。
+**最新动态（`2026-12-22`，[完整更新日志](CHANGELOG.md)）：**
+- **核心图谱新增 5 篇 12 月下旬里程碑工作**（50 → **55** 条）：[SlotWorld](https://arxiv.org/abs/2612.32619v1)（对象槽世界模型，推演提速约两个数量级，29 秒完成气垫球想象 RL）、[Act by Drawing](https://arxiv.org/abs/2612.32223v1)（将动作直接画成视频画布中的规范像素面板并解析解码）、[Drift-WAM](https://arxiv.org/abs/2612.29867v1)（Future Video Alignment + 漂移损失实现 45.5 ms 单步 WAM）、[Action-Free Vision Misleads WAMs](https://arxiv.org/abs/2612.30659v1)（揭示含偏差静态未来的无动作视频可将 WAM 成功率从 95.5% 压至 0.2%）与 [Blind Floor](https://arxiv.org/abs/2612.34519v1)（用全零图像“盲策略”下限实测 156 个视觉运动策略）。
+- **开源仓库榜新增 22 个核验 2026 高影响力项目并实时刷新 Star**（88 → **110** 个开源仓库 + **15** 个闭源里程碑）：`PEAR`（MIT Han Lab）、`Fast-RUA`、`LingBot-Touch`、`WorldAAKit`、`SADL`、`Dobot Nexus`、`OpenWAM (Stanford)`、`XMimic`、`AW-0 (Agentic WAM)`、`NoPeWorld`、`N₀-TWAM`、`E0.5`、`AnyMotion`、`VLAct`、`InternW0-Δ`、`X-Harness`、`UniWAM`、`FPO`、`UNITAS`、`DexWAM`、`TouchWAM` 与 `Simple-WAM`。
+- **架构与交互优化**：重构 `scripts/plates.mjs` 为动态 SVG 树冠与支撑层间距（杜绝条目增加后溢出）、补齐 `evidence` 页空状态与全站 `/` 搜索快捷键，并为 arXiv 自动检索加入限流退避重试。
 
 **[第一次来，从阅读导览开始 →](https://hyfine.github.io/embodied-world-models-atlas/research.zh.html#contract)** 先辨认输入与输出，再[比较部署时真正运行的模块](https://hyfine.github.io/embodied-world-models-atlas/research.zh.html#coupling)，最后[设计一个能推翻主张的实验](https://hyfine.github.io/embodied-world-models-atlas/research.zh.html#claim-test)。已有具体方法名或版本问题，再查路线图和书目。
 
-**[探索方法路线图 ↗](https://hyfine.github.io/embodied-world-models-atlas/zh.html#family-tree)**　·　[阅读 28 篇深度精读（综述 + VLA/WM/WAM）](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.zh.html)　·　[浏览 88 个开源仓库榜](https://hyfine.github.io/embodied-world-models-atlas/repos.zh.html)　·　[对照九篇综述的视角](https://hyfine.github.io/embodied-world-models-atlas/perspectives.zh.html)
+**[探索方法路线图 ↗](https://hyfine.github.io/embodied-world-models-atlas/zh.html#family-tree)**　·　[阅读 28 篇深度精读（综述 + VLA/WM/WAM）](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.zh.html)　·　[浏览 110 个开源仓库榜](https://hyfine.github.io/embodied-world-models-atlas/repos.zh.html)　·　[对照九篇综述的视角](https://hyfine.github.io/embodied-world-models-atlas/perspectives.zh.html)
 
 ### 深度精读库与开源仓库榜（可扩展架构版 · 2026-12）
 
@@ -38,7 +38,7 @@
 | 知识库模块 | 在线交互网页 | GitHub 目录与下载 | 核心内容 |
 |---|---|---|---|
 | **深度精读库（`deep-dives/`）** | [在线精读目录（中文）](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.zh.html) · [English](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.html) | [deep-dives/README.md](deep-dives/README.md) · [新增模板 TEMPLATE.md](deep-dives/TEMPLATE.md) | **共 28 篇**：**3 篇 2026 旗舰综述精读**（VLA `2611.18372` / WM `2609.16697` / WAM `2606.20781`）+ **25 篇核心模型代码/论文深潜**（覆盖 `VLA/`、`WM/` 含最新 World Labs **Atlas** `2612.12474`、`WAM/`），附原论文高清图与多组离线交互 SVG/HTML 图解。 |
-| **开源仓库榜（`open-repos/`）** | [开源仓库浏览器（中文）](https://hyfine.github.io/embodied-world-models-atlas/repos.zh.html) · [English](https://hyfine.github.io/embodied-world-models-atlas/repos.html) | [open-repos/README.md](open-repos/README.md) · [VLA Excel](open-repos/VLA_OpenSource_Repos_2026.xlsx) · [WM Excel](open-repos/WM_OpenSource_Repos_2026.xlsx) · [WAM Excel](open-repos/WAM_OpenSource_Repos_2026.xlsx) | **88 个精选开源仓库**（由 `data/open-repos-registry.json` 驱动，按实时 GitHub Stars 与发布日期综合排序）+ **15 个高影响力闭源里程碑档案**（`open-repos/closed-source/`），与深度精读一一联动。 |
+| **开源仓库榜（`open-repos/`）** | [开源仓库浏览器（中文）](https://hyfine.github.io/embodied-world-models-atlas/repos.zh.html) · [English](https://hyfine.github.io/embodied-world-models-atlas/repos.html) | [open-repos/README.md](open-repos/README.md) · [VLA Excel](open-repos/VLA_OpenSource_Repos_2026.xlsx) · [WM Excel](open-repos/WM_OpenSource_Repos_2026.xlsx) · [WAM Excel](open-repos/WAM_OpenSource_Repos_2026.xlsx) | **110 个精选开源仓库**（由 `data/open-repos-registry.json` 驱动，按实时 GitHub Stars 与发布日期综合排序）+ **15 个高影响力闭源里程碑档案**（`open-repos/closed-source/`），与深度精读一一联动。 |
 
 > **面向持续追加的仓库架构**：后续每新增一篇精读，只需放入 `deep-dives/<CATEGORY>/<Model>_Deep_Dive.md`（参考 [TEMPLATE.md](deep-dives/TEMPLATE.md) 与 [CONTRIBUTING.md](CONTRIBUTING.md)），运行 `npm run build`（即 `node scripts/build.mjs`）即可自动更新注册表（`data/deep-dives-registry.json`）、`open-repos/README.md`、目录卡片与网页阅读器，无需手改 HTML，也无需安装任何 npm 依赖。
 
@@ -89,7 +89,7 @@ npm run validate       # 4. 执行离线 build --check、本地链接检查与�
 | 某条论文或仓库，实际核读到哪一层？ | [按来源和阅读深度查询 320 条主表与 70 条补表记录](https://hyfine.github.io/embodied-world-models-atlas/evidence.zh.html) |
 | 本地存的是哪个版本？ | [分方向论文书架](https://hyfine.github.io/embodied-world-models-atlas/shelf.zh.html) · [指定 WAM 综述精读](docs/wam-survey-deep-dive.md) |
 
-下方的 50 个条目是**入门精选**，不是扩展书目的总数。一条表格记录、一个可核的仓库、一份下载的 PDF 和一次逐页精读不能混作同一指标。
+下方的 55 个条目是**入门精选**，不是扩展书目的总数。一条表格记录、一个可核的仓库、一份下载的 PDF 和一次逐页精读不能混作同一指标。
 
 [![方法路线图：树冠分四条决策路线，下方另列基础设施与综述](assets/growth-tree.zh-CN.svg)](https://hyfine.github.io/embodied-world-models-atlas/zh.html#family-tree)
 
@@ -124,7 +124,7 @@ npm run validate       # 4. 执行离线 build --check、本地链接检查与�
 
 ### 收录与复用
 
-**入门图谱 2026-12-14 版：** [50 个精选条目，覆盖 1991–2026 年](CATALOG.md)。[扩展工作簿与 PDF 书架](EVIDENCE.md)另记版本。跨平台精选，**不是全网穷举或独立复现实验**。
+**入门图谱 2026-12-22 版：** [55 个精选条目，覆盖 1991–2026 年](CATALOG.md)。[扩展工作簿与 PDF 书架](EVIDENCE.md)另记版本。跨平台精选，**不是全网穷举或独立复现实验**。
 
 - [可机读 TSV](data/works.tsv) → [双语索引](CATALOG.md) 与中英文静态站使用同一份数据；[data/open-repos-registry.json](data/open-repos-registry.json) 驱动 `repos.html`、`repos.zh.html` 与 [open-repos/README.md](open-repos/README.md)。
 - [收录规则与版本差异](EVIDENCE.md) · [更新日志](CHANGELOG.md) · [贡献](CONTRIBUTING.md) · [引用](CITATION.cff) · [许可](LICENSE)。

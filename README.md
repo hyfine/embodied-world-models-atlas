@@ -7,9 +7,9 @@
 <p align="center">
   <a href="https://github.com/hyfine/embodied-world-models-atlas/actions/workflows/validate.yml"><img src="https://github.com/hyfine/embodied-world-models-atlas/actions/workflows/validate.yml/badge.svg" alt="Validate atlas"></a>
   <a href="https://hyfine.github.io/embodied-world-models-atlas/"><img src="https://img.shields.io/badge/Live_Atlas-GitHub_Pages-1b5d50?style=flat" alt="Live Atlas"></a>
-  <a href="CATALOG.md"><img src="https://img.shields.io/badge/Core_Catalog-50_works-184e68?style=flat" alt="50 curated works"></a>
+  <a href="CATALOG.md"><img src="https://img.shields.io/badge/Core_Catalog-55_works-184e68?style=flat" alt="55 curated works"></a>
   <a href="https://hyfine.github.io/embodied-world-models-atlas/deep-dives.html"><img src="https://img.shields.io/badge/Deep_Dives-28_articles-4c2c72?style=flat" alt="28 deep dives"></a>
-  <a href="https://hyfine.github.io/embodied-world-models-atlas/repos.html"><img src="https://img.shields.io/badge/Open_Repos-88_tracked-7a3e1d?style=flat" alt="88 open repos"></a>
+  <a href="https://hyfine.github.io/embodied-world-models-atlas/repos.html"><img src="https://img.shields.io/badge/Open_Repos-110_tracked-7a3e1d?style=flat" alt="110 open repos"></a>
   <a href=".github/skills/atlas-auto-update/SKILL.md"><img src="https://img.shields.io/badge/Agent_Skill-atlas--auto--update-0f766e?style=flat" alt="AI Auto-Update Skill"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-334155?style=flat" alt="MIT License"></a>
 </p>
@@ -22,14 +22,14 @@ Imagine a robot opening a drawer. A predictor can show the drawer opening withou
 
 **Choose a depth:** [Origins in five stops](docs/convergence.en.md#origins) · [Four research routes with primary papers](docs/convergence.en.md#research-routes) · [December 2026 findings and falsifiable forecasts](docs/convergence.en.md#frontier) · [Glossary](docs/convergence.en.md#terms).
 
-**What's new (`2026-12-14`, [full changelog](CHANGELOG.md)):**
-- **5 new milestone works** added to the core catalog (45 → **50**): World Labs [Atlas](https://arxiv.org/abs/2612.12474v1) (unified 3D reconstruction & world generation), [SuperMimic](https://arxiv.org/abs/2610.28480v3) (differentiable humanoid whole-body world model), [DejaWorld](https://arxiv.org/abs/2612.15199v1) (in-context cross-embodiment dynamics grounding), [WM4VLA](https://arxiv.org/abs/2612.17132v2) (world-model execution-time observation forecasting for async VLAs), and [WorldMemory](https://arxiv.org/abs/2612.18403v1) (native episodic recall + prediction in one diffusion WAM).
-- **19 new 2026 open-source repositories** added & live-refreshed via GitHub API (69 → **88** repos, plus **15** closed landmarks with fixed dossier links), including `SuperMimic`, `OpenDM`, `LingBot-VLA 2.0`, `UnifoLM-WMA`, `Motus2`, `OpenDW`, `TurboVLA`, `τ0-VLA`, `VLA-JEPA`, `WorldCrafter`, `CleanJepa`, `WorldFoundry`, `Terrain-Grounded Imagination`, `LeWAM`, and `Flex-π`.
-- **Self-contained automation & AI Skill**: pure Node.js discovery (`npm run discover`), live star refresh (`npm run refresh:repos`), offline consistency validator (`npm run validate`), hardened Markdown reader, and reusable [`atlas-auto-update`](.github/skills/atlas-auto-update/SKILL.md) Skill.
+**What's new (`2026-12-22`, [full changelog](CHANGELOG.md)):**
+- **5 new late-December milestone works** added to the core catalog (50 → **55**): [SlotWorld](https://arxiv.org/abs/2612.32619v1) (fast object-centric slot world model for ~29s imagination RL), [Act by Drawing](https://arxiv.org/abs/2612.32223v1) (actions rendered directly as canonical pixels inside the video canvas), [Drift-WAM](https://arxiv.org/abs/2612.29867v1) (45.5 ms one-step WAM via Future Video Alignment + drifting loss), [Action-Free Vision Misleads WAMs](https://arxiv.org/abs/2612.30659v1) (showing biased static action-free futures can collapse WAM success from 95.5% to 0.2%), and [Blind Floor](https://arxiv.org/abs/2612.34519v1) (measuring 156 visuomotor policies against zeroed-camera blind baselines).
+- **22 new verified 2026 open-source repositories** added & live-refreshed via GitHub API (88 → **110** repos, plus **15** closed landmarks): `PEAR` (`mit-han-lab/pear`), `Fast-RUA`, `LingBot-Touch`, `WorldAAKit`, `SADL`, `Dobot Nexus`, `OpenWAM (Stanford)`, `XMimic`, `AW-0 (Agentic WAM)`, `NoPeWorld`, `N₀-TWAM`, `E0.5`, `AnyMotion`, `VLAct`, `InternW0-Δ`, `X-Harness`, `UniWAM`, `FPO`, `UNITAS`, `DexWAM`, `TouchWAM`, and `Simple-WAM`.
+- **Architecture & UX polish**: dynamic SVG canopy/support-band & future-year spacing in `scripts/plates.mjs` (zero overflow), empty-state + `/` search shortcut across all four searchable web views, and rate-limit-resilient arXiv discovery.
 
 **[Start with the reading guide →](https://hyfine.github.io/embodied-world-models-atlas/research.html#contract)** Identify the inputs and outputs, [compare what actually runs](https://hyfine.github.io/embodied-world-models-atlas/research.html#coupling), then [design a test that could disprove the claim](https://hyfine.github.io/embodied-world-models-atlas/research.html#claim-test). Use the map and source index when you need a specific method or edition.
 
-**[Explore the decision routes ↗](https://hyfine.github.io/embodied-world-models-atlas/#family-tree)**　·　[Browse 28 Deep Dives (Surveys + VLA/WM/WAM)](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.html)　·　[Explore 88 Open Repos](https://hyfine.github.io/embodied-world-models-atlas/repos.html)　·　[Compare nine survey perspectives](https://hyfine.github.io/embodied-world-models-atlas/perspectives.html)
+**[Explore the decision routes ↗](https://hyfine.github.io/embodied-world-models-atlas/#family-tree)**　·　[Browse 28 Deep Dives (Surveys + VLA/WM/WAM)](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.html)　·　[Explore 110 Open Repos](https://hyfine.github.io/embodied-world-models-atlas/repos.html)　·　[Compare nine survey perspectives](https://hyfine.github.io/embodied-world-models-atlas/perspectives.html)
 
 ### Deep Dives & Open-Source Library (Scalable Edition · 2026-12)
 
@@ -38,7 +38,7 @@ Beyond the introductory map, this repository hosts a continuously growing librar
 | Library | Interactive Web Portal | GitHub Directory & Downloads | Highlights |
 |---|---|---|---|
 | **Deep Dives (`deep-dives/`)** | [Deep Dives Hub](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.html) · [中文版](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.zh.html) | [deep-dives/README.md](deep-dives/README.md) · [TEMPLATE.md](deep-dives/TEMPLATE.md) | **28 deep dives**: **3 flagship 2026 Survey Deep Dives** (VLA Life-Cycle `2611.18372`, WM P→C→A `2609.16697`, WAM Dream Less Act More `2606.20781`) + **25 model/code deep dives** across `VLA/`, `WM/` (incl. World Labs **Atlas** `2612.12474`), and `WAM/`, complete with cropped paper figures and offline interactive SVG/HTML diagrams. |
-| **Open-Source Repos (`open-repos/`)** | [Open Repos Explorer](https://hyfine.github.io/embodied-world-models-atlas/repos.html) · [中文版](https://hyfine.github.io/embodied-world-models-atlas/repos.zh.html) | [open-repos/README.md](open-repos/README.md) · [VLA Excel](open-repos/VLA_OpenSource_Repos_2026.xlsx) · [WM Excel](open-repos/WM_OpenSource_Repos_2026.xlsx) · [WAM Excel](open-repos/WAM_OpenSource_Repos_2026.xlsx) | **88 open-source repositories** ranked by live GitHub Stars & recency (auto-synced from `data/open-repos-registry.json`) + **15 high-impact closed-source landmarks** (`open-repos/closed-source/`), linked 1-to-1 with deep dives. |
+| **Open-Source Repos (`open-repos/`)** | [Open Repos Explorer](https://hyfine.github.io/embodied-world-models-atlas/repos.html) · [中文版](https://hyfine.github.io/embodied-world-models-atlas/repos.zh.html) | [open-repos/README.md](open-repos/README.md) · [VLA Excel](open-repos/VLA_OpenSource_Repos_2026.xlsx) · [WM Excel](open-repos/WM_OpenSource_Repos_2026.xlsx) · [WAM Excel](open-repos/WAM_OpenSource_Repos_2026.xlsx) | **110 open-source repositories** ranked by live GitHub Stars & recency (auto-synced from `data/open-repos-registry.json`) + **15 high-impact closed-source landmarks** (`open-repos/closed-source/`), linked 1-to-1 with deep dives. |
 
 > **Scalable repo architecture:** Drop any new deep dive into `deep-dives/<CATEGORY>/<Model>_Deep_Dive.md` (see [TEMPLATE.md](deep-dives/TEMPLATE.md) and [CONTRIBUTING.md](CONTRIBUTING.md)) and run `npm run build` (`node scripts/build.mjs`) — the registry (`data/deep-dives-registry.json`), catalog pages, `open-repos/README.md`, and in-browser Markdown reader update automatically with zero external npm dependencies.
 
@@ -89,7 +89,7 @@ npm run validate       # 4. Run offline build --check, link checker & cross-regi
 | What was examined for a particular paper, model or repository? | [Search the 320 main + 70 supplementary rows by source and reading depth](https://hyfine.github.io/embodied-world-models-atlas/evidence.html) |
 | Which PDF edition was used or collected? | [Versioned local-library catalog](https://hyfine.github.io/embodied-world-models-atlas/shelf.html) · [close reading of the supplied WAM survey](docs/wam-survey-deep-dive.md) |
 
-The 50 records below form the **introductory map**, not the denominator of the larger bibliography. A row, a verified artifact, a PDF on disk and a cover-to-cover reading are four different things.
+The 55 records below form the **introductory map**, not the denominator of the larger bibliography. A row, a verified artifact, a PDF on disk and a cover-to-cover reading are four different things.
 
 [![Four decision routes above two support layers for infrastructure and surveys](assets/growth-tree.en.svg)](https://hyfine.github.io/embodied-world-models-atlas/#family-tree)
 
@@ -124,7 +124,7 @@ E covers environments, data and evaluation; S covers other surveys. Navigation, 
 
 ### Coverage and reuse
 
-**2026-12-14 introductory edition:** [50 curated records spanning 1991–2026](CATALOG.md). The [larger workbook and PDF-shelf snapshot](EVIDENCE.md) is separately versioned. This is a cross-platform selection, **not an exhaustive index or an independent replication**.
+**2026-12-22 introductory edition:** [55 curated records spanning 1991–2026](CATALOG.md). The [larger workbook and PDF-shelf snapshot](EVIDENCE.md) is separately versioned. This is a cross-platform selection, **not an exhaustive index or an independent replication**.
 
 - One [machine-readable TSV](data/works.tsv) drives the [bilingual catalog](CATALOG.md) and both static pages; [data/open-repos-registry.json](data/open-repos-registry.json) drives `repos.html`, `repos.zh.html`, and [open-repos/README.md](open-repos/README.md).
 - [Inclusion rules and version distinctions](EVIDENCE.md) · [Changelog](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [Cite](CITATION.cff) · [License](LICENSE).

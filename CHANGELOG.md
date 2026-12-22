@@ -2,6 +2,25 @@
 
 All notable updates to the **Embodied AI × World Models Atlas** are documented here. Dates reflect the verification cutoff of primary sources.
 
+## [2026-12-22] — Late-December 2026 Efficiency, Diagnostics & Ecosystem Refresh
+
+### Added
+- **5 curated milestone works** in [data/works.tsv](data/works.tsv) (50 → **55** records), integrated into the family tree, swimlanes, 5-axis coordinate table, and [late-December 2026 frontier watch](docs/convergence.en.md#frontier):
+  - **SlotWorld** (`arXiv:2612.32619v1`, family `M`) — Fast object-centric slot world model (~2 orders of magnitude faster rollouts; 29s air-hockey imagination RL).
+  - **Act by Drawing** (`arXiv:2612.32223v1`, family `J`) — Renders proprioception and future 6-DoF actions as a canonical pixel "action panel" inside the video canvas with analytical decoding.
+  - **Drift-WAM** (`arXiv:2612.29867v1`, family `J`) — One-step WAM without a multi-step teacher via Future Video Alignment + per-component drifting loss (45.5 ms/chunk).
+  - **Action-Free Vision Misleads WAMs** (`arXiv:2612.30659v1`, family `E`) — Controlled evidence that biased static-future action-free video collapses WAM success (95.5% → 0.2%) unless action labels cover the condition.
+  - **Blind Floor** (`arXiv:2612.34519v1`, family `E`) — Measures 156 visuomotor policies against zeroed-camera blind baselines (62.5–82.1% on LIBERO), showing sighted policies often fall below the blind floor under perturbations.
+- **22 verified 2026 open-source repositories** across VLA (+7), WM (+5), and WAM (+10) in [data/open-repos-registry.json](data/open-repos-registry.json) (88 → **110** open-source repos, live-refreshed via GitHub API):
+  - VLA: `PEAR` (`mit-han-lab/pear`), `Fast-RUA`, `LingBot-Touch`, `Dobot Nexus`, `VLAct`, `X-Harness`, `FPO`.
+  - WM: `WorldAAKit`, `SADL`, `XMimic`, `NoPeWorld`, `AnyMotion (BlinkMimic 2)`.
+  - WAM: `OpenWAM (Stanford)`, `AW-0 (Agentic WAM)`, `N₀-TWAM`, `E0.5`, `InternW0-Δ`, `UniWAM`, `UNITAS`, `DexWAM`, `TouchWAM`, `Simple-WAM`.
+
+### Fixed & Refactored
+- **Eliminated SVG overflow risk in [scripts/plates.mjs](scripts/plates.mjs)**: replaced hardcoded `E/S` support-layer X-step (`143px`) and fixed canopy height (`452px`) with dynamic layout spacing, and made `timePlate` X-axis spacing auto-fit future years (`2027+`) inside the `1120px` viewBox.
+- **Closed UX/accessibility gaps across interactive filters**: added `#row-empty` empty state on `evidence.html` / `evidence.zh.html` ([scripts/research.mjs](scripts/research.mjs), [assets/research.js](assets/research.js)) and unified `/` keyboard search focus across `index.html`, `evidence.html`, `deep-dives.html`, and `repos.html`.
+- **Hardened arXiv discovery against HTTP 429/503**: added polite query spacing and automatic retry backoff in [scripts/discover-latest.mjs](scripts/discover-latest.mjs).
+
 ## [2026-12-14] — December 2026 Frontier Refresh, Global Refactor & AI Auto-Update Skill
 
 ### Added
