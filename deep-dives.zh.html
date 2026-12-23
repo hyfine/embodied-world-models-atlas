@@ -3,18 +3,18 @@
 <link rel="stylesheet" href="assets/atlas.css?v=4a324a6abe"><link rel="stylesheet" href="assets/research.css?v=aa84850f4e"><link rel="stylesheet" href="assets/knowledge.css?v=e4ca41c48a">
 <script defer src="assets/research.js?v=f53a5e47e4"></script><script defer src="assets/reader.js?v=b01dde2ece"></script>
 <body><header><div class="bar"><a class="wordmark" href="zh.html">◉ FIELD ATLAS</a><nav><a href="https://github.com/hyfine/embodied-world-models-atlas">GitHub</a><a href="deep-dives.html">English</a></nav></div></header>
-<main class="wrap desk"><nav class="desk-tabs" aria-label="图谱栏目"><a href="zh.html">图谱</a><a href="convergence.zh.html">WAM：起源与前沿</a><a href="deep-dives.zh.html" aria-current="page">深度精读</a><a href="repos.zh.html">开源仓库</a><a href="research.zh.html">阅读导览</a><a href="runtime.zh.html">运行架构</a><a href="perspectives.zh.html">综述视角</a><a href="evidence.zh.html">逐项证据</a><a href="shelf.zh.html">论文书架</a></nav><div class="kicker">KNOWLEDGE LIBRARY　/　SCALABLE EDITION</div><h1>论文与源码深度精读库</h1><p class="lead">收录 VLA、World Models、World Action Models 三大方向的 3 篇 2026 旗舰综述精读与 25 篇核心开源/闭源里程碑深度剖析（含 World Labs Atlas 最新 3D 自回归视图合成），支持网页直读、原图对照与离线交互图解。</p><div class="dd-stats">
-    <div class="dd-stat"><strong>28</strong><span>篇独立深度精读（中英命名规范）</span></div>
+<main class="wrap desk"><nav class="desk-tabs" aria-label="图谱栏目"><a href="zh.html">图谱</a><a href="convergence.zh.html">WAM：起源与前沿</a><a href="deep-dives.zh.html" aria-current="page">深度精读</a><a href="repos.zh.html">开源仓库</a><a href="research.zh.html">阅读导览</a><a href="runtime.zh.html">运行架构</a><a href="perspectives.zh.html">综述视角</a><a href="evidence.zh.html">逐项证据</a><a href="shelf.zh.html">论文书架</a></nav><div class="kicker">KNOWLEDGE LIBRARY　/　SCALABLE EDITION</div><h1>论文与源码深度精读库</h1><p class="lead">收录 VLA、World Models、World Action Models 三大方向的 3 篇 2026 旗舰综述精读与 27 篇核心开源/闭源里程碑深度剖析（含 World Labs Atlas 最新 3D 自回归视图合成），支持网页直读、原图对照与离线交互图解。</p><div class="dd-stats">
+    <div class="dd-stat"><strong>30</strong><span>篇独立深度精读（中英命名规范）</span></div>
     <div class="dd-stat"><strong>3</strong><span>篇 2026 旗舰综述（VLA / WM / WAM）</span></div>
-    <div class="dd-stat"><strong>11</strong><span>组离线交互 HTML + SVG 图解</span></div>
-    <div class="dd-stat"><strong>110</strong><span>张原论文高精度裁剪图表</span></div>
+    <div class="dd-stat"><strong>12</strong><span>组离线交互 HTML + SVG 图解</span></div>
+    <div class="dd-stat"><strong>136</strong><span>张原论文高精度裁剪图表</span></div>
   </div><div class="dd-toolbar" role="region" aria-label="筛选精读文档">
     <div class="dd-pills">
-      <button type="button" class="dd-pill" data-dd-cat="ALL" aria-pressed="true">全部 (28)</button>
-      <button type="button" class="dd-pill" data-dd-cat="SURVEY" aria-pressed="false">SURVEY (3)</button><button type="button" class="dd-pill" data-dd-cat="VLA" aria-pressed="false">VLA (8)</button><button type="button" class="dd-pill" data-dd-cat="WM" aria-pressed="false">WM (9)</button><button type="button" class="dd-pill" data-dd-cat="WAM" aria-pressed="false">WAM (8)</button>
+      <button type="button" class="dd-pill" data-dd-cat="ALL" aria-pressed="true">全部 (30)</button>
+      <button type="button" class="dd-pill" data-dd-cat="SURVEY" aria-pressed="false">SURVEY (3)</button><button type="button" class="dd-pill" data-dd-cat="VLA" aria-pressed="false">VLA (10)</button><button type="button" class="dd-pill" data-dd-cat="WM" aria-pressed="false">WM (9)</button><button type="button" class="dd-pill" data-dd-cat="WAM" aria-pressed="false">WAM (8)</button>
     </div>
     <label class="dd-search"><span class="skip">搜索精读</span><input id="dd-search" type="search" placeholder="按模型、arXiv 或关键词搜索…"></label>
-    <output id="dd-count" class="dd-count" aria-live="polite">28 / 28</output>
+    <output id="dd-count" class="dd-count" aria-live="polite">30 / 30</output>
   </div>
   <p class="locator">目录架构支持持续追加：放入 <code>deep-dives/&lt;CATEGORY&gt;/*_Deep_Dive.md</code> 后运行 <code>node scripts/build.mjs</code> 即自动入站。 · <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/README.md">GitHub <code>deep-dives/</code> ↗</a> · <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/TEMPLATE.md">TEMPLATE.md ↗</a></p>
   <p id="dd-empty" hidden>没有匹配的精读文章，请清空搜索词或切换分类。</p><section data-dd-group="SURVEY">
@@ -64,9 +64,37 @@
       </article></div>
     </section>
 <section data-dd-group="VLA">
-      <div class="dd-section-head"><h2>VLA 核心算法精读</h2><small>VLA · 8 篇</small></div>
+      <div class="dd-section-head"><h2>VLA 核心算法精读</h2><small>VLA · 10 篇</small></div>
       <p>视觉-语言-动作基础模型：源码级架构、动作表示、实时分块与跨本体训练</p>
-      <div class="dd-grid"><article class="dd-card" data-dd-card data-category="VLA" data-search="vla lingbot-vla（实用主义 2 万小时深度对齐 vla）深度技术解析 lingbot_vla_deep_dive.md 2601.18692 robbyant/lingbot-vla | 核心定位 | 聚焦真实世界泛化、数据效率与集群训练吞吐的“实用主义”国产强开源 vla 基座 |" id="dd-lingbot-vla-deep-dive">
+      <div class="dd-grid"><article class="dd-card" data-dd-card data-category="VLA" data-search="vla diffusion 与 flow matching 深度解析：从生成式数学基石到 vla 连续动作控制与单步实时加速 diffusion_and_flow_matching_deep_dive.md 2006.11239 2210.02747 2303.04137  一句话主旨：在具身智能 vla（vision-language-action）中，diffusion 与 flow matching 解决的不是“画更逼真的图”，而是如何稳定、高精度、高频实时地从多模态连续动作分布 $p(\mathbf{a}_{t:t+h} \mid \mathbf{o}_t, \ell_t)$ 中采样出物理可执行轨迹；二者在连续时间下通过 probability flow ode（概率流常微分方程） 深度统一，而 f" id="dd-diffusion-and-flow-matching-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-VLA">VLA</span><a href="reader.zh.html?doc=deep-dives%2FVLA%2FDiffusion_and_Flow_Matching_Deep_Dive.md"><img src="deep-dives/figures/diffusion_flow_matching/fig06_diffusion_policy_representations.png" alt="Diffusion 与 Flow Matching 深度解析：从生成式数学基石到 VLA 连续动作控制与单步实时加速" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2026-12-23</span><span>13 图</span><span>57.1 KB</span></div>
+          <h3><a href="reader.zh.html?doc=deep-dives%2FVLA%2FDiffusion_and_Flow_Matching_Deep_Dive.md">Diffusion 与 Flow Matching 深度解析：从生成式数学基石到 VLA 连续动作控制与单步实时加速</a></h3>
+          <p class="dd-summary">一句话主旨：在具身智能 VLA（Vision-Language-Action）中，Diffusion 与 Flow Matching 解决的不是“画更逼真的图”，而是如何稳定、高精度、高频实时地从多模态连续动作分布 $p(\mathbf{A}_{t:t+H} \mid \mathbf{O}_t, \ell_t)$ 中采样出物理可执行轨迹；二者在连续时间下通过 Probability Flow ODE（概率流常微分方程） 深度统一，而 F</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.zh.html?doc=deep-dives%2FVLA%2FDiffusion_and_Flow_Matching_Deep_Dive.md">在线阅读全文 →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/VLA/Diffusion_and_Flow_Matching_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2006.11239">arXiv:2006.11239 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="VLA" data-search="vla π₀ ~ π₀.₇ 系列全景深度解析（physical intelligence vla 演进全史） pi0_to_pi07_series_deep_dive.md 2410.24164 2501.09747 2504.16054  ## 1. 一句话主旨与 overview 演进路线" id="dd-pi0-to-pi07-series-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-VLA">VLA</span><a href="reader.zh.html?doc=deep-dives%2FVLA%2FPi0_to_Pi07_Series_Deep_Dive.md"><img src="deep-dives/figures/pi_series/fig11_pi07_architecture.png" alt="π₀ ~ π₀.₇ 系列全景深度解析（Physical Intelligence VLA 演进全史）" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2026-12-23</span><span>13 图</span><span>8 KB</span></div>
+          <h3><a href="reader.zh.html?doc=deep-dives%2FVLA%2FPi0_to_Pi07_Series_Deep_Dive.md">π₀ ~ π₀.₇ 系列全景深度解析（Physical Intelligence VLA 演进全史）</a></h3>
+          <p class="dd-summary">## 1. 一句话主旨与 Overview 演进路线</p>
+          <div class="dd-diagrams"><a href="deep-dives/VLA/Pi0_to_Pi07_Series_Deep_Dive.html">◆ 双语交互 HTML 报告 (中/EN)</a></div>
+          <div class="dd-actions">
+            <a class="primary" href="reader.zh.html?doc=deep-dives%2FVLA%2FPi0_to_Pi07_Series_Deep_Dive.md">在线阅读全文 →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/VLA/Pi0_to_Pi07_Series_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2410.24164">arXiv:2410.24164 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="VLA" data-search="vla lingbot-vla（实用主义 2 万小时深度对齐 vla）深度技术解析 lingbot_vla_deep_dive.md 2601.18692 robbyant/lingbot-vla | 核心定位 | 聚焦真实世界泛化、数据效率与集群训练吞吐的“实用主义”国产强开源 vla 基座 |" id="dd-lingbot-vla-deep-dive">
         <div class="dd-card-media"><span class="dd-badge cat-VLA">VLA</span><a href="reader.zh.html?doc=deep-dives%2FVLA%2FLingBot_VLA_Deep_Dive.md"><img src="deep-dives/figures/lingbot_vla/fig1_p2.png" alt="LingBot-VLA（实用主义 2 万小时深度对齐 VLA）深度技术解析" loading="lazy"></a></div>
         <div class="dd-card-body">
           <div class="dd-meta"><span>2026-01-26</span><span>2 图</span><span>22.4 KB</span></div>

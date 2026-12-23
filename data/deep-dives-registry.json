@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "counts": {
-    "total": 28,
-    "interactiveDiagrams": 11,
-    "embeddedFigures": 110,
+    "total": 30,
+    "interactiveDiagrams": 12,
+    "embeddedFigures": 136,
     "byCategory": {
       "SURVEY": 3,
-      "VLA": 8,
+      "VLA": 10,
       "WM": 9,
       "WAM": 8
     }
@@ -122,6 +122,50 @@
         }
       ],
       "sizeKB": 68.5
+    },
+    {
+      "slug": "diffusion-and-flow-matching-deep-dive",
+      "category": "VLA",
+      "path": "deep-dives/VLA/Diffusion_and_Flow_Matching_Deep_Dive.md",
+      "filename": "Diffusion_and_Flow_Matching_Deep_Dive.md",
+      "title": "Diffusion 与 Flow Matching 深度解析：从生成式数学基石到 VLA 连续动作控制与单步实时加速",
+      "date": "2026-12-23",
+      "arxiv": [
+        "2006.11239",
+        "2210.02747",
+        "2303.04137"
+      ],
+      "github": [],
+      "summary": "一句话主旨：在具身智能 VLA（Vision-Language-Action）中，Diffusion 与 Flow Matching 解决的不是“画更逼真的图”，而是如何稳定、高精度、高频实时地从多模态连续动作分布 $p(\\mathbf{A}_{t:t+H} \\mid \\mathbf{O}_t, \\ell_t)$ 中采样出物理可执行轨迹；二者在连续时间下通过 Probability Flow ODE（概率流常微分方程） 深度统一，而 F",
+      "heroImage": "deep-dives/figures/diffusion_flow_matching/fig06_diffusion_policy_representations.png",
+      "figureCount": 13,
+      "diagrams": [],
+      "sizeKB": 57.1
+    },
+    {
+      "slug": "pi0-to-pi07-series-deep-dive",
+      "category": "VLA",
+      "path": "deep-dives/VLA/Pi0_to_Pi07_Series_Deep_Dive.md",
+      "filename": "Pi0_to_Pi07_Series_Deep_Dive.md",
+      "title": "π₀ ~ π₀.₇ 系列全景深度解析（Physical Intelligence VLA 演进全史）",
+      "date": "2026-12-23",
+      "arxiv": [
+        "2410.24164",
+        "2501.09747",
+        "2504.16054"
+      ],
+      "github": [],
+      "summary": "## 1. 一句话主旨与 Overview 演进路线",
+      "heroImage": "deep-dives/figures/pi_series/fig11_pi07_architecture.png",
+      "figureCount": 13,
+      "diagrams": [
+        {
+          "path": "deep-dives/VLA/Pi0_to_Pi07_Series_Deep_Dive.html",
+          "zh": "双语交互 HTML 报告 (中/EN)",
+          "en": "Bilingual HTML Report (ZH/EN)"
+        }
+      ],
+      "sizeKB": 8
     },
     {
       "slug": "lingbot-vla-deep-dive",

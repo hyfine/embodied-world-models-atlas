@@ -63,7 +63,7 @@
 | **RT-2 (RT-2-PaLI-X / RT-2-PaLM-E)** | Google DeepMind | 2023-07 | 提出 VLA 范式：动作离散化为文本 token 与网页多模态数据 co-fine-tune，验证网络语义知识向机器人控制的涌现迁移 | [官方](https://arxiv.org/abs/2307.15818) · [档案](./closed-source/VLA/RT-2/README.md) · [精读](../deep-dives/VLA/Closed_VLA_RT2_GeminiRobotics_Helix_Deep_Dive.md) |
 | **Gemini Robotics / 1.5 / 2 / 2.5** | Google DeepMind | 2025-03 → 2026-11 | ER 具身大脑 + VLA 动作模型分层体系；1.5 引入 Thinking VLA 与跨本体 Motion Transfer；2.5 在奔驰产线 kitting 达 96%（官方报告） | [官方](https://arxiv.org/abs/2503.20020) · [档案](./closed-source/VLA/Gemini-Robotics/README.md) · [精读](../deep-dives/VLA/Closed_VLA_RT2_GeminiRobotics_Helix_Deep_Dive.md) |
 | **Helix / Helix 02 / Helix 2.5** | Figure AI | 2025-02 → 2026-09 | 工业级三系统人形 VLA（S2 VLM + S1 200Hz 策略 + S0 1kHz 学习型全身控制）；2.5 用人类行为数据从零预训练实现 30 户陌生家庭零样本 | [官方](https://www.figure.ai/news/helix) · [档案](./closed-source/VLA/Helix/README.md) · [精读](../deep-dives/VLA/Closed_VLA_RT2_GeminiRobotics_Helix_Deep_Dive.md) |
-| **π*0.6 (RECAP) / π0.7** | Physical Intelligence | 2025-11 → 2026-04 | π*0.6 提出 RECAP 优势条件经验 RL；π0.7 引入多模态 context conditioning 与轻量世界模型子目标引导（权重未开源，提供 Pi API） | [官方](https://arxiv.org/abs/2604.15483) · — · [精读](../deep-dives/VLA/Pi0_OpenPI_Deep_Dive.md) |
+| **π*0.6 (RECAP) / π0.7** | Physical Intelligence | 2025-11 → 2026-04 | π*0.6 提出 RECAP 优势条件经验 RL；π0.7 引入多模态 context conditioning 与 14B BAGEL 世界模型子目标图引导（权重未开源） | [官方](https://arxiv.org/abs/2604.15483) · — · [精读](../deep-dives/VLA/Pi0_to_Pi07_Series_Deep_Dive.md) |
 | **GEN-0 / GEN-1** | Generalist AI | 2025-11 → 2026-04 | 27万→50万小时可穿戴数据，报告约 7B 模型容量相变与 Harmonic Reasoning“边想边动” | [官方](https://generalistai.com/blog/gen-0) · — · — |
 
 ---

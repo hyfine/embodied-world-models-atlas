@@ -1,0 +1,423 @@
+# Diffusion 与 Flow Matching 深度解析：从生成式数学基石到 VLA 连续动作控制与单步实时加速
+
+> **专题定位**：系统贯通 **Diffusion（扩散模型）** 与 **Flow Matching（流匹配）** 两大连续生成范式的数学本质、主干架构演进与具身智能 VLA / WAM 工程落地全链路。  
+> **覆盖核心文献**：13 篇奠基与加速经典论文（DDPM / DDIM / Score SDE / EDM / Rectified Flow / Flow Matching / DiT / Consistency Models / Consistency Policy / Shortcut Models / MeanFlow / FPO / Drift-WAM） + 6 篇 VLA 动作生成里程碑（Diffusion Policy / Octo / RDT-1B / $\pi_0$ & $\pi_{0.5}$ / Isaac GR00T N1 / SmolVLA）。  
+> **发布时间**：2026-12-23 ｜ **核心 arXiv**：[`2006.11239`](https://arxiv.org/abs/2006.11239) · [`2210.02747`](https://arxiv.org/abs/2210.02747) · [`2303.04137`](https://arxiv.org/abs/2303.04137) ｜ **所属方向**：`VLA`
+
+---
+
+## 0. 一页核心结论与经典论文谱系
+
+- **一句话主旨**：在具身智能 VLA（Vision-Language-Action）中，**Diffusion 与 Flow Matching 解决的不是“画更逼真的图”，而是如何稳定、高精度、高频实时地从多模态连续动作分布 $p(\mathbf{A}_{t:t+H} \mid \mathbf{O}_t, \ell_t)$ 中采样出物理可执行轨迹**；二者在连续时间下通过 **Probability Flow ODE（概率流常微分方程）** 深度统一，而 Flow Matching 凭借**直线最优传输（OT）路径**与**常速速度场回归**，将现代 VLA 动作头的推理步数从早期 DDPM 的 100 步压至 4–10 步，并正借助 Consistency / Shortcut / MeanFlow / Drifting 迈向 **1 步实时生成（<50 ms）** 与 **在线 RL 后训练（FPO）**。
+- **四个必须分清的核心维度**：
+  1. **数学目标**：离散噪声预测（DDPM） → 连续得分/概率流 ODE（Score SDE / EDM） → 条件速度场回归（CFM / Rectified Flow） → 区间平均速度与自一致性映射（Consistency / Shortcut / MeanFlow）。
+  2. **网络主干与条件注入**：1D Temporal U-Net + FiLM → Cross-Attention DiT + adaLN-Zero → 与 VLM 共享注意力的 **Mixture-of-Transformers (MoT)** + `adaRMSNorm`。
+  3. **具身动作接口**：单步离散动作 token（RT-2 / OpenVLA） vs 连续动作块（Action Chunking，$H=16\text{–}50$）+ 滚动时域执行（Receding-Horizon Control，$T_a < T_p$）。
+  4. **适用边界**：Diffusion / Flow Matching 在多模态灵巧操作（绕障、双臂叠衣、插拔）中优势显著，但并非所有控制都必须多步去噪——在低维单峰或超低延迟场景，并行 L1 回归（OpenVLA-OFT）、频域离散压缩（FAST）或单步模型可能具备更高性价比。
+
+### 核心经典论文谱系总览
+
+| 阶段 | 经典论文 / 方法 | 年份 / 载体 | arXiv 原始链接 | 核心数学对象与历史地位 | 本地书架位置（Workspace） |
+|---|---|---|---|---|---|
+| **扩散奠基** | **DDPM** (Ho et al.) | 2020 · NeurIPS | [`2006.11239`](https://arxiv.org/pdf/2006.11239) | 马尔可夫加噪与简化噪声预测 $\epsilon_\theta(x_t, t)$，确立扩散训练范式 | `papers/Diffusion_FlowMatching/200619_DDPM_...pdf` |
+| **确定性跳步** | **DDIM** (Song et al.) | 2021 · ICLR | [`2010.02502`](https://arxiv.org/pdf/2010.02502) | 非马尔可夫推理族，$\eta=0$ 确定性隐式采样提速 10× | `papers/Diffusion_FlowMatching/201006_DDIM_...pdf` |
+| **连续统一** | **Score-Based SDE** (Song et al.) | 2021 · ICLR | [`2011.13456`](https://arxiv.org/pdf/2011.13456) | 用 VP/VE-SDE 与 **Probability Flow ODE** 统一 DDPM 与得分匹配 | `papers/Diffusion_FlowMatching/201126_ScoreSDE_...pdf` |
+| **工程预条件** | **EDM** (Karras et al.) | 2022 · NeurIPS | [`2206.00364`](https://arxiv.org/pdf/2206.00364) | 解耦噪声日程、$c_{\text{skip}}/c_{\text{out}}/c_{\text{in}}$ 预条件与 Heun 二阶求解器 | `papers/Diffusion_FlowMatching/220601_EDM_...pdf` |
+| **直线流匹配** | **Rectified Flow** (Liu et al.) | 2023 · ICLR | [`2209.03003`](https://arxiv.org/pdf/2209.03003) | 线性插值 ODE 自动“解交叉（Rewiring）”+ Reflow 迭代拉直轨迹 | `papers/Diffusion_FlowMatching/220907_RectifiedFlow_...pdf` |
+| **条件流匹配** | **Flow Matching / CFM** (Lipman et al.) | 2023 · ICLR | [`2210.02747`](https://arxiv.org/pdf/2210.02747) | 证明条件速度场回归与边缘流等价，确立 Gaussian OT 直线路径 | `papers/Diffusion_FlowMatching/221006_FlowMatching_...pdf` |
+| **可扩展主干** | **DiT** (Peebles & Xie) | 2023 · ICCV | [`2212.09748`](https://arxiv.org/pdf/2212.09748) | 用 Transformer + **adaLN-Zero** 取代 U-Net，成为 VLA/WAM 动作头蓝本 | `papers/Diffusion_FlowMatching/221219_DiT_...pdf` |
+| **具身破局** | **Diffusion Policy** (Chi et al.) | 2023 · RSS | [`2303.04137`](https://arxiv.org/pdf/2303.04137) | 首次将条件动作扩散 + 滚动时域控制引入视觉运动策略，平均提分 46.9% | `papers/EAI-3/230307_Diffusion Policy_...pdf` |
+| **VLA 流匹配** | **$\pi_0$ / $\pi_{0.5}$** (Black et al.) | 2024–25 · RSS/CoRL | [`2410.24164`](https://arxiv.org/pdf/2410.24164) | PaliGemma VLM + 311M **MoT Flow Matching** 动作专家，确立现代 VLA 范式 | `papers/EAI-2/241031_π0_...pdf` |
+| **具身蒸馏加速** | **Consistency Models & Consistency Policy** | 2023–24 · ICML/RSS | [`2303.01469`](https://arxiv.org/pdf/2303.01469) · [`2405.07503`](https://arxiv.org/pdf/2405.07503) | 沿 PF-ODE 强制自一致性映射，实现 1–3 步机器人高速推理（提速 10×） | `papers/Diffusion_FlowMatching/240513_ConsistencyPolicy_...pdf` |
+| **单阶段步长自举** | **Shortcut Models** (Frans et al.) | 2025 · ICLR | [`2410.12557`](https://arxiv.org/pdf/2410.12557) | 以步长 $d$ 为条件，$d=0$ 做 CFM、$2d$ 拼接自举，免蒸馏单阶段少步生成 | `papers/Diffusion_FlowMatching/241016_ShortcutModels_...pdf` |
+| **平均速度单步** | **MeanFlow** (Geng et al.) | 2025 · arXiv | [`2505.13447`](https://arxiv.org/pdf/2505.13447) | 建模区间平均速度 $u(z,r,t)$，由 MeanFlow Identity + JVP 原生单步生成 | `papers/Diffusion_FlowMatching/250519_MeanFlow_...pdf` |
+| **流策略在线 RL** | **FPO** (Lyu et al.) | 2026 · ICRA | [`2510.09976`](https://arxiv.org/pdf/2510.09976) | 用 CFM 损失差构造无似然策略比率代理，突破流匹配 VLA 无法算 $\log\pi$ 的 RL 瓶颈 | `papers/Diffusion_FlowMatching/251011_FPO_...pdf` |
+| **单步世界动作** | **Drift-WAM** (Koo et al.) | 2026-12 · arXiv | [`2612.29867`](https://arxiv.org/pdf/2612.29867) | FVA 单次前向未来特征对齐 + 逐分量漂移损失，45.5 ms/chunk 达 92.6% RoboTwin 2.0 | `papers/Diffusion_FlowMatching/261218_DriftWAM_...pdf` |
+
+---
+
+## 1. 整体技术架构：为什么现代 VLA 收敛到 Diffusion / Flow Matching？
+
+### 1.1 机器人动作生成的四大核心矛盾
+
+在真实物理操作（如桌面推杯、绕过障碍物抓取、双臂折叠衣物、柔性插拔）中，模仿学习需要建模条件分布 $p(\mathbf{A}_t \mid \mathbf{O}_t, \ell_t)$，其中 $\mathbf{A}_t = (a_t, a_{t+1}, \dots, a_{t+H-1}) \in \mathbb{R}^{H \times D}$ 是一段连续动作块。传统策略表示在以下四个维度上会依次撞墙：
+
+1. **多模态动作分布（Multimodality）与均值坍塌**：面对正前方的障碍物，人类示范既可能从**左侧绕过**，也可能从**右侧绕过**。若用显式 MSE / L1 回归拟合 $f_\theta(\mathbf{O}_t)$，最优解会落到两个模态的期望均值——**直接撞上障碍物**。
+2. **高频动作自相关与离散化坍塌**：将每维动作切分为 256 个离散 bin 并用自回归预测（RT-2、原版 OpenVLA）在 3–5 Hz 低频有效，但在 20–50 Hz 高频控制下，相邻时间步动作高度相似，Next-Token Prediction 会退化为“复制上一帧动作”的平凡捷径，且串行解码 $H \times D$ 个 Token 延迟极高（例如 $50 \times 14 = 700$ 步串行解码）。
+3. **隐式能量模型（IBC）的训练不稳定**：Implicit Behavioral Cloning（Florence et al., 2021）通过能量函数 $E_\theta(\mathbf{O}, \mathbf{a})$ 绕开了均值坍塌，但需要构造负样本估计配分函数 $Z(\mathbf{O})$，在高维动作序列空间中极易训练发散。
+4. **动作时序一致性与高频闭环延迟**：单步预测易产生抖动与模态切换（前一帧想左绕、后一帧想右绕导致停滞），必须一次生成**连续动作块（Action Chunk）**并配合滚动时域控制，同时整个去噪/积分过程必须在 20–100 ms 内完成。
+
+![Explicit vs Implicit vs Diffusion Policy 表示对比](../figures/diffusion_flow_matching/fig06_diffusion_policy_representations.png)
+*原图来源：Chi et al., **Diffusion Policy**, [`arXiv:2303.04137v5`](https://arxiv.org/pdf/2303.04137v5#page=1), Fig. 1, PDF 第 1 页。*
+
+> **原图解读（Fig. 1）**：左栏 (a) 展示了显式策略（标量回归 / 高斯混合 / 离散分类），难以兼顾高维连续精度与任意多模态；中栏 (b) 隐式策略（IBC）直接拟合能量曲面 $E_\theta(\mathbf{o}, \mathbf{a})$ 并求解 $\arg\min_{\mathbf{a}} E$，需要昂贵的负采样；右栏 (c) **Diffusion Policy 直接学习动作分布对数密度的梯度场（得分函数 $\nabla_{\mathbf{a}} \log p(\mathbf{a}\mid \mathbf{o}) \propto -\epsilon_\theta$）**，完全绕过配分函数估计，推理时只需沿梯度场对高斯噪声迭代去噪 $K$ 步，即可稳定收敛到圆弧状多模态流形上的某一个有效解。
+
+### 1.2 现代 VLA 中 Diffusion / Flow Matching 的宏观系统架构
+
+从 2023 年的 Diffusion Policy 到 2024–2026 年的 $\pi_0$ / $\pi_{0.5}$ / Isaac GR00T N1 / RDT-1B / SmolVLA / LingBot-VLA，现代连续动作 VLA 已收敛为高度清晰的**“双速 / 双专家（System 2 VLM 前缀 + System 1 生成式动作专家后缀）”**宏观架构：
+
+![pi0 Flow Matching VLA 整体框架](../figures/diffusion_flow_matching/fig08_pi0_flow_vla_overview.png)
+*原图来源：Black et al., **$\pi_0$: A Vision-Language-Action Flow Model for General Robot Control**, [`arXiv:2410.24164v4`](https://arxiv.org/pdf/2410.24164v4#page=4), Fig. 3, PDF 第 4 页。*
+
+> **原图解读（$\pi_0$ Fig. 3）**：左侧大规模互联网多模态预训练权重初始化 VLM 骨干（如 SigLIP + Gemma 2B），编码多视角相机图像与语言指令（`"fold shirt"`）；右侧挂载轻量级 **Action Expert（~300M）**，接收本体状态 $q_t$ 与初始高斯噪声，通过条件流匹配（Flow Matching）输出 14-DoF 双臂、18-DoF 移动操作器或 7-DoF 单臂的连续动作块 $\mathbf{a}_{t:t+H}$。关键工程设计在于**分块因果注意力（Blockwise Causal Mask）**：VLM 前缀对整个去噪/积分循环仅前向计算 **1 次并缓存 KV Cache**，10 步 ODE 迭代只反复运行轻量级动作专家，从而实现 50 Hz 级灵巧控制。
+
+```mermaid
+flowchart LR
+    subgraph S2["System 2 · 语义与视觉条件前缀 (每控制周期仅前向 1 次 + KV Cache)"]
+        OBS["多视角 RGB / 深度观测 O_t"] --> VENC["视觉编码器<br/>(SigLIP / DINOv2 / ViT)"]
+        CMD["自然语言指令 / 高层子任务 l_t"] --> VLM["预训练 VLM 骨干<br/>(PaliGemma / Eagle / Qwen2.5-VL)"]
+        VENC --> VLM
+        PROP["本体状态 q_t<br/>(关节角 / 末端位姿 / 夹爪)"] -.->|"连续投影或离散文本"| VLM
+    end
+
+    subgraph S1["System 1 · Diffusion / Flow Matching 动作专家 (迭代 N 步或单步直出)"]
+        NOISE["初始先验噪声<br/>x_0 ~ N(0, I) ∈ R^(H×D)"] --> NET["去噪 / 速度场网络<br/>1D U-Net (FiLM) / DiT (adaLN-Zero)<br/>或 MoT Action Expert (adaRMSNorm)"]
+        TIME["时间步嵌入 t (与可选步长 d / r)"] --> NET
+        VLM -->|"Prefix KV Cache / Cross-Attn"| NET
+        NET -->|"预测 ε_θ / v_θ / u_θ"| SOLVER["数值积分 / 单步映射<br/>DDPM / DDIM / Euler ODE / Heun / 1-Step"]
+        SOLVER -->|"循环 N-1 步 (N=1..10)"| NET
+    end
+
+    subgraph CTRL["闭环执行 · 滚动时域控制 (Receding-Horizon Control)"]
+        SOLVER --> CHUNK["预测连续动作块 A_t (长度 H=T_p)"]
+        CHUNK --> EXEC["仅执行前 T_a 步 (或异步队列拼接)<br/>低层控制器 20–200 Hz"]
+        EXEC -->|"重新采集真实观测 O_{t+T_a}"| OBS
+    end
+```
+
+### 1.3 Diffusion 与 Flow Matching 动作头的五轴设计空间
+
+在阅读任何一篇 VLA / WAM 论文的动作生成模块时，都可以迅速按以下五个正交维度拆解：
+
+| 设计轴 | 典型工程选项 | 代表模型 | 关键权衡 |
+|---|---|---|---|
+| **1. 数学与损失目标** | DDPM $\epsilon$-pred / $x_0$-pred / $v$-pred vs **CFM 直线速度场 $v_\theta$** vs **单步目标**（CTM / Shortcut / MeanFlow / Drifting） | Diffusion Policy, RDT-1B (DDPM) vs $\pi_0$, GR00T N1, SmolVLA (CFM) vs Consistency Policy, Drift-WAM (1-step) | CFM 路径笔直、4–10 步即稳；单步目标最省延迟但对训练稳定性与多模态覆盖提出更高要求 |
+| **2. 时间步采样分布** | 均匀分布 $U(0,1)$ vs **Beta 分布（偏重高噪声）** vs Logit-Normal | $\pi_0$/GR00T N1（Beta 采样偏重噪点端）、SD3/FLUX（Logit-Normal） | 在动作生成中，**高噪声区间决定动作模态选择（左绕还是右绕）**，加权采样显著提升决策精度 |
+| **3. 动作专家主干** | 1D Temporal U-Net vs Decoder-only / Cross-Attn DiT vs **MoT 共享注意力专家** | DP-CNN (U-Net) · RDT-1B / GR00T N1 (DiT) · $\pi_0$ / $\pi_{0.5}$ / LingBot-VLA (MoT) | MoT 在每层共享联合自注意力、深度融合 VLM 细粒度视觉 Token；独立 DiT 模块解耦更易替换底座 |
+| **4. 条件注入机制** | FiLM（通道缩放平移） vs Cross-Attention vs **adaLN-Zero / adaRMSNorm** | DP-CNN (FiLM) · RDT-1B (交替 Cross-Attn + adaLN) · $\pi_{0.5}$ (`adaRMSNorm`) | `adaLN-Zero` / `adaRMSNorm` 的零初始化门控让深层残差块训练极稳，已成行业事实标准 |
+| **5. 采样器与后训练** | 100 步 DDPM → 10 步 DDIM/DPM-Solver → 10 步 Euler ODE → 1 步蒸馏/直训 + **在线 RL（FPO / RECAP）** | DDIM · Euler · Heun · CTM · FPO (`2510.09976`) | 模仿学习受限于示范上限，结合 FPO 等无似然 RL 后训练正在打破数据天花板 |
+
+---
+
+## 2. 扩散模型数学基石：从 DDPM、DDIM 到 Score SDE 与 EDM
+
+这一章沿着 **DDPM → DDIM → Score SDE (PF-ODE) → EDM** 的严格数学演化线，推导每一项关键公式并说明其如何直接落到机器人动作生成中。
+
+### 2.1 DDPM：马尔可夫加噪与简化噪声预测（Ho et al., NeurIPS 2020）
+
+![DDPM 马尔可夫前向与逆向扩散图模型](../figures/diffusion_flow_matching/fig01_ddpm_graphical_model.png)
+*原图来源：Ho et al., **Denoising Diffusion Probabilistic Models**, [`arXiv:2006.11239`](https://arxiv.org/pdf/2006.11239#page=2), Fig. 2, PDF 第 2 页。*
+
+> **原图解读（DDPM Fig. 2）**：有向图模型清晰标示了两条互逆的马尔可夫链——自右向左的**前向扩散过程 $q(x_t \mid x_{t-1})$** 无需参数，逐步向原始样本 $x_0$（在 VLA 中即真实专家动作块 $\mathbf{A}^0$）注入微小高斯噪声直至变为标准正态噪声 $x_T \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$；自左向右的**逆向去噪过程 $p_\theta(x_{t-1} \mid x_t)$** 由神经网络学习，逐步还原清晰数据。
+
+1. **前向过程与任意时刻闭式采样**：
+   给定方差日程 $\{\beta_t\}_{t=1}^T$，令 $\alpha_t = 1 - \beta_t$，$\bar{\alpha}_t = \prod_{s=1}^t \alpha_s$：
+   $$q(x_t \mid x_{t-1}) = \mathcal{N}\!\left(x_t;\, \sqrt{1-\beta_t}\, x_{t-1},\, \beta_t \mathbf{I}\right)$$
+   利用高斯可加性，训练时无需逐步迭代，可直接一步采样任意噪声时刻 $t$ 的样本：
+   $$x_t = \sqrt{\bar{\alpha}_t}\, x_0 + \sqrt{1 - \bar{\alpha}_t}\, \epsilon, \qquad \epsilon \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$$
+
+2. **真实后验与变分下界（ELBO）简化**：
+   当以 $x_0$ 为条件时，逆向单步后验 $q(x_{t-1} \mid x_t, x_0) = \mathcal{N}(x_{t-1}; \tilde{\mu}_t(x_t, x_0), \tilde{\beta}_t \mathbf{I})$ 具有解析解。Ho et al. 将网络参数化为直接预测注入的噪声 $\epsilon_\theta(x_t, t)$，并发现**去掉 ELBO 中随时间步剧烈变化的权重系数**后，不仅训练极其稳定，生成质量反而大幅提升：
+   $$\mathcal{L}_{\text{simple}}(\theta) = \mathbb{E}_{t \sim U\{1,\dots,T\},\, x_0 \sim q,\, \epsilon \sim \mathcal{N}(\mathbf{0}, \mathbf{I})}\!\left[\left\|\epsilon - \epsilon_\theta\!\left(\sqrt{\bar{\alpha}_t} x_0 + \sqrt{1-\bar{\alpha}_t}\epsilon,\, t\right)\right\|_2^2\right]$$
+   逆向采样单步公式（带随机注入项 $z \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$）：
+   $$x_{t-1} = \frac{1}{\sqrt{\alpha_t}}\!\left(x_t - \frac{1 - \alpha_t}{\sqrt{1-\bar{\alpha}_t}}\, \epsilon_\theta(x_t, t)\right) + \sigma_t z$$
+
+3. **三种等价参数化（机器人工程必知）**：
+   已知 $x_t = \sqrt{\bar{\alpha}_t}x_0 + \sqrt{1-\bar{\alpha}_t}\epsilon$，预测以下三者在代数上可互相转换，但在动作空间中的数值表现截然不同：
+   - **$\epsilon$-prediction**（预测噪声）：Diffusion Policy 原始默认，低噪声端易放大微小高频误差。
+   - **$x_0$-prediction**（直接预测干净动作块，又叫 `sample` prediction）：**RDT-1B** 明确采用 $x_0$-prediction，因为机器人动作维度低（$D=7\text{–}128$）且物理范围有界，直接预测目标动作轨迹比预测高频白噪声更易保持平滑与低方差。
+   - **$v$-prediction**（Salimans & Ho, 2022，$v_t = \sqrt{\bar{\alpha}_t}\epsilon - \sqrt{1-\bar{\alpha}_t}x_0$）：在极高/极低信噪比两端均保持信噪比平衡，广泛用于视频扩散世界模型。
+
+### 2.2 DDIM：非马尔可夫推理族与确定性跳步加速（Song et al., ICLR 2021）
+
+DDPM 的最大痛点在于前向马尔可夫假设迫使逆向采样必须走完 $T=100\text{–}1000$ 步。Song et al.（[`arXiv:2010.02502`](https://arxiv.org/pdf/2010.02502)）敏锐发现：**DDPM 的训练目标 $\mathcal{L}_{\text{simple}}$ 仅依赖边缘分布 $q(x_t \mid x_0)$，而不依赖联合马尔可夫结构！**
+
+因此可以构造一整族共享相同边缘分布 $q(x_t \mid x_0)$ 的**非马尔可夫前向过程**，从而无需重新训练任何权重，直接得到加速采样更新式：
+$$x_{t-1} = \sqrt{\bar{\alpha}_{t-1}}\,\underbrace{\left(\frac{x_t - \sqrt{1-\bar{\alpha}_t}\,\epsilon_\theta(x_t, t)}{\sqrt{\bar{\alpha}_t}}\right)}_{\text{预测干净样本 } \hat{x}_0(x_t, t)} + \underbrace{\sqrt{1 - \bar{\alpha}_{t-1} - \sigma_t^2}\,\epsilon_\theta(x_t, t)}_{\text{指向 } x_t \text{ 的确定性方向}} + \sigma_t z$$
+
+- 当 $\sigma_t = \eta\sqrt{\frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}}\sqrt{1-\frac{\bar{\alpha}_t}{\bar{\alpha}_{t-1}}}$ 且 $\eta = 1$ 时，退化回标准随机 DDPM；
+- 当 **$\eta = 0$（即 $\sigma_t = 0$）** 时，采样变为**完全确定性的隐式映射（DDIM）**，可在时间子序列 $\tau = [\tau_1, \dots, \tau_S]$ 上大幅跳步（$S=10\text{–}16$ 步即可复现 100 步 DDPM 效果）。Diffusion Policy 原论文实机部署正是靠 **10–16 步 DDIM** 将推理延迟压缩至 ~0.1s，实现 10 Hz 闭环控制。
+
+### 2.3 Score-Based SDE 与 Probability Flow ODE（Song et al., ICLR 2021）
+
+![Score-Based SDE 前向 SDE、逆向 SDE 与概率流 ODE 统一视图](../figures/diffusion_flow_matching/fig02_score_sde_overview.png)
+*原图来源：Song et al., **Score-Based Generative Modeling through Stochastic Differential Equations**, [`arXiv:2011.13456`](https://arxiv.org/pdf/2011.13456#page=4), Fig. 2, PDF 第 4 页。*
+
+> **原图解读（Score SDE Fig. 2）**：这是连接整个扩散与流匹配理论的“总枢纽图”。从左侧复杂数据分布 $p_0(x)$ 到右侧高斯先验 $p_T(x)$ 的加噪过程是一个**前向随机微分方程（Forward SDE）**；只需用神经网络估计每时刻的得分函数 $\nabla_x \log p_t(x)$（注意 $\epsilon_\theta(x_t,t) \approx -\sigma_t \nabla_x \log p_t(x)$），就可以沿**逆向 SDE** 随机采样，或沿共享完全相同边缘概率密度 $p_t(x)$ 的**确定性概率流 ODE（Probability Flow ODE）**平滑积分回数据分布。
+
+连续时间前向 SDE 写作：
+$$\mathrm{d}x = f(x, t)\,\mathrm{d}t + g(t)\,\mathrm{d}w$$
+其中 DDPM 对应 **Variance Preserving (VP) SDE**（$f(x,t)=-\frac{1}{2}\beta(t)x, g(t)=\sqrt{\beta(t)}$），SMLD 对应 **Variance Exploding (VE) SDE**（$f=0$）。根据 Anderson 定理，存在逆时 SDE，更关键的是存在一条**不含随机布朗运动项的确定性 Probability Flow ODE**：
+$$\mathrm{d}x = \left[f(x, t) - \frac{1}{2}g(t)^2 \nabla_x \log p_t(x)\right]\mathrm{d}t$$
+
+**为什么 PF-ODE 对 VLA 和后续 Flow Matching 具有决定性意义？**
+1. 它证明了 **DDIM 本质上是 VP-SDE 对应 PF-ODE 的一种数值离散化**；
+2. 它使任意高阶 ODE 求解器（Heun、DPM-Solver++、RK45）可直接用于加速机器人动作采样；
+3. 它直接催生了两类后继革命：**Consistency Models**（学习把同一条 PF-ODE 轨迹上的任意点一步映射到终点 $x_0$）与 **Flow Matching**（既然最终都要解确定性 ODE，何必绕道 SDE 和弯曲的方差日程，不如直接学一条笔直的 ODE 速度场！）。
+
+### 2.4 EDM：解耦设计空间与预条件化（Karras et al., NeurIPS 2022）
+
+Karras et al.（[`arXiv:2206.00364`](https://arxiv.org/pdf/2206.00364)）将此前高度耦合的扩散框架拆解为噪声尺度 $\sigma(t)=t$ 下的简洁 PF-ODE：$\mathrm{d}x = -\dot{\sigma}(t)\sigma(t)\nabla_x \log p(x;\sigma(t))\,\mathrm{d}t$，并提出一套在机器人策略（如 **Consistency Policy**）与扩散世界模型（如 **DIAMOND**）中被反复直接复用的**网络预条件化（Preconditioning）**：
+$$D_\theta(x; \sigma) = c_{\text{skip}}(\sigma)\, x + c_{\text{out}}(\sigma)\, F_\theta\!\left(c_{\text{in}}(\sigma)\, x;\, c_{\text{noise}}(\sigma)\right)$$
+其中 $c_{\text{skip}}(\sigma) = \frac{\sigma_{\text{data}}^2}{\sigma^2 + \sigma_{\text{data}}^2}$、$c_{\text{out}}(\sigma) = \frac{\sigma \cdot \sigma_{\text{data}}}{\sqrt{\sigma^2 + \sigma_{\text{data}}^2}}$、$c_{\text{in}}(\sigma) = \frac{1}{\sqrt{\sigma^2 + \sigma_{\text{data}}^2}}$。其核心工程价值在于：**无论 $\sigma$ 跨越几个数量级，送入神经网络 $F_\theta$ 的输入方差与输出目标方差恒定接近 1**，大幅降低低噪声/高噪声两端的梯度病态；配合二阶 **Heun 求解器** 与多项式噪声网格，极少步数即可获得高数值精度。
+
+---
+
+## 3. Flow Matching 与 Rectified Flow：从弯曲路径到直线最优传输
+
+如果说 Score SDE 揭示了“扩散的本质可以是解一条概率流 ODE”，那么 2022 年底同期发表的 **Rectified Flow**（Liu et al.）与 **Flow Matching**（Lipman et al.）则完成了范式跃迁：**抛弃复杂的马尔可夫方差日程，直接定义从噪声分布 $p_0$ 到数据分布 $p_1$ 的直线插值路径，并用极简的 L2 回归直接学习速度场 $v_\theta(x_t, t)$**。
+
+### 3.1 Conditional Flow Matching（Lipman et al., ICLR 2023）
+
+连续归一化流（CNF）通过时变向量场 $v_t(x)$ 定义 ODE $\frac{\mathrm{d}}{\mathrm{d}t}\phi_t(x) = v_t(\phi_t(x))$，将简单先验 $p_0 = \mathcal{N}(\mathbf{0}, \mathbf{I})$ 沿概率路径 $p_t(x)$ 推进至复杂数据分布 $p_1 = q(x_1)$（满足连续性方程 $\partial_t p_t + \nabla \cdot (p_t v_t) = 0$）。
+
+直接回归边缘速度场 $\mathcal{L}_{\text{FM}}(\theta) = \mathbb{E}_{t, x \sim p_t}\|v_\theta(x, t) - u_t(x)\|^2$ 无法计算，因为未知边缘速度场 $u_t(x)$ 需要对整个数据集积分。**Lipman et al. 的核心定理（Theorem 2）证明**：只要对单个数据样本 $x_1$ 构造易于解析的条件概率路径 $p_t(x \mid x_1)$ 与条件速度场 $u_t(x \mid x_1)$，以下 **Conditional Flow Matching（CFM）损失与真实边缘 FM 损失对参数 $\theta$ 具有完全相同的梯度**：
+$$\nabla_\theta \mathcal{L}_{\text{FM}}(\theta) = \nabla_\theta \mathcal{L}_{\text{CFM}}(\theta), \qquad \mathcal{L}_{\text{CFM}}(\theta) = \mathbb{E}_{t,\, x_1 \sim q,\, x \sim p_t(\cdot \mid x_1)}\!\left[\|v_\theta(x, t) - u_t(x \mid x_1)\|_2^2\right]$$
+
+将条件路径选为 **Gaussian Optimal Transport（OT）线性位移路径**（$\mu_t(x_1) = t x_1$，$\sigma_t = 1 - (1-\sigma_{\min})t$，通常取 $\sigma_{\min}=0$）：
+$$x_t = (1 - t) x_0 + t x_1, \qquad u_t(x_t \mid x_0, x_1) = \frac{\mathrm{d}x_t}{\mathrm{d}t} = x_1 - x_0$$
+于是训练损失化简到令人震撼的程度——**直接回归数据点与噪声点的连线向量 $(x_1 - x_0)$**：
+$$\mathcal{L}_{\text{OT-CFM}}(\theta) = \mathbb{E}_{t,\, x_0 \sim \mathcal{N}(\mathbf{0}, \mathbf{I}),\, x_1 \sim q}\!\left[\left\|v_\theta\!\big((1-t)x_0 + t x_1,\; t\big) - (x_1 - x_0)\right\|_2^2\right]$$
+
+![Flow Matching OT 直线路径与 Diffusion 弯曲路径对比](../figures/diffusion_flow_matching/fig03_flow_matching_ot_vs_diffusion.png)
+*原图来源：Lipman et al., **Flow Matching for Generative Modeling**, [`arXiv:2210.02747`](https://arxiv.org/pdf/2210.02747#page=6), Fig. 2, PDF 第 6 页。*
+
+> **原图解读（Flow Matching Fig. 2）**：上方为标准 VP Diffusion 路径的条件得分向量场，在接近噪声端与数据端时流线急剧弯曲、曲率与速度模长剧烈变化，数值求解器若步长过大就会立刻偏离流形；下方为 **Optimal Transport (OT) 条件速度场**，每个条件样本对应的流线严格笔直且速率恒定（速度不随时间加速或骤降），因此用最朴素的 **4–10 步欧拉积分（Euler）** 就能获得远超同步数 Diffusion 的精度——这正是 $\pi_0$、Isaac GR00T N1、SmolVLA 全面转向 Flow Matching 的核心原因。
+
+### 3.2 Rectified Flow：轨迹解交叉（Rewiring）与 Reflow 拉直（Liu et al., ICLR 2023）
+
+![Rectified Flow 线性插值交叉与 ODE 自动解交叉及 Reflow 拉直](../figures/diffusion_flow_matching/fig04_rectified_flow_straightening.png)
+*原图来源：Liu et al., **Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow**, [`arXiv:2209.03003`](https://arxiv.org/pdf/2209.03003#page=4), Fig. 2, PDF 第 4 页。*
+
+> **原图解读（Rectified Flow Fig. 2）**：这是理解“为什么 Flow Matching 训练用直线、推理轨迹却仍有轻微弯曲”的最经典几何图示。
+> - **图 (a)**：训练时随机独立配对 $(X_0, X_1) \sim \pi_0 \times \pi_1$，不同样本对的线性插值直线会在空间中**相互交叉**；在交点处速度方向不唯一（一个点不能同时朝两个方向走）。
+> - **图 (b)**：用 L2 损失拟合期望速度场 $v(z, t) = \mathbb{E}[X_1 - X_0 \mid X_t = z]$ 后，ODE 的解唯一性强制流线在交点处**“重新布线（Rewiring）”避免交叉**——生成的边缘分布仍然严格等于目标分布 $\pi_1$，但轨迹在原本交叉的区域产生了**局部弯曲**（所以 1-Rectified Flow 单步推理仍会偏向均值，需要 4–10 步积分）。
+> - **图 (c) Reflow 迭代拉直**：用训好的 1-Rectified Flow 生成配对 $(Z_0, Z_1)$（此时配对已经不再交叉！）再重新训练 2-Rectified Flow，轨迹曲率被进一步拉直，逐步逼近单步欧拉积分 $Z_1 \approx Z_0 + v(Z_0, 0)$。
+
+### 3.3 数学对照与 VLA 源码中的“时间方向踩坑指南”
+
+| 对比维度 | DDPM / Score Diffusion | Flow Matching / Rectified Flow (OT-CFM) |
+|---|---|---|
+| **插值公式** | $x_t = \sqrt{\bar{\alpha}_t} x_0 + \sqrt{1-\bar{\alpha}_t}\epsilon$（非线性三角/指数调度） | $x_t = (1-t)x_0 + t x_1$（线性等速插值） |
+| **学习目标** | 噪声 $\epsilon$ / 干净样本 $x_0$ / 得分 $\nabla\log p_t$ | 速度场 $v_\theta(x_t, t) \approx x_1 - x_0$（或反向 $\epsilon - a$） |
+| **推理求解** | 随机 SDE（DDPM, 50–100步）或 PF-ODE（DDIM/DPM-Solver, 10–20步） | 确定性 ODE（Euler / Midpoint, **4–10 步**；单步变体可至 **1 步**） |
+| **路径曲率** | 弯曲，对噪声日程 $\beta_t$ 与信噪比加权高度敏感 | 近似直线，无复杂 $\beta_t$ 超参调优 |
+| **代表 VLA** | Diffusion Policy, DP3, Octo, RDT-1B | **$\pi_0$, $\pi_{0.5}$, Isaac GR00T N1/N1.7, SmolVLA, LingBot-VLA** |
+
+> **工程高频踩坑提醒（论文约定 vs `openpi` 源码约定）**：
+> - **Lipman / $\pi_0$ 论文约定**（$\tau: 0 \to 1$）：$\tau=0$ 为噪声，$\tau=1$ 为真实动作；$A_t^\tau = \tau A_t + (1-\tau)\epsilon$，目标速度 $u = A_t - \epsilon$，推理从 $\tau=0$ 沿 $+\Delta\tau$ 积到 $1$：$A^{\tau+\Delta\tau} = A^\tau + \Delta\tau \cdot v_\theta$。
+> - **`openpi` / `lerobot` 源码约定**（$t: 1 \to 0$，延续扩散文献习惯）：$t=1$ 为纯噪声，$t=0$ 为真实动作；$x_t = t\epsilon + (1-t)a$，目标速度 $u_t = \epsilon - a$，推理从 $t=1.0$ 沿 $\mathrm{d}t = -0.1$ 积到 $0.0$：$x_{t+\mathrm{d}t} = x_t + \mathrm{d}t \cdot v_\theta(x_t, t)$。
+> - **Beta 时间步采样（$\pi_0$ & GR00T N1 核心技巧）**：与均匀采样 $t\sim U(0,1)$ 不同，$\pi_0$ 令 $s = 0.999$，从 $\text{Beta}(1.5, 1.0)$ 采样并映射至高噪声区间偏重（论文中 $\tau \sim p(\tau) = \text{Beta}(\frac{s-\tau}{s}; 1.5, 1)$）。直观原因在于：**当接近清晰动作时，去噪网络只要做微调即可；真正决定“抓左边还是抓右边、多模态分叉”的关键决策发生在高噪声端**，增加高噪声时间步采样权重可直接提升复杂灵巧任务的成功率。
+
+---
+
+## 4. 主干网络与条件注入：从 1D U-Net (FiLM)、DiT (adaLN-Zero) 到 MoT
+
+数学框架决定“学什么目标”，而**主干架构与条件注入方式**决定了扩散/流匹配模型能否高效吸收 VLM 语义表征、并在高维跨本体动作空间中稳定扩展。
+
+### 4.1 DiT 与 adaLN-Zero：现代动作专家的结构母版（Peebles & Xie, ICCV 2023）
+
+![Diffusion Transformer (DiT) 与 adaLN-Zero 模块架构](../figures/diffusion_flow_matching/fig05_dit_architecture.png)
+*原图来源：Peebles & Xie, **Scalable Diffusion Models with Transformers**, [`arXiv:2212.09748`](https://arxiv.org/pdf/2212.09748#page=3), Fig. 3, PDF 第 3 页。*
+
+> **原图解读（DiT Fig. 3）**：Peebles & Xie 系统对比了四种在 Transformer 中注入时间步 $t$ 与条件 $c$ 的方式（In-context token 拼接、Cross-Attention、标准 adaLN、**adaLN-Zero**），实验证明 **adaLN-Zero** 在计算效率与生成质量上全面胜出：
+> 1. 用一个轻量 MLP 从 $(t, c)$ 回归出 6 组调制向量 $(\gamma_1, \beta_1, \alpha_1, \gamma_2, \beta_2, \alpha_2)$；
+> 2. 在 Self-Attention 与 FFN 之前执行自适应层归一化缩放平移：$\text{LN}(h)\cdot(1+\gamma) + \beta$；
+> 3. **Zero-Initialization 门控**：在残差连接汇入主干之前乘以门控 $\alpha$，且初始化时将 MLP 最后一层权重全置 0（$\alpha=0$），令整个 DiT Block 在训练初期退化为**恒等映射（Identity）**，极大稳定了十亿级扩散 Transformer 的深层梯度传播。
+
+在具身智能中，这一设计几乎原封不动地演化为：
+- **RDT-1B**：将时间步 $t$ 与控制频率经 MLP 生成 adaLN 参数，同时在每层以**交替多模态交叉注意力（Alternating Cross-Attention）**分别融合视觉 Token 与语言 Token；
+- **Isaac GR00T N1**：DiT 动作头通过 Cross-Attention 读取冻结/微调 Eagle VLM 隐状态，用 `adaLN` 注入流匹配时间步，并以 `Embodiment Tag` 路由到对应机器人的 MLP 编解码器；
+- **$\pi_{0.5}$**：将 Action Expert 升级为 **adaRMSNorm**（`use_adarms=[False, True]`），即 Gemma RMSNorm 版本的 `adaLN-Zero`，专门负责将 Flow 时间步注入到 MoT 动作专家的 18 层中。
+
+### 4.2 具身动作专家的三代架构演化对比
+
+| 演化代际 | 典型代表 | 动作专家结构 | 观测与语言条件注入方式 | 核心优势与局限 |
+|---|---|---|---|---|
+| **第一代：纯视觉运动 U-Net** | **Diffusion Policy (CNN)**, DP3 | 1D Temporal Conv U-Net | **FiLM**（每层卷积逐通道 $a\cdot x + b$） | 小数据归纳偏置极强、调参极稳；难以自然接入大语言指令与跨本体变长 Token |
+| **第二代：解耦 DiT 动作头** | **Octo**, **RDT-1B**, **Isaac GR00T N1**, CogACT | 独立 Diffusion / Flow Transformer（DiT） | **Cross-Attention** 读取 VLM 特征 + **adaLN-Zero** 注入时间步 | System 2 (VLM) 与 System 1 (DiT) 清晰解耦，易替换底座与多本体适配；跨层细粒度视觉交互弱于逐层联合注意力 |
+| **第三代：MoT 联合注意力专家** | **$\pi_0$**, **$\pi_{0.5}$**, **LingBot-VLA**, **SmolVLA** | 与 VLM 同深度、同头数的瘦身专家（Gemma 300M / Qwen Expert） | 每层**联合自注意力（Joint Self-Attention）** + 分块因果掩码 + Prefix KV Cache + `adaRMSNorm` | 动作 Token 在每一层都能直接按需查询全部图像 Patch 与文本 Token，兼顾 VLM 语义保护与 50 Hz 高频控制 |
+
+---
+
+## 5. 经典具身 VLA / 动作生成方法论精讲
+
+### 5.1 Diffusion Policy：动作扩散的开山范式（Chi et al., RSS 2023）
+
+![Diffusion Policy 总体架构：滚动时域控制与 CNN/Transformer 双实现](../figures/diffusion_flow_matching/fig07_diffusion_policy_overview.png)
+*原图来源：Chi et al., **Diffusion Policy: Visuomotor Policy Learning via Action Diffusion**, [`arXiv:2303.04137v5`](https://arxiv.org/pdf/2303.04137v5#page=3), Fig. 2, PDF 第 3 页。*
+
+> **原图解读（Diffusion Policy Fig. 2）**：
+> - **(a) 通用滚动时域公式**：在时刻 $t$ 读取最近 $T_o$ 步观测 $\mathbf{O}_t$，从高斯噪声 $\mathbf{A}_t^K$ 出发迭代去噪 $K$ 步，输出长度为 $T_p$（Prediction Horizon）的动作块 $\mathbf{A}_t^0$，但**仅向机器人下发前 $T_a$ 步（Action Execution Horizon，$T_a \le T_p$）**，随后立刻采集新图像重新规划。这在“长程动作时序一致性（避免模态抖动）”与“闭环抗扰动响应速度”之间取得了黄金平衡。
+> - **(b) CNN-based（1D U-Net + FiLM）**：将观测特征 $\mathbf{O}_t$ 通过线性映射生成通道级缩放/偏置 $(a, b)$ 注入每层 1D 卷积，对多数操作任务开箱即用、超参鲁棒。
+> - **(c) Transformer-based**：使用带时间因果掩码的 Transformer Decoder，通过 Multi-Head Cross-Attention 注入观测 $\mathbf{O}_t$，在**高频剧烈变化动作**（如快速敲击、多阶段切换）上避免 1D 卷积的过度平滑效应。
+
+**Diffusion Policy 的三项关键实证洞见（对后续所有 VLA 均有深远影响）**：
+1. **条件动作扩散 $p(\mathbf{A}_t \mid \mathbf{O}_t)$ vs 联合状态-动作扩散 $p(\mathbf{A}_t, \mathbf{O}_t)$（Diffuser）**：将观测移出扩散输出端、仅作为条件输入，极大降低了采样维度，使视觉编码器端到端联合训练与真机实时推理首次可行。
+2. **位置控制（Position Control）显著优于速度控制（Velocity Control）**：论文 Fig. 4 证明，对扩散策略而言，直接预测目标关节/末端位置比预测速度更耐多模态混合与累积漂移。
+3. **15 项任务跨 4 大基准平均提升 +46.9%**：在 Push-T、Robomimic（Lift / Can / Square / Transport / Tool Hang）、Block Pushing 与 Franka Kitchen 上全面超越 LSTM-GMM、IBC 与 BeT。
+
+### 5.2 现代 VLA 旗舰的 Diffusion / Flow Matching 工程配方横向对比
+
+| 模型 | 数学范式与目标 | 动作专家主干与规模 | 动作块 $H \times D$ | 时间步采样与求解器 | 关键工程创新 |
+|---|---|---|---|---|---|
+| **Diffusion Policy** (`2303.04137`) | DDPM $\epsilon$-pred | 1D U-Net (FiLM) / Causal Transformer (~100M) | $16 \times 7\text{–}14$ | 均匀 $k\in[1,100]$；100 步 DDPM / **10–16 步 DDIM** | 确立 Action Chunking + Receding-Horizon Control 范式 |
+| **Octo** (`2405.12213`) | DDPM $\epsilon$-pred | 轻量 3 层 Residual MLP 扩散头（接在 93M 块因果 Transformer Readout Token 后） | $4 \times 7$ | 20 步 DDPM / DDIM | 验证了“轻量扩散头 + 跨本体 Transformer 底座”可在单卡快速微调适配新本体 |
+| **RDT-1B** (`2410.07864`) | DDPM **$x_0$-pred**（预测干净动作） | **1.2B DiT**（交替视觉/语言 Cross-Attention + QKNorm + RMSNorm） | $64 \times 128$ | 1000 步训练；**5 步 DPM-Solver++** 推理 | 128 维物理可解释统一动作空间 + 非线性动作频率嵌入，攻克双臂精细协同 |
+| **$\pi_0$** (`2410.24164`) | **OT-CFM 速度场** | **311M Gemma MoT**（与 PaliGemma 3B 共享 18 层联合 MQA 注意力） | $50 \times 32$ | $\text{Beta}(1.5,1)$ 偏高噪声采样；**10 步欧拉 ODE** | 确立 VLM + MoT Flow Matching 行业标杆；Prefix KV Cache 支撑 50 Hz 叠衣 |
+| **$\pi_{0.5}$** (`2504.16054`) | 两阶段：FAST 离散预训练 → **FAST + OT-CFM 联合后训练** | 311M **adaRMSNorm** MoT + 文本离散状态前缀 | $50 \times 32$ | Beta 采样；**10 步欧拉 ODE** + CoT 子任务 | 用 FAST 解决 Flow Matching 预训练收敛慢问题（提速 5×），保留 Flow 的高频灵巧度 |
+| **Isaac GR00T N1** (`2503.14734`) | **OT-CFM 速度场** | **~550M DiT**（Cross-Attn 读取 Eagle-2 VLM System 2） | $16 \times 32$ | $\text{Beta}(1.5,1)$ 采样；**4–16 步欧拉 ODE** | Embodiment Tag 路由多构型人形；大规模合成神经轨迹 + 人类视频数据金字塔 |
+| **SmolVLA** (`2506.01844`) | **OT-CFM 速度场** | ~100M 交替 Cross/Self-Attention Expert（总参数仅 **450M**） | $50 \times D$ | Beta 采样；**10 步欧拉 ODE** | 消费级单卡可训；客户端-服务端**异步动作队列**消除推理阻塞延迟 |
+
+> **阅读延伸**：上述每个 VLA 模型的完整源码级拆解可跳转本目录对应精读文档——[`Pi0_OpenPI_Deep_Dive.md`](./Pi0_OpenPI_Deep_Dive.md)、[`RDT_1B_Deep_Dive.md`](./RDT_1B_Deep_Dive.md)、[`Isaac_GR00T_N1_Deep_Dive.md`](./Isaac_GR00T_N1_Deep_Dive.md)、[`LeRobot_SmolVLA_Deep_Dive.md`](./LeRobot_SmolVLA_Deep_Dive.md)、[`Octo_Deep_Dive.md`](./Octo_Deep_Dive.md)。
+
+---
+
+## 6. 迈向 1–2 步实时控制与在线 RL 后训练（2024–2026 前沿突破）
+
+即便 Flow Matching 已将步数压到 4–10 步，在**端侧低算力机器人（无人机、移动操作器、边缘 Jetson）**以及**大规模视频-动作联合世界模型（WAM）**中，多次前向迭代仍是核心延迟瓶颈；同时，纯模仿学习（BC）无法超越人类示范上限。2024–2026 年的五项里程碑工作分别打通了**“单步推理”**与**“流策略在线 RL”**两座大山。
+
+### 6.1 Consistency Models & Consistency Policy：沿 PF-ODE 的自一致性蒸馏（RSS 2024）
+
+Song et al.（[`arXiv:2303.01469`](https://arxiv.org/pdf/2303.01469)）提出 **Consistency Models**：给定一条 Probability Flow ODE 轨迹 $\{x_t\}_{t \in [\epsilon, T]}$，直接学习一个一致性函数 $f_\theta(x_t, t)$，满足两点核心约束：
+1. **边界条件**：$f_\theta(x_\epsilon, \epsilon) = x_\epsilon$（通过类似 EDM 的跳跃连接 $c_{\text{skip}}(\epsilon)=1, c_{\text{out}}(\epsilon)=0$ 严格保证）；
+2. **轨迹自一致性**：同一条 ODE 轨迹上的任意两点 $(x_t, t)$ 与 $(x_{t'}, t')$ 必须映射到同一个干净终点：$f_\theta(x_t, t) = f_\theta(x_{t'}, t')$。
+
+**Consistency Policy**（Prasad et al., Stanford / Princeton, RSS 2024, [`arXiv:2405.07503`](https://arxiv.org/pdf/2405.07503)）进一步采用 **Consistency Trajectory Models (CTM)** 将其落地到机器人视觉运动控制：
+
+![Consistency Policy 沿 PF-ODE 的 CTM 自一致性蒸馏](../figures/diffusion_flow_matching/fig09_consistency_policy_ctm.png)
+*原图来源：Prasad et al., **Consistency Policy: Accelerated Visuomotor Policies via Consistency Distillation**, [`arXiv:2405.07503`](https://arxiv.org/pdf/2405.07503#page=4), Fig. 2, PDF 第 4 页。*
+
+> **原图解读（Consistency Policy Fig. 2）**：学生网络 $g_\theta(x_t, t, s; o)$ 接收任意起始时间 $t$ 与目标时间 $s$（$0 \le s < u < t \le T$）。训练时，先用预训练 EDM 教师模型（`stopgrad`，绿色箭头）从 $t \to u$ 精确积分一步得到 $x_u$，再分别用学生模型从 $t \to s$（蓝色，保留梯度）与 `stopgrad` 学生模型从 $u \to s$（橙色）映射到同一时刻 $s$，并统一投影回 $s \to 0$ 的真实动作空间计算距离损失 $\mathcal{L}_{\text{CTM}}$，再叠加去噪得分匹配项防止坍塌：
+> $$\mathcal{L}_{\text{CP}} = \alpha\,\mathcal{L}_{\text{CTM}} + \beta\,\mathcal{L}_{\text{DSM}}$$
+> **机器人实机技巧**：推理时若仅需极速控制，只需 **1 步前向** $x = g_\theta(z, T, 0; o)$（注意作者发现用低方差初始采样 $z \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$ 替代标准 $\mathcal{N}(\mathbf{0}, T^2\mathbf{I})$ 可避免动作越界离群值）；若需更高精度，可在不重训的情况下切换至 **3 步链式采样（Chaining）**，在 Robomimic、Push-T、Franka Kitchen 及真实插拔/垃圾清理任务上实现约 **10× 推理加速**而成功率基本持平。
+
+### 6.2 Shortcut Models：单阶段、无教师的步长条件自举（ICLR 2025）
+
+Consistency Distillation 仍需两阶段“先训教师、再蒸馏”。Frans et al.（UC Berkeley, [`arXiv:2410.12557`](https://arxiv.org/pdf/2410.12557)）提出 **Shortcut Models**，将步长 $d \in [0, 1]$ 直接作为网络条件输入 $s_\theta(x_t, t, d)$，在同一套单阶段训练中把 Flow Matching 与少步自一致性融为一体：
+
+![Shortcut Models 训练概览：d=0 流匹配与 2d 自一致性拼接](../figures/diffusion_flow_matching/fig10_shortcut_models_overview.png)
+*原图来源：Frans et al., **One Step Diffusion via Shortcut Models**, [`arXiv:2410.12557`](https://arxiv.org/pdf/2410.12557#page=4), Fig. 3, PDF 第 4 页。*
+
+> **原图解读（Shortcut Models Fig. 3）**：传统扩散/流匹配模型（上行 a）只监督瞬时切线速度 $v_\theta(x_t, t)$，大步长跳跃会因轨迹弯曲偏向均值；Shortcut Models（下行 b）在同一个 mini-batch 中将样本一分为二：
+> - **小步长锚定（$d = 0$）**：退化为标准 OT-CFM，回归经验速度 $(x_1 - x_0)$，保证细步长 ODE 准确；
+> - **二叉树递归自举（$d > 0$）**：连续走两步长为 $d$ 的预测，将其位移均值作为步长 $2d$ 的自举目标 $s_{\text{target}} = \frac{1}{2}s_\theta(x_t, t, d) + \frac{1}{2}s_\theta(x'_{t+d}, t+d, d)$：
+> $$\mathcal{L}^{\text{S}}(\theta) = \mathbb{E}\!\left[\underbrace{\|s_\theta(x_t, t, 0) - (x_1 - x_0)\|^2}_{\text{Flow Matching}} + \underbrace{\|s_\theta(x_t, t, 2d) - \operatorname{sg}(s_{\text{target}})\|^2}_{\text{Self-Consistency}}\right]$$
+> 这一思想因极简高效，已迅速向具身世界模型扩散——例如 Google DeepMind **Dreamer 4**（[`arXiv:2509.24527`](https://arxiv.org/abs/2509.24527)）正是采用 **Shortcut Forcing** 实现了单 GPU 实时交互的视频世界模型。
+
+### 6.3 MeanFlow：平均速度场与 MeanFlow Identity（Geng et al., CMU & MIT, 2025）
+
+Shortcut Models 依赖离散二叉树步长网格；Geng et al.（含 Kaiming He 与 Zico Kolter，[`arXiv:2505.13447`](https://arxiv.org/pdf/2505.13447)）给出了更优雅的连续解析解——直接建模从时刻 $r$ 到 $t$ 的**区间平均速度场（Average Velocity）** $u(z_t, r, t) \triangleq \frac{1}{t-r}\int_r^t v(z_\tau, \tau)\,\mathrm{d}\tau$：
+
+![MeanFlow 瞬时速度与平均速度场几何对照](../figures/diffusion_flow_matching/fig11_meanflow_average_velocity.png)
+*原图来源：Geng et al., **Mean Flows for One-step Generative Modeling**, [`arXiv:2505.13447`](https://arxiv.org/pdf/2505.13447#page=4), Fig. 3, PDF 第 4 页。*
+
+> **原图解读（MeanFlow Fig. 3）**：最左图一针见血地对比了 Flow Matching 与 MeanFlow 的几何差异——瞬时速度 $v$ 仅与曲线**相切**，而平均速度 $u(z_t, r, t)$ 直接对准从 $r$ 到 $t$ 的**弦位移向量** $(t-r)u(z_t, r, t)$！一旦学准了 $u_\theta$，推理时无需任何数值积分，只需 **1 次网络评估** $u_\theta(\epsilon, 0, 1)$ 即可一步直达数据分布。
+
+**核心推导（MeanFlow Identity）**：将定义式 $(t-r)u(z_t, r, t) = \int_r^t v(z_\tau, \tau)\,\mathrm{d}\tau$ 两边对 $t$ 求全导数（固定 $r$），由乘积法则与微积分基本定理立得：
+$$u(z_t, r, t) = v(z_t, t) - (t - r)\frac{\mathrm{d}}{\mathrm{d}t}u(z_t, r, t), \qquad \frac{\mathrm{d}}{\mathrm{d}t}u(z_t, r, t) = v(z_t, t)\,\partial_z u + \partial_t u$$
+右端的全导数恰好是函数 $u_\theta(z, r, t)$ 沿切向量 $[v, 0, 1]$ 的一次 **Jacobian-Vector Product（JVP）**，在 PyTorch 中一行 `torch.func.jvp`（或 JAX 中 `jax.jvp`）即可精确高效求得！无需教师模型、无需蒸馏、无需课程调度，仅用 $r=t$ 退化为 CFM、$r<t$ 回归 $\operatorname{sg}(v - (t-r)\,\text{JVP})$ 即可端到端训练，在 ImageNet 256×256 上 1-NFE 达 FID 3.43，为新一代原生单步 VLA / WAM 提供了最干净的数学基座。
+
+### 6.4 Flow Policy Optimization (FPO)：破解流匹配 VLA 的在线 RL 后训练难题（ICRA 2026）
+
+当 $\pi_0$ 等 Flow Matching VLA 通过监督模仿学习（SFT）训练完成后，如果希望通过在线交互强化学习（PPO / GRPO）自我纠错并突破人类示范上限，会立刻撞上一堵数学高墙：**流匹配策略的对数似然 $\log \pi_\theta(\mathbf{a}\mid s)$ 需要对 ODE 轨迹求散度积分（Hutchinson trace estimator），计算代价极高且方差巨大，导致标准 PPO 重要性采样比率 $\frac{\pi_\theta(a\mid s)}{\pi_{\theta_{\text{old}}}(a\mid s)}$ 无法直接计算！**
+
+Lyu et al.（ICRA 2026, [`arXiv:2510.09976`](https://arxiv.org/pdf/2510.09976)）提出 **FPO（Flow Policy Optimization）**：
+
+![FPO Flow Policy Optimization 在线强化学习框架](../figures/diffusion_flow_matching/fig12_fpo_rl_flow_vla.png)
+*原图来源：Lyu et al., **Reinforcement Fine-Tuning of Flow-Matching Policies for Vision-Language-Action Models**, [`arXiv:2510.09976`](https://arxiv.org/pdf/2510.09976#page=3), Fig. 1, PDF 第 3 页。*
+
+> **原图解读（FPO Fig. 1）**：FPO 冻结基础 $\pi_0$ 解码器与编码器，在潜动作块空间学习流匹配 Actor $\pi_\theta(x_1 \mid s)$，交互时将每条轨迹对应样本的旧 CFM 损失 $\ell_{\text{cfm}}(x_t \mid s_t; \theta_{\text{old}})$ 缓存至滑动窗口缓冲区；更新阶段在**完全相同的 $(s_t, x_t)$ 样本与噪声切片上**重新评估当前 CFM 损失，计算逐样本损失改善量：
+> $$\Delta\ell_{\text{cfm}, t} = \ell_{\text{cfm}}(x_t \mid s_t; \theta_{\text{old}}) - \ell_{\text{cfm}}(x_t \mid s_t; \theta)$$
+> 将批归一化后的 $\Delta\ell_{\text{cfm}, t}$ 经单调指数映射为**无似然概率比率代理（likelihood-free ratio proxy）**，再结合潜空间 Q-Ensemble 估计的优势函数 $\hat{A}_t$ 执行 PPO 截断代理目标更新。在 ALOHA 双臂 Transfer Cube 任务上，FPO 自动将 $\pi_0$ 基线的侧抓失败模式纠偏为稳定顶抓，成功率从 **40% 跃升至 65%**，并在 LIBERO-Long 上持续超越 OpenVLA、Octo、GRAPE 与 $\pi_0$-FAST。
+
+### 6.5 Drift-WAM：面向单步世界动作模型的分支定制目标（2026-12）
+
+在将视频生成世界模型与动作生成耦合的 **WAM（World Action Model）** 中（如 DreamZero、LingBot-VA、Fast-WAM），即便通过跳过视频迭代将视频分支降为单次前向，**动作分支的 10 步迭代采样仍主导推理延迟**；但如果直接将流匹配动作采样强压为 1 步，RoboTwin 2.0 成功率会从 **93.1% 暴跌至 68.9%**。
+
+Koo et al.（Meta / KAIST, 2026-12, [`arXiv:2612.29867`](https://arxiv.org/pdf/2612.29867)）提出 **Drift-WAM**，无需任何预训练多步教师或蒸馏阶段：
+
+![Drift-WAM 单步世界动作模型的 FVA 与 Drifting 定制目标](../figures/diffusion_flow_matching/fig13_driftwam_one_step_objectives.png)
+*原图来源：Koo et al., **Drift-WAM: Tailoring Video and Action Objectives for One-Step World-Action Models**, [`arXiv:2612.29867`](https://arxiv.org/pdf/2612.29867#page=5), Fig. 3, PDF 第 5 页。*
+
+> **原图解读（Drift-WAM Fig. 3）**：作者指出单步控制成败不取决于“视频画质有多高”，而取决于“视频单次前向隐藏特征含多少未来状态信息”与“动作头能否一步覆盖多模态分布”，因此为双分支量身定制目标：
+> 1. **视频分支 — Future Video Alignment (FVA)**：推理时未来潜帧槽位填满纯高斯噪声 $\epsilon_v$ 仅做 1 次前向得到 $h_\theta$；训练时用 EMA 目标网络提取真实轻噪未来帧的 Key/Value，直接以 $\mathcal{L}_{\text{FVA}}$ 对齐单次前向的未来 Token KV 表征，显式把未来物理动态注入单步特征；
+> 2. **动作分支 — 逐分量漂移损失（Per-Component Drifting Loss）**：针对机器人连续关节角与二值夹爪指令统计特性迥异的特点，按动作分量独立计算分布匹配漂移损失，避免某一分量偏差干扰其他分量的吸引/排斥力。
+> 最终在 RoboTwin 2.0（50 项任务）上以 **45.5 ms/chunk**（较 10 步基座提速 **3.9×**）取得 **92.6% 平均成功率**，且在 4 项真机任务上创下单步 WAM 最高平均成功率。
+
+---
+
+## 7. 工程实战指南：踩坑清单与选型决策树
+
+### 7.1 具身 Diffusion / Flow Matching 六大工程踩坑清单
+
+1. **动作归一化与夹爪二值分量**：
+   - 连续关节/末端增量常用 Min-Max 至 $[-1, 1]$ 或 1%/99% 分位数归一化（$\pi_0$/OpenVLA 防离群点压扁有效区间）；
+   - **切勿忘记记录本体专属反归一化统计量**（`norm_stats.json`），否则加载他人权重直接推理会导致机械臂剧烈抖动甚至撞限位；
+   - 夹爪（Gripper）属于准二值离散信号，在 Flow Matching 中混合计算统一 L2 损失时易被高维关节淹没，可单独加权或采用 Drift-WAM 式逐分量损失。
+2. **预测长度 $H$（$T_p$）与执行前缀 $T_a$ 的延迟权衡**：
+   - $T_a$ 越长，平均算力越省、动作越平滑，但**纠错盲区越长**（杯子滑移时来不及重规划）；
+   - 经验基线：10–20 Hz 任务取 $T_p=16, T_a=8$；50 Hz 灵巧操作（$\pi_0$）取 $T_p=50, T_a=25$ 或配合 **Real-Time Chunking (RTC) / 异步队列 + 轨迹重叠平滑（Temporal Ensembling）**。
+3. **Prefix KV Cache 是 50 Hz 实时性的生命线**：
+   - 若把 VLM 与动作专家放进同一个全双向 Transformer 而不切分 Blockwise Causal Mask，10 步 ODE 就会把 3B VLM 连带视觉 Patch 重复算 10 次，延迟暴涨 5–8×。
+4. **验证“时间步符号方向”单元测试**：
+   - 复现 Flow Matching 代码前，必写 10 行 2D 玩具高斯混合（双峰圆弧）单测：确认训练目标 $u_t$ 与推理步长 $\mathrm{d}t$ 符号完全一致，且 10 步欧拉积分确实落到两个圆弧峰上而非发散到无穷远。
+5. **评估推理延迟必须测端到端闭环，而非仅测单次前向**：
+   - 真实机器人延迟 = 相机采集与同步 + 图像预处理 + VLM 前缀前向 + $N$ 步动作专家前向 + 反归一化/通信 + 低层 PD 跟踪。
+6. **区分“画质/验证损失低”与“闭环真机成功”**：
+   - 较低的离线验证集 MSE/CFM Loss 不必然等价于更高闭环成功率（参见 [`arXiv:2612.34519`](https://arxiv.org/abs/2612.34519) 盲策略下限与 [`arXiv:2612.30659`](https://arxiv.org/abs/2612.30659) 无动作偏差实验），必须以固定随机种子的闭环仿真/真机评测为准。
+
+### 7.2 面向实际项目的动作头选型决策
+
+- **单机小样本（50–500 条示范）、固定工位桌面操作** → **Diffusion Policy（1D U-Net + FiLM + 10–16 步 DDIM）**，调参最省心、收敛最快；如需边缘低延迟加配 **Consistency Policy（1–3 步）**。
+- **跨任务/跨本体通用 VLA、50 Hz 灵巧操作** → **VLM + MoT Flow Matching（$\pi_0$ / $\pi_{0.5}$ / SmolVLA / LingBot-VLA）**，采用 Beta 偏高噪声采样 + Prefix KV Cache + 10 步欧拉积分；大规模预训练阶段建议参考 $\pi_{0.5}$ 先用 **FAST** 离散冷启动再接 Flow 后训练。
+- **双臂多自由度协同、强几何约束** → **DiT Flow/Diffusion（RDT-1B / GR00T N1 / adaLN-Zero）** + 统一物理动作空间与本体路由。
+- **已有强 Flow VLA，想进一步超越人类示范上限** → 接入 **FPO**（在线无似然 RL）或 **RECAP**（优势条件离线/在线 RL）。
+- **视频-动作联合 WAM 且需要 <50 ms 极速响应** → 关注 **Shortcut Models / MeanFlow / Drift-WAM** 单步原生训练范式。
+
+---
+
+## 8. 完整参考论文书架与原图来源索引
+
+### 8.1 本专题新下载经典论文（`papers/Diffusion_FlowMatching/`）
+
+1. Ho, Jain, Abbeel (2020). *Denoising Diffusion Probabilistic Models* (NeurIPS 2020). [`arXiv:2006.11239`](https://arxiv.org/abs/2006.11239) · PDF: `papers/Diffusion_FlowMatching/200619_DDPM_Denoising_Diffusion_Probabilistic_Models.pdf`
+2. Song, Meng, Ermon (2021). *Denoising Diffusion Implicit Models* (ICLR 2021). [`arXiv:2010.02502`](https://arxiv.org/abs/2010.02502) · PDF: `papers/Diffusion_FlowMatching/201006_DDIM_Denoising_Diffusion_Implicit_Models.pdf`
+3. Song et al. (2021). *Score-Based Generative Modeling through Stochastic Differential Equations* (ICLR 2021). [`arXiv:2011.13456`](https://arxiv.org/abs/2011.13456) · PDF: `papers/Diffusion_FlowMatching/201126_ScoreSDE_Score_Based_Generative_Modeling_through_SDEs.pdf`
+4. Karras et al. (2022). *Elucidating the Design Space of Diffusion-Based Generative Models (EDM)* (NeurIPS 2022). [`arXiv:2206.00364`](https://arxiv.org/abs/2206.00364) · PDF: `papers/Diffusion_FlowMatching/220601_EDM_Elucidating_the_Design_Space_of_Diffusion_Models.pdf`
+5. Liu, Gong, Liu (2023). *Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow* (ICLR 2023). [`arXiv:2209.03003`](https://arxiv.org/abs/2209.03003) · PDF: `papers/Diffusion_FlowMatching/220907_RectifiedFlow_Flow_Straight_and_Fast.pdf`
+6. Lipman et al. (2023). *Flow Matching for Generative Modeling* (ICLR 2023). [`arXiv:2210.02747`](https://arxiv.org/abs/2210.02747) · PDF: `papers/Diffusion_FlowMatching/221006_FlowMatching_Flow_Matching_for_Generative_Modeling.pdf`
+7. Peebles & Xie (2023). *Scalable Diffusion Models with Transformers (DiT)* (ICCV 2023). [`arXiv:2212.09748`](https://arxiv.org/abs/2212.09748) · PDF: `papers/Diffusion_FlowMatching/221219_DiT_Scalable_Diffusion_Models_with_Transformers.pdf`
+8. Song et al. (2023). *Consistency Models* (ICML 2023). [`arXiv:2303.01469`](https://arxiv.org/abs/2303.01469) · PDF: `papers/Diffusion_FlowMatching/230302_ConsistencyModels_Consistency_Models.pdf`
+9. Prasad et al. (2024). *Consistency Policy: Accelerated Visuomotor Policies via Consistency Distillation* (RSS 2024). [`arXiv:2405.07503`](https://arxiv.org/abs/2405.07503) · PDF: `papers/Diffusion_FlowMatching/240513_ConsistencyPolicy_Accelerated_Visuomotor_Policies.pdf`
+10. Frans et al. (2025). *One Step Diffusion via Shortcut Models* (ICLR 2025). [`arXiv:2410.12557`](https://arxiv.org/abs/2410.12557) · PDF: `papers/Diffusion_FlowMatching/241016_ShortcutModels_One_Step_Diffusion_via_Shortcut_Models.pdf`
+11. Geng et al. (2025). *Mean Flows for One-step Generative Modeling*. [`arXiv:2505.13447`](https://arxiv.org/abs/2505.13447) · PDF: `papers/Diffusion_FlowMatching/250519_MeanFlow_Mean_Flows_for_One_Step_Generative_Modeling.pdf`
+12. Lyu et al. (2026). *Reinforcement Fine-Tuning of Flow-Matching Policies for Vision-Language-Action Models (FPO)* (ICRA 2026). [`arXiv:2510.09976`](https://arxiv.org/abs/2510.09976) · PDF: `papers/Diffusion_FlowMatching/251011_FPO_Reinforcement_Fine_Tuning_of_Flow_Matching_VLA.pdf`
+13. Koo et al. (2026). *Drift-WAM: Tailoring Video and Action Objectives for One-Step World-Action Models*. [`arXiv:2612.29867`](https://arxiv.org/abs/2612.29867) · PDF: `papers/Diffusion_FlowMatching/261218_DriftWAM_One_Step_World_Action_Models.pdf`
+
+### 8.2 配套具身 VLA 书架论文（`papers/EAI-2/`, `papers/EAI-3/`, `papers/EAI-4/`）
+
+- Chi et al. (2023). *Diffusion Policy* · [`arXiv:2303.04137v5`](https://arxiv.org/abs/2303.04137) · `papers/EAI-3/`
+- Octo Model Team (2024). *Octo* · [`arXiv:2405.12213v2`](https://arxiv.org/abs/2405.12213) · `papers/EAI-4/`
+- Liu et al. (2024). *RDT-1B* · [`arXiv:2410.07864v2`](https://arxiv.org/abs/2410.07864) · `papers/EAI-2/`
+- Black et al. (2024/2025). *$\pi_0$ / $\pi_{0.5}$* · [`arXiv:2410.24164v4`](https://arxiv.org/abs/2410.24164) · [`arXiv:2504.16054v1`](https://arxiv.org/abs/2504.16054) · `papers/EAI-2/`
+- NVIDIA GEAR (2025). *Isaac GR00T N1* · [`arXiv:2503.14734v2`](https://arxiv.org/abs/2503.14734) · `papers/EAI-2/`
+- Shukor et al. (2025). *SmolVLA* · [`arXiv:2506.01844v1`](https://arxiv.org/abs/2506.01844) · `papers/EAI-2/`
+
+### 8.3 正文引用原图来源清单（12 张裁剪原图）
+
+| 正文插图文件 | 原始论文与 arXiv | 原图编号与物理 PDF 页码 |
+|---|---|---|
+| `fig06_diffusion_policy_representations.png` | Chi et al., Diffusion Policy (`2303.04137v5`) | Fig. 1, PDF p. 1 |
+| `fig08_pi0_flow_vla_overview.png` | Black et al., $\pi_0$ (`2410.24164v4`) | Fig. 3, PDF p. 4 |
+| `fig01_ddpm_graphical_model.png` | Ho et al., DDPM (`2006.11239`) | Fig. 2, PDF p. 2 |
+| `fig02_score_sde_overview.png` | Song et al., Score SDE (`2011.13456`) | Fig. 2, PDF p. 4 |
+| `fig03_flow_matching_ot_vs_diffusion.png` | Lipman et al., Flow Matching (`2210.02747`) | Fig. 2, PDF p. 6 |
+| `fig04_rectified_flow_straightening.png` | Liu et al., Rectified Flow (`2209.03003`) | Fig. 2, PDF p. 4 |
+| `fig05_dit_architecture.png` | Peebles & Xie, DiT (`2212.09748`) | Fig. 3, PDF p. 3 |
+| `fig07_diffusion_policy_overview.png` | Chi et al., Diffusion Policy (`2303.04137v5`) | Fig. 2, PDF p. 3 |
+| `fig09_consistency_policy_ctm.png` | Prasad et al., Consistency Policy (`2405.07503`) | Fig. 2, PDF p. 4 |
+| `fig10_shortcut_models_overview.png` | Frans et al., Shortcut Models (`2410.12557`) | Fig. 3, PDF p. 4 |
+| `fig11_meanflow_average_velocity.png` | Geng et al., MeanFlow (`2505.13447`) | Fig. 3, PDF p. 4 |
+| `fig12_fpo_rl_flow_vla.png` | Lyu et al., FPO (`2510.09976`) | Fig. 1, PDF p. 3 |
+| `fig13_driftwam_one_step_objectives.png` | Koo et al., Drift-WAM (`2612.29867`) | Fig. 3, PDF p. 5 |

@@ -2,6 +2,13 @@
 
 All notable updates to the **Embodied AI × World Models Atlas** are documented here. Dates reflect the verification cutoff of primary sources.
 
+## [2026-12-23] — Flagship VLA Deep Dives: Diffusion/Flow Matching & π₀ ~ π₀.₇ Bilingual HTML Report
+
+### Added
+- **[Diffusion & Flow Matching Deep Dive](deep-dives/VLA/Diffusion_and_Flow_Matching_Deep_Dive.md)** (+ 13 cropped original paper figures in `deep-dives/figures/diffusion_flow_matching/`): end-to-end technical monograph spanning DDPM (`2006.11239`), DDIM (`2010.02502`), Score-Based SDE (`2011.13456`), EDM (`2206.00364`), Rectified Flow (`2209.03003`), Flow Matching (`2210.02747`), DiT (`2212.09748`), Diffusion Policy (`2303.04137`), π₀/RDT-1B/GR00T N1/SmolVLA, Consistency Models & Consistency Policy (`2405.07503`), Shortcut Models (`2410.12557`), MeanFlow (`2505.13447`), FPO (`2510.09976`), and Drift-WAM (`2612.29867`).
+- **[π₀ ~ π₀.₇ Series Bilingual Interactive HTML Report](deep-dives/VLA/Pi0_to_Pi07_Series_Deep_Dive.html)** & [Markdown companion](deep-dives/VLA/Pi0_to_Pi07_Series_Deep_Dive.md) (+ 13 cropped original paper figures in `deep-dives/figures/pi_series/`): full-screen figure zoom, sticky TOC, and instant **中文 / English** switching covering all 5 generations (π₀, π₀-FAST, π₀.₅ + Knowledge Insulation, π₀.₆ / π*₀.₆ RECAP + RTC + MEM, and π₀.₇) across problem, training data, architecture, training, inference, and limitations.
+- Updated `deep-dives` library count from 28 → **30 deep dives** (3 flagship 2026 surveys + 27 model/topic deep dives) and linked `π*0.6 / π0.7` in `data/open-repos-registry.json` to the new series deep dive.
+
 ## [2026-12-22] — Late-December 2026 Efficiency, Diagnostics & Ecosystem Refresh
 
 ### Added

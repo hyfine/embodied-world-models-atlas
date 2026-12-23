@@ -1824,10 +1824,10 @@
       "org": "Physical Intelligence",
       "date": "2025-11 → 2026-04",
       "venue": "arXiv / Blog",
-      "summary": "π*0.6 提出 RECAP 优势条件经验 RL；π0.7 引入多模态 context conditioning 与轻量世界模型子目标引导（权重未开源，提供 Pi API）",
+      "summary": "π*0.6 提出 RECAP 优势条件经验 RL；π0.7 引入多模态 context conditioning 与 14B BAGEL 世界模型子目标图引导（权重未开源）",
       "link": "https://arxiv.org/abs/2604.15483",
       "dossier": "",
-      "deepDive": "deep-dives/VLA/Pi0_OpenPI_Deep_Dive.md"
+      "deepDive": "deep-dives/VLA/Pi0_to_Pi07_Series_Deep_Dive.md"
     },
     {
       "category": "VLA",

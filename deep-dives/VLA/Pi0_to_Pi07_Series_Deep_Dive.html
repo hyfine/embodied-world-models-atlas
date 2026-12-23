@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>π0 ~ π0.7 系列全景深度解析 · Physical Intelligence VLA Evolution</title>
+<meta name="description" content="Bilingual interactive deep dive into Physical Intelligence's VLA lineage from π0, π0-FAST, π0.5 (+Knowledge Insulation), π0.6 / π*0.6 (RECAP + RTC + MEM) to π0.7.">
+<style>
+:root{
+  --bg:#f6f5ee;--surface:#fffdf7;--surface-alt:#eef3e8;--ink:#132b2d;--muted:#46635d;
+  --line:#cfd9cc;--accent:#165b4e;--accent-2:#9a4a1c;--accent-3:#4f357a;--accent-soft:#e2f0e9;
+  --code-bg:#14282b;--code-ink:#ecf6ef;--shadow:0 6px 24px rgba(19,43,45,.07);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --serif:Georgia,"Songti SC","Noto Serif SC",serif;
+  --sans:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg);color:var(--ink);font:16px/1.72 var(--sans)}
+body{margin:0}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:hover{color:#0d3f36}
+
+/* Language visibility */
+html[data-lang="zh"] .en{display:none!important}
+html[data-lang="en"] .zh{display:none!important}
+
+/* Sticky Topbar */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(19,52,54,.96);backdrop-filter:blur(8px);color:#eef6ef;border-bottom:1px solid #2b5954}
+.topbar-inner{max-width:1320px;margin:0 auto;padding:.65rem 1.25rem;display:flex;align-items:center;gap:.85rem;flex-wrap:wrap}
+.brand{font:700 .9rem var(--mono);letter-spacing:.08em;color:#a7f0cf;text-decoration:none;white-space:nowrap}
+.top-nav{display:flex;flex-wrap:wrap;gap:.35rem;margin-inline-start:.4rem}
+.top-nav a{color:#d8ebe2;text-decoration:none;font:600 .8rem var(--sans);padding:.26rem .62rem;border-radius:999px;border:1px solid transparent}
+.top-nav a:hover{background:#214d49;border-color:#447c74;color:#fff}
+.top-actions{margin-inline-start:auto;display:flex;align-items:center;gap:.55rem}
+.lang-switch{display:inline-flex;background:#0e2628;border:1px solid #41726b;border-radius:999px;padding:2px}
+.lang-switch button{cursor:pointer;border:0;background:transparent;color:#c3ddd3;font:700 .78rem var(--mono);padding:.26rem .72rem;border-radius:999px;transition:all .15s}
+.lang-switch button[aria-pressed="true"]{background:#a7f0cf;color:#0e2a28}
+.back-link{color:#cfe6dc;font:600 .78rem var(--mono);text-decoration:none;padding:.28rem .6rem;border:1px solid #3a6862;border-radius:6px}
+.back-link:hover{background:#1f4844;color:#fff}
+
+/* Hero */
+.hero{background:radial-gradient(circle at 82% 18%,#215451 0%,#123134 55%,#0c2326 100%);color:#f2f8f1;padding:3rem 1.25rem 2.6rem;border-bottom:1px solid #29524d}
+.hero-inner{max-width:1280px;margin:0 auto}
+.kicker{font:700 .78rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#9de8c8;margin-bottom:.65rem}
+.hero h1{margin:0 0 .8rem;font:700 clamp(1.9rem,3.6vw,2.9rem)/1.18 var(--serif);letter-spacing:-.015em;color:#fff}
+.hero-lead{max-width:860px;font-size:1.05rem;line-height:1.72;color:#d6ebe2;margin:0 0 1.4rem}
+.hero-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem;margin-top:1.25rem}
+.stat-card{background:rgba(255,255,255,.06);border:1px solid rgba(167,240,207,.24);border-radius:10px;padding:.8rem .95rem}
+.stat-card strong{display:block;font:700 1.45rem/1.15 var(--mono);color:#ffd18c}
+.stat-card span{font-size:.83rem;color:#c9e2d8}
+
+/* Layout */
+.layout{max-width:1320px;margin:0 auto;padding:1.6rem 1.25rem 4rem;display:grid;grid-template-columns:255px minmax(0,1fr);gap:1.8rem;align-items:start}
+.toc{position:sticky;top:4.1rem;max-height:calc(100vh - 5rem);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem 1.05rem;box-shadow:var(--shadow)}
+.toc h2{margin:0 0 .65rem;font:700 .76rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.toc ul{list-style:none;margin:0;padding:0;font-size:.86rem;line-height:1.48}
+.toc li{margin:.28rem 0}
+.toc li.sub{padding-left:.85rem;font-size:.81rem;color:var(--muted)}
+.toc a{display:block;text-decoration:none;color:#214a43;padding:.18rem .4rem;border-radius:6px;border-left:2px solid transparent}
+.toc a:hover,.toc a.active{background:var(--accent-soft);color:#0f4a3f;border-left-color:var(--accent);font-weight:600}
+
+.content{min-width:0;display:flex;flex-direction:column;gap:1.75rem}
+section.chapter{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(1.25rem,2.6vw,2.15rem);box-shadow:var(--shadow);scroll-margin-top:4.4rem}
+.ch-badge{display:inline-flex;align-items:center;gap:.45rem;font:700 .74rem var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:.24rem .7rem;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-bottom:.6rem}
+.ch-badge.v0{background:#dff1fa;color:#114a66}
+.ch-badge.vfast{background:#f1e8fc;color:#4f2d7c}
+.ch-badge.v05{background:#ddf5e7;color:#135443}
+.ch-badge.v06{background:#fcead8;color:#823c14}
+.ch-badge.v07{background:#fde2e4;color:#881d34}
+section.chapter h2{margin:.15rem 0 .65rem;font:700 clamp(1.45rem,2.4vw,1.95rem)/1.25 var(--serif);color:#102b2e;border-bottom:2px solid #dfe8dc;padding-bottom:.45rem}
+section.chapter h3{margin:1.35rem 0 .5rem;font:700 1.12rem/1.35 var(--sans);color:#154941;display:flex;align-items:center;gap:.45rem}
+section.chapter p{margin:.55rem 0}
+section.chapter ul,section.chapter ol{margin:.45rem 0 .75rem;padding-left:1.35rem}
+section.chapter li{margin:.3rem 0}
+
+/* Meta bar & 6-dimension grid */
+.meta-strip{display:flex;flex-wrap:wrap;gap:.45rem .85rem;padding:.7rem .95rem;background:var(--surface-alt);border:1px solid var(--line);border-radius:9px;font:.84rem var(--mono);color:#234c44;margin:.75rem 0 1.1rem}
+.meta-strip b{color:#0e332d}
+.dim-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:.9rem;margin:1rem 0}
+.dim-card{border:1px solid #d5e0d4;border-radius:10px;background:#fcfbf4;padding:.9rem 1.05rem}
+.dim-card h4{margin:0 0 .45rem;font:700 .95rem/1.3 var(--sans);color:#12443c;display:flex;align-items:center;gap:.4rem}
+.dim-card.limit{background:#fff8f5;border-color:#e9c7ba}
+.dim-card.limit h4{color:#8c3219}
+.dim-tag{font:700 .7rem var(--mono);padding:.14rem .45rem;border-radius:4px;background:#e3efe6;color:#144d41}
+.dim-card.limit .dim-tag{background:#f9dfd4;color:#8c3219}
+
+/* Figures & Lightbox */
+figure.paper-fig{margin:1.15rem 0;border:1px solid #ccd8cb;border-radius:11px;background:#fff;padding:.75rem;box-shadow:0 2px 10px rgba(18,45,45,.04)}
+figure.paper-fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:6px;cursor:zoom-in}
+figure.paper-fig figcaption{margin-top:.7rem;padding-top:.6rem;border-top:1px dashed #d7e2d6;font-size:.89rem;line-height:1.62;color:#284643}
+figure.paper-fig figcaption .src{display:block;font:.78rem var(--mono);color:#507067;margin-bottom:.3rem}
+
+/* Formula & Callouts */
+.eq{overflow-x:auto;padding:.72rem 1rem;margin:.75rem 0;border:1px solid #cfe0d4;border-left:4px solid var(--accent);border-radius:8px;background:#f3f8f2;font:.9rem/1.6 var(--mono);color:#143b35}
+.callout{margin:1rem 0;padding:.85rem 1.05rem;border-radius:9px;border-left:4px solid var(--accent-2);background:#fbf5eb;color:#342619;font-size:.93rem}
+.callout.teal{border-left-color:var(--accent);background:#edf6f0;color:#173a35}
+.callout strong{color:inherit}
+
+/* Tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:1rem 0;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:.87rem}
+th,td{padding:.58rem .72rem;border-bottom:1px solid #e0e8de;text-align:left;vertical-align:top}
+thead th{background:#dfeadc;font:700 .78rem var(--mono);color:#153c35;white-space:nowrap}
+tbody tr:hover{background:#f5f9f1}
+code{font-family:var(--mono);font-size:.86em;background:#eaf2e7;padding:.1em .35em;border-radius:4px;color:#15473d}
+
+/* Timeline SVG container */
+.svg-panel{margin:1rem 0 1.2rem;border:1px solid #2b5450;border-radius:12px;overflow:hidden;background:#112f31}
+.svg-panel svg{display:block;width:100%;height:auto}
+
+/* Lightbox modal */
+.lightbox{position:fixed;inset:0;z-index:100;background:rgba(10,24,26,.88);display:none;align-items:center;justify-content:center;padding:1.5rem;cursor:zoom-out}
+.lightbox.open{display:flex}
+.lightbox img{max-width:95vw;max-height:90vh;border-radius:8px;background:#fff;padding:.45rem;box-shadow:0 16px 48px rgba(0,0,0,.45)}
+
+footer.report-foot{max-width:1280px;margin:0 auto;padding:1.5rem 1.25rem 3rem;border-top:1px solid var(--line);font:.84rem var(--mono);color:var(--muted);display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;justify-content:space-between}
+
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .toc{position:static;max-height:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">◉ FIELD ATLAS · π SERIES</a>
+    <nav class="top-nav" aria-label="Chapters">
+      <a href="#overview"><span class="zh">演进总览</span><span class="en">Overview</span></a>
+      <a href="#pi0">π₀</a>
+      <a href="#pi0-fast">π₀-FAST</a>
+      <a href="#pi05">π₀.₅ + KI</a>
+      <a href="#pi06">π₀.₆ / π*₀.₆</a>
+      <a href="#pi07">π₀.₇</a>
+      <a href="#synthesis"><span class="zh">终局总结与书架</span><span class="en">Synthesis &amp; Shelf</span></a>
+    </nav>
+    <div class="top-actions">
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+        <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="back-link" href="../../deep-dives.zh.html"><span class="zh">← 精读库</span><span class="en">← Deep Dives</span></a>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="hero-inner">
+    <div class="kicker">PHYSICAL INTELLIGENCE VLA LINEAGE · 2024.10 — 2026.04 · BILINGUAL TECHNICAL REPORT</div>
+    <h1>
+      <span class="zh">π₀ ~ π₀.₇ 全系列深度技术解析：从高频流匹配到世界模型赋能的通用物理智能体</span>
+      <span class="en">π₀ to π₀.₇ Series Deep Dive: From High-Frequency Flow Matching to Steerable Generalist Physical Intelligence</span>
+    </h1>
+    <p class="hero-lead">
+      <span class="zh">沿着 2024 年 10 月至 2026 年 4 月 Physical Intelligence 连续发布的 9 篇核心一手论文（π₀、FAST、π₀.₅、Knowledge Insulation、RTC / Training-Time RTC、π*₀.₆ RECAP、MEM 与 π₀.₇），全景拆解每个版本<strong>要解决的核心痛点、训练数据配方、整体模型架构、训练与推理流程以及遗留不足</strong>，并内嵌 13 张原论文高精度裁剪插图。</span>
+      <span class="en">A primary-source technical monograph tracing nine consecutive Physical Intelligence papers from Oct 2024 to Apr 2026 (π₀, FAST, π₀.₅, Knowledge Insulation, RTC / Training-Time RTC, π*₀.₆ RECAP, MEM, and π₀.₇). Each version is dissected across six axes—problem solved, training data, model architecture, training recipe, inference pipeline, and limitations—illustrated with 13 cropped original paper figures.</span>
+    </p>
+    <div class="hero-stats">
+      <div class="stat-card"><strong>5 <span class="zh">代主线</span><span class="en">Generations</span></strong><span>π₀ → FAST → π₀.₅ → π*₀.₆ → π₀.₇</span></div>
+      <div class="stat-card"><strong>9 <span class="zh">篇一手论文</span><span class="en">Primary Papers</span></strong><span>arXiv:2410.24164 → 2604.15483</span></div>
+      <div class="stat-card"><strong>3.3B → 5B</strong><span><span class="zh">PaliGemma 3B → Gemma3 4B + 860M Expert (+14B WM)</span><span class="en">PaliGemma 3B → Gemma3 4B + 860M Expert (+14B WM)</span></span></div>
+      <div class="stat-card"><strong>13 <span class="zh">张原论文插图</span><span class="en">Paper Figures</span></strong><span><span class="zh">点击任意原图可全屏放大核对细节</span><span class="en">Click any figure to zoom full-screen</span></span></div>
+    </div>
+  </div>
+</section>
+
+<div class="layout">
+  <aside class="toc" aria-label="Table of contents">
+    <h2><span class="zh">章节导航 · TOC</span><span class="en">Contents · TOC</span></h2>
+    <ul>
+      <li><a href="#overview"><span class="zh">0. Overview：π₀ ~ π₀.₇ 演进总览</span><span class="en">0. Overview: π₀ ~ π₀.₇ Trajectory</span></a></li>
+      <li class="sub"><a href="#overview-matrix"><span class="zh">全代际九维对照总表</span><span class="en">9-Axis Comparison Matrix</span></a></li>
+      <li><a href="#pi0"><span class="zh">1. π₀：流匹配 MoT 确立 VLA 范式</span><span class="en">1. π₀: Flow-Matching MoT VLA</span></a></li>
+      <li><a href="#pi0-fast"><span class="zh">2. π₀-FAST：频域压缩破训练瓶颈</span><span class="en">2. π₀-FAST: DCT+BPE Tokenization</span></a></li>
+      <li><a href="#pi05"><span class="zh">3. π₀.₅ &amp; KI：开放世界真实家庭泛化</span><span class="en">3. π₀.₅ &amp; Knowledge Insulation</span></a></li>
+      <li><a href="#pi06"><span class="zh">4. π₀.₆ / π*₀.₆：RECAP + RTC + MEM</span><span class="en">4. π₀.₆ / π*₀.₆: RECAP + RTC + MEM</span></a></li>
+      <li class="sub"><a href="#pi06-rtc"><span class="zh">4.A RTC 异步实时动作块</span><span class="en">4.A Real-Time Chunking (RTC)</span></a></li>
+      <li class="sub"><a href="#pi06-mem"><span class="zh">4.B MEM 双尺度具身记忆</span><span class="en">4.B Multi-Scale Memory (MEM)</span></a></li>
+      <li><a href="#pi07"><span class="zh">5. π₀.₇：可控通用基座与涌现组合泛化</span><span class="en">5. π₀.₇: Steerable Generalist + WM</span></a></li>
+      <li><a href="#synthesis"><span class="zh">6. 演进规律、论文书架与原图清单</span><span class="en">6. Laws, Paper Shelf &amp; Figure Index</span></a></li>
+    </ul>
+  </aside>
+
+  <main class="content">
+
+    <!-- ==================== CHAPTER 0: OVERVIEW ==================== -->
+    <section class="chapter" id="overview">
+      <div class="ch-badge">CHAPTER 0 · EVOLUTIONARY OVERVIEW</div>
+      <h2>
+        <span class="zh">Overview：从 π₀ 到 π₀.₇，18 个月走完具身 VLA 的五次范式跃迁</span>
+        <span class="en">Overview: Five Paradigm Leaps from π₀ to π₀.₇ in 18 Months</span>
+      </h2>
+      <p>
+        <span class="zh">理解 Physical Intelligence 的 <strong>π₀ → π₀-FAST → π₀.₅ → π₀.₆ / π*₀.₆ → π₀.₇</strong> 系列，最有效的视角不是死背版本号，而是追踪<strong>每一代究竟打通了哪一个卡住真实机器人落地的核心瓶颈</strong>。在早期 RT-2 / OpenVLA 用“逐维 256-bin 离散自回归”验证了 VLM 控制机器人的可行性之后，Physical Intelligence 用 18 个月时间，将 VLA 从“实验室单任务模仿器”一路推向“带记忆、世界模型与多模态可控提示的开箱即用通用基座”：</span>
+        <span class="en">The clearest way to read Physical Intelligence's <strong>π₀ → π₀-FAST → π₀.₅ → π₀.₆ / π*₀.₆ → π₀.₇</strong> lineage is not as a list of version numbers, but as a sequence of engineering bottlenecks systematically removed. After RT-2 and OpenVLA proved that VLMs can emit discrete action tokens, Physical Intelligence spent 18 months pushing VLAs from lab-bound imitation policies to steerable, memory-equipped, world-model-grounded generalists:</span>
+      </p>
+
+      <div class="svg-panel">
+        <svg viewBox="0 0 1080 295" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pi0 to Pi0.7 evolution roadmap">
+          <defs>
+            <marker id="pa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 0 L10 5 L0 10 z" fill="#8ae2c0"/>
+            </marker>
+          </defs>
+          <rect width="1080" height="295" fill="#102d30"/>
+          <g font-family="system-ui,-apple-system,sans-serif">
+            <text x="24" y="28" fill="#9de8c8" font-size="12" font-weight="700" letter-spacing="1.6">EVOLUTION ROADMAP · 2024.10 → 2026.04 (BOTTLENECK-DRIVEN LEAPS)</text>
+            <!-- Stage 1 -->
+            <rect x="20" y="48" width="186" height="222" rx="10" fill="#173e44" stroke="#4ea3be"/>
+            <text x="34" y="74" fill="#8cd8f5" font-size="17" font-weight="700">π₀ (2024.10)</text>
+            <text x="34" y="95" fill="#c7e5ed" font-size="12">PaliGemma 3B + 311M MoT</text>
+            <line x1="34" y1="106" x2="192" y2="106" stroke="#2c606c"/>
+            <text x="34" y="126" fill="#ffd28c" font-size="12" font-weight="700">Breakthrough</text>
+            <text x="34" y="145" fill="#ecf6f1" font-size="12">• OT Flow Matching</text>
+            <text x="34" y="163" fill="#ecf6f1" font-size="12">• 50Hz Action Chunking</text>
+            <text x="34" y="181" fill="#ecf6f1" font-size="12">• Pre + Post-training</text>
+            <text x="34" y="212" fill="#f7a899" font-size="11.5" font-weight="700">Remaining Gap</text>
+            <text x="34" y="230" fill="#d9c6c2" font-size="11">Slow Flow convergence;</text>
+            <text x="34" y="246" fill="#d9c6c2" font-size="11">weak novel-home transfer</text>
+
+            <path d="M206 158 H228" stroke="#8ae2c0" stroke-width="2.2" marker-end="url(#pa)"/>
+
+            <!-- Stage 2 -->
+            <rect x="234" y="48" width="186" height="222" rx="10" fill="#242945" stroke="#9e82d8"/>
+            <text x="248" y="74" fill="#d4beff" font-size="17" font-weight="700">π₀-FAST (2025.01)</text>
+            <text x="248" y="95" fill="#d6d0ed" font-size="12">Pure PaliGemma 3B (AR)</text>
+            <line x1="248" y1="106" x2="406" y2="106" stroke="#47416b"/>
+            <text x="248" y="126" fill="#ffd28c" font-size="12" font-weight="700">Breakthrough</text>
+            <text x="248" y="145" fill="#ecf6f1" font-size="12">• DCT + Quant + BPE</text>
+            <text x="248" y="163" fill="#ecf6f1" font-size="12">• 5× faster training</text>
+            <text x="248" y="181" fill="#ecf6f1" font-size="12">• Zero-shot DROID</text>
+            <text x="248" y="212" fill="#f7a899" font-size="11.5" font-weight="700">Remaining Gap</text>
+            <text x="248" y="230" fill="#d9c6c2" font-size="11">~750ms AR decoding,</text>
+            <text x="248" y="246" fill="#d9c6c2" font-size="11">too slow for 50Hz control</text>
+
+            <path d="M420 158 H442" stroke="#8ae2c0" stroke-width="2.2" marker-end="url(#pa)"/>
+
+            <!-- Stage 3 -->
+            <rect x="448" y="48" width="186" height="222" rx="10" fill="#164038" stroke="#5ec9a3"/>
+            <text x="462" y="74" fill="#92f2cf" font-size="17" font-weight="700">π₀.₅ + KI (2025.04)</text>
+            <text x="462" y="95" fill="#c7eadc" font-size="12">3B + 311M adaRMS MoT</text>
+            <line x1="462" y1="106" x2="620" y2="106" stroke="#2f6b5d"/>
+            <text x="462" y="126" fill="#ffd28c" font-size="12" font-weight="700">Breakthrough</text>
+            <text x="462" y="145" fill="#ecf6f1" font-size="12">• FAST Pre → Flow Post</text>
+            <text x="462" y="163" fill="#ecf6f1" font-size="12">• Knowledge Insulation</text>
+            <text x="462" y="181" fill="#ecf6f1" font-size="12">• CoT + Unseen Homes</text>
+            <text x="462" y="212" fill="#f7a899" font-size="11.5" font-weight="700">Remaining Gap</text>
+            <text x="462" y="230" fill="#d9c6c2" font-size="11">Pure BC ceiling; no memory;</text>
+            <text x="462" y="246" fill="#d9c6c2" font-size="11">chunk latency pauses</text>
+
+            <path d="M634 158 H656" stroke="#8ae2c0" stroke-width="2.2" marker-end="url(#pa)"/>
+
+            <!-- Stage 4 -->
+            <rect x="662" y="48" width="186" height="222" rx="10" fill="#3c2b1e" stroke="#e49b5c"/>
+            <text x="676" y="74" fill="#ffcb94" font-size="17" font-weight="700">π₀.₆ / π*₀.₆ (2025.11)</text>
+            <text x="676" y="95" fill="#f0d9c2" font-size="12">Gemma3 4B + 860M Expert</text>
+            <line x1="676" y1="106" x2="834" y2="106" stroke="#6d4c32"/>
+            <text x="676" y="126" fill="#ffd28c" font-size="12" font-weight="700">Breakthrough</text>
+            <text x="676" y="145" fill="#ecf6f1" font-size="12">• RECAP Advantage RL</text>
+            <text x="676" y="163" fill="#ecf6f1" font-size="12">• RTC Async Execution</text>
+            <text x="676" y="181" fill="#ecf6f1" font-size="12">• MEM Dual Memory</text>
+            <text x="676" y="212" fill="#f7a899" font-size="11.5" font-weight="700">Remaining Gap</text>
+            <text x="676" y="230" fill="#d9c6c2" font-size="11">Per-task specialist RL;</text>
+            <text x="676" y="246" fill="#d9c6c2" font-size="11">limited compositionality</text>
+
+            <path d="M848 158 H870" stroke="#8ae2c0" stroke-width="2.2" marker-end="url(#pa)"/>
+
+            <!-- Stage 5 -->
+            <rect x="876" y="48" width="186" height="222" rx="10" fill="#3e1e2b" stroke="#f07e98"/>
+            <text x="890" y="74" fill="#ffb3c4" font-size="17" font-weight="700">π₀.₇ (2026.04)</text>
+            <text x="890" y="95" fill="#f1cbd5" font-size="12">5B VLA + 14B BAGEL WM</text>
+            <line x1="890" y1="106" x2="1048" y2="106" stroke="#6f3649"/>
+            <text x="890" y="126" fill="#ffd28c" font-size="12" font-weight="700">Breakthrough</text>
+            <text x="890" y="145" fill="#ecf6f1" font-size="12">• Metadata + Subgoal Img</text>
+            <text x="890" y="163" fill="#ecf6f1" font-size="12">• Suboptimal Data Scaling</text>
+            <text x="890" y="181" fill="#ecf6f1" font-size="12">• Out-of-Box Generalist</text>
+            <text x="890" y="212" fill="#f7a899" font-size="11.5" font-weight="700">Open Frontier</text>
+            <text x="890" y="230" fill="#d9c6c2" font-size="11">Closed weights; 14B WM</text>
+            <text x="890" y="246" fill="#d9c6c2" font-size="11">overhead; force/tactile</text>
+          </g>
+        </svg>
+      </div>
+
+      <h3 id="overview-matrix"><span class="zh">全代际九维核心对比总表</span><span class="en">9-Axis Cross-Generation Comparison Matrix</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span class="zh">维度</span><span class="en">Dimension</span></th>
+              <th>π₀ (2024.10)</th>
+              <th>π₀-FAST (2025.01)</th>
+              <th>π₀.₅ + KI (2025.04–05)</th>
+              <th>π₀.₆ / π*₀.₆ + RTC + MEM (2025.06–2026.03)</th>
+              <th>π₀.₇ (2026.04)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><span class="zh">一手论文</span><span class="en">Primary Paper</span></strong></td>
+              <td><a href="https://arxiv.org/abs/2410.24164">arXiv:2410.24164</a></td>
+              <td><a href="https://arxiv.org/abs/2501.09747">arXiv:2501.09747</a></td>
+              <td><a href="https://arxiv.org/abs/2504.16054">2504.16054</a> · <a href="https://arxiv.org/abs/2505.23705">2505.23705</a></td>
+              <td><a href="https://arxiv.org/abs/2511.14759">2511.14759</a> · <a href="https://arxiv.org/abs/2506.07339">2506.07339</a> · <a href="https://arxiv.org/abs/2603.03596">2603.03596</a></td>
+              <td><a href="https://arxiv.org/abs/2604.15483">arXiv:2604.15483</a></td>
+            </tr>
+            <tr>
+              <td><strong><span class="zh">主干 + 动作专家</span><span class="en">Backbone + Expert</span></strong></td>
+              <td>PaliGemma 3B + 311M MoT</td>
+              <td><span class="zh">纯 PaliGemma 3B（无 Expert）</span><span class="en">Pure PaliGemma 3B (no Expert)</span></td>
+              <td>PaliGemma 3B + 311M <code>adaRMSNorm</code> MoT</td>
+              <td><strong>Gemma 3 4B</strong> + <strong>860M</strong> Flow Expert (+ VLM Value / MEM ViT)</td>
+              <td><strong>5B VLA</strong> (Gemma 3 4B + MEM ViT + 860M Expert) + <strong>14B BAGEL WM</strong></td>
+            </tr>
+            <tr>
+              <td><strong><span class="zh">本体状态接口</span><span class="en">Proprioception</span></strong></td>
+              <td><span class="zh">连续线性投影进 Expert</span><span class="en">Continuous linear proj → Expert</span></td>
+              <td><span class="zh">256-bin 离散文本前缀</span><span class="en">256-bin text tokens in prefix</span></td>
+              <td><span class="zh">256-bin 离散文本前缀</span><span class="en">256-bin text tokens in prefix</span></td>
+              <td><span class="zh">π*₀.₆ 文本；MEM 改为 K 个连续投影 Token</span><span class="en">Text in π*₀.₆; K continuous tokens in MEM</span></td>
+              <td><span class="zh">MEM 连续历史本体投影 Token</span><span class="en">MEM continuous history state embeddings</span></td>
+            </tr>
+            <tr>
+              <td><strong><span class="zh">核心动作表示</span><span class="en">Action Interface</span></strong></td>
+              <td>10-step OT Flow Matching (H=50)</td>
+              <td>DCT + Quant + BPE Autoregressive</td>
+              <td><span class="zh">两阶段：FAST 预训 → FAST+Flow 共训 (KI 停梯度)</span><span class="en">2-stage: FAST pretrain → FAST+Flow (KI stop-grad)</span></td>
+              <td>KI (FAST+Flow) + <strong>Advantage Conditioning</strong> + <strong>RTC</strong></td>
+              <td>KI Flow (H=50) + <strong>Training-Time RTC (0–240ms)</strong></td>
+            </tr>
+            <tr>
+              <td><strong><span class="zh">数据策略跃迁</span><span class="en">Data Leap</span></strong></td>
+              <td><span class="zh">1 万小时多构型遥操作 + OXE</span><span class="en">10k+ hrs teleop (7 robots) + OXE</span></td>
+              <td><span class="zh">1M 轨迹通用分词器 FAST+</span><span class="en">1M-traj universal FAST+ tokenizer</span></td>
+              <td><span class="zh">6 路异构共训（MM/ME/CE/HL/WD/VI）</span><span class="en">6-stream heterogeneous co-training</span></td>
+              <td><span class="zh">真机自主 Rollout + 人类在线纠偏（DAgger+RL）</span><span class="en">Autonomous rollouts + online human interventions</span></td>
+              <td><span class="zh">海量<strong>次优/失败数据</strong> + RL 评测轨迹 + 人类视频 + 元数据标注</span><span class="en">Massive <strong>suboptimal/failure data</strong> + RL rollouts + ego video + metadata</span></td>
+            </tr>
+            <tr>
+              <td><strong><span class="zh">记忆与世界模型</span><span class="en">Memory &amp; WM</span></strong></td>
+              <td><span class="zh">无记忆 / 无世界模型</span><span class="en">Memoryless / No WM</span></td>
+              <td><span class="zh">无记忆 / 无世界模型</span><span class="en">Memoryless / No WM</span></td>
+              <td><span class="zh">单步子任务 CoT / 无历史视觉记忆</span><span class="en">Single-step CoT / No visual history</span></td>
+              <td><span class="zh">MEM：短期视频编码器 + 长期语言记忆 m_t</span><span class="en">MEM: short video encoder + long text memory m_t</span></td>
+              <td><span class="zh">内置 MEM + <strong>14B BAGEL 世界模型生成子目标图</strong></span><span class="en">Built-in MEM + <strong>14B BAGEL WM subgoal images</strong></span></td>
+            </tr>
+            <tr>
+              <td><strong><span class="zh">标志性能力</span><span class="en">Signature Milestone</span></strong></td>
+              <td><span class="zh">50Hz 双臂叠衣、收桌、装盒</span><span class="en">50Hz bimanual laundry, bussing, boxes</span></td>
+              <td><span class="zh">训练提速 5×；DROID 跨校园零样本</span><span class="en">5× faster training; zero-shot DROID</span></td>
+              <td><span class="zh">全新真实家庭 10–15 分钟长程清理</span><span class="en">10–15 min cleanup in unseen real homes</span></td>
+              <td><span class="zh">意式咖啡/叠衣吞吐 >2×、失败率减半；15 分钟记忆</span><span class="en">&gt;2× throughput &amp; ~2× fewer failures; 15-min memory</span></td>
+              <td><span class="zh">免任务微调开箱即用（厨房 ~87%）、跨本体零样本、语言实时教学</span><span class="en">Out-of-box generalist (~87% kitchen), zero-shot cross-body, live coaching</span></td>
+            </tr>
+            <tr>
+              <td><strong><span class="zh">开源状态</span><span class="en">Open Status</span></strong></td>
+              <td><span class="zh">开源权重与代码（<code>openpi</code>）</span><span class="en">Open weights &amp; code (<code>openpi</code>)</span></td>
+              <td><span class="zh">开源（<code>openpi</code> + HF <code>fast</code>）</span><span class="en">Open (<code>openpi</code> + HF <code>fast</code>)</span></td>
+              <td><span class="zh">开源权重与代码（<code>openpi</code>）</span><span class="en">Open weights &amp; code (<code>openpi</code>)</span></td>
+              <td><span class="zh">闭源权重（仅公开论文与部分 API）</span><span class="en">Closed weights (paper + API)</span></td>
+              <td><span class="zh">闭源权重（论文公开）</span><span class="en">Closed weights (paper public)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 1: PI0 ==================== -->
+    <section class="chapter" id="pi0">
+      <div class="ch-badge v0">CHAPTER 1 · 2024.10 · FOUNDATIONAL FLOW VLA</div>
+      <h2>
+        <span class="zh">1. π₀：用 Flow Matching + MoT 重新定义现代连续动作 VLA</span>
+        <span class="en">1. π₀: Redefining Modern Continuous-Action VLAs with Flow Matching &amp; MoT</span>
+      </h2>
+      <div class="meta-strip">
+        <span><b>Paper:</b> <a href="https://arxiv.org/abs/2410.24164">arXiv:2410.24164v4</a></span>
+        <span><b>Params:</b> ~3.3B (PaliGemma 3B + 311M Expert)</span>
+        <span><b>Control:</b> 50 Hz, H=50 Action Chunk</span>
+        <span><b>Code:</b> <a href="https://github.com/Physical-Intelligence/openpi">Physical-Intelligence/openpi</a></span>
+      </div>
+
+      <figure class="paper-fig">
+        <img src="../figures/pi_series/fig01_pi0_architecture.png" alt="pi0 architecture overview">
+        <figcaption>
+          <span class="src">Source: Black et al., π₀ (arXiv:2410.24164v4), Fig. 3, PDF p. 4</span>
+          <span class="zh"><strong>原图解读</strong>：π₀ 将互联网预训练的 PaliGemma (SigLIP 400M + Gemma 2.6B) 作为语义视觉主干，右侧并联 300M <strong>Action Expert</strong>。两组权重在每一层共享联合自注意力、独立维护 FFN 与投影权重（Mixture-of-Transformers），统一驱动 7-DoF 单臂、14-DoF 双臂与 18-DoF 移动操作器。</span>
+          <span class="en"><strong>Figure Walkthrough</strong>: π₀ pairs a web-pretrained PaliGemma VLM backbone (SigLIP 400M + Gemma 2.6B) with a 300M <strong>Action Expert</strong>. Both experts share joint self-attention per layer while keeping separate FFN and projection weights (Mixture-of-Transformers), controlling 7-DoF single-arm, 14-DoF bimanual, and 18-DoF mobile manipulators.</span>
+        </figcaption>
+      </figure>
+
+      <div class="dim-grid">
+        <div class="dim-card">
+          <h4><span class="dim-tag">PROBLEM</span> <span class="zh">要解决的核心问题</span><span class="en">Problem Solved</span></h4>
+          <p class="zh">RT-2、OpenVLA 等第一代 VLA 将连续动作离散成 256 个文本 Token 逐个自回归输出，面临两大死结：① <strong>推理太慢</strong>（50Hz 双臂 14-DoF 动作块需串行解码数百 Token，无法实时闭环）；② <strong>多模态连续精度不足</strong>（叠衣、整理餐桌、组装纸盒要求平滑高频的联合分布建模）。</p>
+          <p class="en">First-generation VLAs (RT-2, OpenVLA) discretized actions into 256 text tokens decoded autoregressively—too slow for 50 Hz bimanual chunks and unable to represent high-precision multimodal continuous trajectories needed for laundry folding, bussing, and box assembly.</p>
+        </div>
+        <div class="dim-card">
+          <h4><span class="dim-tag">DATA</span> <span class="zh">使用的训练数据</span><span class="en">Training Data</span></h4>
+          <p class="zh"><strong>预训练混合（10,000+ 小时 / 903M 真机步）</strong>：自采高灵巧跨本体遥操作数据（覆盖 <strong>7 种机器人构型</strong>、<strong>68 项复杂任务</strong>，配任务名与约 2 秒粒度的子段标注）+ 开源 <strong>Open X-Embodiment (OXE)</strong> 22 种机器人数据（含 BridgeData V2、DROID）。<strong>后训练</strong>：使用少量高质量精选任务示范专精下游难题。</p>
+          <p class="en"><strong>Pre-training (10,000+ hrs / 903M steps)</strong>: Proprietary dexterous teleoperation across <strong>7 robot embodiments &amp; 68 tasks</strong> (annotated with task names and ~2s segment labels) mixed with <strong>OXE</strong> (22 robots, BridgeData V2, DROID). <strong>Post-training</strong>: smaller curated high-quality task datasets for peak dexterity.</p>
+        </div>
+        <div class="dim-card">
+          <h4><span class="dim-tag">ARCHITECTURE</span> <span class="zh">整体模型架构</span><span class="en">Model Architecture</span></h4>
+          <p class="zh"><strong>单 Transformer、双权重专家（MoT）</strong>：Expert 0（PaliGemma：SigLIP-SO400M + Gemma 2B，width=2048）处理最多 3 路 224×224 RGB 与语言指令；Expert 1（Gemma 300M，width=1024）处理 <code>state_proj(q_t)</code> 与 50 步带噪动作块（统一零填充至 32 维）。两专家层数（18 层）与注意力头规格（8Q/1KV, head_dim=256）严格对齐，拼接 QKV 做一次 Joint MQA，采用<strong>三块分块因果掩码</strong>：Prefix 双向、State 看 Prefix、Noisy Action 内部双向且看前面全部。</p>
+          <p class="en"><strong>Mixture-of-Transformers (MoT)</strong>: Expert 0 (PaliGemma: SigLIP-SO400M + Gemma 2B, width=2048) encodes up to 3× 224×224 views + text; Expert 1 (Gemma 300M, width=1024) handles <code>state_proj(q_t)</code> and 50 noisy action tokens (zero-padded to 32-D). Both share 18 layers and identical head dims (8Q/1KV, d=256) for Joint MQA under a <strong>3-block blockwise causal mask</strong>.</p>
+        </div>
+        <div class="dim-card">
+          <h4><span class="dim-tag">TRAINING</span> <span class="zh">训练过程与损失</span><span class="en">Training Process</span></h4>
+          <p class="zh">采用类似 LLM 的<strong>“大规模跨本体预训练 → 任务高质量后训练”两阶段范式</strong>。以 Conditional Flow Matching 回归最优传输直线速度场：<code>A_t^τ = τ·A_t + (1-τ)·ε</code>，目标速度 <code>u = A_t - ε</code>（<code>openpi</code> 源码反向记为 <code>t:1→0</code>）。关键技巧：时间步不均匀采样，而是用 <strong>Beta(1.5, 1) 分布偏重高噪声区间</strong>，强迫模型在决定动作模态分叉的高噪阶段学得更准。</p>
+          <p class="en">Introduces an LLM-like <strong>Pre-training → Post-training</strong> two-stage pipeline. Trained with OT Conditional Flow Matching regressing straight velocity <code>u = A_t - ε</code> along <code>A_t^τ = τ·A_t + (1-τ)·ε</code>. Uses a <strong>Beta(1.5, 1) timestep schedule</strong> emphasizing noisy timesteps where multimodal action choices bifurcate.</p>
+        </div>
+        <div class="dim-card">
+          <h4><span class="dim-tag">INFERENCE</span> <span class="zh">推理与部署过程</span><span class="en">Inference Process</span></h4>
+          <p class="zh">每个控制周期：① VLM Prefix 仅前向计算 <strong>1 次并缓存 KV Cache</strong>；② Action Expert 从纯高斯噪声 <code>A^0 ~ N(0, I)</code> 出发，复用 Prefix KV Cache 执行 <strong>10 步欧拉 ODE 积分</strong>（<code>Δτ=0.1</code>），一次性输出 50 步连续动作块（仅 300M 专家反复前向，单块耗时 ~73 ms 端到端，其中 10 步专家去噪仅 ~10 ms 级），驱动 50 Hz 灵巧闭环控制。</p>
+          <p class="en">Per control step: (1) Run the 3B VLM prefix <strong>once and cache KV</strong>; (2) Starting from <code>N(0, I)</code>, iterate only the 300M Action Expert for <strong>10 Euler ODE steps</strong> (<code>Δτ=0.1</code>) to emit a 50-step continuous action chunk in ~73 ms total, supporting 50 Hz dexterous control.</p>
+        </div>
+        <div class="dim-card limit">
+          <h4><span class="dim-tag">LIMITATIONS</span> <span class="zh">不足点与局限边界</span><span class="en">Limitations</span></h4>
+          <p class="zh">① <strong>Flow Matching 预训练收敛慢</strong>，算力开销大；② 随机初始化的 Action Expert 梯度反向回传进 PaliGemma 会<strong>破坏预训练 VLM 语义知识</strong>（语言跟随与开放场景泛化退化）；③ 缺乏多源非机器人数据共训与高层子任务分解，在全新真实家庭中泛化很弱；④ 纯模仿学习存在示范天花板，且无历史视觉记忆。</p>
+          <p class="en">(1) <strong>Slow Flow Matching convergence</strong> during pre-training; (2) Gradients from the randomly initialized Action Expert <strong>erode VLM semantic knowledge</strong>; (3) Weak zero-shot generalization to unseen real homes without heterogeneous web/subtask co-training; (4) Pure BC hits demonstration ceilings and lacks temporal memory.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 2: PI0-FAST ==================== -->
+    <section class="chapter" id="pi0-fast">
+      <div class="ch-badge vfast">CHAPTER 2 · 2025.01 · FREQUENCY-DOMAIN ACTION TOKENIZATION</div>
+      <h2>
+        <span class="zh">2. π₀-FAST：借 JPEG 思想破解高频自回归坍塌，训练提速 5×</span>
+        <span class="en">2. π₀-FAST: Solving High-Frequency Autoregressive Collapse for 5× Faster Training</span>
+      </h2>
+      <div class="meta-strip">
+        <span><b>Paper:</b> <a href="https://arxiv.org/abs/2501.09747">arXiv:2501.09747v1</a> (RSS 2025)</span>
+        <span><b>Params:</b> ~3.0B (Pure PaliGemma 3B)</span>
+        <span><b>Compression:</b> ~10× Action Tokens</span>
+        <span><b>Training Speedup:</b> 5× vs Flow π₀</span>
+      </div>
+
+      <figure class="paper-fig">
+        <img src="../figures/pi_series/fig02_fast_pipeline.png" alt="FAST action tokenization pipeline">
+        <figcaption>
+          <span class="src">Source: Pertsch et al., FAST (arXiv:2501.09747v1), Fig. 4, PDF p. 5</span>
+          <span class="zh"><strong>原图解读</strong>：FAST 动作分词四步流水线——① 1%/99% 分位数归一化连续动作块；② 对每维时序轨迹做<strong>离散余弦变换（DCT）</strong>，将高度自相关的相邻时间步转换至稀疏频域；③ 缩放取整量化并过滤微小高频分量；④ 展平后通过 <strong>BPE（Byte-Pair Encoding）</strong>压缩为紧凑离散 Token 序列（典型 1 秒块仅需 30–60 Token），交由标准自回归 VLM 训练。</span>
+          <span class="en"><strong>Figure Walkthrough</strong>: The 4-stage FAST pipeline—(1) 1%/99% quantile normalization of an action chunk; (2) per-dimension <strong>Discrete Cosine Transform (DCT)</strong> to decorrelate high-frequency timesteps into sparse frequency coefficients; (3) scale-and-round quantization; (4) flattening and <strong>BPE</strong> compression into ~30–60 discrete tokens for standard next-token VLM training.</span>
+        </figcaption>
+      </figure>
+
+      <div class="dim-grid">
+        <div class="dim-card">
+          <h4><span class="dim-tag">PROBLEM</span> <span class="zh">要解决的核心问题</span><span class="en">Problem Solved</span></h4>
+          <p class="zh">π₀ 的 Flow Matching 虽流畅但训练极慢；而直接回到自回归离散化（256-bin）在高频控制下会失效——论文通过样条插值理论证明：<strong>采样频率越高，相邻动作差越小，自回归交叉熵会退化为“复制上一步动作”的平凡捷径，信息量趋近于零</strong>。</p>
+          <p class="en">Flow Matching in π₀ converged slowly, yet naive 256-bin autoregressive tokenization breaks at high control rates: as sampling frequency rises, adjacent actions become nearly identical, collapsing next-token prediction into a trivial "copy previous step" shortcut.</p>
+        </div>
+        <div class="dim-card">
+          <h4><span class="dim-tag">DATA</span> <span class="zh">使用的训练数据</span><span class="en">Training Data</span></h4>
+          <p class="zh">使用 <strong>100 万条跨本体真实机器人 1 秒动作轨迹</strong>拟合通用动作分词器 <strong>FAST+</strong>（无需针对每个新机器人重训分词器），随后在 <strong>π₀ 全量 1 万小时预训练数据</strong> + DROID 上训练 π₀-FAST 策略。</p>
+          <p class="en">Fits the universal <strong>FAST+</strong> tokenizer on <strong>1M real-robot 1-second trajectories</strong> across diverse embodiments, then trains π₀-FAST on the full 10k-hour π₀ pre-training corpus and DROID.</p>
+        </div>
+        <div class="dim-card">
+          <h4><span class="dim-tag">ARCHITECTURE</span> <span class="zh">整体模型架构</span><span class="en">Model Architecture</span></h4>
+          <p class="zh"><strong>极简纯自回归单专家</strong>：完全移除 311M Flow Action Expert，仅保留单一 PaliGemma 3B；本体状态改为 256-bin 文本拼接进 Prompt（<code>Task: ..., State: s0 s1...</code>），动作 Token 直接复用词表末尾预留槽位（无新增网络结构）。</p>
+          <p class="en"><strong>Minimalist single-expert autoregressive VLM</strong>: drops the 311M Flow Action Expert completely; encodes proprioception as 256-bin text tokens in the prompt and maps FAST action tokens directly into unused tail slots of PaliGemma's vocabulary.</p>
+        </div>
+        <div class="dim-card">
+          <h4><span class="dim-tag">TRAINING</span> <span class="zh">训练过程与收益</span><span class="en">Training Process</span></h4>
+          <p class="zh">纯标准 Next-Token Cross-Entropy 监督，没有任何扩散噪声采样与多步路径方差。在 5 项复杂灵巧任务上追平 Flow 版 π₀ 性能，但<strong>预训练 GPU 算力需求骤降 5×</strong>，且凭借离散交叉熵与 VLM 预训练目标高度同构，<strong>语言指令遵循与 DROID 跨大学校园零样本泛化显著优于 Flow 版 π₀</strong>。</p>
+          <p class="en">Trained purely with next-token cross-entropy—zero diffusion noise variance. Matches Flow π₀ across 5 dexterous tasks using <strong>5× less training compute</strong>, and achieves markedly stronger language following and the first zero-shot DROID generalization across unseen university campuses.</p>
+        </div>
+        <div class="dim-card">
+          <h4><span class="dim-tag">INFERENCE</span> <span class="zh">推理过程</span><span class="en">Inference Process</span></h4>
+          <p class="zh">Prefix（图像 + 指令 + 离散状态）双向编码后，Postfix 逐 Token 自回归采样 FAST 动作码，解码完整个序列后执行 <code>BPE 反解码 → 逆量化 → 逆 DCT (IDCT)</code> 还原连续动作块。在 RTX 4090 上单次生成耗时约 <strong>750 ms</strong>（约为 Flow 动作专家的 7–10× 慢）。</p>
+          <p class="en">Encodes the prefix bidirectionally, autoregressively samples FAST tokens with KV cache, then runs <code>BPE decode → dequantize → IDCT</code> to recover the continuous action chunk. Takes ~<strong>750 ms</strong> per chunk on an RTX 4090 (~7–10× slower than Flow π₀).</p>
+        </div>
+        <div class="dim-card limit">
+          <h4><span class="dim-tag">LIMITATIONS</span> <span class="zh">不足点与历史角色</span><span class="en">Limitations &amp; Role</span></h4>
+          <p class="zh"><strong>串行自回归推理延迟过高</strong>（~750 ms），难以直接胜任 50 Hz 高动态反应式控制；且极端情况下可能输出无法解码的非法 Token 序列。因此 π₀-FAST 的最大历史价值在于<strong>为 π₀.₅ 奠定了“预训练用 FAST 提速 5×、推理用 Flow 保持高频实时”的混合范式</strong>！</p>
+          <p class="en"><strong>Autoregressive decoding latency (~750 ms)</strong> is too slow for reactive 50 Hz control and can occasionally emit invalid token sequences. Its lasting legacy is enabling π₀.₅'s hybrid recipe: <strong>FAST for fast representation pre-training + Flow Matching for fast continuous execution</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 3: PI0.5 + KI ==================== -->
+    <section class="chapter" id="pi05">
+      <div class="ch-badge v05">CHAPTER 3 · 2025.04–05 · OPEN-WORLD UNSEEN-HOME GENERALIZATION</div>
+      <h2>
+        <span class="zh">3. π₀.₅ &amp; Knowledge Insulation：异构共训 + 分层 CoT，首次攻克全新真实家庭</span>
+        <span class="en">3. π₀.₅ &amp; Knowledge Insulation: Heterogeneous Co-Training &amp; Hierarchical CoT for Unseen Real Homes</span>
+      </h2>
+      <div class="meta-strip">
+        <span><b>Papers:</b> <a href="https://arxiv.org/abs/2504.16054">π₀.₅ (2504.16054)</a> · <a href="https://arxiv.org/abs/2505.23705">Knowledge Insulation (2505.23705)</a></span>
+        <span><b>Params:</b> ~3.3B (PaliGemma 3B + 311M adaRMS Expert)</span>
+        <span><b>Horizon:</b> 10–15 min in unseen real homes</span>
+      </div>
+
+      <figure class="paper-fig">
+        <img src="../figures/pi_series/fig03_pi05_two_stage.png" alt="pi0.5 two-stage training and hierarchical inference">
+        <figcaption>
+          <span class="src">Source: Physical Intelligence, π₀.₅ (arXiv:2504.16054v1), Fig. 3, PDF p. 4</span>
+          <span class="zh"><strong>原图解读（π₀.₅ Fig. 3）</strong>：左侧展示<strong>两阶段混合训练</strong>——阶段 1（280k 步）仅用离散自回归目标将多机器人 FAST 动作、Web VQA、目标框检测与高层子任务统一预训练；阶段 2（80k 步）挂载 Flow Matching Action Expert 进行离散+连续联合后训练。右侧展示<strong>同模型分层推理</strong>：先自回归吐出高层子任务（如“拿起碗放进水槽”），再由 Flow 专家 10 步去噪输出 50Hz 底层动作。</span>
+          <span class="en"><strong>Figure Walkthrough (π₀.₅ Fig. 3)</strong>: Left shows <strong>two-stage hybrid training</strong>—Stage 1 (280k steps) pre-trains autoregressively on FAST tokens, Web VQA, bounding boxes, and high-level subtasks; Stage 2 (80k steps) attaches the Flow Matching Action Expert for joint post-training. Right shows <strong>single-model hierarchical inference</strong>: emit high-level text subtask first, then denoise 50 Hz continuous actions via 10-step Flow Matching.</span>
+        </figcaption>
+      </figure>
+
+      <div class="dim-grid">
+        <div class="dim-card">
+          <h4><span class="dim-tag">PROBLEM</span> <span class="zh">要解决的核心问题</span><span class="en">Problem Solved</span></h4>
+          <p class="zh">如何让移动双臂机器人面对一句高层模糊指令（如“把这间厨房收拾干净”），在<strong>训练期从未见过的真实陌生家庭</strong>中连续自主工作 10–15 分钟？核心难题在于：① 单一移动操作遥操作数据远不足以覆盖千家万户的物理与语义多样性；② 连续 Flow 梯度直接微调 VLM 会洗掉互联网视觉语言知识。</p>
+          <p class="en">How can a mobile manipulator clean an <strong>entirely unseen real home</strong> for 10–15 minutes from a vague prompt like "clean the kitchen"? Mobile-manipulator teleop alone cannot cover real-world home diversity, and naive continuous Flow gradients erode pretrained VLM semantics.</p>
+        </div>
+        <div class="dim-card">
+          <h4><span class="dim-tag">DATA</span> <span class="zh">六路异构训练数据</span><span class="en">6-Stream Heterogeneous Data</span></h4>
+          <p class="zh">π₀.₅ 首次证明<strong>多源异构数据共训</strong>是开放世界泛化的决定性杠杆（见下方 Fig. 4）：① 移动操作（<strong>MM</strong>，约 100 个家庭场景）；② 多环境静态臂（<strong>ME</strong>，低成本广泛铺设）；③ 实验室跨本体数据（<strong>CE</strong>）；④ 高层子任务标注（<strong>HL</strong>）；⑤ 互联网图文 VQA / 目标定位框（<strong>WD</strong>）；⑥ 人类口头指导纠偏（<strong>VI</strong>）。消融表明去掉 WD 或 ME/CE 会令陌生家庭语言跟随与泛化断崖下跌。</p>
+          <p class="en">Co-trains across <strong>6 heterogeneous streams</strong> (Fig. 4 below): Mobile Manipulation (<strong>MM</strong>, ~100 homes), Multi-Environment static arms (<strong>ME</strong>), Cross-Embodiment lab data (<strong>CE</strong>), High-Level subtask labels (<strong>HL</strong>), Web VQA &amp; object bounding boxes (<strong>WD</strong>), and Verbal Instructions (<strong>VI</strong>). Ablations prove removing WD or ME/CE severely hurts novel-home generalization.</p>
+        </div>
+      </div>
+
+      <figure class="paper-fig">
+        <img src="../figures/pi_series/fig04_pi05_heterogeneous_data.png" alt="pi0.5 heterogeneous training data sources">
+        <figcaption>
+          <span class="src">Source: Physical Intelligence, π₀.₅ (arXiv:2504.16054v1), Fig. 4, PDF p. 6</span>
+          <span class="zh"><strong>原图解读（π₀.₅ Fig. 4）</strong>：完整呈现 π₀.₅ 预训练与后训练融合的异构数据生态——从多家庭移动操作、静态桌面操作、跨构型实验数据到互联网目标检测框、VQA 与语言子任务分解，真正实现“不同机器人与互联网知识向目标移动机器人的迁移”。</span>
+          <span class="en"><strong>Figure Walkthrough (π₀.₅ Fig. 4)</strong>: Visualizes the heterogeneous data pyramid uniting mobile homes, static multi-env arms, cross-embodiment lab trajectories, web detection/VQA, and verbal coaching—transferring semantics from non-target embodiments and the web into novel real homes.</span>
+        </figcaption>
+      </figure>
+
+      <figure class="paper-fig">
+        <img src="../figures/pi_series/fig05_knowledge_insulation.png" alt="Knowledge Insulation stop gradient diagram">
+        <figcaption>
+          <span class="src">Source: Driess et al. (Physical Intelligence), Knowledge Insulation (arXiv:2505.23705v1), Fig. 1, PDF p. 2</span>
+          <span class="zh"><strong>原图解读（Knowledge Insulation Fig. 1）</strong>：揭示了 π₀.₅ / π₀.₆ / π₀.₇ 全系延续的核心训练秘诀——VLM 骨干仅由<strong>离散语言 + FAST 离散动作 Token 的交叉熵</strong>驱动更新，而 Flow Matching Action Expert 反向传播回 VLM 骨干的梯度被 <strong><code>stop_gradient</code> 严格截断（知识绝缘）</strong>！既保留了 VLM 强大的开放世界语义与快 5× 的收敛速度，又让小参数动作专家专注于生成丝滑高频的连续动作块。</span>
+          <span class="en"><strong>Figure Walkthrough (Knowledge Insulation Fig. 1)</strong>: The key training secret reused across π₀.₅, π₀.₆, and π₀.₇—the VLM backbone learns exclusively from discrete text + FAST action tokens, while gradients from the continuous Flow Matching Action Expert are blocked via <strong><code>stop_gradient</code></strong>, preserving pretrained VLM knowledge while training fast and running fast.</span>
+        </figcaption>
+      </figure>
+
+      <div class="dim-grid">
+        <div class="dim-card">
+          <h4><span class="dim-tag">ARCHITECTURE</span> <span class="zh">相对 π₀ 的关键结构升级</span><span class="en">Key Architectural Upgrades</span></h4>
+          <p class="zh">① <strong>本体状态文本化</strong>（<code>discrete_state_input=True</code>）：将归一化关节状态转为 256-bin 离散文本拼入 PaliGemma 前缀，序列上限扩至 200；② <strong>时间步改为 <code>adaRMSNorm</code></strong>（<code>use_adarms=[False, True]</code>）：用两层 Swish MLP 生成 <code>(scale, shift, gate)</code> 调制 Action Expert 每层 RMSNorm，替代 π₀ 的粗糙拼接 MLP；③ <strong>双头输出</strong>：同一模型既输出文本/FAST Token，又通过 MoT 动作专家输出 Flow 连续动作。</p>
+          <p class="en">(1) <strong>Text-discretized proprioception</strong> in the VLM prefix; (2) <strong><code>adaRMSNorm</code> timestep injection</strong> (DiT-style scale/shift/gate modulation) inside the 311M Action Expert; (3) <strong>Unified dual output</strong>: autoregressive text/FAST head + continuous Flow Matching head in one model.</p>
+        </div>
+        <div class="dim-card">
+          <h4><span class="dim-tag">TRAINING &amp; INFERENCE</span> <span class="zh">训练与分层推理流程</span><span class="en">Training &amp; Hierarchical Inference</span></h4>
+          <p class="zh"><strong>训练</strong>：280k 步全离散预训练（FAST + Web/VQA/HL）→ 80k 步联合后训练（KI 停梯度 + <code>α=10</code> 权重平衡 Flow 损失）。<strong>推理</strong>：按分层概率分解 <code>π(a, l̂ | o, l) = π(a | o, l̂) · π(l̂ | o, l)</code>，先自回归生成当前高层子任务 <code>l̂</code>（如“关抽屉”），再固定前缀 10 步欧拉积分生成 50Hz 底层动作。在全新家庭实测中（如整理卧室/厨房），完整 π₀.₅ 显著碾压无异构共训的 π₀（部分指标达 ~90%+ vs 18–42%）。</p>
+          <p class="en"><strong>Training</strong>: 280k discrete pre-training → 80k joint post-training with Knowledge Insulation. <strong>Inference</strong>: factorizes <code>π(a, l̂ | o, l) = π(a | o, l̂) · π(l̂ | o, l)</code>—sample text subtask <code>l̂</code> first, then 10-step Flow Matching for 50 Hz actions. Dramatically outperforms π₀ in three unseen real kitchens and bedrooms.</p>
+        </div>
+        <div class="dim-card limit">
+          <h4><span class="dim-tag">LIMITATIONS</span> <span class="zh">不足点与遗留瓶颈</span><span class="en">Limitations</span></h4>
+          <p class="zh">① <strong>仍属于纯监督模仿学习（BC）</strong>：无法从真机自主运行中的失败与低速错误中自我纠错，吞吐量和长程稳定性受限于示范上限；② <strong>单帧无记忆</strong>：遇到遮挡、需要记住“刚才有没有加过料 / 哪扇门已试过”的 15 分钟状态任务会反复犯错；③ <strong>动作块切换停顿</strong>：高延迟下同步等推理完成会造成机械臂顿挫。</p>
+          <p class="en">(1) <strong>Pure supervised BC ceiling</strong>—cannot learn from deployment failures or optimize task throughput via RL; (2) <strong>Memoryless single-frame input</strong>—repeats mistakes under partial observability or 15-min stateful workflows; (3) <strong>Sync chunk pauses</strong> under inference latency.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 4: PI0.6 / PI*0.6 + RTC + MEM ==================== -->
+    <section class="chapter" id="pi06">
+      <div class="ch-badge v06">CHAPTER 4 · 2025.06 — 2026.03 · EXPERIENCE RL + ASYNC RTC + DUAL MEMORY</div>
+      <h2>
+        <span class="zh">4. π₀.₆ / π*₀.₆：用 RECAP 强化学习从真实经验进化，配齐 RTC 实时化与 MEM 双尺度记忆</span>
+        <span class="en">4. π₀.₆ / π*₀.₆: Learning from Real-World Experience via RECAP, Paired with RTC &amp; MEM</span>
+      </h2>
+      <div class="meta-strip">
+        <span><b>Papers:</b> <a href="https://arxiv.org/abs/2511.14759">π*₀.₆ RECAP (2511.14759)</a> · <a href="https://arxiv.org/abs/2506.07339">RTC (2506.07339)</a> · <a href="https://arxiv.org/abs/2512.05964">Train-RTC (2512.05964)</a> · <a href="https://arxiv.org/abs/2603.03596">MEM (2603.03596)</a></span>
+        <span><b>Base Upgrade:</b> Gemma 3 4B (448×448, ≤4 cams) + 860M Flow Expert</span>
+      </div>
+
+      <p>
+        <span class="zh">π₀.₆ 世代完成了<strong>底盘升级 + 三大系统级能力补齐</strong>：首先，<strong>π₀.₆ 基础架构</strong>将 VLM 底座从 PaliGemma 3B 升级为 <strong>Gemma 3 4B</strong>（分辨率从 224² 翻倍至 <strong>448×448</strong>、支持最多 4 路相机），动作专家扩容至 <strong>860M</strong> 并全流程采用 Knowledge Insulation；在此基础上，Physical Intelligence 围绕“怎么真正达到人类级别的鲁棒性、速度与长程记忆”连出三记重拳——<strong>RECAP（π*₀.₆）</strong>、<strong>RTC</strong> 与 <strong>MEM</strong>。</span>
+        <span class="en">The π₀.₆ generation upgraded the core backbone to <strong>Gemma 3 4B</strong> (448×448 px, up to 4 cameras) plus an <strong>860M</strong> Flow Expert trained with Knowledge Insulation, and delivered three decisive system breakthroughs toward human-level reliability: <strong>RECAP (π*₀.₆)</strong>, <strong>RTC</strong>, and <strong>MEM</strong>.</span>
+      </p>
+
+      <figure class="paper-fig">
+        <img src="../figures/pi_series/fig07_pi06_recap_loop.png" alt="pi*0.6 RECAP closed-loop RL pipeline">
+        <figcaption>
+          <span class="src">Source: Physical Intelligence, π*₀.₆ (arXiv:2511.14759v2), Fig. 1, PDF p. 1</span>
+          <span class="zh"><strong>原图解读（π*₀.₆ Fig. 1 · RECAP 闭环）</strong>：展示 <strong>RL with Experience and Corrections via Advantage-conditioned Policies (RECAP)</strong> 的全周期进化飞轮——① 在海量示范上预训练多任务分布价值函数与优势条件 VLA（π_pre）；② 面向目标任务部署真机，同步收集<strong>自主运行轨迹（成功与失败）+ 人类在线纠偏（DAgger Interventions）</strong>；③ 用新经验更新多任务价值函数 <code>V^k</code> 并重新计算优势信号；④ 以更新后的优势条件重新微调 VLA，迭代数轮得到专家级 <strong>π*₀.₆</strong>。</span>
+          <span class="en"><strong>Figure Walkthrough (π*₀.₆ Fig. 1 · RECAP Loop)</strong>: Pre-train a distributional value function and advantage-conditioned VLA on demonstrations → deploy on real robots to gather <strong>autonomous rollouts + online human corrections</strong> → retrain the value function on combined experience → extract an improved advantage-conditioned policy iteratively to produce <strong>π*₀.₆</strong>.</span>
+        </figcaption>
+      </figure>
+
+      <div class="dim-grid">
+        <div class="dim-card">
+          <h4><span class="dim-tag">PROBLEM</span> <span class="zh">π*₀.₆ 要解决的核心难题</span><span class="en">Problem Solved by π*₀.₆</span></h4>
+          <p class="zh">面向 5–15 分钟级工业/商用高难任务（专业意式咖啡机做拿铁、多样衣物折叠、硬纸盒组装），纯模仿学习无法消除顽固长尾失误、速度慢吞吐低；但对大模型 Flow Matching VLA 直接套用 PPO/策略梯度既难以计算精确动作对数似然 <code>log π(a|s)</code>，又在真机上极不稳定。</p>
+          <p class="en">For demanding 5–15 min tasks (espresso making, diverse laundry, box assembly), pure imitation learning suffers long-tail failure modes and low throughput—yet standard PPO/policy gradients are unstable and intractable for large Flow Matching VLAs whose log-likelihoods cannot be evaluated cleanly.</p>
+        </div>
+        <div class="dim-card">
+          <h4><span class="dim-tag">TRAINING</span> <span class="zh">RECAP 核心数学：分布价值函数 + 优势条件提取</span><span class="en">RECAP Math: Distributional Value + Advantage Conditioning</span></h4>
+          <p class="zh">① <strong>多任务分布价值函数</strong>：用小型 VLM 初始化 <code>p_φ(V | o_t, l) ∈ Δ_B</code>，在离散分箱上预测归一化“距任务完成剩余步数”回报（范围 <code>(-1, 0)</code>，0 代表完成），精准捕捉中途失误导致的值函数骤降（见 Fig. 4）。<br>② <strong>优势条件策略提取</strong>：把优势指标 <code>I = 1[A(o,a) &gt; ε]</code> 直接写进 VLA 文本前缀条件中！训练时同时拟合无条件 <code>π_ref(a|o,l)</code> 与正向优势条件 <code>π_ref(a|I,o,l)</code>，推理时只需把前缀优势标记设为正向，即等价于采样 KL 正则化最优策略 <code>π̂ ∝ π_ref · (π_ref(·|I)/π_ref)^β</code>，<strong>完全避免对流匹配算 log-likelihood，训练与 SFT 一样稳定可扩展！</strong></p>
+          <p class="en">(1) <strong>Multi-task distributional value function</strong> <code>p_φ(V | o_t, l)</code> (initialized from a smaller VLM) predicts discretized normalized steps-to-completion in <code>(-1, 0)</code>, spotting mistakes in real time (Fig. 4). (2) <strong>Advantage-conditioned policy extraction</strong> injects an advantage indicator <code>I</code> into the VLA prompt prefix so training stays as simple and scalable as supervised Flow Matching—no intractable PPO log-likelihoods needed.</p>
+        </div>
+      </div>
+
+      <figure class="paper-fig">
+        <img src="../figures/pi_series/fig08_pi06_value_function.png" alt="pi*0.6 distributional value function visualization">
+        <figcaption>
+          <span class="src">Source: Physical Intelligence, π*₀.₆ (arXiv:2511.14759v2), Fig. 4, PDF p. 5</span>
+          <span class="zh"><strong>原图解读（π*₀.₆ Fig. 4）</strong>：左图叠衣任务中，机械臂误把袖子弄皱瞬间价值函数立刻标红下跌，随后自主纠偏抚平后价值绿线回升至 0；右图开冰箱打翻滤水壶失败轨迹中，价值函数精准识别不可逆失误，为全自动离线/在线 RL 提供了高质量信用分配信号。</span>
+          <span class="en"><strong>Figure Walkthrough (π*₀.₆ Fig. 4)</strong>: On laundry folding (left), the value function drops sharply in red the instant the arm crumples the shirt, then recovers in green as the robot fixes it; on a failed fridge episode (right), it pinpoints the water-filter tip-over—supplying dense credit assignment across long episodes.</span>
+        </figcaption>
+      </figure>
+
+      <figure class="paper-fig">
+        <img src="../figures/pi_series/fig09_pi06_throughput_success.png" alt="pi*0.6 throughput improvements">
+        <figcaption>
+          <span class="src">Source: Physical Intelligence, π*₀.₆ (arXiv:2511.14759v2), Fig. 7, PDF p. 9</span>
+          <span class="zh"><strong>原图解读（π*₀.₆ Fig. 7）</strong>：真实部署每小时有效完成吞吐量对比——从仅示范 SFT 到 Offline RL 再到完整 RECAP（含真机自主经验与在线纠偏），在最具挑战的叠衣、专业意式咖啡与纸盒组装任务上，<strong>吞吐量翻倍以上（&gt;2×），失败率降低约一半（~2×）</strong>；对抗性 T 恤领口任务仅经 2 轮纯 RL（每轮 600 条轨迹，无额外示范）成功率即达 <strong>97%</strong>。</span>
+          <span class="en"><strong>Figure Walkthrough (π*₀.₆ Fig. 7)</strong>: Real-world tasks completed per hour—full RECAP <strong>more than doubles throughput (&gt;2×)</strong> and <strong>roughly halves failure rates (~2×)</strong> across laundry, espresso making, and box assembly; on an adversarial collar-folding failure mode, 2 pure-RL iterations (600 rollouts each, zero extra demos) raise success to <strong>97%</strong>.</span>
+        </figcaption>
+      </figure>
+
+      <h3 id="pi06-rtc"><span class="zh">4.A RTC &amp; Training-Time RTC：消除高延迟下的动作块顿挫</span><span class="en">4.A Real-Time Chunking (RTC) &amp; Training-Time Action Conditioning</span></h3>
+      <figure class="paper-fig">
+        <img src="../figures/pi_series/fig06_rtc_async_chunking.png" alt="Real-Time Chunking async overlap">
+        <figcaption>
+          <span class="src">Source: Black et al. (Physical Intelligence), RTC (arXiv:2506.07339v2), Fig. 3, PDF p. 4</span>
+          <span class="zh"><strong>原图解读（RTC Fig. 3）</strong>：当大模型推理需要 100–240 ms 时，机器人不能原地傻等。<strong>RTC</strong> 在执行当前动作块的同时异步启动下一块推理，并通过推理期软修复（Inpainting Guidance）或后续 <strong>Training-Time RTC</strong>（<code>2512.05964</code>，直接在训练时模拟 0–12 步延迟并以已承诺前缀动作作为条件）确保新旧动作块无缝平滑衔接，彻底消除停顿与模态跳变。</span>
+          <span class="en"><strong>Figure Walkthrough (RTC Fig. 3)</strong>: Rather than pausing during 100–240 ms model inference, <strong>RTC</strong> overlaps the next chunk's generation asynchronously with execution, conditioning on the already-committed prefix (via inference-time guidance in <code>2506.07339</code> and directly via <strong>Training-Time RTC</strong> in <code>2512.05964</code>) to guarantee smooth transitions without pauses or mode jumps.</span>
+        </figcaption>
+      </figure>
+
+      <h3 id="pi06-mem"><span class="zh">4.B MEM：为 π₀.₆ 装上“短期稠密视频 + 长期压缩语言”双尺度记忆</span><span class="en">4.B MEM: Multi-Scale Embodied Memory for 15-Minute Tasks</span></h3>
+      <figure class="paper-fig">
+        <img src="../figures/pi_series/fig10_mem_dual_memory.png" alt="MEM dual-scale memory architecture on pi0.6">
+        <figcaption>
+          <span class="src">Source: Physical Intelligence, MEM (arXiv:2603.03596v2), Fig. 2, PDF p. 4</span>
+          <span class="zh"><strong>原图解读（MEM Fig. 2）</strong>：直接把多帧历史图像全塞进 4B VLM 会使延迟飙破 300 ms 实时红线。MEM 巧妙拆成两级：① <strong>长期语义记忆（左）</strong>：高层策略在输出子任务的同时迭代更新压缩自然语言摘要 <code>m_t → m_{t+1}</code>（如“已加土豆牛奶，正打开抽屉找压泥器”），覆盖长达 15 分钟的状态事件；② <strong>短期稠密观测记忆（右）</strong>：把标准 ViT 改造为时空分离注意力视频编码器（复杂度从 <code>O(n²K²)</code> 降至 <code>O(Kn²+nK²)</code>，<strong>零新增 ViT 参数</strong>，且仅把<strong>当前帧</strong>已吸收历史信息的 Patch Token 送入 VLM 骨干，保持单帧推理延迟！），同时用 <code>K</code> 个连续线性投影 Token 替代膨胀的文本本体历史。结果将长程厨房任务平均进度从无记忆的 <strong>~32% 飙升至 ~72%</strong>，并赋予模型“开冰箱拉错门轴后上下文内立刻换方向”的自适应纠错能力。</span>
+          <span class="en"><strong>Figure Walkthrough (MEM Fig. 2)</strong>: Naively feeding K video frames into a 4B VLM breaches the 300 ms real-time barrier. MEM splits memory into two scales: (1) <strong>Long-horizon text memory (left)</strong> where the high-level policy updates a compact summary <code>m_t → m_{t+1}</code> spanning 15 minutes; (2) <strong>Short-horizon video encoder (right)</strong> adding factorized temporal attention with <strong>zero new ViT parameters</strong> and forwarding only the <em>current frame's</em> temporally enriched patches to the VLM—preserving single-frame latency while lifting long-horizon progress from <strong>~32% to ~72%</strong> and enabling in-context failure adaptation.</span>
+        </figcaption>
+      </figure>
+
+      <div class="dim-card limit">
+        <h4><span class="dim-tag">LIMITATIONS</span> <span class="zh">π₀.₆ / π*₀.₆ 的核心不足</span><span class="en">Core Limitations of π₀.₆ / π*₀.₆</span></h4>
+        <p class="zh">尽管 π*₀.₆ 在单个任务上达到了惊人的鲁棒性与速度，但它本质上仍是<strong>“每个高难任务需要单独走一遍多轮真机 RL 微调的专家模型（Specialist）”</strong>——例如想做专业咖啡必须专门针对咖啡跑几轮 RECAP 微调，换一个新组合任务或新本体仍无法开箱即用。同时，标准训练配方在混入大量次优/失败评测数据时容易拉低整体策略质量。</p>
+        <p class="en">Despite remarkable single-task fluency, π*₀.₆ still behaves as a <strong>per-task RL-finetuned specialist</strong> (needing dedicated RECAP rounds for espresso, boxes, or each new workflow) and lacks LLM-style out-of-the-box compositional generalization; naive training also degrades when ingesting massive unfiltered suboptimal data.</p>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 5: PI0.7 ==================== -->
+    <section class="chapter" id="pi07">
+      <div class="ch-badge v07">CHAPTER 5 · 2026.04 · STEERABLE GENERALIST + WORLD MODEL SUBGOALS</div>
+      <h2>
+        <span class="zh">5. π₀.₇：多模态可控提示 + 14B 世界模型子目标，迈向开箱即用的涌现通用机器人</span>
+        <span class="en">5. π₀.₇: Steerable Multimodal Context &amp; 14B World-Model Subgoals for Out-of-the-Box Generalization</span>
+      </h2>
+      <div class="meta-strip">
+        <span><b>Paper:</b> <a href="https://arxiv.org/abs/2604.15483">arXiv:2604.15483v2</a></span>
+        <span><b>Params:</b> 5B VLA (4B VLM + MEM ViT + 860M Expert) + 14B BAGEL WM</span>
+        <span><b>Key Leap:</b> Out-of-box generalist matching RL specialists</span>
+      </div>
+
+      <figure class="paper-fig">
+        <img src="../figures/pi_series/fig11_pi07_architecture.png" alt="pi0.7 5B architecture overview">
+        <figcaption>
+          <span class="src">Source: Physical Intelligence, π₀.₇ (arXiv:2604.15483v2), Fig. 2, PDF p. 4</span>
+          <span class="zh"><strong>原图解读（π₀.₇ Fig. 2）</strong>：π₀.₇ 将前代所有关键积木熔铸为一体的 <strong>5B 通用基座</strong>——<strong>Gemma 3 4B VLM 骨干</strong> + <strong>MEM 风格视频历史编码器</strong>（含连续本体状态历史） + <strong>860M <code>adaRMSNorm</code> Flow Matching 动作专家</strong>（50 步动作块 + <strong>Training-Time RTC</strong> 模拟 0–12 步 / 240ms 推理延迟），并在上下文中原生接入由 <strong>14B BAGEL 世界模型 <code>g_ψ</code></strong> 生成的视觉子目标图、子任务指令与回合元数据！</span>
+          <span class="en"><strong>Figure Walkthrough (π₀.₇ Fig. 2)</strong>: π₀.₇ fuses the entire lineage into one <strong>5B generalist VLA</strong>—a <strong>4B Gemma 3 VLM</strong>, a <strong>MEM video history encoder</strong> with continuous proprioception, and an <strong>860M <code>adaRMSNorm</code> Flow Action Expert</strong> (50-step chunks + <strong>Training-Time RTC</strong> simulating 0–240 ms delay), natively conditioned on multimodal context including subgoal images from a <strong>14B BAGEL-initialized world model</strong>.</span>
+        </figcaption>
+      </figure>
+
+      <div class="dim-grid">
+        <div class="dim-card">
+          <h4><span class="dim-tag">PROBLEM</span> <span class="zh">要解决的核心问题</span><span class="en">Problem Solved</span></h4>
+          <p class="zh">大语言模型具备<strong>组合泛化（Compositional Generalization）与涌现能力</strong>——无需为每个新任务单独微调即可把学过的技能按新方式组合；而包括 π*₀.₆ 在内的前代 VLA 连已训练过的复杂任务往往都还要做专属微调。π₀.₇ 的目标是：<strong>一个通用权重，开箱即用（Out-of-the-Box）达到专属 RL 专家级表现，并能被语言、策略元数据与视觉子目标精准操控（Steerable）</strong>。</p>
+          <p class="en">LLMs exhibit <strong>compositional generalization</strong> out of the box, whereas prior VLAs including π*₀.₆ still required per-task specialist fine-tuning. π₀.₇ targets <strong>one steerable generalist checkpoint</strong> that matches RL specialists out of the box and composes skills zero-shot across unseen environments and embodiments.</p>
+        </div>
+        <div class="dim-card">
+          <h4><span class="dim-tag">DATA</span> <span class="zh">颠覆性数据观：大规模吞吐次优与失败数据</span><span class="en">Data Paradigm Shift: Scaling Suboptimal Data</span></h4>
+          <p class="zh">打破“模仿学习只能喂干净专家示范”的传统铁律！π₀.₇ 数据池全面收纳：① 覆盖静态/移动、单臂/双臂、实验室/真实家庭的广泛遥操作示范；② <strong>海量次优与失败数据</strong>（含明显失误的轨迹、历史模型评测期积累的大量自主 rollout——例如<strong>直接吃进 π*₀.₆ RL 训练期间产生的轨迹实现隐式蒸馏</strong>）；③ 人类在线纠偏；④ 开源机器人数据集；⑤ <strong>第一视角人类视频</strong>；⑥ 互联网目标定位、属性预测、VQA、纯文本与视频描述数据。</p>
+          <p class="en">Breaks the clean-demonstration dogma by ingesting: (1) broad static/mobile, single/bimanual lab &amp; home demos; (2) <strong>massive suboptimal &amp; failure trajectories</strong> plus prior evaluation &amp; <strong>π*₀.₆ RL rollouts</strong> (distilling RL specialists into one generalist); (3) human interventions; (4) open-source robot datasets; (5) <strong>egocentric human videos</strong>; (6) web localization, VQA, text, and video captioning.</p>
+        </div>
+      </div>
+
+      <figure class="paper-fig">
+        <img src="../figures/pi_series/fig12_pi07_multimodal_prompt.png" alt="pi0.7 multimodal context prompting">
+        <figcaption>
+          <span class="src">Source: Physical Intelligence, π₀.₇ (arXiv:2604.15483v2), Fig. 3, PDF p. 6</span>
+          <span class="zh"><strong>原图解读（π₀.₇ Fig. 3 · 多模态细粒度 Prompt 架构）</strong>：π₀.₇ 之所以能“越吃次优数据反而越强”，秘密在于把<strong>“做什么（What）”与“怎么做/做得怎么样（How）”</strong>全部显式写进 Prompt 上下文：① <strong>子任务语言指令</strong>；② <strong>回合元数据（Episode Metadata）</strong>如 <code>Quality: 5/5</code>、<code>Speed: 2000</code>、<code>Mistake: false</code>，在训练时区分好坏数据与不同策略，推理时直接提示最高质量与无失误模式；③ <strong>子目标图像（Subgoal Image）</strong>，把抽象语言歧义精准落地到当前相机视角下的空间目标状态。训练时对各模态施加 <strong>Dropout</strong>，使推理期可按需自由组合！</span>
+          <span class="en"><strong>Figure Walkthrough (π₀.₇ Fig. 3 · Multimodal Prompting)</strong>: π₀.₇ turns suboptimal data from poison into fuel by conditioning on rich context—<strong>subtask instructions</strong>, <strong>episode metadata</strong> (<code>Quality: 5/5</code>, <code>Speed</code>, <code>Mistake: false</code>), and <strong>subgoal images</strong>—trained with modality dropout so any combination can steer behavior cleanly at test time.</span>
+        </figcaption>
+      </figure>
+
+      <div class="dim-grid">
+        <div class="dim-card">
+          <h4><span class="dim-tag">WORLD MODEL</span> <span class="zh">14B BAGEL 世界模型赋能子目标图</span><span class="en">14B BAGEL World Model for Subgoals</span></h4>
+          <p class="zh">参考 SuSIE 思路，用 <strong>14B 开源多模态 MoT 图像理解/编辑模型 BAGEL</strong> 初始化世界模型 <code>g_ψ(o_t, l̂_t, m)</code>，以标准 Flow Matching 损失在高质量子段末帧 + 互联网视频 + 人类第一视角视频上训练，从而把非机器人互联网视频中的物理与语义概念，通过<strong>“在当前观测上编辑生成的未来子目标图”</strong>无缝迁移给 π₀.₇！为弥合训练真图与推理生成图的分布差，π₀.₇ 训练时混合使用 <strong>25% 子段末帧真图 + 75% 未来 0–4 秒随机真图 + 大量世界模型实际生成的子目标图</strong>。</p>
+          <p class="en">Initializes a world model <code>g_ψ(o_t, l̂_t, m)</code> from the <strong>14B BAGEL</strong> multimodal MoT model and trains it with Flow Matching on robot segment-end frames, web data, and egocentric human videos—transferring open-world visual/physical concepts into π₀.₇ via grounded subgoal images. Closes the train-test gap by training π₀.₇ on 25% segment-end real frames, 75% 0–4s future frames, <em>plus</em> world-model-generated images.</p>
+        </div>
+        <div class="dim-card">
+          <h4><span class="dim-tag">INFERENCE &amp; RESULTS</span> <span class="zh">推理模式与三大涌现能力</span><span class="en">Inference &amp; Emergent Capabilities</span></h4>
+          <p class="zh">推理期灵活组合提示（如设置 <code>Quality: 5/5, Mistake: false</code> + 接入世界模型子目标图或实时人类语音引导 + Training-Time RTC 50Hz 平滑执行），涌现出四大跨越：<br>① <strong>开箱即用媲美 RL 专家</strong>：免微调直接操作专业意式咖啡机、叠衣与复杂厨房电器；<br>② <strong>陌生环境宽泛指令跟随</strong>（见 Fig. 9）：14 个全新厨房场景综合成功率 <strong>π₀.₇ ~87% vs π₀.₆ ~54% vs π₀.₅ ~28%</strong>；<br>③ <strong>跨本体零样本迁移</strong>：在从未见过叠衣数据的 UR5e 双臂上零样本叠衬衫并自发涌现适配该构型的新策略；<br>④ <strong>交互式语言教学（Language Coaching）</strong>：人类口头分步指点即可完成全新长程任务，并能迅速转化为自主能力。</p>
+          <p class="en">Steered at runtime via quality/speed metadata, optional world-model subgoals, or live human coaching with Training-Time RTC: (1) <strong>Out-of-the-box dexterity matching RL specialists</strong> (espresso, laundry); (2) <strong>Novel-environment instruction following</strong> (~<strong>87%</strong> vs π₀.₆ ~54% vs π₀.₅ ~28% across 14 unseen kitchen scenarios, Fig. 9); (3) <strong>Zero-shot cross-embodiment transfer</strong> (UR5e bimanual shirt folding with emergent body-adapted strategies); (4) <strong>Live language coaching</strong> for novel long-horizon tasks.</p>
+        </div>
+      </div>
+
+      <figure class="paper-fig">
+        <img src="../figures/pi_series/fig13_pi07_novel_envs.png" alt="pi0.7 instruction following in 14 novel environments">
+        <figcaption>
+          <span class="src">Source: Physical Intelligence, π₀.₇ (arXiv:2604.15483v2), Fig. 9, PDF p. 11</span>
+          <span class="zh"><strong>原图解读（π₀.₇ Fig. 9）</strong>：在 14 个训练期完全未见的家庭与厨房多阶段指令场景中，π₀.₇ 全面且大幅超越 π₀.₆ 与 π₀.₅（平均进度跃升至 ~87% 区间），且消融实验（Fig. 18）证明：加入回合元数据后，即便新增大规模低质量/评测数据使平均数据质量下降，π₀.₇ 的性能依然持续正向 Scaling，而无元数据模型则会倒退。</span>
+          <span class="en"><strong>Figure Walkthrough (π₀.₇ Fig. 9)</strong>: Across 14 unseen kitchen/home instruction scenarios, π₀.₇ decisively outperforms π₀.₆ and π₀.₅ (~87% vs ~54% vs ~28%). Crucially, Fig. 18 ablations show episode metadata lets π₀.₇ keep scaling upward even as added evaluation/suboptimal data lowers average dataset quality.</span>
+        </figcaption>
+      </figure>
+
+      <div class="dim-card limit">
+        <h4><span class="dim-tag">LIMITATIONS</span> <span class="zh">π₀.₇ 的不足点与未来前沿</span><span class="en">Limitations &amp; Open Frontier</span></h4>
+        <p class="zh">① <strong>闭源模型与高系统复杂度</strong>：权重与核心训练语料未公开；外挂 <strong>14B BAGEL 世界模型</strong>带来显著额外显存与异步调度开销，且子目标图本身仍存在生成幻觉与物理不可达风险；② <strong>像素子目标不含力学/触觉信息</strong>：对极高接触精度、滑移与力控操作（如柔性插拔、打结），仅靠 RGB 子目标与本体感知仍存在天花板；③ <strong>高多样性数据依赖与元数据标注成本</strong>：消融显示移除最具任务多样性的 20% 数据会导致未见短程任务性能明显下滑，大规模精细回合元数据管线仍需较高工程投入。</p>
+        <p class="en">(1) <strong>Closed weights &amp; system overhead</strong>: weights/data remain proprietary, and the external <strong>14B BAGEL world model</strong> adds heavy GPU/latency cost plus occasional physically unreachable subgoals; (2) <strong>No native force/tactile grounding</strong> in RGB subgoal images for high-contact slip-sensitive tasks; (3) <strong>Diversity &amp; annotation dependence</strong>: removing the top 20% most diverse tasks noticeably hurts unseen generalization, and maintaining rich episode metadata pipelines requires substantial engineering.</p>
+      </div>
+    </section>
+
+    <!-- ==================== CHAPTER 6: SYNTHESIS & PAPER SHELF ==================== -->
+    <section class="chapter" id="synthesis">
+      <div class="ch-badge">CHAPTER 6 · SYNTHESIS &amp; PRIMARY SHELF</div>
+      <h2>
+        <span class="zh">6. 贯穿 π₀ ~ π₀.₇ 的四条底层演进铁律与论文书架索引</span>
+        <span class="en">6. Four Underlying Laws Across π₀ ~ π₀.₇ &amp; Complete Paper Shelf</span>
+      </h2>
+
+      <div class="callout teal">
+        <p class="zh"><strong>四条贯穿始终的技术演进规律：</strong></p>
+        <p class="en"><strong>Four invariant technical lessons across the 18-month sprint:</strong></p>
+        <ol>
+          <li><span class="zh"><strong>离散学语义、连续做控制、中间筑防火墙</strong>：FAST 证明离散交叉熵最擅长对齐 VLM 语义并提速 5×；Flow Matching 最擅长 50Hz 高频连续多模态控制；<strong>Knowledge Insulation（停梯度）</strong>把二者无缝粘合，成为 π₀.₅ → π₀.₆ → π₀.₇ 雷打不动的训练骨架。</span><span class="en"><strong>Discrete for semantics, continuous for control, stop-grad in between</strong>: FAST excels at semantic alignment and 5× faster training; Flow Matching excels at 50 Hz smooth control; <strong>Knowledge Insulation</strong> fuses both without eroding VLM priors.</span></li>
+          <li><span class="zh"><strong>“先有真机闭环体验，再有数据正向飞轮”</strong>：从 π₀ 的纯遥操作 → π₀.₅ 的 6 路异构共训 → π*₀.₆ 的 RECAP 真机自主经验 + 人类纠偏 → π₀.₇ 用元数据吞并全部次优/RL 数据，<strong>数据利用能力</strong>的跃迁比单纯把参数从 3B 放大到 5B 更具决定性。</span><span class="en"><strong>Data-ingestion capability beats raw parameter scaling</strong>: evolving from clean teleop (π₀) → 6-stream heterogeneous data (π₀.₅) → online RL + interventions (π*₀.₆) → metadata-conditioned suboptimal/RL/human-video scaling (π₀.₇) mattered even more than scaling 3.3B → 5B.</span></li>
+          <li><span class="zh"><strong>时延与记忆必须靠架构级原语解决，不能硬塞上下文</strong>：RTC（Training-Time RTC）从根本上解决了异步动作块延迟；MEM 用时空分离注意力 + 丢弃历史 Patch Token 守住 300ms 实时红线，再用高层语言摘要撑起 15 分钟记忆。</span><span class="en"><strong>Latency and memory demand architectural primitives</strong>: Training-Time RTC eliminates chunk pauses natively, while MEM holds sub-300 ms latency via factorized ViT compression + compressed language summaries.</span></li>
+          <li><span class="zh"><strong>VLA 正在与世界模型（WM）走向深度合流</strong>：π₀.₇ 用 14B BAGEL 世界模型把互联网与人类视频的开放物理常识转译为当前视角下的<strong>子目标图像</strong>喂给 VLA，展示了“世界模型赋能 VLA（级联/子目标耦合）”这一强实用工程路线。</span><span class="en"><strong>VLA and World Models are converging</strong>: π₀.₇ demonstrates a pragmatic bridge—using a web-and-video-pretrained 14B world model to translate open-world physical priors into camera-grounded subgoal images for a 5B Flow VLA.</span></li>
+        </ol>
+      </div>
+
+      <h3><span class="zh">完整一手论文书架索引（已全部下载归档）</span><span class="en">Complete Primary Paper Shelf (All Downloaded &amp; Archived)</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th><span class="zh">版本 / 模块</span><span class="en">Version / Module</span></th><th><span class="zh">论文标题与 arXiv</span><span class="en">Paper Title &amp; arXiv</span></th><th><span class="zh">本地 Workspace 路径</span><span class="en">Workspace PDF Path</span></th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><strong>π₀</strong> (2024-10)</td><td><em>π₀: A Vision-Language-Action Flow Model for General Robot Control</em> · <a href="https://arxiv.org/pdf/2410.24164v4">arXiv:2410.24164v4</a> (17 pp)</td><td><code>papers/EAI-2/241031_π0_...pdf</code></td></tr>
+            <tr><td>2</td><td><strong>π₀-FAST</strong> (2025-01)</td><td><em>FAST: Efficient Action Tokenization for Vision-Language-Action Models</em> · <a href="https://arxiv.org/pdf/2501.09747v1">arXiv:2501.09747v1</a> (19 pp)</td><td><code>papers/EAI-2/250116_π0-FAST_...pdf</code></td></tr>
+            <tr><td>3</td><td><strong>π₀.₅</strong> (2025-04)</td><td><em>π₀.₅: a Vision-Language-Action Model with Open-World Generalization</em> · <a href="https://arxiv.org/pdf/2504.16054v1">arXiv:2504.16054v1</a> (19 pp)</td><td><code>papers/EAI-2/250422_π0.5_...pdf</code></td></tr>
+            <tr><td>4</td><td><strong>Knowledge Insulation</strong> (2025-05)</td><td><em>Knowledge Insulating Vision-Language-Action Models: Train Fast, Run Fast, Generalize Better</em> · <a href="https://arxiv.org/pdf/2505.23705">arXiv:2505.23705</a> (18 pp)</td><td><code>papers/Pi_Series/250529_KnowledgeInsulation_...pdf</code></td></tr>
+            <tr><td>5</td><td><strong>RTC</strong> (2025-06)</td><td><em>Real-Time Execution of Action Chunking Flow Policies</em> · <a href="https://arxiv.org/pdf/2506.07339">arXiv:2506.07339</a> (25 pp)</td><td><code>papers/Pi_Series/250609_RTC_...pdf</code></td></tr>
+            <tr><td>6</td><td><strong>π*₀.₆ / RECAP</strong> (2025-11)</td><td><em>π*₀.₆: a VLA That Learns From Experience</em> · <a href="https://arxiv.org/pdf/2511.14759">arXiv:2511.14759</a> (18 pp)</td><td><code>papers/Pi_Series/251118_Pi0.6_Star_RECAP_...pdf</code></td></tr>
+            <tr><td>7</td><td><strong>Training-Time RTC</strong> (2025-12)</td><td><em>Training-Time Action Conditioning for Efficient Real-Time Chunking</em> · <a href="https://arxiv.org/pdf/2512.05964">arXiv:2512.05964</a> (6 pp)</td><td><code>papers/Pi_Series/251205_RTC_TrainingTime_...pdf</code></td></tr>
+            <tr><td>8</td><td><strong>MEM</strong> (2026-03)</td><td><em>MEM: Multi-Scale Embodied Memory for Vision Language Action Models</em> · <a href="https://arxiv.org/pdf/2603.03596">arXiv:2603.03596</a> (15 pp)</td><td><code>papers/Pi_Series/260304_MEM_Multi_Scale_Embodied_Memory_for_VLA.pdf</code></td></tr>
+            <tr><td>9</td><td><strong>π₀.₇</strong> (2026-04)</td><td><em>π₀.₇: a Steerable Generalist Robotic Foundation Model with Emergent Capabilities</em> · <a href="https://arxiv.org/pdf/2604.15483">arXiv:2604.15483</a> (25 pp)</td><td><code>papers/Pi_Series/260416_Pi0.7_A_Steerable_Generalist_Robotic_Foundation_Model.pdf</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <span class="zh"><strong>参考致谢与证据声明</strong>：本报告的叙事主线参考了社区入门讲解（如抖音创作者“可lip”《一口气看懂 VLA》系列梳理框架），而文中所有架构参数、数据配方、数学公式、实验指标与 13 张原论文裁剪插图均严格核验并取自上述 9 篇 Physical Intelligence 一手 arXiv 论文 PDF。</span>
+        <span class="en"><strong>Editorial &amp; Evidence Note</strong>: While the pedagogical arc draws inspiration from community VLA explainers (such as creator "可lip"'s introductory VLA series), every parameter count, data mixture, equation, benchmark figure, and all 13 cropped figures in this report are verified directly against the 9 primary Physical Intelligence arXiv PDFs listed above.</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="report-foot">
+  <span>Embodied AI × World Models Atlas · π₀ ~ π₀.₇ Series Bilingual Deep Dive (2026-12-23)</span>
+  <span><a href="../../deep-dives.zh.html">Deep Dives (中文)</a> · <a href="../../deep-dives.html">Deep Dives (EN)</a> · <a href="./Pi0_to_Pi07_Series_Deep_Dive.md">Markdown Companion</a></span>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image zoom">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(() => {
+  const html = document.documentElement;
+  const btns = [...document.querySelectorAll('[data-set-lang]')];
+  const applyLang = lang => {
+    const l = lang === 'en' ? 'en' : 'zh';
+    html.dataset.lang = l;
+    html.lang = l === 'en' ? 'en' : 'zh-CN';
+    for (const b of btns) b.setAttribute('aria-pressed', String(b.dataset.setLang === l));
+    try { localStorage.setItem('atlas_pi_lang', l); } catch {}
+  };
+  const qLang = new URLSearchParams(location.search).get('lang');
+  const saved = (() => { try { return localStorage.getItem('atlas_pi_lang'); } catch { return null; } })();
+  applyLang(qLang || saved || 'zh');
+  for (const b of btns) b.addEventListener('click', () => applyLang(b.dataset.setLang));
+
+  // Lightbox zoom for all paper figures
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightbox-img');
+  for (const img of document.querySelectorAll('figure.paper-fig img')) {
+    img.addEventListener('click', () => {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  }
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+
+  // TOC active scroll-spy
+  const links = [...document.querySelectorAll('.toc a[href^="#"]')];
+  const targets = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  if ('IntersectionObserver' in window && targets.length) {
+    const io = new IntersectionObserver(entries => {
+      for (const ent of entries) {
+        if (ent.isIntersecting) {
+          const id = '#' + ent.target.id;
+          for (const a of links) a.classList.toggle('active', a.getAttribute('href') === id);
+        }
+      }
+    }, { rootMargin: '-18% 0px -68% 0px' });
+    for (const t of targets) io.observe(t);
+  }
+})();
+</script>
+</body>
+</html>
