@@ -29,26 +29,33 @@
 
 ---
 
-## 3. 各版本分章精讲与全部 13 张原论文插图
+## 3. 各版本分章精讲与全部 19 张原论文插图
 
-完整分章节解析（每章严格拆解 **要解决的问题 / 训练数据 / 整体架构 / 训练过程 / 推理过程 / 不足点**，支持**中英一键切换**与全屏点击放大）请直接阅读交互式 HTML 报告：
+完整教科书级分章解析（每代独立展开 **7 个技术子节**：核心痛点 / 数据配方与标注 / 整体架构与张量机制 / 训练过程与目标公式 / 推理部署与延迟拆解 / 核心实验与消融 / 局限与失效模式，支持**中英一键切换**与全屏点击放大）请直接阅读交互式 HTML 报告：
 
 - 🌐 [**Pi0_to_Pi07_Series_Deep_Dive.html（中文默认 / 可切换 EN）**](./Pi0_to_Pi07_Series_Deep_Dive.html)
 
-### 核心原论文图集预览
+### 核心原论文图集预览（共 19 张）
 
 1. **$\pi_0$ MoT 流匹配架构**：![π0 架构](../figures/pi_series/fig01_pi0_architecture.png)
-2. **$\pi_0$-FAST 频域动作分词管线**：![FAST 管线](../figures/pi_series/fig02_fast_pipeline.png)
-3. **$\pi_{0.5}$ 两阶段混合训练与分层 CoT**：![π0.5 两阶段训练](../figures/pi_series/fig03_pi05_two_stage.png)
-4. **$\pi_{0.5}$ 六路异构数据共训体系**：![π0.5 异构数据](../figures/pi_series/fig04_pi05_heterogeneous_data.png)
-5. **Knowledge Insulation 停梯度知识绝缘**：![Knowledge Insulation](../figures/pi_series/fig05_knowledge_insulation.png)
-6. **RTC 异步实时动作块衔接**：![RTC](../figures/pi_series/fig06_rtc_async_chunking.png)
-7. **$\pi^*_{0.6}$ RECAP 真实经验强化学习闭环**：![RECAP 闭环](../figures/pi_series/fig07_pi06_recap_loop.png)
-8. **$\pi^*_{0.6}$ 多任务分布价值函数实时纠错可视化**：![RECAP 价值函数](../figures/pi_series/fig08_pi06_value_function.png)
-9. **$\pi^*_{0.6}$ 吞吐量翻倍实测对比**：![RECAP 吞吐量](../figures/pi_series/fig09_pi06_throughput_success.png)
-10. **MEM 双尺度记忆（短期视频编码器 + 长期语言摘要）**：![MEM 双尺度记忆](../figures/pi_series/fig10_mem_dual_memory.png)
-11. **$\pi_{0.7}$ 多模态细粒度 Prompt（子任务 + 元数据 + 世界模型子目标图）**：![π0.7 多模态 Prompt](../figures/pi_series/fig12_pi07_multimodal_prompt.png)
-12. **$\pi_{0.7}$ 在 14 个陌生真实环境中的指令跟随跃升**：![π0.7 陌生环境对比](../figures/pi_series/fig13_pi07_novel_envs.png)
+2. **$\pi_0$ 开箱即用真机基座实测**：![π0 实测](../figures/pi_series/fig14_pi0_outofbox_results.png)
+3. **$\pi_0$-FAST 频域动作分词管线**：![FAST 管线](../figures/pi_series/fig02_fast_pipeline.png)
+4. **$\pi_0$-FAST vs Naive / FSQ 跨基准对比**：![FAST 对比](../figures/pi_series/fig15_fast_tokenizers_bench.png)
+5. **$\pi_{0.5}$ 两阶段混合训练与分层 CoT**：![π0.5 两阶段训练](../figures/pi_series/fig03_pi05_two_stage.png)
+6. **$\pi_{0.5}$ 六路异构数据共训体系**：![π0.5 异构数据](../figures/pi_series/fig04_pi05_heterogeneous_data.png)
+7. **$\pi_{0.5}$ 陌生真实家庭对比实测**：![π0.5 家庭对比](../figures/pi_series/fig16_pi05_model_comparison.png)
+8. **Knowledge Insulation 停梯度知识绝缘**：![Knowledge Insulation](../figures/pi_series/fig05_knowledge_insulation.png)
+9. **RTC 异步实时动作块衔接**：![RTC](../figures/pi_series/fig06_rtc_async_chunking.png)
+10. **$\pi^*_{0.6}$ RECAP 真实经验强化学习闭环**：![RECAP 闭环](../figures/pi_series/fig07_pi06_recap_loop.png)
+11. **$\pi^*_{0.6}$ 多任务分布价值函数实时纠错可视化**：![RECAP 价值函数](../figures/pi_series/fig08_pi06_value_function.png)
+12. **$\pi^*_{0.6}$ 吞吐量翻倍实测对比**：![RECAP 吞吐量](../figures/pi_series/fig09_pi06_throughput_success.png)
+13. **MEM 双尺度记忆（短期视频编码器 + 长期语言摘要）**：![MEM 双尺度记忆](../figures/pi_series/fig10_mem_dual_memory.png)
+14. **MEM 上下文内失败自适应（夹筷子 +11% / 开冰箱 +62%）**：![MEM 自适应](../figures/pi_series/fig17_mem_incontext_adapt.png)
+15. **$\pi_{0.7}$ 5B VLA + 14B BAGEL 世界模型架构**：![π0.7 架构](../figures/pi_series/fig11_pi07_architecture.png)
+16. **$\pi_{0.7}$ 多模态细粒度 Prompt（子任务 + 元数据 + 子目标图）**：![π0.7 多模态 Prompt](../figures/pi_series/fig12_pi07_multimodal_prompt.png)
+17. **$\pi_{0.7}$ 开箱即用灵巧度追平/超越 $\pi^*_{0.6}$ RL 专家**：![π0.7 开箱即用](../figures/pi_series/fig18_pi07_outofbox_dexterity.png)
+18. **$\pi_{0.7}$ 在 14 个陌生真实环境中的指令跟随跃升**：![π0.7 陌生环境对比](../figures/pi_series/fig13_pi07_novel_envs.png)
+19. **$\pi_{0.7}$ 次优数据正向 Scaling 与任务多样性消融**：![π0.7 Scaling](../figures/pi_series/fig19_pi07_scaling_suboptimal.png)
 
 ---
 

@@ -3,7 +3,7 @@
   "counts": {
     "total": 30,
     "interactiveDiagrams": 12,
-    "embeddedFigures": 136,
+    "embeddedFigures": 142,
     "byCategory": {
       "SURVEY": 3,
       "VLA": 10,
@@ -157,7 +157,7 @@
       "github": [],
       "summary": "一句话主旨：在 2024 年 10 月至 2026 年 4 月的 18 个月内，Physical Intelligence 通过 $\\pi_0 \\to \\pi_0\\text{-FAST} \\to \\pi_{0.5}\\text{ (+ KI)} \\to \\pi_{0.6}\\text{ / }\\pi^_{0.6}\\text{ (RECAP + RTC + MEM)} \\to \\pi_{0.7}$ 五代跃迁，依次攻克了高频连续灵巧控制、离散语",
       "heroImage": "deep-dives/figures/pi_series/fig11_pi07_architecture.png",
-      "figureCount": 13,
+      "figureCount": 19,
       "diagrams": [
         {
           "path": "deep-dives/VLA/Pi0_to_Pi07_Series_Deep_Dive.html",
@@ -165,7 +165,7 @@
           "en": "Bilingual HTML Report (ZH/EN)"
         }
       ],
-      "sizeKB": 8
+      "sizeKB": 9
     },
     {
       "slug": "lingbot-vla-deep-dive",
