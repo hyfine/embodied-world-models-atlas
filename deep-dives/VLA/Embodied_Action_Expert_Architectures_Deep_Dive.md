@@ -43,6 +43,107 @@ flowchart LR
 
 ---
 
+### 1.5 基础核心母版：DiT（Diffusion Transformer）逐层架构、内部模块、训练流程与完整 Loss 解剖
+
+在进入下文 Gen 2 → Gen 5 各类具身动作专家之前，**必须先把它们的共同架构母版——DiT（Diffusion Transformer，Peebles & Xie, ICCV 2023, [`arXiv:2212.09748`](https://arxiv.org/pdf/2212.09748)）彻底拆开看透**。无论是 CogACT、RDT-1B、Isaac GR00T N1 的独立动作专家，还是 Sora、Wan2.2、Cosmos、$\pi_0\sim\pi_1$ 的视频/动作专家，本质上都是对标准 DiT Block 的变体与扩展。
+
+#### （1）DiT 是什么？为什么能全面取代传统 U-Net？
+
+在 DiT 之前，扩散模型的去噪网络几乎清一色采用 **卷积 U-Net（如 ADM、Stable Diffusion 1.5）**——靠下采样/上采样卷积与跳跃连接处理带噪特征。Peebles & Xie（UC Berkeley & NYU）发现：**卷积 U-Net 的归纳偏置对扩散建模并非必要**；只要把标准 **ViT（Vision Transformer）** 稍作改造、加入自适应条件调制层，纯 Transformer 在扩散生成上就会展现出与 LLM 一模一样的**严格计算量缩放律（Scaling Law：增大 Gflops → FID 单调持续下降）**，并且能以完全统一的 Token 序列接口同时吞入图像 Patch、视频时空块、文本指令与机器人连续动作块！
+
+![DiT 完整架构与三种 Block 条件变体](../figures/action_experts/fig00a_dit_architecture.png)
+*原图来源：Peebles & Xie, **Scalable Diffusion Models with Transformers (DiT)**, [`arXiv:2212.09748`](https://arxiv.org/pdf/2212.09748#page=3), Fig. 3, PDF 第 3 页。*
+
+> **原图解读（DiT Fig. 3）**：左半为完整的 **Latent Diffusion Transformer（LDM-DiT）**前向主链路（带噪潜特征 $32\times 32\times 4$ → Patchify → $N\times$ DiT Block → Final LayerNorm + Linear & Reshape → 输出预测噪声 $\epsilon_\theta$ 与协方差 $\Sigma_\theta$）；右半并排对比了三种 DiT Block 内部模块设计——**adaLN-Zero**、**Cross-Attention** 与 **In-Context Conditioning**。
+
+#### （2）DiT 到底由哪些层与模块构成？（逐层张量解剖 + 图像 DiT ↔ 具身 Action DiT 对照）
+
+一个完整的 DiT 模型由**五大核心层级模块**自底向上堆叠而成（下表同时给出原论文图像 DiT 与具身 VLA 动作专家 DiT 的逐层精确映射）：
+
+| 层级 | 模块名称 | 原版图像 DiT（$256\times 256\times 3$ 图像，Patch $p=2$） | 具身 VLA 动作专家 DiT（动作块 $H=50, D=32$） | 核心职责 |
+|---|---|---|---|---|
+| **Layer 0** | **外部压缩器（可选）** | 冻结 SD-VAE Encoder（8×下采样）：$256\times 256\times 3 \to z \in \mathbb{R}^{32\times 32\times 4}$ | **通常省略**（动作维度低，直接在归一化动作空间去噪）；WAM 视频分支用冻结 Wan/Cosmos Video VAE | 降低高维像素计算量；机器人动作直接建模无需压缩 |
+| **Layer 1** | **输入嵌入与位置编码（Patchify + PE）** | `Conv2d(4, d, kernel=p, stride=p)` 将 $I\times I\times C$ 切为 $T=(I/p)^2$ 个 Token（$p=2\Rightarrow T=256$），加 **2D 正弦-余弦位置编码** | `Linear(D, d)`（`action_in_proj`）将 $H$ 个带噪动作步投影为 $H\times d$ 序列，加 **1D 时序正弦位置编码 / RoPE / mRoPE** | 把空间网格或动作时序统一转化为 $(B, T, d)$ 的 Transformer Token 序列 |
+| **Layer 2** | **时间步与条件嵌入层（Condition Embedder）** | 标量时间步 $t \to$ 正弦频率编码 + 2 层 SiLU MLP $\to e_t \in \mathbb{R}^d$；类别标签 $y \to$ Lookup Table $\to e_y \in \mathbb{R}^d$；**相加 $c = e_t + e_y$** | 连续流时间步 $\tau \to$ 正弦编码 + 2 层 Swish MLP $\to e_\tau$；多视角图像与语言条件由 VLM 编码为 Prefix KV 或 `cognition feature` | 将噪声水平 $t$ 与任务条件统一映射到隐空间调制向量 |
+| **Layer 3** | **$N$ 个堆叠 DiT Block（主干核心）** | 每个 Block 含 **6 个子件**：① `LayerNorm`（无仿射参数）② `adaLN-Zero` 缩放平移 $(\gamma_1,\beta_1)$ ③ **Multi-Head Self-Attention (MHSA)** + 门控 $\alpha_1$ 残差 ④ `LayerNorm` + $(\gamma_2,\beta_2)$ ⑤ **Pointwise FFN (2 层 MLP, 4×宽度, GELU)** ⑥ 门控 $\alpha_2$ 残差 | 在标准 Block 上按需扩展：① 独立 DiT 加 **Cross-Attention** 读 VLM（GR00T N1/RDT-1B）；② MoT 改为 **Joint Self-Attention** 共享 VLM KV（$\pi_0/\pi_1$）；③ `LN` 常换为 **`RMSNorm` + `QKNorm`** | 在全局 token 间反复交互并逐层精炼去噪方向或速度场 |
+| **Layer 4** | **最终解码层（Final Layer & Unpatchify）** | `adaLN`（由 $c$ 回归 $\gamma,\beta$）→ **零初始化线性层** `Linear(d, p*p*2C)` → Reshape 还原为 $32\times 32\times 4$ 预测噪声 $\epsilon_\theta$ 与对角协方差 $\Sigma_\theta$ | `adaRMSNorm` → 线性输出头 `action_out_proj`: `Linear(d, D)` → 直接输出干净预测速度场 $v_\theta \in \mathbb{R}^{B\times H\times D}$（Flow Matching **无需 $\Sigma_\theta$**） | 将隐空间 Token 映射回与输入同形状的去噪/速度场输出 |
+
+##### DiT 标准规模规格表（Peebles & Xie, Paper Table 1）与 Patch Size 四倍算力律
+
+| 模型配置 | 层数 $N$ | 隐藏维度 $d$ | 注意力头数 | Gflops ($I=32, p=4$) | 备注与具身对应规模 |
+|---|---:|---:|---:|---:|---|
+| **DiT-S** | 12 | 384 | 6 | 1.4 | 轻量级（接近 VLA-Adapter 97M / SmolVLA 100M 动作专家） |
+| **DiT-B** | 12 | 768 | 12 | 5.6 | 中型标准（接近 CogACT-Base / $\pi_0$ 311M Expert） |
+| **DiT-L** | 24 | 1024 | 16 | 19.7 | 大型（接近 GR00T N1 ~550M / $\pi_{0.6}$ 860M Expert） |
+| **DiT-XL** | 28 | 1152 | 16 | 29.1（$p=2$ 时 118.6） | 旗舰级（接近 RDT-1B 1.2B DiT；DiT-XL/2 在 ImageNet 256×256 达 FID 2.27） |
+
+> **算力关键规律**：把 Patch Size $p$ 减半（如 $p=4 \to 2$），参数量几乎不变，但 Token 长度 $T=(I/p)^2$ 暴涨 **4×**、注意力与总 Gflops 至少暴涨 **4×**，且生成质量大幅跃升——这说明**决定 DiT 能力的核心标尺是计算量（Gflops），而非单纯参数量**！
+
+#### （3）DiT Block 四种条件注入方案对比与 `adaLN-Zero` 数学/代码详解
+
+![DiT 四种条件注入策略 FID-50K 训练收敛对比](../figures/action_experts/fig00b_dit_conditioning_ablation.png)
+*原图来源：Peebles & Xie, **DiT**, [`arXiv:2212.09748`](https://arxiv.org/pdf/2212.09748#page=5), Fig. 5, PDF 第 5 页。*
+
+> **原图解读（DiT Fig. 5）**：在完全相同的 DiT-XL/2 规模下，**adaLN-Zero（蓝线）在全部训练步数上全面碾压 adaLN、Cross-Attention 与 In-Context Conditioning**，且新增 Gflops 几乎为零（而 Cross-Attention 额外增加约 15% Gflops）。
+
+1. **In-Context Conditioning**：直接把 $(t, c)$ 当作两个额外 Token 拼在输入序列尾部，用原生 ViT Block 处理，最后丢弃——开销极小，但条件信号容易在深层稀释（FID 最差）；
+2. **Cross-Attention Block**：在每层 Self-Attention 后新增一层 Multi-Head Cross-Attention，令图像/动作 Token 作 Query、条件序列作 Key/Value——新增 ~15% Gflops，在**变长复杂多模态条件**（如 VLM 的几百个图像+语言 Token，见 GR00T N1 / RDT-1B）上极其自然；
+3. **标准 adaLN Block**：去掉 LayerNorm 自身可学习参数，改为由条件向量 $c = e_t + e_y$ 经 MLP 回归逐维缩放与平移 $(\gamma_1, \beta_1, \gamma_2, \beta_2)$；
+4. **`adaLN-Zero` Block（黄金标准）**：在 adaLN 基础上**额外回归两条残差门控缩放向量 $(\alpha_1, \alpha_2)$**，并在初始化时**将回归 MLP 的最后一层权重与偏置全部置零**（同时 Final Layer 输出线性层也全部置零）！数学表达如下：
+
+$$(\gamma_1, \beta_1, \alpha_1, \gamma_2, \beta_2, \alpha_2) = \operatorname{MLP}\!\big(\operatorname{SiLU}(c)\big) \in \mathbb{R}^{6d}$$
+$$h' = h + \alpha_1 \odot \operatorname{MHSA}\!\Big(\operatorname{LN}(h) \odot (1 + \gamma_1) + \beta_1\Big)$$
+$$h_{\text{out}} = h' + \alpha_2 \odot \operatorname{FFN}\!\Big(\operatorname{LN}(h') \odot (1 + \gamma_2) + \beta_2\Big)$$
+
+- **为何零初始化（Zero-Init）如此神奇？** 训练第 0 步时 $\alpha_1 = \alpha_2 = \mathbf{0}$，每一个 DiT Block 严格退化为**恒等映射（$h_{\text{out}} = h$）**！这使 28 层以上深层 Transformer 在**没有任何 LR Warmup、无 Weight Decay、无复杂正则化**的极简配置下就能稳如泰山、彻底消灭 Transformer 常见的 Loss Spike。
+
+```python
+# DiT Block with adaLN-Zero — 核心实现精简版 (可直接对照原论文 & 具身动作 DiT)
+class DiTBlock(nn.Module):
+    def __init__(self, hidden_size, num_heads, mlp_ratio=4.0):
+        super().__init__()
+        self.norm1 = nn.LayerNorm(hidden_size, elementwise_affine=False, eps=1e-6)
+        self.attn  = MultiHeadSelfAttention(hidden_size, num_heads)
+        self.norm2 = nn.LayerNorm(hidden_size, elementwise_affine=False, eps=1e-6)
+        self.mlp   = FeedForward(hidden_size, int(hidden_size * mlp_ratio))  # GELU
+        # 从条件 c 一次性回归 6 组调制参数: (shift_msa, scale_msa, gate_msa, shift_mlp, scale_mlp, gate_mlp)
+        self.adaLN_modulation = nn.Sequential(nn.SiLU(), nn.Linear(hidden_size, 6 * hidden_size))
+        # 关键：全零初始化最后一层，令整个 Block 初始为严格恒等映射！
+        nn.init.constant_(self.adaLN_modulation[-1].weight, 0)
+        nn.init.constant_(self.adaLN_modulation[-1].bias, 0)
+
+    def forward(self, x, c):
+        shift_msa, scale_msa, gate_msa, shift_mlp, scale_mlp, gate_mlp = \
+            self.adaLN_modulation(c).chunk(6, dim=-1)
+        x = x + gate_msa.unsqueeze(1) * self.attn(self.norm1(x) * (1 + scale_msa.unsqueeze(1)) + shift_msa.unsqueeze(1))
+        x = x + gate_mlp.unsqueeze(1) * self.mlp(self.norm2(x) * (1 + scale_mlp.unsqueeze(1)) + shift_mlp.unsqueeze(1))
+        return x
+```
+
+#### （4）DiT 是怎么训练的？完整训练流程、超参与双版本 Training Loss
+
+##### 完整训练单步流程（以原版 Latent DiT 为例）
+1. **编码潜表征**：真实样本经冻结 VAE 编码得 $z_0 = E(x)$（在具身动作 DiT 中直接取归一化动作块 $a_0$）；
+2. **条件随机丢弃（CFG Dropout）**：以一定概率（通常 10%）将条件标签 $y$（或机器人语言指令）替换为可学习的空嵌入 $\varnothing$，使同一模型同时支持推理期无分类器引导（Classifier-Free Guidance）；
+3. **采样时间步与加噪**：随机采样 $t \in \{1, \dots, 1000\}$（线性方差日程 $\beta_t \in [10^{-4}, 2\times 10^{-2}]$）与高斯噪声 $\epsilon \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$，构造带噪输入 $z_t = \sqrt{\bar{\alpha}_t}\, z_0 + \sqrt{1 - \bar{\alpha}_t}\, \epsilon$；
+4. **前向预测**：DiT 输入 $(z_t, t, y)$，输出预测噪声 $\epsilon_\theta(z_t, t, y)$ 与对角协方差参数 $\Sigma_\theta(z_t, t, y)$；
+5. **计算 Loss 并更新 EMA**：用 **AdamW**（论文全尺寸统一超参：**恒定学习率 `1e-4`、无 Warmup、无 Weight Decay、Batch Size 256**）反向传播，并同步维护衰减率为 **`0.9999`** 的 **EMA（指数移动平均）权重**用于推理！
+
+##### 训练 Loss 精确公式（原版 DDPM-DiT vs 现代 VLA Flow-Matching DiT）
+
+1. **原版 DiT 训练 Loss（遵循 Nichol & Dhariwal Improved DDPM / ADM 混合损失，Paper Sec. 3.1 p. 3）**：
+   逆向过程参数化为高斯分布 $p_\theta(z_{t-1}\mid z_t, c) = \mathcal{N}\big(\mu_\theta(z_t, t, c),\, \Sigma_\theta(z_t, t, c)\big)$，其中均值由噪声网络 $\epsilon_\theta$ 重参数化得到。训练同时优化**主噪声 MSE 损失**与**方差变分下界（VLB）损失**：
+   $$\mathcal{L}_{\text{DiT-DDPM}}(\theta) = \underbrace{\mathbb{E}_{z_0, t, \epsilon}\!\left[\left\|\epsilon_\theta(z_t, t, c) - \epsilon\right\|_2^2\right]}_{\mathcal{L}_{\text{simple}}(\theta)\text{：仅优化噪声/均值分支 }\epsilon_\theta} \;+\; \lambda_{\text{vlb}}\,\underbrace{\mathbb{E}_{z_0, t}\!\left[D_{\text{KL}}\!\Big(q^*(z_{t-1}\mid z_t, z_0)\;\Big\|\; p_\theta\!\big(z_{t-1}\mid z_t, c;\,\operatorname{sg}(\epsilon_\theta),\,\Sigma_\theta\big)\Big)\right]}_{\mathcal{L}_{\text{vlb}}(\theta)\text{：仅优化学习方差分支 }\Sigma_\theta\text{（对 }\epsilon_\theta\text{ 停梯度！）}}$$
+   - **关键工程细节**：计算 $\mathcal{L}_{\text{vlb}}$ 时必须对均值分支 $\epsilon_\theta$ 施加 **`stop_gradient`**，防止变分下界的大方差梯度干扰主损失 $\mathcal{L}_{\text{simple}}$；如此训练出的 $\Sigma_\theta$ 让 DiT 仅需 50–250 步即可获得比固定方差 DDPM 更好的对数似然与画质。
+
+2. **现代具身 VLA / 视频世界模型 DiT 训练 Loss（OT Flow Matching 版，用于 $\pi_0 \sim \pi_1$、GR00T N1、Wan2.2、SD3）**：
+   2024–2026 年的现代 DiT 架构完全继承了 `Patchify + N×DiTBlock(adaLN-Zero / adaRMSNorm) + Zero-Init Final Layer` 结构，但把底层训练目标全面替换为**更简洁、免学习协方差 $\Sigma_\theta$ 的最优传输条件流匹配（OT-CFM）**：
+   $$x_\tau = \tau\, x_1 + (1 - \tau)\, x_0, \qquad \tau \sim \text{Beta}\!\left(\frac{s-\tau}{s};\, 1.5, 1\right)\;\text{或 Logit-Normal}$$
+   $$\mathcal{L}_{\text{DiT-Flow}}(\theta) = \mathbb{E}_{x_0 \sim \mathcal{N}(\mathbf{0}, \mathbf{I}),\, x_1 \sim q,\, \tau}\!\left[\left\|v_\theta(x_\tau, \tau, c) - (x_1 - x_0)\right\|_2^2\right]$$
+   - 输出通道减半（只需预测速度 $v_\theta$，不再预测 $\Sigma_\theta$），训练更稳且推理步数从原版 DiT 的 250 步直降至 **4–10 步欧拉积分**！
+
+---
+
 ## 2. 第 0–1 代：从纯 VLM 词表、并行回归头到专用视觉运动头
 
 ### 2.1 Gen 0 破冰：自回归离散词表 vs OpenVLA-OFT 并行连续头
@@ -293,10 +394,12 @@ def run_action_expert_step(vlm_backbone, action_expert, obs_views, prompt,
 8. Yan et al. (UW & AI2, 2026). *FLEX-π: A Multi-Stream World-Action Model with Compute Flexibility*. [`arXiv:2608.10860`](https://arxiv.org/abs/2608.10860)
 9. Hu et al. (CityU HK & Zhuoyu, 2026). *Do World-Action Models Need Dense World Context? Progressive Sparse Forcing for Action DiTs (PSF)*. [`arXiv:2612.30683`](https://arxiv.org/abs/2612.30683)
 
-### 9.2 正文引用 12 张原论文架构图溯源清单
+### 9.2 正文引用 14 张原论文架构图溯源清单
 
 | 插图文件（`deep-dives/figures/action_experts/`） | 原始论文与 arXiv | 原图位置与所属代际 |
 |---|---|---|
+| `fig00a_dit_architecture.png` | DiT (`2212.09748`) | Fig. 3, PDF p. 3 · 基础母版 |
+| `fig00b_dit_conditioning_ablation.png` | DiT (`2212.09748`) | Fig. 5, PDF p. 5 · 基础母版消融 |
 | `fig01_openvla_oft_parallel.png` | OpenVLA-OFT (`2502.19645v2`) | Fig. 2, PDF p. 3 · Gen 0 |
 | `fig02_octo_readout_head.png` | Octo (`2405.12213v2`) | Fig. 2, PDF p. 3 · Gen 1 |
 | `fig03_cogact_decoupled_dit.png` | CogACT (`2411.19650`) | Fig. 2, PDF p. 4 · Gen 2 |
@@ -317,7 +420,10 @@ def run_action_expert_step(vlm_backbone, action_expert, obs_views, prompt,
 | **VLA / WAM / WM** | Vision-Language-Action / World Action Model / World Model | 视觉-语言-动作策略 / 世界动作模型（预测未来并与动作耦合）/ 世界模型（预测环境演化） |
 | **VLM / LLM / ViT** | Vision-Language Model / Large Language Model / Vision Transformer | 视觉-语言大模型 / 大语言模型 / 视觉 Transformer 图像编码器 |
 | **MoT** | Mixture-of-Transformers (`2411.04996`) | Transformer 专家混合架构：按模态拆分独立的 FFN/QKV/Norm 参数，仅在每层全局自注意力共享交互 |
-| **DiT** | Diffusion Transformer (`2212.09748`) | 纯 Transformer 架构的扩散/流匹配骨干，采用 `adaLN-Zero` 注入时间步条件 |
+| **DiT / LDM** | Diffusion Transformer (`2212.09748`) / Latent Diffusion Model | 扩散 Transformer（纯 Transformer + `adaLN-Zero` 取代 U-Net 的通用生成母版）/ 在冻结 VAE 潜空间运行的潜扩散模型 |
+| **VLB / KL / CFG** | Variational Lower Bound / Kullback-Leibler Divergence / Classifier-Free Guidance | 变分下界（DiT 用于学习对角协方差 $\Sigma_\theta$ 的 $\mathcal{L}_{\text{vlb}}$）/ 分布散度 / 无分类器引导（训练随机丢弃条件、推理外推增强条件跟随） |
+| **MHSA / FFN / SiLU / GELU** | Multi-Head Self-Attention / Feed-Forward Network / Sigmoid Linear Unit / Gaussian Error Linear Unit | 多头自注意力 / 逐点前馈网络 / DiT 时间步 MLP 激活函数（SiLU/Swish）与 Transformer FFN 激活函数（GELU） |
+| **EMA / ADM** | Exponential Moving Average / Ablated Diffusion Model (Dhariwal & Nichol) | 权重指数移动平均（DiT 使用 0.9999 衰减提升推理稳定度）/ DiT 继承方差日程与协方差参数化的经典 U-Net 扩散基线 |
 | **CVAE** | Conditional Variational Autoencoder | 条件变分自编码器；ACT 用 CVAE 编码人类示范风格潜变量并解码连续动作块 |
 | **FiLM** | Feature-wise Linear Modulation | 逐特征线性调制：用条件回归通道级缩放与平移 $(a, b)$ 注入 1D U-Net 卷积层 |
 | **adaLN-Zero / adaRMSNorm** | Adaptive LayerNorm (Zero-Init) / Adaptive RMSNorm | 自适应归一化门控调制：由时间步回归 `(scale, shift, gate)`，零初始化残差门控稳定深层去噪训练 |
