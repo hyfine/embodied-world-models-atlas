@@ -99,67 +99,192 @@ flowchart LR
 
 ---
 
-## 2. 扩散模型数学基石：从 DDPM、DDIM 到 Score SDE 与 EDM
+## 2. 扩散模型全景解剖：DDPM、DDIM、Score SDE 与 EDM 的网络结构、层构成、数据格式、训练与 Loss
 
-这一章沿着 **DDPM → DDIM → Score SDE (PF-ODE) → EDM** 的严格数学演化线，推导每一项关键公式并说明其如何直接落到机器人动作生成中。
+在进入数学公式之前，先回答初学者最关心的四个工程本质问题：**Diffusion Model 的训练数据是什么格式？网络内部究竟是什么结构、由哪些层构成？输入与输出分别是什么？训练和推理究竟如何跑起来？**
 
-### 2.1 DDPM：马尔可夫加噪与简化噪声预测（Ho et al., NeurIPS 2020）
+---
+
+### 2.0 工程全景：训练数据格式、精确输入/输出与底层 U-Net 逐层结构
+
+#### （1）训练数据是什么格式？
+
+Diffusion Model 的训练本质上是**“自监督加噪-去噪监督学习”**——不需要为每个去噪步人工标注标签，原始干净数据本身就是监督真值：
+
+| 应用场景 | 原始训练数据格式 | 预处理与归一化（极关键！） | 条件 $c$ 的配对格式 |
+|---|---|---|---|
+| **经典图像扩散**（DDPM / Score SDE / EDM） | 干净图像张量 $x_0 \in \mathbb{R}^{B \times C \times H \times W}$（如 CIFAR-10 为 $3\times 32\times 32$，ImageNet 为 $3\times 256\times 256$；LDM 经冻结 VAE 压为 $4\times 32\times 32$） | 像素值 `[0, 255]` 线性缩放至 **`[-1, 1]`**（EDM 中对应 $\sigma_{\text{data}} \approx 0.5$） | 无条件为空；类条件为整数类别 ID $y$；文生图为 CLIP/T5 文本 Token 嵌入 |
+| **具身 VLA 动作扩散**（Diffusion Policy / RDT-1B / Consistency Policy） | 专家遥操作轨迹切片成的**连续动作块** $x_0 = \mathbf{A}_{t:t+H} \in \mathbb{R}^{B \times H \times D}$（如 $H=16, D=7\text{–}14$；RDT-1B 为 $64\times 128$） | 逐维按训练统计量做 Min-Max 或 1%/99% 分位数归一化至 **`[-1, 1]`**（推理必须用同一份 `norm_stats` 反归一化！） | 与动作块时间对齐的观测窗口 $c = (\mathbf{O}_{t-T_o+1:t}^{\text{RGB}}, q_t^{\text{state}}, \ell_t^{\text{text}})$ |
+
+#### （2）输入与输出分别是什么？（单步网络 vs 训练期 vs 推理期）
+
+| 阶段 | 输入（Inputs）与张量形状 | 输出（Outputs）与张量形状 | 常见误区辨析 |
+|---|---|---|---|
+| **去噪神经网络单次前向**（$\epsilon_\theta / s_\theta / D_\theta$） | ① **加噪后的中间态样本** $x_t$（与干净数据同形：图像 $B\times C\times H\times W$，动作 $B\times H\times D$）<br>② **噪声时间步/水平** $t$（离散整数或连续 $\sigma \in \mathbb{R}^B$）<br>③ **可选条件** $c$（图像观测特征 + 语言 + 本体状态） | **与 $x_t$ 严格同形状的预测张量**（取决于参数化）：<br>• DDPM/DDIM：预测噪声 $\hat{\epsilon} = \epsilon_\theta(x_t, t, c)$<br>• Score SDE：预测得分 $\hat{s} = s_\theta(x_t, t, c) \approx \nabla_{x_t}\log p_t$<br>• EDM / RDT-1B：预测干净样本 $\hat{x}_0 = D_\theta(x_t; \sigma, c)$ | **去噪网络从不直接吃“纯随机噪声一步变图像”**（单步模型除外），它在每一步只负责回答“当前 $x_t$ 里混了多少噪声 / 往哪个方向走一步更干净”。 |
+| **训练期（Training）** | 一批干净样本 $x_0$ + 条件 $c$；每步在线随机采样 1 个时间步 $t$ 与标准高斯噪声 $\epsilon \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$ 现场合成 $x_t$ | 标量加权 MSE 损失 $\mathcal{L}(\theta)$ → 反向传播更新 $\theta$ + 更新 **EMA 权重** | **训练期没有 $T$ 步去噪循环！** 每个样本一次前向只随机抽 1 个时刻 $t$，完全并行高效。 |
+| **推理期（Inference）** | 纯高斯白噪声 $x_T \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$ + 实时条件 $c$ | 迭代调用同一套共享权重的去噪网络 $S$ 次（DDPM 50–1000 步 / DDIM 10–20 步 / EDM Heun 18–35 步），最终输出干净样本 $\hat{x}_0$ | 整个采样链共享**同一套网络参数 $\theta$**，靠每步传入不同的 $t$（或 $\sigma$）告知网络当前处于粗轮廓阶段还是精修细节阶段。 |
+
+#### （3）DDPM / DDIM / Score SDE / EDM 内部究竟是什么结构？由哪些层构成？
+
+**核心事实**：DDPM、DDIM、Score SDE 与 EDM **不是四种互不相干的网络拓扑，而是共享同一大类「时间步条件化 U-Net（后演进至 DiT）」作为底层函数逼近器**，区别在于**残差块细节、时间/条件注入层、预条件包装与数学采样器**：
+
+```mermaid
+flowchart TB
+    IN["输入：加噪样本 x_t<br/>图像 (B,C,H,W) 或 动作块 (B,H,D)"] --> STEM["Input Conv (2D 3×3 / 1D k=3)"]
+    T_IN["噪声时间步 t 或 σ"] --> TEMB["Sinusoidal PE / Fourier Features<br/>→ Linear → SiLU → Linear → e_t"]
+    C_IN["条件 c (视觉观测 O_t + 语言 + 本体)"] --> CEMB["条件编码器 → FiLM (scale, shift) / Cross-Attn KV"]
+
+    subgraph ENC["编码器下采样路径 (4–6 级分辨率, 如 32→16→8→4)"]
+        direction TB
+        E1["Level 1: 2× ResBlock (GroupNorm → SiLU → Conv + e_t/FiLM → Dropout → Conv + Skip)"]
+        E2["Downsample (Stride-2 Conv / AvgPool / FIR 抗混叠滤波)"]
+        E3["Level 2 (如 16×16): 2× ResBlock + Multi-Head Self-Attention"]
+        E1 --> E2 --> E3
+    end
+
+    subgraph MID["底部瓶颈层 Bottleneck (最低分辨率, 如 4×4)"]
+        M1["ResBlock → Global Self-Attention → ResBlock"]
+    end
+
+    subgraph DEC["解码器上采样路径 (带 Skip Connection 通道拼接)"]
+        direction TB
+        D1["Upsample (Nearest/FIR + Conv) + Concat(Encoder Skip)"]
+        D2["2× ResBlock (+ 16×16 Self-Attention) + e_t/FiLM 注入"]
+        D1 --> D2
+    end
+
+    STEM --> E1
+    E3 --> M1 --> D1
+    TEMB -.->|"加性偏置或 FiLM 注入每一层 ResBlock"| E1
+    TEMB -.-> M1
+    TEMB -.-> D2
+    CEMB -.->|"FiLM / Cross-Attention"| E3
+    CEMB -.-> D2
+    D2 --> OUT["Output Head: GroupNorm → SiLU → Zero-Init Conv<br/>输出同形状张量 ε_θ / s_θ / D_θ"]
+```
+
+##### 四代扩散主干网络逐层构成对照表（精确核验自原论文附录）
+
+| 主干版本 | 对应代表论文 | 编码器 / 解码器层级 | 核心基础块（Block）内部构成 | 时间步 $t$ & 条件 $c$ 注入层 | 采样与注意力设计 |
+|---|---|---|---|---|---|
+| **PixelCNN++ Wide-ResNet U-Net** | **DDPM** (`2006.11239`, App. B) & **DDIM** (`2010.02502`) | 32×32 用 **4 级**（32→16→8→4）；256×256 用 **6 级**；每级 2 个残差块 | `GroupNorm → SiLU(Swish) → 3×3 Conv → (+ Time MLP) → GroupNorm → SiLU → Dropout → 3×3 Conv + Residual` | Transformer **Sinusoidal Position Embedding** → 2 层 MLP 线性投影后加到每个 ResBlock 中间特征图 | 仅在 **16×16 分辨率**与瓶颈层插入 **Self-Attention**；全时间步共享同一套权重 |
+| **DDPM++ / NCSN++** | **Score SDE** (`2011.13456`, Sec. 4.4 & App. H) & **EDM** (`2206.00364`, F_θ) | 多尺度对称 U-Net；EDM 将最底层删减并加倍高分辨率层容量 | 升级为 **BigGAN 风格残差块** + **残差连接按 $1/\sqrt{2}$ 缩放**防深层方差爆炸；NCSN++ 额外引入**渐进式多尺度输入残差分支** | VP 用 Sinusoidal PE；连续 VE (NCSN++) 改用 **Random Gaussian Fourier Features** 编码连续 $\log \sigma$ | 上下采样引入 **FIR（有限脉冲响应）低通抗混叠滤波器**，显著压低 CIFAR-10 FID 至 2.45→1.79 |
+| **1D Temporal U-Net (FiLM)** | **Diffusion Policy (CNN)** (`2303.04137`) & **Consistency Policy** (`2405.07503`) | 沿**动作时间维 $H$**（如 16→8→4）做 3 级 1D 卷积下/上采样 | `1D Conv(k=5) → GroupNorm → Mish/SiLU → FiLM(scale·h + shift) → 1D Conv + Residual` | 把时间步嵌入 $e_t$ 与视觉观测特征 $e_o$ 拼接后经线性层输出通道级 **`FiLM (γ, β)`** 注入每层 1D 卷积 | 无需 2D 空间注意力，局部时序卷积天然保证动作轨迹平滑 |
+| **DiT (Diffusion Transformer)** | **DiT** (`2212.09748`) / **RDT-1B** / **GR00T N1** / **CogACT** | 纯 Transformer 堆叠 $N$ 层（12–28 层），彻底取消下采样/上采样 U-Net | `LN → adaLN-Zero → MHSA → (+α₁) → [可选 Cross-Attn] → LN → adaLN-Zero → 4×FFN → (+α₂)` | `adaLN-Zero` / `adaRMSNorm` 回归 6 组调制参数 + 零初始化门控（完整逐层解剖见 [`Embodied_Action_Expert_Architectures_Deep_Dive.md`](./Embodied_Action_Expert_Architectures_Deep_Dive.md) §1.5） | 全序列全局 Self-Attention，天然适配变长多视角视频与跨本体动作 Token |
+
+---
+
+### 2.1 DDPM：马尔可夫加噪、简化噪声预测 Loss 与训练伪代码（Ho et al., NeurIPS 2020）
 
 ![DDPM 马尔可夫前向与逆向扩散图模型](../figures/diffusion_flow_matching/fig01_ddpm_graphical_model.png)
 *原图来源：Ho et al., **Denoising Diffusion Probabilistic Models**, [`arXiv:2006.11239`](https://arxiv.org/pdf/2006.11239#page=2), Fig. 2, PDF 第 2 页。*
 
-> **原图解读（DDPM Fig. 2）**：有向图模型清晰标示了两条互逆的马尔可夫链——自右向左的**前向扩散过程 $q(x_t \mid x_{t-1})$** 无需参数，逐步向原始样本 $x_0$（在 VLA 中即真实专家动作块 $\mathbf{A}^0$）注入微小高斯噪声直至变为标准正态噪声 $x_T \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$；自左向右的**逆向去噪过程 $p_\theta(x_{t-1} \mid x_t)$** 由神经网络学习，逐步还原清晰数据。
+> **原图解读（DDPM Fig. 2）**：有向图模型清晰标示了两条互逆的马尔可夫链——自右向左的**前向扩散过程 $q(x_t \mid x_{t-1})$** 无需参数，逐步向原始样本 $x_0$（在 VLA 中即真实专家动作块 $\mathbf{A}^0$）注入微小高斯噪声直至变为标准正态噪声 $x_T \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$；自左向右的**逆向去噪过程 $p_\theta(x_{t-1} \mid x_t)$** 由共享参数的 U-Net 神经网络学习，逐步还原清晰数据。
 
 1. **前向过程与任意时刻闭式采样**：
-   给定方差日程 $\{\beta_t\}_{t=1}^T$，令 $\alpha_t = 1 - \beta_t$，$\bar{\alpha}_t = \prod_{s=1}^t \alpha_s$：
+   给定线性方差日程 $\{\beta_t\}_{t=1}^T$（原论文 $T=1000, \beta_1=10^{-4}\to\beta_T=0.02$；Diffusion Policy 常用 $T=100$ 余弦日程），令 $\alpha_t = 1 - \beta_t$，$\bar{\alpha}_t = \prod_{s=1}^t \alpha_s$：
    $$q(x_t \mid x_{t-1}) = \mathcal{N}\!\left(x_t;\, \sqrt{1-\beta_t}\, x_{t-1},\, \beta_t \mathbf{I}\right)$$
    利用高斯可加性，训练时无需逐步迭代，可直接一步采样任意噪声时刻 $t$ 的样本：
    $$x_t = \sqrt{\bar{\alpha}_t}\, x_0 + \sqrt{1 - \bar{\alpha}_t}\, \epsilon, \qquad \epsilon \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$$
 
-2. **真实后验与变分下界（ELBO）简化**：
-   当以 $x_0$ 为条件时，逆向单步后验 $q(x_{t-1} \mid x_t, x_0) = \mathcal{N}(x_{t-1}; \tilde{\mu}_t(x_t, x_0), \tilde{\beta}_t \mathbf{I})$ 具有解析解。Ho et al. 将网络参数化为直接预测注入的噪声 $\epsilon_\theta(x_t, t)$，并发现**去掉 ELBO 中随时间步剧烈变化的权重系数**后，不仅训练极其稳定，生成质量反而大幅提升：
-   $$\mathcal{L}_{\text{simple}}(\theta) = \mathbb{E}_{t \sim U\{1,\dots,T\},\, x_0 \sim q,\, \epsilon \sim \mathcal{N}(\mathbf{0}, \mathbf{I})}\!\left[\left\|\epsilon - \epsilon_\theta\!\left(\sqrt{\bar{\alpha}_t} x_0 + \sqrt{1-\bar{\alpha}_t}\epsilon,\, t\right)\right\|_2^2\right]$$
+2. **训练 Loss（ELBO 简化噪声预测损失）**：
+   完整变分下界（ELBO）包含 $T$ 项高斯 KL 散度；当把均值重参数化为噪声预测网络 $\epsilon_\theta(x_t, t, c)$ 并**去掉随 $t$ 剧烈波动的权重系数**后，得到极其简洁稳定的核心训练损失：
+   $$\mathcal{L}_{\text{simple}}(\theta) = \mathbb{E}_{t \sim U\{1,\dots,T\},\, x_0 \sim q,\, \epsilon \sim \mathcal{N}(\mathbf{0}, \mathbf{I})}\!\left[\left\|\epsilon - \epsilon_\theta\!\left(\sqrt{\bar{\alpha}_t} x_0 + \sqrt{1-\bar{\alpha}_t}\epsilon,\, t,\, c\right)\right\|_2^2\right]$$
    逆向采样单步公式（带随机注入项 $z \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$）：
-   $$x_{t-1} = \frac{1}{\sqrt{\alpha_t}}\!\left(x_t - \frac{1 - \alpha_t}{\sqrt{1-\bar{\alpha}_t}}\, \epsilon_\theta(x_t, t)\right) + \sigma_t z$$
+   $$x_{t-1} = \frac{1}{\sqrt{\alpha_t}}\!\left(x_t - \frac{1 - \alpha_t}{\sqrt{1-\bar{\alpha}_t}}\, \epsilon_\theta(x_t, t, c)\right) + \sigma_t z$$
 
-3. **三种等价参数化（机器人工程必知）**：
+3. **DDPM 极简训练与采样 PyTorch 伪代码**：
+   ```python
+   # 训练单步 (无时间循环！每个 batch 随机采样 1 个 t)
+   def ddpm_train_loss(unet, x0, cond, alpha_bar, T=100):
+       t   = torch.randint(0, T, (x0.shape[0],), device=x0.device)
+       eps = torch.randn_like(x0)                                  # 真值噪声 (B, H, D)
+       ab  = alpha_bar[t].view(-1, 1, 1)
+       xt  = torch.sqrt(ab) * x0 + torch.sqrt(1.0 - ab) * eps      # 一步闭式加噪
+       pred_eps = unet(xt, t, cond)                                # U-Net/DiT 输出同形状预测噪声
+       return F.mse_loss(pred_eps, eps)                            # L_simple
+
+   # 推理采样 (循环 T 步，每步复用同一套 EMA 权重)
+   @torch.no_grad()
+   def ddpm_sample(unet, cond, shape, alpha, alpha_bar, sigma, T=100):
+       x = torch.randn(shape, device=cond.device)                  # 从纯高斯噪声 x_T 出发
+       for t in reversed(range(T)):
+           eps_hat = unet(x, t, cond)
+           mean = (x - (1 - alpha[t]) / torch.sqrt(1 - alpha_bar[t]) * eps_hat) / torch.sqrt(alpha[t])
+           x = mean + (sigma[t] * torch.randn_like(x) if t > 0 else 0.0)
+       return x                                                    # 还原干净样本 x_0
+   ```
+
+4. **三种等价预测目标（机器人工程必知）**：
    已知 $x_t = \sqrt{\bar{\alpha}_t}x_0 + \sqrt{1-\bar{\alpha}_t}\epsilon$，预测以下三者在代数上可互相转换，但在动作空间中的数值表现截然不同：
    - **$\epsilon$-prediction**（预测噪声）：Diffusion Policy 原始默认，低噪声端易放大微小高频误差。
    - **$x_0$-prediction**（直接预测干净动作块，又叫 `sample` prediction）：**RDT-1B** 明确采用 $x_0$-prediction，因为机器人动作维度低（$D=7\text{–}128$）且物理范围有界，直接预测目标动作轨迹比预测高频白噪声更易保持平滑与低方差。
    - **$v$-prediction**（Salimans & Ho, 2022，$v_t = \sqrt{\bar{\alpha}_t}\epsilon - \sqrt{1-\bar{\alpha}_t}x_0$）：在极高/极低信噪比两端均保持信噪比平衡，广泛用于视频扩散世界模型。
 
-### 2.2 DDIM：非马尔可夫推理族与确定性跳步加速（Song et al., ICLR 2021）
+---
 
-DDPM 的最大痛点在于前向马尔可夫假设迫使逆向采样必须走完 $T=100\text{–}1000$ 步。Song et al.（[`arXiv:2010.02502`](https://arxiv.org/pdf/2010.02502)）敏锐发现：**DDPM 的训练目标 $\mathcal{L}_{\text{simple}}$ 仅依赖边缘分布 $q(x_t \mid x_0)$，而不依赖联合马尔可夫结构！**
+### 2.2 DDIM：零重训、共享 DDPM 结构与 Loss 的确定性跳步加速（Song et al., ICLR 2021）
 
-因此可以构造一整族共享相同边缘分布 $q(x_t \mid x_0)$ 的**非马尔可夫前向过程**，从而无需重新训练任何权重，直接得到加速采样更新式：
-$$x_{t-1} = \sqrt{\bar{\alpha}_{t-1}}\,\underbrace{\left(\frac{x_t - \sqrt{1-\bar{\alpha}_t}\,\epsilon_\theta(x_t, t)}{\sqrt{\bar{\alpha}_t}}\right)}_{\text{预测干净样本 } \hat{x}_0(x_t, t)} + \underbrace{\sqrt{1 - \bar{\alpha}_{t-1} - \sigma_t^2}\,\epsilon_\theta(x_t, t)}_{\text{指向 } x_t \text{ 的确定性方向}} + \sigma_t z$$
+> **核心辨析**：**DDIM 并不是一种新网络结构，也不是新训练 Loss！** 它直接加载用 DDPM $\mathcal{L}_{\text{simple}}$ 训好的 **100% 相同 U-Net/DiT 权重**，只修改了推理阶段的采样公式。
 
-- 当 $\sigma_t = \eta\sqrt{\frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}}\sqrt{1-\frac{\bar{\alpha}_t}{\bar{\alpha}_{t-1}}}$ 且 $\eta = 1$ 时，退化回标准随机 DDPM；
-- 当 **$\eta = 0$（即 $\sigma_t = 0$）** 时，采样变为**完全确定性的隐式映射（DDIM）**，可在时间子序列 $\tau = [\tau_1, \dots, \tau_S]$ 上大幅跳步（$S=10\text{–}16$ 步即可复现 100 步 DDPM 效果）。Diffusion Policy 原论文实机部署正是靠 **10–16 步 DDIM** 将推理延迟压缩至 ~0.1s，实现 10 Hz 闭环控制。
+DDPM 的最大痛点在于前向马尔可夫假设迫使逆向采样必须走完 $T=100\text{–}1000$ 步。Song et al.（[`arXiv:2010.02502`](https://arxiv.org/pdf/2010.02502)）敏锐发现：**DDPM 的训练目标 $\mathcal{L}_{\text{simple}}$ 仅依赖边缘分布 $q(x_t \mid x_0)$，而不依赖联合马尔可夫结构！** 因此可构造一整族共享相同边缘分布的**非马尔可夫前向过程**，直接在稀疏时间子序列 $\tau = [\tau_1, \dots, \tau_S]$ 上大步跳步更新：
+$$x_{\tau_{i-1}} = \sqrt{\bar{\alpha}_{\tau_{i-1}}}\,\underbrace{\left(\frac{x_{\tau_i} - \sqrt{1-\bar{\alpha}_{\tau_i}}\,\epsilon_\theta(x_{\tau_i}, \tau_i, c)}{\sqrt{\bar{\alpha}_{\tau_i}}}\right)}_{\text{预测干净样本 } \hat{x}_0} + \underbrace{\sqrt{1 - \bar{\alpha}_{\tau_{i-1}} - \sigma_{\tau_i}^2}\,\epsilon_\theta(x_{\tau_i}, \tau_i, c)}_{\text{指向 } x_{\tau_i} \text{ 的确定性方向}} + \sigma_{\tau_i} z$$
+
+- 当 $\eta = 1$ 时退化回标准随机 DDPM；
+- 当 **$\eta = 0$（即 $\sigma_{\tau_i} = 0$）** 时，采样变为**完全确定性的隐式映射（DDIM）**，$S=10\text{–}16$ 步即可复现 100 步 DDPM 效果。Diffusion Policy 原论文实机部署正是靠 **10–16 步 DDIM** 将推理延迟压缩至 ~0.1s，实现 10 Hz 闭环控制。
+
+---
 
 ### 2.3 Score-Based SDE 与 Probability Flow ODE（Song et al., ICLR 2021）
 
 ![Score-Based SDE 前向 SDE、逆向 SDE 与概率流 ODE 统一视图](../figures/diffusion_flow_matching/fig02_score_sde_overview.png)
 *原图来源：Song et al., **Score-Based Generative Modeling through Stochastic Differential Equations**, [`arXiv:2011.13456`](https://arxiv.org/pdf/2011.13456#page=4), Fig. 2, PDF 第 4 页。*
 
-> **原图解读（Score SDE Fig. 2）**：这是连接整个扩散与流匹配理论的“总枢纽图”。从左侧复杂数据分布 $p_0(x)$ 到右侧高斯先验 $p_T(x)$ 的加噪过程是一个**前向随机微分方程（Forward SDE）**；只需用神经网络估计每时刻的得分函数 $\nabla_x \log p_t(x)$（注意 $\epsilon_\theta(x_t,t) \approx -\sigma_t \nabla_x \log p_t(x)$），就可以沿**逆向 SDE** 随机采样，或沿共享完全相同边缘概率密度 $p_t(x)$ 的**确定性概率流 ODE（Probability Flow ODE）**平滑积分回数据分布。
+> **原图解读（Score SDE Fig. 2）**：这是连接整个扩散与流匹配理论的“总枢纽图”。从左侧复杂数据分布 $p_0(x)$ 到右侧高斯先验 $p_T(x)$ 的加噪过程是**前向随机微分方程（Forward SDE）**；只需用连续时间得分网络 $s_\theta(x_t, t) \approx \nabla_x \log p_t(x)$（对应 **DDPM++** 或 **NCSN++** U-Net 结构，注意 $\epsilon_\theta \approx -\sigma_t s_\theta$），就可以沿**逆向 SDE**（Predictor-Corrector 采样器）随机采样，或沿共享相同边缘密度 $p_t(x)$ 的**确定性概率流 ODE（PF-ODE）**平滑积分回数据分布。
 
-连续时间前向 SDE 写作：
-$$\mathrm{d}x = f(x, t)\,\mathrm{d}t + g(t)\,\mathrm{d}w$$
-其中 DDPM 对应 **Variance Preserving (VP) SDE**（$f(x,t)=-\frac{1}{2}\beta(t)x, g(t)=\sqrt{\beta(t)}$），SMLD 对应 **Variance Exploding (VE) SDE**（$f=0$）。根据 Anderson 定理，存在逆时 SDE，更关键的是存在一条**不含随机布朗运动项的确定性 Probability Flow ODE**：
-$$\mathrm{d}x = \left[f(x, t) - \frac{1}{2}g(t)^2 \nabla_x \log p_t(x)\right]\mathrm{d}t$$
+1. **连续时间前向 SDE 与 PF-ODE**：
+   $$\text{Forward SDE: } \mathrm{d}x = f(x, t)\,\mathrm{d}t + g(t)\,\mathrm{d}w \qquad \Longrightarrow \qquad \text{PF-ODE: } \mathrm{d}x = \left[f(x, t) - \frac{1}{2}g(t)^2 \nabla_x \log p_t(x)\right]\mathrm{d}t$$
+   其中 DDPM 对应 **VP-SDE**（$f=-\frac{1}{2}\beta(t)x, g=\sqrt{\beta(t)}$），SMLD 对应 **VE-SDE**（$f=0, g=\sqrt{\frac{\mathrm{d}[\sigma^2(t)]}{\mathrm{d}t}}$）。
+2. **连续时间训练 Loss（加权去噪得分匹配，Weighted DSM）**：
+   从连续区间 $t \sim \mathcal{U}(0, T]$ 均匀采样时间步，由转移核 $p_{0t}(x_t \mid x_0) = \mathcal{N}(x_t; \mu_t x_0, \sigma_t^2 \mathbf{I})$ 直接采样 $x_t$，最小化：
+   $$\mathcal{L}_{\text{DSM}}(\theta) = \mathbb{E}_{t \sim \mathcal{U}(0, T],\, x_0 \sim p_0,\, x_t \sim p_{0t}(\cdot\mid x_0)}\!\left[\lambda(t)\,\left\|s_\theta(x_t, t) - \nabla_{x_t}\log p_{0t}(x_t \mid x_0)\right\|_2^2\right]$$
+   因高斯核对数梯度有解析解 $\nabla_{x_t}\log p_{0t}(x_t\mid x_0) = -\frac{x_t - \mu_t x_0}{\sigma_t^2} = -\frac{\epsilon}{\sigma_t}$，令权重 $\lambda(t) \propto \sigma_t^2$ 即自然等价回 DDPM 的稳定量级回归！
+3. **为什么 PF-ODE 对 VLA 和后续 Flow Matching 具有决定性意义？**
+   - 证明了 **DDIM 本质上是 VP-SDE 对应 PF-ODE 的数值离散化**；
+   - 使任意高阶 ODE 求解器（Heun、DPM-Solver++、RK45）可直接加速机器人动作采样；
+   - 直接催生了 **Consistency Models**（把同条 PF-ODE 上任意点一步映射到 $x_0$）与 **Flow Matching**（直接学笔直 ODE 速度场）。
 
-**为什么 PF-ODE 对 VLA 和后续 Flow Matching 具有决定性意义？**
-1. 它证明了 **DDIM 本质上是 VP-SDE 对应 PF-ODE 的一种数值离散化**；
-2. 它使任意高阶 ODE 求解器（Heun、DPM-Solver++、RK45）可直接用于加速机器人动作采样；
-3. 它直接催生了两类后继革命：**Consistency Models**（学习把同一条 PF-ODE 轨迹上的任意点一步映射到终点 $x_0$）与 **Flow Matching**（既然最终都要解确定性 ODE，何必绕道 SDE 和弯曲的方差日程，不如直接学一条笔直的 ODE 速度场！）。
+---
 
-### 2.4 EDM：解耦设计空间与预条件化（Karras et al., NeurIPS 2022）
+### 2.4 EDM：解耦设计空间、预条件包装与完整训练 Loss（Karras et al., NeurIPS 2022）
 
-Karras et al.（[`arXiv:2206.00364`](https://arxiv.org/pdf/2206.00364)）将此前高度耦合的扩散框架拆解为噪声尺度 $\sigma(t)=t$ 下的简洁 PF-ODE：$\mathrm{d}x = -\dot{\sigma}(t)\sigma(t)\nabla_x \log p(x;\sigma(t))\,\mathrm{d}t$，并提出一套在机器人策略（如 **Consistency Policy**）与扩散世界模型（如 **DIAMOND**）中被反复直接复用的**网络预条件化（Preconditioning）**：
-$$D_\theta(x; \sigma) = c_{\text{skip}}(\sigma)\, x + c_{\text{out}}(\sigma)\, F_\theta\!\left(c_{\text{in}}(\sigma)\, x;\, c_{\text{noise}}(\sigma)\right)$$
-其中 $c_{\text{skip}}(\sigma) = \frac{\sigma_{\text{data}}^2}{\sigma^2 + \sigma_{\text{data}}^2}$、$c_{\text{out}}(\sigma) = \frac{\sigma \cdot \sigma_{\text{data}}}{\sqrt{\sigma^2 + \sigma_{\text{data}}^2}}$、$c_{\text{in}}(\sigma) = \frac{1}{\sqrt{\sigma^2 + \sigma_{\text{data}}^2}}$。其核心工程价值在于：**无论 $\sigma$ 跨越几个数量级，送入神经网络 $F_\theta$ 的输入方差与输出目标方差恒定接近 1**，大幅降低低噪声/高噪声两端的梯度病态；配合二阶 **Heun 求解器** 与多项式噪声网格，极少步数即可获得高数值精度。
+Karras et al.（[`arXiv:2206.00364`](https://arxiv.org/pdf/2206.00364)）直接复用了 Score SDE 的 **DDPM++ / NCSN++ U-Net（在机器人中可直接换成 1D U-Net 或 DiT）**作为裸网络 $F_\theta$，但在外部包了一层堪称工程教科书的**预条件壳（Preconditioning Wrapper）**，将前向过程极简地统一为**直接加性噪声 $x = y + n,\; n \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I})$**（$\sigma(t) = t$），对应极简 PF-ODE：$\frac{\mathrm{d}x}{\mathrm{d}t} = \frac{x - D_\theta(x; t)}{t}$。
+
+1. **网络结构包装（Preconditioning，Paper Sec. 5 & Table 1）**：
+   $$D_\theta(x; \sigma) = c_{\text{skip}}(\sigma)\, x + c_{\text{out}}(\sigma)\, F_\theta\!\Big(c_{\text{in}}(\sigma)\, x;\; c_{\text{noise}}(\sigma)\Big)$$
+   四个解析缩放系数（$\sigma_{\text{data}} = 0.5$ 为数据集标准差）：
+   $$c_{\text{skip}}(\sigma) = \frac{\sigma_{\text{data}}^2}{\sigma^2 + \sigma_{\text{data}}^2},\quad c_{\text{out}}(\sigma) = \frac{\sigma\cdot\sigma_{\text{data}}}{\sqrt{\sigma^2 + \sigma_{\text{data}}^2}},\quad c_{\text{in}}(\sigma) = \frac{1}{\sqrt{\sigma^2 + \sigma_{\text{data}}^2}},\quad c_{\text{noise}}(\sigma) = \frac{1}{4}\ln(\sigma)$$
+   **直观物理意义**：当噪声 $\sigma \to 0$ 时，$c_{\text{skip}} \to 1, c_{\text{out}} \to 0$（直接透传干净输入 $x$，避免网络微小误差破坏细节）；当 $\sigma \to \infty$ 时，$c_{\text{skip}} \to 0$（完全靠网络去噪）；且无论 $\sigma$ 从 $0.002$ 变到 $80$，进入裸网络 $F_\theta$ 的输入方差与学习目标方差**严格恒定为 1**！
+2. **EDM 噪声采样分布与完整训练 Loss**：
+   EDM 抛弃了均匀采样，改为从 **Log-Normal 分布**集中采样中段关键噪声区间 $\ln(\sigma) \sim \mathcal{N}(P_{\text{mean}}, P_{\text{std}}^2)$（默认 $P_{\text{mean}}=-1.2, P_{\text{std}}=1.2$），并配备有效权重 $\lambda(\sigma) = \frac{\sigma^2 + \sigma_{\text{data}}^2}{(\sigma\cdot\sigma_{\text{data}})^2} = \frac{1}{c_{\text{out}}(\sigma)^2}$，使不同噪声水平的梯度期望严格均衡：
+   $$\mathcal{L}_{\text{EDM}}(\theta) = \mathbb{E}_{y \sim p_{\text{data}},\, \sigma \sim p_{\text{log-normal}},\, n \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I})}\!\left[\lambda(\sigma)\,\left\|D_\theta(y + n;\, \sigma) - y\right\|_2^2\right]$$
+   展开 $D_\theta$ 后等价于裸网络 $F_\theta$ 的**单位方差无权 MSE**：$\left\|F_\theta(c_{\text{in}} x;\, c_{\text{noise}}) - \frac{y - c_{\text{skip}} x}{c_{\text{out}}}\right\|_2^2$！
+3. **推理求解器**：配合多项式噪声网格（$\rho=7$）与**二阶 Heun 预测-校正 ODE 求解器**（Algorithm 1/2），在 CIFAR-10 上仅 35 NFE 即刷新 FID 1.79，也是 **DIAMOND 扩散世界模型**与 **Consistency Policy** 教师模型的标准底层框架。
+
+---
+
+### 2.5 四大经典 Diffusion 框架一站式工程总对照
+
+| 对比维度 | DDPM (2020) | DDIM (2021) | Score-Based SDE (2021) | EDM (2022) |
+|---|---|---|---|---|
+| **典型网络主干** | 2D Wide-ResNet U-Net（PixelCNN++）<br>具身：1D Temporal U-Net / DiT | **100% 复用 DDPM 权重与结构** | **DDPM++ (VP)** / **NCSN++ (VE)**（BigGAN ResBlock + FIR 滤波） | DDPM++/NCSN++/1D U-Net/DiT 外包 **Preconditioning 壳** |
+| **核心组成层** | `GroupNorm + SiLU + Conv + 16×16 Self-Attn + Sinusoidal PE` | 同 DDPM | `+ BigGAN ResBlock + 1/√2 残差缩放 + FIR 上下采样 + Fourier Features` | `+ c_skip / c_out / c_in / c_noise` 四系数预条件层 |
+| **训练数据格式** | 归一化至 `[-1, 1]` 的图像或动作块 $x_0$ + 条件 $c$ | **无需重训** | 同左（连续时间加噪样本 $x_t$） | 同左（直接加性高斯噪声 $x = y + n, \sigma_{\text{data}}=0.5$） |
+| **网络输入 → 输出** | $(x_t, t, c) \to \hat{\epsilon}$（或 $\hat{x}_0, \hat{v}$） | 同 DDPM | $(x_t, t, c) \to \hat{s} \approx \nabla_{x_t}\log p_t$ | $(c_{\text{in}} x, \frac{1}{4}\ln\sigma, c) \to F_\theta \Rightarrow D_\theta \approx \hat{y}$ |
+| **时间/噪声采样** | 离散均匀 $t \sim U\{1,\dots,T\}$ | 推理跳步子序列 $\tau$ | 连续均匀 $t \sim \mathcal{U}(0, T]$ | **Log-Normal** $\ln\sigma \sim \mathcal{N}(-1.2, 1.2^2)$ |
+| **训练 Loss** | $\mathcal{L}_{\text{simple}} = \|\epsilon_\theta - \epsilon\|_2^2$ | 同 DDPM | $\mathcal{L}_{\text{DSM}} = \lambda(t)\|s_\theta + \epsilon/\sigma_t\|_2^2$ | $\mathcal{L}_{\text{EDM}} = \lambda(\sigma)\|D_\theta(y+n;\sigma) - y\|_2^2$ |
+| **推理步数与求解器** | 50–1000 步随机马尔可夫采样 | **10–20 步确定性跳步**（$\eta=0$） | 逆向 SDE（PC 采样）或 PF-ODE（RK45） | **18–35 步二阶 Heun ODE**（确定/随机） |
+| **具身代表应用** | Diffusion Policy (训练), RDT-1B ($x_0$-pred), Octo | Diffusion Policy (真机 10Hz 部署), HybridVLA (4步) | 连续扩散理论底座与 DPM-Solver++ | **DIAMOND 世界模型**, **Consistency Policy 教师** |
 
 ---
 
@@ -613,7 +738,10 @@ Koo et al.（Meta / KAIST, 2026-12, [`arXiv:2612.29867`](https://arxiv.org/pdf/2
 | **ViT** | Vision Transformer | 视觉 Transformer | 将图像切分为 Patch Token 后用自注意力编码的视觉主干（如 SigLIP、DINOv2）。 |
 | **SigLIP** | Sigmoid Loss for Language Image Pre-Training | Sigmoid 损失图文预训练编码器 | Google 提出的高效视觉编码器（如 SigLIP-SO400M/14），被 PaliGemma、$\pi_0$、OpenVLA 广泛用作图像特征提取器。 |
 | **DINOv2** | Self-Distillation with No Labels v2 | 自监督视觉特征编码器 v2 | Meta 提出的强空间几何与细粒度物体特征视觉编码器，常与 SigLIP 拼接提升机器人空间感知精度（如 OpenVLA）。 |
-| **U-Net / 1D U-Net** | U-shaped Convolutional Network | U 型编码-解码卷积网络 | 带多尺度跳跃连接的对称卷积架构；Diffusion Policy (CNN) 采用 **1D Temporal U-Net** 沿时间维对动作序列去噪，小数据归纳偏置极强。 |
+| **U-Net / 1D U-Net / ResBlock** | U-shaped Convolutional Network / Residual Block | U 型编码-解码卷积网络 / 残差块 | 带多尺度跳跃连接的对称卷积架构（DDPM 源自 PixelCNN++ Wide-ResNet）；Diffusion Policy 采用 **1D Temporal U-Net** 沿时间维对动作序列去噪，小数据归纳偏置极强。 |
+| **GroupNorm / SiLU (Swish) / Mish** | Group Normalization / Sigmoid Linear Unit / Mish Activation | 组归一化 / SiLU 激活 / Mish 激活 | Diffusion U-Net 标配归一化与平滑非线性激活层（DDPM 用 GroupNorm 取代 WeightNorm，不依赖大 Batch Size）。 |
+| **DDPM++ / NCSN++ / FIR** | Improved VP/VE Score U-Nets & Finite Impulse Response Filter | 增强版得分 U-Net 与有限脉冲响应抗混叠滤波器 | Score SDE (`2011.13456`) 提出的 BigGAN 残差块 + $1/\sqrt{2}$ 残差缩放 + FIR 抗混叠上下采样 U-Net 主干，亦是 EDM 的默认裸网络 $F_\theta$。 |
+| **PC Sampler / Fourier Features** | Predictor-Corrector Sampler / Random Gaussian Fourier Features | 预测-校正采样器 / 高斯傅里叶特征 | Score SDE 中交替执行逆向 SDE 步（预测）与朗之万动力学步（校正）的采样器；NCSN++ 用随机傅里叶特征编码连续噪声尺度 $\log\sigma$。 |
 | **CNN** | Convolutional Neural Network | 卷积神经网络 | 具备局部平移等变性的经典网络结构，常用于早期视觉编码与 1D 时序动作去噪。 |
 | **MLP / FFN** | Multi-Layer Perceptron / Feed-Forward Network | 多层感知机 / 前馈网络 | 全连接线性层 + 激活函数模块，用于状态/动作投影、时间步编码与 Transformer 内部每层注意力之后的非线性特征变换（Octo 采用 3 层残差 MLP 作为轻量扩散头）。 |
 | **PE (Sinusoidal PE)** | Positional Encoding (Sinusoidal) | 正弦位置编码 | 用多频正弦/余弦函数将连续标量时间步 $t \in [0, 1]$ 或序列位置映射为高维向量的编码层，让速度场网络精准分辨高噪声与低噪声时刻。 |
