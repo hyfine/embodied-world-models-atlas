@@ -229,7 +229,7 @@
       "score": 102.3,
       "summary": "轻量级 Bridge Attention 适配小规模 VLA",
       "paper": "https://arxiv.org/abs/2509.09372",
-      "deepDive": ""
+      "deepDive": "deep-dives/VLA/Embodied_Action_Expert_Architectures_Deep_Dive.md"
     },
     {
       "category": "VLA",
@@ -549,7 +549,7 @@
       "score": 76,
       "summary": "解耦认知 VLM + 扩散动作模块",
       "paper": "https://arxiv.org/abs/2411.19650",
-      "deepDive": ""
+      "deepDive": "deep-dives/VLA/Embodied_Action_Expert_Architectures_Deep_Dive.md"
     },
     {
       "category": "VLA",
@@ -1493,7 +1493,7 @@
       "score": 86.4,
       "summary": "计算弹性的多流 WAM：同一份权重可按需部署为纯 VLA、完整世界模型或中间态",
       "paper": "https://arxiv.org/abs/2608.10860",
-      "deepDive": ""
+      "deepDive": "deep-dives/VLA/Embodied_Action_Expert_Architectures_Deep_Dive.md"
     },
     {
       "category": "WAM",

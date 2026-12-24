@@ -3,18 +3,18 @@
 <link rel="stylesheet" href="assets/atlas.css?v=4a324a6abe"><link rel="stylesheet" href="assets/research.css?v=aa84850f4e"><link rel="stylesheet" href="assets/knowledge.css?v=e4ca41c48a">
 <script defer src="assets/research.js?v=f53a5e47e4"></script><script defer src="assets/reader.js?v=b01dde2ece"></script>
 <body><header><div class="bar"><a class="wordmark" href="index.html">◉ FIELD ATLAS</a><nav><a href="https://github.com/hyfine/embodied-world-models-atlas">GitHub</a><a href="deep-dives.zh.html">中文</a></nav></div></header>
-<main class="wrap desk"><nav class="desk-tabs" aria-label="Atlas sections"><a href="index.html">Overview</a><a href="convergence.html">WAM: origins & frontier</a><a href="deep-dives.html" aria-current="page">Deep dives</a><a href="repos.html">Open repos</a><a href="research.html">Reading guide</a><a href="runtime.html">Runtime plates</a><a href="perspectives.html">Survey perspectives</a><a href="evidence.html">Evidence ledger</a><a href="shelf.html">PDF shelf</a></nav><div class="kicker">KNOWLEDGE LIBRARY　/　SCALABLE EDITION</div><h1>Paper &amp; Code Deep Dives</h1><p class="lead">In-depth Chinese reading guides (with English filenames, original paper figures, and offline interactive SVG/HTML diagrams) covering 3 flagship 2026 surveys and 28 core VLA / WM / WAM papers & codebases—including World Labs Atlas.</p><div class="dd-stats">
-    <div class="dd-stat"><strong>31</strong><span>Full paper & code deep dives</span></div>
+<main class="wrap desk"><nav class="desk-tabs" aria-label="Atlas sections"><a href="index.html">Overview</a><a href="convergence.html">WAM: origins & frontier</a><a href="deep-dives.html" aria-current="page">Deep dives</a><a href="repos.html">Open repos</a><a href="research.html">Reading guide</a><a href="runtime.html">Runtime plates</a><a href="perspectives.html">Survey perspectives</a><a href="evidence.html">Evidence ledger</a><a href="shelf.html">PDF shelf</a></nav><div class="kicker">KNOWLEDGE LIBRARY　/　SCALABLE EDITION</div><h1>Paper &amp; Code Deep Dives</h1><p class="lead">In-depth Chinese reading guides (with English filenames, original paper figures, and offline interactive SVG/HTML diagrams) covering 3 flagship 2026 surveys and 29 core VLA / WM / WAM papers & codebases—including World Labs Atlas.</p><div class="dd-stats">
+    <div class="dd-stat"><strong>32</strong><span>Full paper & code deep dives</span></div>
     <div class="dd-stat"><strong>3</strong><span>2026 flagship survey deep dives</span></div>
     <div class="dd-stat"><strong>13</strong><span>Offline interactive HTML/SVG diagrams</span></div>
-    <div class="dd-stat"><strong>154</strong><span>Cropped primary-paper figures</span></div>
+    <div class="dd-stat"><strong>166</strong><span>Cropped primary-paper figures</span></div>
   </div><div class="dd-toolbar" role="region" aria-label="Filter deep dives">
     <div class="dd-pills">
-      <button type="button" class="dd-pill" data-dd-cat="ALL" aria-pressed="true">All (31)</button>
-      <button type="button" class="dd-pill" data-dd-cat="SURVEY" aria-pressed="false">SURVEY (3)</button><button type="button" class="dd-pill" data-dd-cat="VLA" aria-pressed="false">VLA (11)</button><button type="button" class="dd-pill" data-dd-cat="WM" aria-pressed="false">WM (9)</button><button type="button" class="dd-pill" data-dd-cat="WAM" aria-pressed="false">WAM (8)</button>
+      <button type="button" class="dd-pill" data-dd-cat="ALL" aria-pressed="true">All (32)</button>
+      <button type="button" class="dd-pill" data-dd-cat="SURVEY" aria-pressed="false">SURVEY (3)</button><button type="button" class="dd-pill" data-dd-cat="VLA" aria-pressed="false">VLA (12)</button><button type="button" class="dd-pill" data-dd-cat="WM" aria-pressed="false">WM (9)</button><button type="button" class="dd-pill" data-dd-cat="WAM" aria-pressed="false">WAM (8)</button>
     </div>
     <label class="dd-search"><span class="skip">Search deep dives</span><input id="dd-search" type="search" placeholder="Filter by model, arXiv ID, or topic…"></label>
-    <output id="dd-count" class="dd-count" aria-live="polite">31 / 31</output>
+    <output id="dd-count" class="dd-count" aria-live="polite">32 / 32</output>
   </div>
   <p class="locator">Scalable architecture: drop any new <code>deep-dives/&lt;CATEGORY&gt;/*_Deep_Dive.md</code> and run <code>node scripts/build.mjs</code> to index it automatically. · <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/README.md">GitHub <code>deep-dives/</code> ↗</a> · <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/TEMPLATE.md">TEMPLATE.md ↗</a></p>
   <p id="dd-empty" hidden>No matching deep dives. Clear the query or switch category.</p><section data-dd-group="SURVEY">
@@ -64,9 +64,23 @@
       </article></div>
     </section>
 <section data-dd-group="VLA">
-      <div class="dd-section-head"><h2>VLA Deep Dives</h2><small>VLA · 11 articles</small></div>
+      <div class="dd-section-head"><h2>VLA Deep Dives</h2><small>VLA · 12 articles</small></div>
       <p>Code-and-paper deep dives into Vision-Language-Action policies: tokenization, flow matching, real-time chunking, and cross-embodiment training.</p>
-      <div class="dd-grid"><article class="dd-card" data-dd-card data-category="VLA" data-search="vla diffusion 与 flow matching 深度解析：从生成式数学基石到 vla 连续动作控制与单步实时加速 diffusion_and_flow_matching_deep_dive.md 2006.11239 2210.02747 2303.04137  一句话主旨：在具身智能 vla（vision-language-action）中，diffusion 与 flow matching 解决的不是“画更逼真的图”，而是如何稳定、高精度、高频实时地从多模态连续动作分布 $p(\mathbf{a}_{t:t+h} \mid \mathbf{o}_t, \ell_t)$ 中采样出物理可执行轨迹；二者在连续时间下通过 probability flow ode（概率流常微分方程） 深度统一，而 f" id="dd-diffusion-and-flow-matching-deep-dive">
+      <div class="dd-grid"><article class="dd-card" data-dd-card data-category="VLA" data-search="vla 具身动作专家（embodied action expert）模型架构深度解析：六代架构演进、训练机制与实时推理原理 embodied_action_expert_architectures_deep_dive.md 2408.11039 2411.04996 2411.19650  一句话主旨：具身动作专家（embodied action expert）的核心使命，是解决“低频离散的语义理解大脑（vlm, 1–5 hz）”与“高频连续多模态的物理运动小脑（motor control, 20–200 hz）”之间的四重阻抗失配；从 2023 到 2026 年，它沿着 无专家纯词表（gen 0）→ 专用视觉运动头（gen 1）→ 解耦独立 dit 专家（gen 2）→ 紧耦合共享注意力 mot 专家（gen 3）→ 多" id="dd-embodied-action-expert-architectures-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-VLA">VLA</span><a href="reader.html?doc=deep-dives%2FVLA%2FEmbodied_Action_Expert_Architectures_Deep_Dive.md"><img src="deep-dives/figures/action_experts/fig01_openvla_oft_parallel.png" alt="具身动作专家（Embodied Action Expert）模型架构深度解析：六代架构演进、训练机制与实时推理原理" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2026-12-24</span><span>12 figs</span><span>41.6 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FVLA%2FEmbodied_Action_Expert_Architectures_Deep_Dive.md">具身动作专家（Embodied Action Expert）模型架构深度解析：六代架构演进、训练机制与实时推理原理</a></h3>
+          <p class="dd-summary">一句话主旨：具身动作专家（Embodied Action Expert）的核心使命，是解决“低频离散的语义理解大脑（VLM, 1–5 Hz）”与“高频连续多模态的物理运动小脑（Motor Control, 20–200 Hz）”之间的四重阻抗失配；从 2023 到 2026 年，它沿着 无专家纯词表（Gen 0）→ 专用视觉运动头（Gen 1）→ 解耦独立 DiT 专家（Gen 2）→ 紧耦合共享注意力 MoT 专家（Gen 3）→ 多</p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FVLA%2FEmbodied_Action_Expert_Architectures_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/VLA/Embodied_Action_Expert_Architectures_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2408.11039">arXiv:2408.11039 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="VLA" data-search="vla diffusion 与 flow matching 深度解析：从生成式数学基石到 vla 连续动作控制与单步实时加速 diffusion_and_flow_matching_deep_dive.md 2006.11239 2210.02747 2303.04137  一句话主旨：在具身智能 vla（vision-language-action）中，diffusion 与 flow matching 解决的不是“画更逼真的图”，而是如何稳定、高精度、高频实时地从多模态连续动作分布 $p(\mathbf{a}_{t:t+h} \mid \mathbf{o}_t, \ell_t)$ 中采样出物理可执行轨迹；二者在连续时间下通过 probability flow ode（概率流常微分方程） 深度统一，而 f" id="dd-diffusion-and-flow-matching-deep-dive">
         <div class="dd-card-media"><span class="dd-badge cat-VLA">VLA</span><a href="reader.html?doc=deep-dives%2FVLA%2FDiffusion_and_Flow_Matching_Deep_Dive.md"><img src="deep-dives/figures/diffusion_flow_matching/fig06_diffusion_policy_representations.png" alt="Diffusion 与 Flow Matching 深度解析：从生成式数学基石到 VLA 连续动作控制与单步实时加速" loading="lazy"></a></div>
         <div class="dd-card-body">
           <div class="dd-meta"><span>2026-12-23</span><span>13 figs</span><span>93.2 KB</span></div>
