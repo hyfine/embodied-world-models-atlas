@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "counts": {
-    "total": 30,
-    "interactiveDiagrams": 12,
-    "embeddedFigures": 142,
+    "total": 31,
+    "interactiveDiagrams": 13,
+    "embeddedFigures": 154,
     "byCategory": {
       "SURVEY": 3,
-      "VLA": 10,
+      "VLA": 11,
       "WM": 9,
       "WAM": 8
     }
@@ -166,6 +166,27 @@
         }
       ],
       "sizeKB": 9
+    },
+    {
+      "slug": "pi1-actionnative-deep-dive",
+      "category": "VLA",
+      "path": "deep-dives/VLA/Pi1_ActionNative_Deep_Dive.md",
+      "filename": "Pi1_ActionNative_Deep_Dive.md",
+      "title": "π₁ 深度技术解析：动作原生多模态预训练、双层级异步具身推理与长程物理自主权跃迁",
+      "date": "2026-12-16",
+      "arxiv": [],
+      "github": [],
+      "summary": "一句话主旨：π₁ 彻底告别了 π₀ ~ π₀.₇“拿现成预训练 VLM 微调加动作头”的旧范式，首次提出动作原生多模态预训练（Action-Native Multi-Modal Pre-Training）——从纯语言 8B Qwen3 LLM 起步，从零训练机器人接地视觉编码器（ViT-g/16），将视觉、语言、连续动作块、训练期未来视频预测与并行价值/Q 专家（连续优势分位数 q ∈ [0, 1]）在单次预训练中深度融合，并在推理期运",
+      "heroImage": "deep-dives/figures/pi1/fig01_horizon_overview.png",
+      "figureCount": 12,
+      "diagrams": [
+        {
+          "path": "deep-dives/VLA/Pi0_to_Pi07_Series_Deep_Dive.html",
+          "zh": "双语交互 HTML 报告 (中/EN)",
+          "en": "Bilingual HTML Report (ZH/EN)"
+        }
+      ],
+      "sizeKB": 40.1
     },
     {
       "slug": "lingbot-vla-deep-dive",

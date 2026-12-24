@@ -6,11 +6,11 @@
   ],
   "counts": {
     "openTotal": 110,
-    "closedTotal": 15,
+    "closedTotal": 16,
     "byCategory": {
       "VLA": {
         "open": 36,
-        "closed": 5
+        "closed": 6
       },
       "WM": {
         "open": 34,
@@ -1831,6 +1831,17 @@
     },
     {
       "category": "VLA",
+      "name": "π1 (Action-Native VLA/WAM)",
+      "org": "Physical Intelligence",
+      "date": "2026-12",
+      "venue": "Tech Report / Official Blog",
+      "summary": "8B 动作原生多模态预训练（纯语言 Qwen3 + 自研 ViT-g/16 + 三专家 MoT + 非对称训练期视频流匹配 + 双级异步推理），50% 物理任务视界达 6 分 53 秒（10.6× π0.7）",
+      "link": "https://www.pi.website/blog/pi1",
+      "dossier": "",
+      "deepDive": "deep-dives/VLA/Pi1_ActionNative_Deep_Dive.md"
+    },
+    {
+      "category": "VLA",
       "name": "GEN-0 / GEN-1",
       "org": "Generalist AI",
       "date": "2025-11 → 2026-04",
@@ -1951,6 +1962,6 @@
       "deepDive": ""
     }
   ],
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-24",
   "scoringFormula": "round(25 * log10(stars + 1) + max(0, 30 - 0.8 * ageMonths), 1)"
 }

@@ -12,7 +12,7 @@ import {overviewArt,convergence} from './convergence.mjs';
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const root = 'https://github.com/hyfine/embodied-world-models-atlas';
 const docs = `${root}/blob/main/docs/`;
-const cutoff = '2026-12-23';
+const cutoff = '2026-12-24';
 const asset=path=>`${path}?v=${createHash('sha256').update(readFileSync(path)).digest('hex').slice(0,10)}`;
 const decisionDiagram = readFileSync('assets/decision-loop.svg', 'utf8');
 const families = {

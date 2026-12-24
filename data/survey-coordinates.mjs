@@ -70,6 +70,7 @@ export const coordinates = {
   'drift-wam':'J F P|state|continuous|chunk|sim real',
   'action-free-trap':'E J|image|continuous|chunk|sim real',
   'blind-floor':'E P|none|continuous|chunk|sim',
+  pi1:'J F P|image value|continuous|chunk|sim real',
 };
 // These comparisons apply a survey's question. They are not its own labels or an assertion of citation.
 export const surveyLenses = [

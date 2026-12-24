@@ -2,7 +2,7 @@
 
 [中文导读](docs/guide.zh-CN.md) · [English guide](docs/guide.en.md) · [Interactive atlas](https://hyfine.github.io/embodied-world-models-atlas/) · [Selection rules](EVIDENCE.md)
 
-55 entries · 2026-12-23. 年份指早期公开版本，source 指链接或标明的发表版本。Year denotes early public release, not necessarily proceedings year. Missing links mean not indexed, not unavailable.
+56 entries · 2026-12-24. 年份指早期公开版本，source 指链接或标明的发表版本。Year denotes early public release, not necessarily proceedings year. Missing links mean not indexed, not unavailable.
 
 ## M · 想象与规划 / Imagination & planning
 
@@ -371,6 +371,16 @@ Compress control-relevant information, predict a visual future in one step and i
 Learn scene-structure representations for world-action modeling. Check benchmark-specific post-training before interpreting cross-platform results as zero-shot.
 
 [arXiv](<https://arxiv.org/abs/2611.24938>)
+
+<a id="pi1"></a>
+
+### 2026 · π1
+
+从纯语言 Qwen3-8B 与从零训练 ViT-g/16 做动作原生多模态预训练，三专家 MoT 联合训练连续动作与非对称未来视频（推理零视频开销）及并行 V/Q 价值专家，并以任务级（1–2s）+运动级（250ms）异步推理将 50% 物理任务视界推至 6 分 53 秒。模型完全闭源，复杂现实长程任务仍需任务族微调，且短程评测存在部分提示重叠。
+
+Action-native 8B multimodal pre-training from text-only Qwen3 and a scratch ViT-g/16: a three-expert MoT jointly learns continuous actions and training-only future video latents plus a parallel V/Q value expert, extending the 50% physical task horizon to 6 min 53 s via asynchronous task- and motion-level reasoning. Weights are closed, complex real-world tasks still use task-family fine-tuning, and short-quartile prompts partly overlap training.
+
+[Tech Report · Physical Intelligence](<https://www.pi.website/download/pi1.pdf>)
 
 <a id="spatialumi"></a>
 

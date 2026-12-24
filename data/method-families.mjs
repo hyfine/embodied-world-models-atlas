@@ -47,7 +47,7 @@ export const layouts = {
   },
   J: {
     branches: [
-      ['联合状态与动作建模', 'Joint state & action modeling', 'gr1 uwm dreamzero spatialumi phoenix swam fastwam zeta0 worldmemory act-by-drawing drift-wam'],
+      ['联合状态与动作建模', 'Joint state & action modeling', 'gr1 uwm dreamzero spatialumi phoenix swam fastwam zeta0 worldmemory act-by-drawing drift-wam pi1'],
       ['级联：未来作为接口', 'Cascade: future as interface', 'unipi susie geact wm4vla'],
     ],
     flow: [

@@ -2,7 +2,7 @@
 
 本目录包含两大模块，帮助你**先建全局脉络，再攻源码与核心算法**：
 1. **三大方向 2026 旗舰 Survey 深度精读（[SURVEY/](./SURVEY/README.md)，3 篇 + 9 组交互图解）**：精选 VLA / WM / WAM 最新、最高质量的 3 篇旗舰综述进行全文精读，内嵌 21 张原论文裁剪图与 9 组自包含离线交互 HTML / 静态 SVG 图解（算法家族树形图、发展时间泳道图、模型架构与优化演进脉络图）。
-2. **核心算法代码 + 论文深度剖析（27 篇：VLA 10 篇 / WM 9 篇 / WAM 8 篇）**：覆盖 Top 8 开源仓库源码级精读、Diffusion & Flow Matching 专题与 $\pi_0 \sim \pi_{0.7}$ 全系列双语交互 HTML 报告、以及业内影响最大的闭源里程碑（含 World Labs **Atlas** `arXiv:2612.12474` 最新 3D 自回归视图合成世界模型），结合上游开源源码与原始 Paper PDF 撰写，嵌入 104 张高清原图（位于 [figures/](./figures)）。
+2. **核心算法代码 + 论文深度剖析（28 篇：VLA 11 篇 / WM 9 篇 / WAM 8 篇）**：覆盖 Top 8 开源仓库源码级精读、**$\pi_1$ 动作原生旗舰精读**、Diffusion & Flow Matching 专题与 $\pi_0 \sim \pi_{0.7}$ 全系列双语交互 HTML 报告、以及业内影响最大的闭源里程碑（含 World Labs **Atlas** `arXiv:2612.12474` 最新 3D 自回归视图合成世界模型），结合上游开源源码与原始 Paper PDF 撰写，嵌入 116 张高清原图（位于 [figures/](./figures)）。
 
 > 配套资源：
 > - 开源仓库与实时 Star + 日期排序汇总表：[open-repos/README.md](../open-repos/README.md)（含 [VLA](../open-repos/VLA_OpenSource_Repos_2026.xlsx) / [WM](../open-repos/WM_OpenSource_Repos_2026.xlsx) / [WAM](../open-repos/WAM_OpenSource_Repos_2026.xlsx) Excel）
@@ -34,14 +34,15 @@
 
 ---
 
-## 二、27 篇核心算法与专题深度剖析目录
+## 二、28 篇核心算法与专题深度剖析目录
 
-### 1. VLA 方向（10 篇，[VLA/](./VLA)）
+### 1. VLA 方向（11 篇，[VLA/](./VLA)）
 
 | # | 文档（英文文件名） | 对应算法与源码 / 资料 | 核心算法亮点 |
 |---:|---|---|---|
-| 1 | [Diffusion_and_Flow_Matching_Deep_Dive.md](./VLA/Diffusion_and_Flow_Matching_Deep_Dive.md) | 13 篇奠基与加速经典论文（DDPM / Score SDE / EDM / Flow Matching / Rectified Flow / DiT / Consistency / Shortcut / MeanFlow / FPO / Drift-WAM） | 贯通连续动作生成数学基石、1D U-Net→DiT→MoT 主干演进、1–2 步实时加速与流策略在线 RL（附 13 张原论文高清裁剪图） |
-| 2 | [Pi0_to_Pi07_Series_Deep_Dive.md](./VLA/Pi0_to_Pi07_Series_Deep_Dive.md) · [**双语交互 HTML 报告 (中/EN)**](./VLA/Pi0_to_Pi07_Series_Deep_Dive.html) | Physical Intelligence 全系 9 篇一手论文（$\pi_0$ / FAST / $\pi_{0.5}$ / KI / RTC / $\pi^*_{0.6}$ RECAP / MEM / $\pi_{0.7}$） | 全景拆解 5 代 VLA 跃迁的问题、数据、架构、训练、推理与不足，附 13 张原论文裁剪图与中英一键切换交互报告 |
+| 1 | [Pi1_ActionNative_Deep_Dive.md](./VLA/Pi1_ActionNative_Deep_Dive.md) | Physical Intelligence **$\pi_1$**（`pi1.pdf` + 官方 Blog，2026-12，闭源） | 8B 动作原生多模态预训练（纯文本 Qwen3 + 自研 ViT-g/16 + 三专家 MoT + 非对称训练期视频流匹配 + 双层级异步推理），50% 物理任务视界达 6 分 53 秒（10.6× $\pi_{0.7}$），附 12 张原论文裁剪图 |
+| 2 | [Diffusion_and_Flow_Matching_Deep_Dive.md](./VLA/Diffusion_and_Flow_Matching_Deep_Dive.md) | 13 篇奠基与加速经典论文（DDPM / Score SDE / EDM / Flow Matching / Rectified Flow / DiT / Consistency / Shortcut / MeanFlow / FPO / Drift-WAM） | 贯通连续动作生成数学基石、1D U-Net→DiT→MoT 主干演进、1–2 步实时加速与流策略在线 RL（附 13 张原论文高清裁剪图） |
+| 3 | [Pi0_to_Pi07_Series_Deep_Dive.md](./VLA/Pi0_to_Pi07_Series_Deep_Dive.md) · [**双语交互 HTML 报告 (中/EN)**](./VLA/Pi0_to_Pi07_Series_Deep_Dive.html) | Physical Intelligence 全系 9 篇一手论文（$\pi_0$ / FAST / $\pi_{0.5}$ / KI / RTC / $\pi^*_{0.6}$ RECAP / MEM / $\pi_{0.7}$） | 全景拆解 5 代 VLA 跃迁的问题、数据、架构、训练、推理与不足，附 19 张原论文裁剪图与中英一键切换交互报告 |
 | 3 | [OpenVLA_and_OFT_Deep_Dive.md](./VLA/OpenVLA_and_OFT_Deep_Dive.md) | `openvla` + `openvla-oft` | 从 256-bin 自回归到并行解码 + Action Chunking + L1 回归（提速 26–50×，LIBERO 97.1%） |
 | 4 | [Pi0_OpenPI_Deep_Dive.md](./VLA/Pi0_OpenPI_Deep_Dive.md) | `openpi`（π0 / π0-FAST / π0.5 源码级） | PaliGemma + Flow Matching Action Expert（MoT）、DCT+BPE 动作分词与开放世界共训（JAX/PyTorch 源码精析） |
 | 5 | [Isaac_GR00T_N1_Deep_Dive.md](./VLA/Isaac_GR00T_N1_Deep_Dive.md) | `Isaac-GR00T`（N1 → N1.7） | Eagle VLM System 2 + DiT Flow System 1、Embodiment Tag 路由与数据金字塔 |

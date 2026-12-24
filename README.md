@@ -7,8 +7,8 @@
 <p align="center">
   <a href="https://github.com/hyfine/embodied-world-models-atlas/actions/workflows/validate.yml"><img src="https://github.com/hyfine/embodied-world-models-atlas/actions/workflows/validate.yml/badge.svg" alt="Validate atlas"></a>
   <a href="https://hyfine.github.io/embodied-world-models-atlas/"><img src="https://img.shields.io/badge/Live_Atlas-GitHub_Pages-1b5d50?style=flat" alt="Live Atlas"></a>
-  <a href="CATALOG.md"><img src="https://img.shields.io/badge/Core_Catalog-55_works-184e68?style=flat" alt="55 curated works"></a>
-  <a href="https://hyfine.github.io/embodied-world-models-atlas/deep-dives.html"><img src="https://img.shields.io/badge/Deep_Dives-30_articles-4c2c72?style=flat" alt="30 deep dives"></a>
+  <a href="CATALOG.md"><img src="https://img.shields.io/badge/Core_Catalog-56_works-184e68?style=flat" alt="56 curated works"></a>
+  <a href="https://hyfine.github.io/embodied-world-models-atlas/deep-dives.html"><img src="https://img.shields.io/badge/Deep_Dives-31_articles-4c2c72?style=flat" alt="31 deep dives"></a>
   <a href="https://hyfine.github.io/embodied-world-models-atlas/repos.html"><img src="https://img.shields.io/badge/Open_Repos-110_tracked-7a3e1d?style=flat" alt="110 open repos"></a>
   <a href=".github/skills/atlas-auto-update/SKILL.md"><img src="https://img.shields.io/badge/Agent_Skill-atlas--auto--update-0f766e?style=flat" alt="AI Auto-Update Skill"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-334155?style=flat" alt="MIT License"></a>
@@ -22,15 +22,13 @@ Imagine a robot opening a drawer. A predictor can show the drawer opening withou
 
 **Choose a depth:** [Origins in five stops](docs/convergence.en.md#origins) · [Four research routes with primary papers](docs/convergence.en.md#research-routes) · [December 2026 findings and falsifiable forecasts](docs/convergence.en.md#frontier) · [Glossary](docs/convergence.en.md#terms).
 
-**What's new (`2026-12-23`, [full changelog](CHANGELOG.md)):**
-- **2 flagship VLA deep dives added (28 → 30 articles, +26 cropped primary-paper figures)**:
-  - [**Diffusion & Flow Matching Deep Dive**](deep-dives/VLA/Diffusion_and_Flow_Matching_Deep_Dive.md) ([Web Reader](https://hyfine.github.io/embodied-world-models-atlas/reader.html?doc=deep-dives%2FVLA%2FDiffusion_and_Flow_Matching_Deep_Dive.md)) — unified mathematical & architectural guide from DDPM / Score SDE / EDM / Flow Matching / Rectified Flow / DiT to Diffusion Policy, π₀, Consistency Policy, Shortcut Models, MeanFlow, FPO, and Drift-WAM.
-  - [**π₀ ~ π₀.₇ Series Bilingual Interactive HTML Report (ZH / EN)**](https://hyfine.github.io/embodied-world-models-atlas/deep-dives/VLA/Pi0_to_Pi07_Series_Deep_Dive.html) ([Markdown](deep-dives/VLA/Pi0_to_Pi07_Series_Deep_Dive.md)) — standalone interactive bilingual report dissecting all 5 Physical Intelligence VLA generations (π₀ → π₀-FAST → π₀.₅ + Knowledge Insulation → π₀.₆ / π*₀.₆ RECAP + RTC + MEM → π₀.₇) across problem, data, architecture, training, inference, and limitations.
-- **Core catalog & open-source ecosystem (`2026-12-22`)**: **55** curated milestone works (incl. *SlotWorld*, *Act by Drawing*, *Drift-WAM*, *Action-Free Vision Misleads WAMs*, *Blind Floor*) and **110** live-refreshed open-source repos + **15** closed landmarks.
+**What's new (`2026-12-24`, [full changelog](CHANGELOG.md)):**
+- **NEW Flagship Deep Dive — Physical Intelligence [π₁](deep-dives/VLA/Pi1_ActionNative_Deep_Dive.md)** ([Web Reader](https://hyfine.github.io/embodied-world-models-atlas/reader.html?doc=deep-dives%2FVLA%2FPi1_ActionNative_Deep_Dive.md), +12 cropped figures): grounded in the 33-page `pi1.pdf` technical report & official blog (`pi.website/blog/pi1`), dissecting 8B action-native pre-training (text-only Qwen3 + scratch ViT-g/16 + three-expert MoT + training-only asymmetric video flow matching + parallel V/Q continuous advantage expert + dual-rate 1–2s/250ms reasoning) that extends the 50% physical task horizon to **6 min 53 s** (10.6× π₀.₇). Added to core catalog (55 → **56** works) & closed landmarks (15 → **16**).
+- **Recent VLA Monographs (`2026-12-23`, 31 total deep dives)**: [**Diffusion & Flow Matching Deep Dive**](deep-dives/VLA/Diffusion_and_Flow_Matching_Deep_Dive.md) (13 papers, 13 figures, full acronym glossary) & [**π₀ ~ π₀.₇ Series Bilingual Interactive HTML Report (ZH / EN)**](https://hyfine.github.io/embodied-world-models-atlas/deep-dives/VLA/Pi0_to_Pi07_Series_Deep_Dive.html) (9 papers, 19 figures).
 
 **[Start with the reading guide →](https://hyfine.github.io/embodied-world-models-atlas/research.html#contract)** Identify the inputs and outputs, [compare what actually runs](https://hyfine.github.io/embodied-world-models-atlas/research.html#coupling), then [design a test that could disprove the claim](https://hyfine.github.io/embodied-world-models-atlas/research.html#claim-test). Use the map and source index when you need a specific method or edition.
 
-**[Explore the decision routes ↗](https://hyfine.github.io/embodied-world-models-atlas/#family-tree)**　·　[Browse 30 Deep Dives (Surveys + VLA/WM/WAM)](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.html)　·　[Explore 110 Open Repos](https://hyfine.github.io/embodied-world-models-atlas/repos.html)　·　[Compare nine survey perspectives](https://hyfine.github.io/embodied-world-models-atlas/perspectives.html)
+**[Explore the decision routes ↗](https://hyfine.github.io/embodied-world-models-atlas/#family-tree)**　·　[Browse 31 Deep Dives (Surveys + VLA/WM/WAM)](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.html)　·　[Explore 110 Open Repos](https://hyfine.github.io/embodied-world-models-atlas/repos.html)　·　[Compare nine survey perspectives](https://hyfine.github.io/embodied-world-models-atlas/perspectives.html)
 
 ### Deep Dives & Open-Source Library (Scalable Edition · 2026-12)
 
@@ -38,8 +36,8 @@ Beyond the introductory map, this repository hosts a continuously growing librar
 
 | Library | Interactive Web Portal | GitHub Directory & Downloads | Highlights |
 |---|---|---|---|
-| **Deep Dives (`deep-dives/`)** | [Deep Dives Hub](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.html) · [中文版](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.zh.html) | [deep-dives/README.md](deep-dives/README.md) · [TEMPLATE.md](deep-dives/TEMPLATE.md) | **30 deep dives**: **3 flagship 2026 Survey Deep Dives** (VLA `2611.18372`, WM `2609.16697`, WAM `2606.20781`) + **27 model/topic deep dives** across `VLA/` (incl. **Diffusion & Flow Matching** & **π₀ ~ π₀.₇ Bilingual HTML Report**), `WM/` (incl. World Labs **Atlas** `2612.12474`), and `WAM/`, complete with cropped paper figures and offline interactive SVG/HTML diagrams. |
-| **Open-Source Repos (`open-repos/`)** | [Open Repos Explorer](https://hyfine.github.io/embodied-world-models-atlas/repos.html) · [中文版](https://hyfine.github.io/embodied-world-models-atlas/repos.zh.html) | [open-repos/README.md](open-repos/README.md) · [VLA Excel](open-repos/VLA_OpenSource_Repos_2026.xlsx) · [WM Excel](open-repos/WM_OpenSource_Repos_2026.xlsx) · [WAM Excel](open-repos/WAM_OpenSource_Repos_2026.xlsx) | **110 open-source repositories** ranked by live GitHub Stars & recency (auto-synced from `data/open-repos-registry.json`) + **15 high-impact closed-source landmarks** (`open-repos/closed-source/`), linked 1-to-1 with deep dives. |
+| **Deep Dives (`deep-dives/`)** | [Deep Dives Hub](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.html) · [中文版](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.zh.html) | [deep-dives/README.md](deep-dives/README.md) · [TEMPLATE.md](deep-dives/TEMPLATE.md) | **31 deep dives**: **3 flagship 2026 Survey Deep Dives** (VLA `2611.18372`, WM `2609.16697`, WAM `2606.20781`) + **28 model/topic deep dives** across `VLA/` (incl. **π₁ Action-Native**, **Diffusion & Flow Matching**, and **π₀ ~ π₀.₇ Bilingual HTML Report**), `WM/` (incl. World Labs **Atlas** `2612.12474`), and `WAM/`, complete with cropped paper figures and offline interactive SVG/HTML diagrams. |
+| **Open-Source Repos (`open-repos/`)** | [Open Repos Explorer](https://hyfine.github.io/embodied-world-models-atlas/repos.html) · [中文版](https://hyfine.github.io/embodied-world-models-atlas/repos.zh.html) | [open-repos/README.md](open-repos/README.md) · [VLA Excel](open-repos/VLA_OpenSource_Repos_2026.xlsx) · [WM Excel](open-repos/WM_OpenSource_Repos_2026.xlsx) · [WAM Excel](open-repos/WAM_OpenSource_Repos_2026.xlsx) | **110 open-source repositories** ranked by live GitHub Stars & recency (auto-synced from `data/open-repos-registry.json`) + **16 high-impact closed-source landmarks** (incl. **π₁**), linked 1-to-1 with deep dives. |
 
 > **Scalable repo architecture:** Drop any new deep dive into `deep-dives/<CATEGORY>/<Model>_Deep_Dive.md` (see [TEMPLATE.md](deep-dives/TEMPLATE.md) and [CONTRIBUTING.md](CONTRIBUTING.md)) and run `npm run build` (`node scripts/build.mjs`) — the registry (`data/deep-dives-registry.json`), catalog pages, `open-repos/README.md`, and in-browser Markdown reader update automatically with zero external npm dependencies.
 
@@ -90,7 +88,7 @@ npm run validate       # 4. Run offline build --check, link checker & cross-regi
 | What was examined for a particular paper, model or repository? | [Search the 320 main + 70 supplementary rows by source and reading depth](https://hyfine.github.io/embodied-world-models-atlas/evidence.html) |
 | Which PDF edition was used or collected? | [Versioned local-library catalog](https://hyfine.github.io/embodied-world-models-atlas/shelf.html) · [close reading of the supplied WAM survey](docs/wam-survey-deep-dive.md) |
 
-The 55 records below form the **introductory map**, not the denominator of the larger bibliography. A row, a verified artifact, a PDF on disk and a cover-to-cover reading are four different things.
+The 56 records below form the **introductory map**, not the denominator of the larger bibliography. A row, a verified artifact, a PDF on disk and a cover-to-cover reading are four different things.
 
 [![Four decision routes above two support layers for infrastructure and surveys](assets/growth-tree.en.svg)](https://hyfine.github.io/embodied-world-models-atlas/#family-tree)
 
@@ -125,7 +123,7 @@ E covers environments, data and evaluation; S covers other surveys. Navigation, 
 
 ### Coverage and reuse
 
-**2026-12-22 introductory edition:** [55 curated records spanning 1991–2026](CATALOG.md). The [larger workbook and PDF-shelf snapshot](EVIDENCE.md) is separately versioned. This is a cross-platform selection, **not an exhaustive index or an independent replication**.
+**2026-12-24 introductory edition:** [56 curated records spanning 1991–2026](CATALOG.md). The [larger workbook and PDF-shelf snapshot](EVIDENCE.md) is separately versioned. This is a cross-platform selection, **not an exhaustive index or an independent replication**.
 
 - One [machine-readable TSV](data/works.tsv) drives the [bilingual catalog](CATALOG.md) and both static pages; [data/open-repos-registry.json](data/open-repos-registry.json) drives `repos.html`, `repos.zh.html`, and [open-repos/README.md](open-repos/README.md).
 - [Inclusion rules and version distinctions](EVIDENCE.md) · [Changelog](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [Cite](CITATION.cff) · [License](LICENSE).

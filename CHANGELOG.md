@@ -2,6 +2,13 @@
 
 All notable updates to the **Embodied AI × World Models Atlas** are documented here. Dates reflect the verification cutoff of primary sources.
 
+## [2026-12-24] — π₁ Action-Native Deep Dive & Catalog/Landmark Update
+
+### Added
+- **[π₁ Deep Dive](deep-dives/VLA/Pi1_ActionNative_Deep_Dive.md)** (+ 12 cropped original paper figures in `deep-dives/figures/pi1/`): comprehensive primary-source analysis combining Physical Intelligence's 33-page technical report (*Action-native pre-training for long-horizon reasoning and dexterous control*, `pi1.pdf`) and official blog (`pi.website/blog/pi1`, Dec 16, 2026) — covering the 8B text-only Qwen3 + scratch ViT-g/16 action-native backbone, three-expert MoT (VLM + asymmetric training-only action/video Flow Matching Generation Expert + parallel V/Q Value Expert with continuous advantage quantile $q \in [0,1]$), sliding-window visual memory + structured `<plan>`/`<memory>` dossier, asynchronous task-level (1–2s) & motion-level (~250ms) reasoning with reasoning-effort tokens and DFlash speculative decoding, 600-hour physical task horizon benchmarks (6 min 53 s = 10.6× π₀.₇; 30.6 successes/hr), zero-shot cross-embodiment results (Dexmate Vega-1P 94%, FANUC CRX-30iA 96%), 56 VLM benchmarks (77 ms latency), vision-encoder probes, and full 5-variant ablations.
+- Added **π₁** to [data/works.tsv](data/works.tsv) (55 → **56** curated works), `data/method-families.mjs`, `data/survey-coordinates.mjs`, late-December frontier watch (`scripts/convergence.mjs`), and [data/open-repos-registry.json](data/open-repos-registry.json) `closedLandmarks` (15 → **16** closed landmarks).
+- Deep dives library expanded from 30 → **31 articles** (3 flagship 2026 surveys + 28 model/topic deep dives).
+
 ## [2026-12-23] — Flagship VLA Deep Dives: Diffusion/Flow Matching & π₀ ~ π₀.₇ Bilingual HTML Report
 
 ### Added
