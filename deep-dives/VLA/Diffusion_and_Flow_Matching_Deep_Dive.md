@@ -179,6 +179,9 @@ flowchart TB
 
 ### 2.1 DDPM：马尔可夫加噪、简化噪声预测 Loss 与训练伪代码（Ho et al., NeurIPS 2020）
 
+![DDPM 专属模型架构全景（PixelCNN++ Wide-ResNet 2D U-Net + 马尔可夫链 + L_simple）](../figures/diffusion_flow_matching/arch_01_ddpm_unet.png)
+*自绘 DDPM 专属电路结构图（[打开高清矢量 SVG 原图 ↗](../figures/diffusion_flow_matching/arch_01_ddpm_unet.svg)）：逐层展开 4 级对称 2D U-Net、`GroupNorm+SiLU+Zero-Init Conv` ResBlock、16×16 & 4×4 Self-Attention、Sinusoidal PE、前向闭式采样、ELBO→$\mathcal{L}_{\text{simple}}$ 推导以及 $\epsilon/x_0/v$ 三种等价目标。*
+
 ![DDPM 马尔可夫前向与逆向扩散图模型](../figures/diffusion_flow_matching/fig01_ddpm_graphical_model.png)
 *原图来源：Ho et al., **Denoising Diffusion Probabilistic Models**, [`arXiv:2006.11239`](https://arxiv.org/pdf/2006.11239#page=2), Fig. 2, PDF 第 2 页。*
 
@@ -228,6 +231,9 @@ flowchart TB
 
 ### 2.2 DDIM：零重训、共享 DDPM 结构与 Loss 的确定性跳步加速（Song et al., ICLR 2021）
 
+![DDIM 专属模型架构全景（共享 DDPM 权重 + 非马尔可夫确定性跳步 + DDIM Inversion）](../figures/diffusion_flow_matching/arch_02_ddim.png)
+*自绘 DDIM 专属电路结构图（[打开高清矢量 SVG 原图 ↗](../figures/diffusion_flow_matching/arch_02_ddim.svg)）：完整展示三分支确定性跳步更新电路（$\hat{x}_0$ 终点投影 + 确定性指向 + $\eta=0$ 随机项归零）、100% 复用 DDPM 权重原理、非马尔可夫图模型对比、ODE 连续极限、DDIM Inversion 双向编码以及 12 行核心 PyTorch 代码。*
+
 > **核心辨析**：**DDIM 并不是一种新网络结构，也不是新训练 Loss！** 它直接加载用 DDPM $\mathcal{L}_{\text{simple}}$ 训好的 **100% 相同 U-Net/DiT 权重**，只修改了推理阶段的采样公式。
 
 DDPM 的最大痛点在于前向马尔可夫假设迫使逆向采样必须走完 $T=100\text{–}1000$ 步。Song et al.（[`arXiv:2010.02502`](https://arxiv.org/pdf/2010.02502)）敏锐发现：**DDPM 的训练目标 $\mathcal{L}_{\text{simple}}$ 仅依赖边缘分布 $q(x_t \mid x_0)$，而不依赖联合马尔可夫结构！** 因此可构造一整族共享相同边缘分布的**非马尔可夫前向过程**，直接在稀疏时间子序列 $\tau = [\tau_1, \dots, \tau_S]$ 上大步跳步更新：
@@ -239,6 +245,9 @@ $$x_{\tau_{i-1}} = \sqrt{\bar{\alpha}_{\tau_{i-1}}}\,\underbrace{\left(\frac{x_{
 ---
 
 ### 2.3 Score-Based SDE 与 Probability Flow ODE（Song et al., ICLR 2021）
+
+![Score-Based SDE 专属模型架构全景（DDPM++/NCSN++ + BigGAN/FIR + Fourier Features + PC/PF-ODE）](../figures/diffusion_flow_matching/arch_03_score_sde_ncsnpp.png)
+*自绘 Score-Based SDE 专属电路结构图（[打开高清矢量 SVG 原图 ↗](../figures/diffusion_flow_matching/arch_03_score_sde_ncsnpp.svg)）：逐层拆解 **NCSN++ / DDPM++** 增强 U-Net（BigGAN 残差块 + FIR 抗混叠 + $1/\sqrt{2}$ 缩放 + 右侧渐进式多尺度输入金字塔）、Random Gaussian Fourier Features、VP/VE/sub-VP 三大连续 SDE、Weighted DSM 损失、Predictor-Corrector vs PF-ODE 与零重训条件控制。*
 
 ![Score-Based SDE 前向 SDE、逆向 SDE 与概率流 ODE 统一视图](../figures/diffusion_flow_matching/fig02_score_sde_overview.png)
 *原图来源：Song et al., **Score-Based Generative Modeling through Stochastic Differential Equations**, [`arXiv:2011.13456`](https://arxiv.org/pdf/2011.13456#page=4), Fig. 2, PDF 第 4 页。*
@@ -260,6 +269,9 @@ $$x_{\tau_{i-1}} = \sqrt{\bar{\alpha}_{\tau_{i-1}}}\,\underbrace{\left(\frac{x_{
 ---
 
 ### 2.4 EDM：解耦设计空间、预条件包装与完整训练 Loss（Karras et al., NeurIPS 2022）
+
+![EDM 专属模型架构全景（四系数预条件包装壳 + Log-Normal 采样 + 二阶 Heun ODE）](../figures/diffusion_flow_matching/arch_04_edm_preconditioned.png)
+*自绘 EDM 专属电路结构图（[打开高清矢量 SVG 原图 ↗](../figures/diffusion_flow_matching/arch_04_edm_preconditioned.svg)）：完整展开 $D_\theta(x;\sigma) = c_{\text{skip}} x + c_{\text{out}} F_\theta(c_{\text{in}} x; c_{\text{noise}})$ 预条件壳电路、第一性原理推导、Log-Normal `(-1.2, 1.2²)` + $\lambda(\sigma)$ 均衡 Loss、Algorithm 2 随机 $S_{\text{churn}}$ 纠偏采样、PyTorch 核心代码及在 DIAMOND / Consistency Policy 中的继承应用。*
 
 Karras et al.（[`arXiv:2206.00364`](https://arxiv.org/pdf/2206.00364)）直接复用了 Score SDE 的 **DDPM++ / NCSN++ U-Net（在机器人中可直接换成 1D U-Net 或 DiT）**作为裸网络 $F_\theta$，但在外部包了一层堪称工程教科书的**预条件壳（Preconditioning Wrapper）**，将前向过程极简地统一为**直接加性噪声 $x = y + n,\; n \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I})$**（$\sigma(t) = t$），对应极简 PF-ODE：$\frac{\mathrm{d}x}{\mathrm{d}t} = \frac{x - D_\theta(x; t)}{t}$。
 
@@ -489,6 +501,9 @@ def flow_matching_inference(vlm_encoder, action_expert, obs_cond, H=50, D=32, nu
 
 ### 4.1 DiT 与 adaLN-Zero：现代动作专家的结构母版（Peebles & Xie, ICCV 2023）
 
+![DiT 专属模型架构全景（纯 Transformer 堆叠 + adaLN-Zero 六路零初始化调制 + 图像/具身映射）](../figures/diffusion_flow_matching/arch_06_dit_transformer.png)
+*自绘 DiT 专属电路结构图（[打开高清矢量 SVG 原图 ↗](../figures/diffusion_flow_matching/arch_06_dit_transformer.svg)）：逐层拆解 Patchify / Action Emb + $N$ 层 DiT Block + `adaLN-Zero` 六路调制电路、4 种条件变体对比、Table 1 四档规模表、原版 DDPM+VLB 双损失 vs 现代 Flow 损失、图像 DiT ↔ 具身 Action DiT 逐层映射与完整 PyTorch `DiTBlock` 实现。*
+
 ![Diffusion Transformer (DiT) 与 adaLN-Zero 模块架构](../figures/diffusion_flow_matching/fig05_dit_architecture.png)
 *原图来源：Peebles & Xie, **Scalable Diffusion Models with Transformers**, [`arXiv:2212.09748`](https://arxiv.org/pdf/2212.09748#page=3), Fig. 3, PDF 第 3 页。*
 
@@ -515,6 +530,9 @@ def flow_matching_inference(vlm_encoder, action_expert, obs_cond, H=50, D=32, nu
 ## 5. 经典具身 VLA / 动作生成方法论精讲
 
 ### 5.1 Diffusion Policy：动作扩散的开山范式（Chi et al., RSS 2023）
+
+![Diffusion Policy 1D Temporal U-Net 专属模型架构全景（ResNet-18 Spatial Softmax + FiLM + 3级1D时序U-Net + RHC）](../figures/diffusion_flow_matching/arch_05_diffusion_policy_1d_unet.png)
+*自绘 Diffusion Policy 1D Temporal U-Net 专属电路结构图（[打开高清矢量 SVG 原图 ↗](../figures/diffusion_flow_matching/arch_05_diffusion_policy_1d_unet.svg)）：完整展示沿动作时间轴 $T_p: 16\to 8\to 4\to 8\to 16$ 的 3 级 1D 卷积 U-Net、`ConditionalResBlock1D + FiLM (γ, β)` 内部电路、ResNet-18 (GroupNorm) + Spatial Softmax 视觉编码器、CNN vs Transformer 变体对照、滚动时域控制（$T_o/T_p/T_a$）与位置控制 vs 速度控制实证。*
 
 ![Diffusion Policy 总体架构：滚动时域控制与 CNN/Transformer 双实现](../figures/diffusion_flow_matching/fig07_diffusion_policy_overview.png)
 *原图来源：Chi et al., **Diffusion Policy: Visuomotor Policy Learning via Action Diffusion**, [`arXiv:2303.04137v5`](https://arxiv.org/pdf/2303.04137v5#page=3), Fig. 2, PDF 第 3 页。*

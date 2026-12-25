@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3600 2550" width="3600" height="2550" font-family="STHeiti, PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, sans-serif">
+<defs>
+  <marker id="arr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#44515a"/></marker>
+  <marker id="arr-b" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#2b6cb0"/></marker>
+  <marker id="arr-g" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#2c7a5b"/></marker>
+  <marker id="arr-r" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#b83b3b"/></marker>
+</defs>
+<rect width="3600" height="2550" fill="white"/>
+<text x="1800.0" y="60.0" font-size="50" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">5. Diffusion Policy (1D Temporal U-Net) 具身动作扩散模型架构（RSS 2023）</text>
+<text x="1800.0" y="120.0" font-size="27" fill="#33434d" font-weight="500" text-anchor="middle" dominant-baseline="central">多视角 ResNet-18 (Spatial Softmax)  |  FiLM 通道级条件调制  |  沿动作时间维 H 的 3 级 1D 卷积 U-Net</text>
+<text x="1800.0" y="166.0" font-size="23" fill="#50616b" font-weight="400" text-anchor="middle" dominant-baseline="central">输入：历史观测窗口 O_{t-1:t} + 带噪动作块 A^k [B, T_p=16, D] · 10–16 步 DDIM 推理 · Receding Horizon 闭环</text>
+<text x="1800" y="214.0" font-size="22.5" fill="#1b4d45" font-weight="700" text-anchor="middle" dominant-baseline="central">中央主干：沿动作时间轴 T_p 缩放的 1D Temporal Conv U-Net（CNN 版）</text>
+<rect x="1460" y="244" width="680" height="68" fill="#85c7eb" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1800.0" y="278.0" font-size="20" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">滚动时域控制 (RHC)：截取前 T_a=8 步反归一化 → 10 Hz 物理机械臂执行！</text>
+<line x1="1800" y1="358" x2="1800" y2="316" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1365" y="358" width="870" height="122" fill="#f3fbf6" stroke="#2c7a5b" stroke-width="2.3" rx="10"/>
+<text x="1800" y="386.0" font-size="20.5" fill="#17523b" font-weight="700" text-anchor="middle" dominant-baseline="central">DDIM (S=10~16 步, η=0) / DDPM (T=100) 动作轨迹去噪环</text>
+<rect x="1395" y="408" width="810" height="56" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1800.0" y="436.0" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">A^{k-1} = DDIMStep( A^k,  ε_θ(A^k, O_t, k),  k )    (延迟 ~0.1s)</text>
+<line x1="1800" y1="526" x2="1800" y2="484" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1460" y="526" width="680" height="66" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1800.0" y="546.5" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Output Head：Conv1dBlock(256→256, k=5) → Conv1d(256→D, k=1)</text>
+<text x="1800.0" y="571.5" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">转置还原输出预测噪声 ε̂_θ  [B, T_p=16, D]</text>
+<path d="M 2235 420 H 2284 V 2100 H 2170" fill="none" stroke="#2c7a5b" stroke-width="2.8" stroke-dasharray="9 5" marker-end="url(#arr-g)"/>
+<rect x="2258" y="1140" width="52" height="220" fill="#ffffff" stroke="#2c7a5b" stroke-width="1.8" rx="7"/>
+<text x="2284" y="1214.4" font-size="18" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">DDIM</text>
+<text x="2284" y="1238.1" font-size="18" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">10步</text>
+<text x="2284" y="1261.9" font-size="18" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">迭代</text>
+<text x="2284" y="1285.6" font-size="18" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">A^{k-1}</text>
+<rect x="1345" y="632" width="895" height="1338" fill="#fafcff" stroke="#526a85" stroke-width="2.1" rx="12" stroke-dasharray="12 8"/>
+<text x="1792" y="664.0" font-size="21.5" fill="#1c354f" font-weight="700" text-anchor="middle" dominant-baseline="central">3 级 1D Temporal Convolutional U-Net（时间轴 H: 16 → 8 → 4 → 8 → 16）</text>
+<text x="1792" y="694.0" font-size="18.5" fill="#18786d" font-weight="500" text-anchor="middle" dominant-baseline="central">每层 1D 残差块均接收全局条件向量 c = Concat(e_k, o_t) 的 FiLM (γ, β) 调制！</text>
+<rect x="1450" y="732" width="745" height="118" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1822.5" y="778.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Dec Level 1（时间步 H = 16 · 256 ch）</text>
+<text x="1822.5" y="803.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Concat(Enc L1 Skip) → 2× ConditionalResBlock1D(FiLM)</text>
+<rect x="1450" y="882" width="745" height="118" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1822.5" y="928.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Dec Level 2（时间步 H = 8 · 512 ch）</text>
+<text x="1822.5" y="953.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Concat(Enc L2 Skip) → 2× ConditionalResBlock1D(FiLM) → ConvTranspose1d(↑2×)</text>
+<rect x="1450" y="1032" width="745" height="112" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1822.5" y="1075.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Dec Level 3（时间步 H = 4 · 1024 ch）</text>
+<text x="1822.5" y="1100.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Concat(Enc L3 Skip) → ConditionalResBlock1D(FiLM) → ConvTranspose1d(↑2×)</text>
+<line x1="1822" y1="732" x2="1822" y2="596" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1822" y1="882" x2="1822" y2="854" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1822" y1="1032" x2="1822" y2="1004" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1450" y="1180" width="745" height="108" fill="#f8b654" stroke="#b87314" stroke-width="1.8" rx="7"/>
+<text x="1822.5" y="1221.8" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Temporal Bottleneck（时间步 H = 4 · 1024 ch · 覆盖整段 16 步未来轨迹！）</text>
+<text x="1822.5" y="1246.2" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">2× ConditionalResBlock1D(kernel=5, FiLM(c))</text>
+<line x1="1822" y1="1180" x2="1822" y2="1148" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1450" y="1324" width="745" height="112" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1822.5" y="1367.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Enc Level 3（时间步 H = 4 · 1024 ch）</text>
+<text x="1822.5" y="1392.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">2× ConditionalResBlock1D(FiLM) → 存 Skip 送 Dec L3</text>
+<rect x="1450" y="1468" width="745" height="118" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1822.5" y="1514.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Enc Level 2（时间步 H = 8 · 512 ch）</text>
+<text x="1822.5" y="1539.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">2× ConditionalResBlock1D(FiLM) → Stride-2 Conv1d(↓2×)</text>
+<rect x="1450" y="1618" width="745" height="118" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1822.5" y="1664.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Enc Level 1（时间步 H = 16 · 256 ch）</text>
+<text x="1822.5" y="1689.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">2× ConditionalResBlock1D(FiLM) → Stride-2 Conv1d(↓2×)</text>
+<line x1="1822" y1="1324" x2="1822" y2="1292" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1822" y1="1468" x2="1822" y2="1440" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1822" y1="1618" x2="1822" y2="1590" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<path d="M 1450 1677 H 1364 V 791 H 1446" fill="none" stroke="#2b6cb0" stroke-width="2.2" stroke-dasharray="7 4" marker-end="url(#arr-b)"/>
+<path d="M 1450 1527 H 1384 V 941 H 1446" fill="none" stroke="#2b6cb0" stroke-width="2.2" stroke-dasharray="7 4" marker-end="url(#arr-b)"/>
+<path d="M 1450 1380 H 1404 V 1088 H 1446" fill="none" stroke="#2b6cb0" stroke-width="2.2" stroke-dasharray="7 4" marker-end="url(#arr-b)"/>
+<rect x="1435" y="1806" width="395" height="128" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1632.5" y="1846.9" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">维度转置 [B, 16, D]→[B, D, 16]</text>
+<text x="1632.5" y="1870.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Input Conv1d(D→256, k=5)</text>
+<text x="1632.5" y="1893.1" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">(通道=DoF，长度=时间步!)</text>
+<line x1="1632" y1="1806" x2="1632" y2="1740" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1850" y="1806" width="355" height="128" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2027.5" y="1846.9" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">全局 FiLM 条件向量 c</text>
+<text x="2027.5" y="1870.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Concat(SinCosMLP(k), O_t)</text>
+<text x="2027.5" y="1893.1" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">→ 注入全部 1D 残差块</text>
+<path d="M 2205 1870 H 2226 V 791 H 2199" fill="none" stroke="#18786d" stroke-width="2.2" stroke-dasharray="7 4" marker-end="url(#arr)"/>
+<line x1="1632" y1="2056" x2="1632" y2="1938" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="2028" y1="2056" x2="2028" y2="1938" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1375" y="2058" width="430" height="102" fill="#ffeaea" stroke="#b83b3b" stroke-width="1.8" rx="7"/>
+<text x="1590.0" y="2084.6" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">输入 1：带噪动作块 A^k</text>
+<text x="1590.0" y="2109.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">形状 [B, T_p=16, D=7 或 14]</text>
+<text x="1590.0" y="2133.4" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">初始 A^K ~ N(0, I)</text>
+<rect x="1835" y="2058" width="395" height="102" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2032.5" y="2085.2" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输入 2：观测历史 O_{t-T_o+1:t} (T_o=2)</text>
+<text x="2032.5" y="2109.0" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">多视角 RGB (ResNet-18+SpatialSoftmax)</text>
+<text x="2032.5" y="2132.8" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">+ 本体 q_{t-1:t} + 步数 k</text>
+<rect x="1375" y="2196" width="855" height="152" fill="#f4f7f9" stroke="#7c93a6" stroke-width="1.8" rx="7"/>
+<text x="1802.5" y="2247.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">为什么 1D Temporal U-Net 成为小样本真机模仿学习之王？</text>
+<text x="1802.5" y="2272.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 沿时间轴做 1D 卷积天然自带「时间平移等变性与局部平滑」强归纳偏置；</text>
+<text x="1802.5" y="2296.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 仅 10M–65M 参数、50–200 条示范即可极稳收敛，在 15 项基准上平均超越 IBC/BET/LSTM-GMM +46.9%！</text>
+<rect x="40" y="232" width="1250" height="760" fill="#fbfdf7" stroke="#9ac955" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="665.0" y="266.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">A. ConditionalResBlock1D + FiLM 通道调制内部电路</text>
+<text x="665.0" y="300.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">Diffusion Policy 最核心积木：用 1D 卷积沿时间轴滤波，用 FiLM 将视觉观测与步数注入每个通道</text>
+<rect x="130" y="906" width="490" height="56" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="375.0" y="934.0" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输入时序特征 h_in  [B, C_in, L_t]</text>
+<line x1="375" y1="906" x2="375" y2="864" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="130" y="804" width="490" height="56" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="375.0" y="832.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Conv1d(k=5, pad=2) → GroupNorm(8) → Mish</text>
+<line x1="375" y1="804" x2="375" y2="760" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="130" y="686" width="490" height="70" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="375.0" y="708.8" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">★ FiLM 特征级线性调制层 ★</text>
+<text x="375.0" y="733.2" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">h ← (1 + γ) ⊙ h + β   (逐通道广播到全部 L_t 步)</text>
+<rect x="690" y="682" width="555" height="78" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="967.5" y="709.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">FiLM 生成器：c [B, d_c] → Mish → Linear(d_c → 2·C_out)</text>
+<text x="967.5" y="732.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">拆分为逐通道缩放 γ [B, C_out, 1] 与平移 β [B, C_out, 1]</text>
+<line x1="690" y1="721" x2="624" y2="721" stroke="#18786d" stroke-width="2.3" marker-end="url(#arr)"/>
+<line x1="375" y1="686" x2="375" y2="642" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="130" y="578" width="490" height="60" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="375.0" y="608.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Conv1d(k=5, pad=2) → GroupNorm(8) → Mish</text>
+<line x1="375" y1="578" x2="375" y2="536" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<circle cx="375" cy="512" r="22" fill="#ffffff" stroke="#44515a" stroke-width="2"/>
+<text x="375" y="512.0" font-size="28" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">+</text>
+<path d="M 130 934 H 74 V 512 H 349" fill="none" stroke="#4e63b8" stroke-width="2.3" marker-end="url(#arr)"/>
+<rect x="48" y="684" width="72" height="82" fill="#dde4ff" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="84.0" y="703.2" font-size="16.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Conv1d</text>
+<text x="84.0" y="725.0" font-size="16.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">k=1</text>
+<text x="84.0" y="746.8" font-size="16.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Skip</text>
+<path d="M 397 512 H 686" fill="none" stroke="#44515a" stroke-width="2.3" marker-end="url(#arr)"/>
+<rect x="690" y="478" width="555" height="68" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="967.5" y="512.0" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">输出 h_out  [B, C_out, L_t]（局部平滑的时序动作特征）</text>
+<rect x="690" y="344" width="555" height="112" fill="#ffffff" stroke="#9ac955" stroke-width="1.8" rx="7"/>
+<text x="967.5" y="376.2" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">为什么用 Mish 激活 + GroupNorm(8)？</text>
+<text x="967.5" y="400.0" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• Mish(x) = x·tanh(ln(1+e^x)) 二阶连续可微，平滑动作加速度；</text>
+<text x="967.5" y="423.8" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• GroupNorm(8) 保证端到端训练视觉编码器时极稳。</text>
+<rect x="690" y="796" width="555" height="164" fill="#f2faea" stroke="#9ac955" stroke-width="1.8" rx="7"/>
+<text x="967.5" y="854.2" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">为什么用 k=5 宽时序卷积核 + T_p=16 (2 的幂)？</text>
+<text x="967.5" y="878.0" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• k=5 一次看前后 5 个控制步，Bottleneck (H=4) 感受野覆盖整条 16 步轨迹！</text>
+<text x="967.5" y="901.8" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• T_p 必须是 2^3=8 的倍数（如 16/32）才能无损做 3 级 ↓2×/↑2× 跳连。</text>
+<rect x="40" y="1024" width="1250" height="625" fill="#fffaf2" stroke="#e8a038" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="665.0" y="1058.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">B. 端到端视觉观测编码器（为什么 Spatial Softmax 至关重要？）</text>
+<text x="665.0" y="1092.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">必须把 ResNet 的 BatchNorm 全替换为 GroupNorm，并把 Global AvgPool 换为 Spatial Softmax！</text>
+<rect x="90" y="1546" width="300" height="70" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="240.0" y="1557.2" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">多视角 RGB 历史</text>
+<text x="240.0" y="1581.0" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">T_o=2 帧 × V 路相机</text>
+<text x="240.0" y="1604.8" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">(含 RandomCrop 增强)</text>
+<line x1="390" y1="1581" x2="440" y2="1581" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="444" y="1546" width="340" height="70" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="614.0" y="1557.2" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">修改版 ResNet-18</text>
+<text x="614.0" y="1581.0" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">★ BatchNorm → GroupNorm ★</text>
+<text x="614.0" y="1604.8" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输出特征图 [B, 512, h, w]</text>
+<line x1="784" y1="1581" x2="834" y2="1581" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="838" y="1546" width="405" height="70" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1040.5" y="1557.2" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">★ Spatial Softmax (64 关键点) ★</text>
+<text x="1040.5" y="1581.0" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">将每个通道热图压缩为精确 2D</text>
+<text x="1040.5" y="1604.8" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">图像坐标期望 (x_i, y_i) ∈ R^128</text>
+<rect x="90" y="1136" width="1153" height="376" fill="#ffffff" stroke="#e8a038" stroke-width="1.8" rx="7"/>
+<text x="666.5" y="1214.1" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">三大视觉工程秘诀（Diffusion Policy 原论文实测，漏掉任意一条成功率暴跌！）：</text>
+<text x="666.5" y="1238.5" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central"></text>
+<text x="666.5" y="1262.9" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">1. Spatial Softmax 取代 Global Average Pooling：</text>
+<text x="666.5" y="1287.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   AvgPool 会把“杯子在左上角还是右下角”的空间坐标彻底平均丢掉！Spatial Softmax 对每通道做</text>
+<text x="666.5" y="1311.8" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   2D Softmax 后求 (x, y) 期望坐标，让动作头直接拿到精准几何位置！</text>
+<text x="666.5" y="1336.2" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central"></text>
+<text x="666.5" y="1360.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">2. 全网 BatchNorm 替换为 GroupNorm：</text>
+<text x="666.5" y="1385.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   配合 EMA（指数滑动平均权重）推理时，BatchNorm 的 running_mean/var 与 EMA 权重严重失配导致崩盘！</text>
+<text x="666.5" y="1409.5" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central"></text>
+<text x="666.5" y="1433.9" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">3. 观测特征与本体拼接：o_t = Concat( Keypoints_cam1, Keypoints_cam2, q_{t-1}, q_t ) → 送入 FiLM。</text>
+<rect x="40" y="1682" width="1250" height="668" fill="#fcf8ff" stroke="#a982e0" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="665.0" y="1716.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">C. 对比同论文姊妹架构：1D CNN U-Net vs Time-Series Transformer</text>
+<text x="665.0" y="1750.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">原论文同时给出了两种主干，实证总结出清晰的工程选型边界</text>
+<rect x="85" y="1790" width="560" height="526" fill="#f6f2ff" stroke="#8a63c9" stroke-width="1.8" rx="7"/>
+<text x="365.0" y="1967.5" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">① 1D Temporal U-Net (CNN 版 · 首选基线)</text>
+<text x="365.0" y="1992.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central"></text>
+<text x="365.0" y="2016.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 条件注入：FiLM 逐通道仿射调制</text>
+<text x="365.0" y="2040.8" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 优势：几乎不需要调超参、小数据极稳、</text>
+<text x="365.0" y="2065.2" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  对大部分桌面平滑抓取任务开箱即用；</text>
+<text x="365.0" y="2089.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 弱点：当任务动作需要剧烈高频切换</text>
+<text x="365.0" y="2114.1" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  （如急速动态抛接、高维非平滑轨迹）时，</text>
+<text x="365.0" y="2138.5" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  卷积的局部平滑偏置反而会磨平尖锐动作。</text>
+<rect x="685" y="1790" width="560" height="526" fill="#ffffff" stroke="#5580c9" stroke-width="1.8" rx="7"/>
+<text x="965.0" y="1955.3" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">② Time-Series Diffusion Transformer 版</text>
+<text x="965.0" y="1979.7" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central"></text>
+<text x="965.0" y="2004.2" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 结构：8 层 Causal Transformer Decoder</text>
+<text x="965.0" y="2028.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 条件注入：观测历史 O_t + 步数 k 经</text>
+<text x="965.0" y="2053.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  Multi-Head Cross-Attention 喂入动作序列</text>
+<text x="965.0" y="2077.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 优势：擅长高频快速转向与复杂速度突变</text>
+<text x="965.0" y="2101.8" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  任务（如 Push-T 急速换边、多物体切换）；</text>
+<text x="965.0" y="2126.3" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 弱点：对学习率、Weight Decay 更敏感，</text>
+<text x="965.0" y="2150.7" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  需更多数据或预训练（演进为后来的 DiT VLA）！</text>
+<rect x="2310" y="232" width="1250" height="660" fill="#f5fcfa" stroke="#46a89b" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="2935.0" y="266.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">D. 滚动时域动作块控制（Receding Horizon Control: T_o / T_p / T_a）</text>
+<text x="2935.0" y="300.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">为什么一次预测 T_p=16 步，却只执行前 T_a=8 步就丢掉后 8 步重新推理？</text>
+<rect x="2360" y="360" width="240" height="86" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2480.0" y="378.6" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">历史观测窗口</text>
+<text x="2480.0" y="403.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">T_o = 2 步</text>
+<text x="2480.0" y="427.4" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">[O_{t-1}, O_t]</text>
+<rect x="2615" y="360" width="440" height="86" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2835.0" y="378.6" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">真正执行动作窗口 T_a = 8 步</text>
+<text x="2835.0" y="403.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">[a_t, a_{t+1}, ..., a_{t+7}]</text>
+<text x="2835.0" y="427.4" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">★ 保证时间一致性，不摇摆 ★</text>
+<rect x="3070" y="360" width="440" height="86" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3290.0" y="379.2" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">前瞻缓冲步 (T_p − T_a = 8 步)</text>
+<text x="3290.0" y="403.0" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">[a_{t+8}, ..., a_{t+15}]</text>
+<text x="3290.0" y="426.8" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">(仅帮模型看清长远趋势，随后丢弃重算)</text>
+<text x="3060" y="474.0" font-size="18.5" fill="#12574d" font-weight="700" text-anchor="middle" dominant-baseline="central">←———————————— 单次去噪预测整块动作 T_p = 16 步 ————————————→</text>
+<rect x="2360" y="514" width="1150" height="344" fill="#ffffff" stroke="#46a89b" stroke-width="1.8" rx="7"/>
+<text x="2935.0" y="600.5" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">预测整个动作块（Action Chunking）解决模仿学习的三大顽疾：</text>
+<text x="2935.0" y="624.9" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central"></text>
+<text x="2935.0" y="649.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">1. 消除“模态摇摆（Mode Switching）”：单步预测在第 t 步想往左绕、第 t+1 步想往右绕导致原地抽搐；</text>
+<text x="2935.0" y="673.8" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   一次采样整段 T_p=16 步轨迹，锁定同一模态并连续执行 T_a=8 步！</text>
+<text x="2935.0" y="698.2" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central"></text>
+<text x="2935.0" y="722.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">2. 免疫人类示范中的停顿与延迟：遥操作数据里人类经常发呆停住，单步策略会卡死；分块预测跨越停顿！</text>
+<text x="2935.0" y="747.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central"></text>
+<text x="2935.0" y="771.5" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">3. T_a 权衡律：T_a 太小 → 频繁切换易抖动、算力重；T_a 太大 → 对物体突然滑落反应慢（后续演进为 RTC）！</text>
+<rect x="2310" y="924" width="1250" height="690" fill="#fff7f7" stroke="#e37e7e" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="2935.0" y="958.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">E. 训练数据格式（Zarr/HDF5）&amp; 为什么必须用位置控制而非速度控制？</text>
+<text x="2935.0" y="992.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">Diffusion Policy 论文里一个价值连城的真机实战发现（Sec. 3.3）</text>
+<rect x="2355" y="1034" width="1157" height="250" fill="#ffffff" stroke="#e37e7e" stroke-width="1.8" rx="7"/>
+<text x="2933.5" y="1111.5" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">标准训练数据格式（HDF5 / Zarr 轨迹切片）：</text>
+<text x="2933.5" y="1135.2" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 磁盘存储：每条示范保存 /img (T, V, H, W, 3)、/state (T, D_s)、/action (T, D_a)；</text>
+<text x="2933.5" y="1159.0" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 归一化：对所有 state 与 action 按 Min-Max 线性缩放到 [−1, 1]（存 LinearNormalizer）；</text>
+<text x="2933.5" y="1182.8" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 训练采样：随机抽轨迹与时刻 t，切出 (O_{t-1:t}, A_{t:t+16})，一步加噪 A^k = √ᾱ_k·A + √(1−ᾱ_k)·ε，</text>
+<text x="2933.5" y="1206.5" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  直接最小化标准 DDPM 噪声损失： L = || ε − ε_θ(A^k, O_{t-1:t}, k) ||₂² 。</text>
+<rect x="2355" y="1312" width="1157" height="272" fill="#fff0f0" stroke="#c74e4e" stroke-width="1.8" rx="7"/>
+<text x="2933.5" y="1411.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">★ 重要工程发现：动作空间必须选「位置控制（Position Control）」而非「速度控制」！</text>
+<text x="2933.5" y="1435.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 传统单步 BC（如 LSTM-GMM）偏好速度控制（因为容易局部平滑）；</text>
+<text x="2933.5" y="1460.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 但在多模态扩散动作块中，位置控制（直接预测目标位姿序列）能精准停在接触边界、避免积分漂移，</text>
+<text x="2933.5" y="1484.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">  而速度控制在多模态分叉点极易产生累积位姿偏移，导致插拔/抓握任务成功率大幅跳水！</text>
+<rect x="2310" y="1646" width="1250" height="704" fill="#f7f9fc" stroke="#6c8ab8" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="2935.0" y="1680.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">F. 从 Diffusion Policy 到现代 VLA Action Expert 的演化脉络</text>
+<text x="2935.0" y="1714.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">Diffusion Policy 证明了“扩散 + 动作分块”的威力，并衍生出后继全部连续动作 VLA</text>
+<rect x="2355" y="1756" width="1157" height="560" fill="#ffffff" stroke="#6c8ab8" stroke-width="1.8" rx="7"/>
+<text x="2933.5" y="1901.7" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 2023.03 Diffusion Policy (RSS 2023)：</text>
+<text x="2933.5" y="1926.1" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  视觉 ResNet-18 + 1D Temporal U-Net (FiLM) + 100步 DDPM / 10步 DDIM → 单任务真机之王；</text>
+<text x="2933.5" y="1950.5" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central"></text>
+<text x="2933.5" y="1975.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 2024.03 3D Diffusion Policy (DP3)：</text>
+<text x="2933.5" y="1999.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  把 2D RGB 换成紧凑 3D 点云编码器，仅需 10 条示范即实现强视角/背景泛化；</text>
+<text x="2933.5" y="2023.8" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central"></text>
+<text x="2933.5" y="2048.2" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 2024.05 Consistency Policy (RSS 2024)：</text>
+<text x="2933.5" y="2072.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  保持完全相同的 1D U-Net，用 EDM + 自一致性蒸馏把 10 步 DDIM 压缩为 1 步直出（快 10×）；</text>
+<text x="2933.5" y="2097.1" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central"></text>
+<text x="2933.5" y="2121.5" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 2024.10–2026.12 现代通用 VLA（π₀~π₁ / GR00T / RDT-1B / SmolVLA）：</text>
+<text x="2933.5" y="2145.9" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  将小 ResNet-18 升级为 3B–8B 预训练 VLM，将 1D U-Net 升级为 DiT / MoT，将 DDPM 升级为</text>
+<text x="2933.5" y="2170.3" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  4–10 步直线 Flow Matching，但依然 100% 保留了 Diffusion Policy 奠定的「噪声输入 + 动作块 + 迭代去噪」！</text>
+<rect x="410.0" y="2412" width="38" height="26" fill="#899afa" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="460.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">维度转置 / Conv1d 头</text>
+<rect x="800.0" y="2412" width="38" height="26" fill="#c39ef3" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="850.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">1D Encoder 下采样</text>
+<rect x="1170.0" y="2412" width="38" height="26" fill="#b5d97c" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="1220.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">1D Decoder / RHC 执行窗</text>
+<rect x="1620.0" y="2412" width="38" height="26" fill="#f8b654" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="1670.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">ResNet-18 / Temporal Bottleneck</text>
+<rect x="2130.0" y="2412" width="38" height="26" fill="#66c7ba" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="2180.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">FiLM (γ, β) 条件调制</text>
+<rect x="2540.0" y="2412" width="38" height="26" fill="#f48c8c" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="2590.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">带噪动作块 A^k</text>
+<rect x="2880.0" y="2412" width="38" height="26" fill="#85c7eb" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="2930.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">物理执行动作</text>
+<text x="1800.0" y="2494.0" font-size="20" fill="#5a6b75" font-weight="400" text-anchor="middle" dominant-baseline="central">精确结构与实验核验自 Chi et al., Diffusion Policy: Visuomotor Policy Learning via Action Diffusion (RSS 2023, arXiv:2303.04137, §3 &amp; App. A)。</text>
+</svg>

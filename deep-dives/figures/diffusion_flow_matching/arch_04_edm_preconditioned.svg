@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3600 2550" width="3600" height="2550" font-family="STHeiti, PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, sans-serif">
+<defs>
+  <marker id="arr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#44515a"/></marker>
+  <marker id="arr-b" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#2b6cb0"/></marker>
+  <marker id="arr-g" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#2c7a5b"/></marker>
+  <marker id="arr-r" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#b83b3b"/></marker>
+</defs>
+<rect width="3600" height="2550" fill="white"/>
+<text x="1800.0" y="60.0" font-size="50" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">4. EDM 模型架构全景（Elucidating the Design Space of Diffusion Models · NeurIPS 2022）</text>
+<text x="1800.0" y="120.0" font-size="27" fill="#33434d" font-weight="500" text-anchor="middle" dominant-baseline="central">解耦设计空间 σ(t)=t  |  四系数预条件壳 D_θ = c_skip·x + c_out·F_θ(c_in·x; c_noise)  |  二阶 Heun ODE</text>
+<text x="1800.0" y="166.0" font-size="23" fill="#50616b" font-weight="400" text-anchor="middle" dominant-baseline="central">Log-Normal 噪声采样 ln(σ)~N(−1.2,1.2²) · 均衡权重 λ(σ)=1/c_out² · 仅 35 NFE 刷新 CIFAR-10 FID 1.79</text>
+<text x="1800" y="214.0" font-size="23" fill="#1b4d45" font-weight="700" text-anchor="middle" dominant-baseline="central">中央主干：EDM 预条件去噪器 D_θ(x; σ) 与二阶 Heun 求解环</text>
+<rect x="1470" y="244" width="660" height="66" fill="#85c7eb" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1800.0" y="277.0" font-size="19.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">干净输出 x_N ≈ y（CIFAR-10 FID 1.79 @ 35 NFE · DIAMOND &amp; Consistency 底座）</text>
+<line x1="1800" y1="356" x2="1800" y2="314" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1345" y="356" width="910" height="152" fill="#f3fbf6" stroke="#2c7a5b" stroke-width="2.3" rx="10"/>
+<text x="1800" y="384.0" font-size="20" fill="#17523b" font-weight="700" text-anchor="middle" dominant-baseline="central">EDM 二阶 Heun 预测-校正 ODE 求解器（Algorithm 1 / 2 · 多项式网格 ρ=7）</text>
+<rect x="1375" y="408" width="850" height="86" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1800.0" y="439.4" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">① 欧拉预测：d_i = (x_i − D_θ(x_i; t_i)) / t_i ,   x̃_{i+1} = x_i + (t_{i+1} − t_i) · d_i</text>
+<text x="1800.0" y="462.6" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">② 二阶校正：d'_i = (x̃_{i+1} − D_θ(x̃_{i+1}; t_{i+1})) / t_{i+1} ,   x_{i+1} = x_i + ½(t_{i+1}−t_i)(d_i + d'_i)</text>
+<line x1="1800" y1="560" x2="1800" y2="512" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1345" y="560" width="910" height="1352" fill="#fafcff" stroke="#3d8f84" stroke-width="2.4" rx="12" stroke-dasharray="12 8"/>
+<text x="1800" y="594.0" font-size="22" fill="#12574d" font-weight="700" text-anchor="middle" dominant-baseline="central">★ EDM Preconditioning 预条件包装壳 D_θ(x; σ) ★（Paper Sec. 5 &amp; Table 1）</text>
+<text x="1800" y="626.0" font-size="18.5" fill="#3b615c" font-weight="500" text-anchor="middle" dominant-baseline="central">核心目标：无论 σ ∈ [0.002, 80] 跨越 4 万倍，裸网络 F_θ 的输入与学习目标方差恒为 1.0！</text>
+<rect x="1445" y="660" width="710" height="72" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1800.0" y="696.0" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">去噪器总输出：D_θ(x; σ) = c_skip(σ)·x  +  c_out(σ)·F_θ( c_in(σ)·x ;  c_noise(σ) )</text>
+<line x1="1800" y1="780" x2="1800" y2="736" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<circle cx="1800" cy="804" r="24" fill="#ffffff" stroke="#44515a" stroke-width="2"/>
+<text x="1800" y="804.0" font-size="31" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">+</text>
+<path d="M 1505 1730 V 804 H 1772" fill="none" stroke="#2b6cb0" stroke-width="2.5" marker-end="url(#arr-b)"/>
+<rect x="1380" y="1180" width="250" height="114" fill="#85c7eb" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1505.0" y="1202.3" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">透传捷径分支</text>
+<text x="1505.0" y="1225.4" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">× c_skip(σ)</text>
+<text x="1505.0" y="1248.5" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">= σ_data²/(σ²+σ_data²)</text>
+<text x="1505.0" y="1271.6" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">低噪→1 · 高噪→0</text>
+<line x1="1975" y1="922" x2="1975" y2="804" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<path d="M 1975 804 H 1828" fill="none" stroke="#44515a" stroke-width="2.4" marker-end="url(#arr)"/>
+<rect x="1815" y="924" width="320" height="74" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1975.0" y="949.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输出缩放 × c_out(σ)</text>
+<text x="1975.0" y="972.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">= σ·σ_data / √(σ²+σ_data²)</text>
+<line x1="1975" y1="1054" x2="1975" y2="1002" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1690" y="1056" width="535" height="340" fill="#b5d97c" stroke="#2c7a5b" stroke-width="2.2" rx="7"/>
+<text x="1957.5" y="1119.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">裸去噪神经网络 F_θ( x_in ;  c_noise )</text>
+<text x="1957.5" y="1142.8" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central"></text>
+<text x="1957.5" y="1166.6" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">（可任意插拔以下主干，EDM 均适用！）</text>
+<text x="1957.5" y="1190.4" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 图像：DDPM++ / NCSN++ / ADM U-Net</text>
+<text x="1957.5" y="1214.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">  （EDM Config C 删减最底层并加倍高分辨率层）</text>
+<text x="1957.5" y="1237.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 世界模型：DIAMOND 像素 U-Net</text>
+<text x="1957.5" y="1261.6" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 机器人策略：1D Temporal U-Net / DiT</text>
+<text x="1957.5" y="1285.4" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central"></text>
+<text x="1957.5" y="1309.2" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">★ 有效监督目标：F_target = (y − c_skip·x) / c_out</text>
+<text x="1957.5" y="1332.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">  其方差在所有 σ 下严格等于 1.0！ ★</text>
+<line x1="1825" y1="1468" x2="1825" y2="1400" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1675" y="1470" width="300" height="74" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1825.0" y="1495.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输入归一化 × c_in(σ)</text>
+<text x="1825.0" y="1518.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">= 1 / √(σ² + σ_data²)</text>
+<rect x="1998" y="1582" width="238" height="86" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2117.0" y="1613.5" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">噪声条件映射</text>
+<text x="2117.0" y="1636.5" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">c_noise = ¼ln(σ)</text>
+<path d="M 2117 1582 V 1402" fill="none" stroke="#b87314" stroke-width="2.2" marker-end="url(#arr)"/>
+<path d="M 1710 1732 V 1630 H 1825 V 1548" fill="none" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="2117" y1="1732" x2="2117" y2="1672" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1380" y="1732" width="410" height="146" fill="#ffeaea" stroke="#b83b3b" stroke-width="1.8" rx="7"/>
+<text x="1585.0" y="1769.4" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">带噪样本 x = y + n</text>
+<text x="1585.0" y="1793.1" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">直接加性高斯噪声 n ~ N(0, σ²I)</text>
+<text x="1585.0" y="1816.9" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">(摆脱 VP 繁琐 √ᾱ_t 系数!</text>
+<text x="1585.0" y="1840.6" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">数据集标准差 σ_data = 0.5)</text>
+<rect x="1820" y="1732" width="405" height="146" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2022.5" y="1769.4" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">噪声尺度 σ = t ∈ [σ_min, σ_max]</text>
+<text x="2022.5" y="1793.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 训练：Log-Normal ln σ ~ N(−1.2, 1.2²)</text>
+<text x="2022.5" y="1816.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 推理：σ_min=0.002 → σ_max=80</text>
+<text x="2022.5" y="1840.6" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">  多项式网格 (ρ = 7)</text>
+<path d="M 2255 432 H 2286 V 1805 H 2230" fill="none" stroke="#2c7a5b" stroke-width="2.8" stroke-dasharray="9 5" marker-end="url(#arr-g)"/>
+<rect x="1345" y="1954" width="910" height="396" fill="#f4f7f9" stroke="#7c93a6" stroke-width="1.8" rx="7"/>
+<text x="1800.0" y="2090.9" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">EDM Table 2 消融轨迹（CIFAR-10 32×32 无条件 FID，统一 35 NFE）：</text>
+<text x="1800.0" y="2115.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• Config A（原版 Song et al. VP / VE 基线）  ：  FID = 2.48 (VP)  /  3.11 (VE)</text>
+<text x="1800.0" y="2139.8" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• Config B + 调优超参 + Config C 重分配高分容量：  FID = 2.08 (VP)  /  2.52 (VE)</text>
+<text x="1800.0" y="2164.2" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• Config D + EDM 四系数 Preconditioning     ：  FFHQ 64² VE 暴降 41.62 → 3.39！</text>
+<text x="1800.0" y="2188.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• Config E + EDM Log-Normal &amp; λ(σ) Loss     ：  FID = 1.88 (VP)  /  1.86 (VE)</text>
+<text x="1800.0" y="2213.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• Config F + 非泄漏数据增强 (Non-leaky Aug)  ：  FID = 1.79 (VP)  /  1.79 (VE)（双双刷新 SOTA！）</text>
+<rect x="40" y="232" width="1250" height="720" fill="#f5fcfa" stroke="#46a89b" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="665.0" y="266.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">A. EDM 四大预条件系数是如何从第一性原理推导出来的？</text>
+<text x="665.0" y="300.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">传统扩散直接让网络预测 y 或 ε，导致低噪/高噪两端方差差 10,000 倍，梯度极度病态</text>
+<rect x="85" y="342" width="1160" height="178" fill="#ffffff" stroke="#46a89b" stroke-width="1.8" rx="7"/>
+<text x="665.0" y="406.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">原则 1 — 网络输入单位方差 ⇒ 唯一确定 c_in(σ)：</text>
+<text x="665.0" y="431.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  因为 x = y + n 的方差为 Var(x) = σ_data² + σ²，要求 Var(c_in·x) = 1</text>
+<text x="665.0" y="455.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  ⇒  c_in(σ) = 1 / √(σ² + σ_data²)  （σ=80 时缩小 160 倍，σ=0.002 时放大 2 倍！）</text>
+<rect x="85" y="542" width="1160" height="186" fill="#edf9f6" stroke="#2d8a6e" stroke-width="1.8" rx="7"/>
+<text x="665.0" y="610.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">原则 2 — 最小化网络误差放大 ⇒ 唯一确定 c_skip(σ) 与 c_out(σ)：</text>
+<text x="665.0" y="635.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">  有效目标 F_target = (y − c_skip·x) / c_out，要求 Var(F_target) = 1 且最小化 c_out²：</text>
+<text x="665.0" y="659.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">  ⇒  c_skip(σ) = σ_data² / (σ² + σ_data²) ,    c_out(σ) = (σ · σ_data) / √(σ² + σ_data²)</text>
+<rect x="85" y="750" width="1160" height="174" fill="#ffffff" stroke="#46a89b" stroke-width="1.8" rx="7"/>
+<text x="665.0" y="812.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">直觉图景（自动在 x₀-pred 与 ε-pred 之间平滑切换！）：</text>
+<text x="665.0" y="837.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 当 σ ≪ σ_data（几乎无噪声）：c_skip ≈ 1, c_out ≈ σ ⇒ 网络只需输出微小残差修补，零误差放大；</text>
+<text x="665.0" y="861.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 当 σ ≫ σ_data（几乎纯噪声）：c_skip ≈ 0, c_out ≈ σ_data ⇒ 网络直接预测干净数据 y！</text>
+<rect x="40" y="984" width="1250" height="670" fill="#fff7f7" stroke="#e37e7e" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="665.0" y="1018.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">B. EDM 训练期 Log-Normal 噪声采样与 λ(σ) 均衡 Loss</text>
+<text x="665.0" y="1052.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">抛弃低效的均匀采样！把算力集中砸在最决定画质/动作精度的中段关键噪声区</text>
+<rect x="85" y="1094" width="1160" height="162" fill="#ffffff" stroke="#e37e7e" stroke-width="1.8" rx="7"/>
+<text x="665.0" y="1150.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">1. Log-Normal 噪声分布（Paper Sec. 5）：</text>
+<text x="665.0" y="1175.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   ln(σ) ~ N( P_mean = −1.2,  P_std² = 1.2² )   ⇒   中位数 σ ≈ 0.30（恰好围绕 σ_data=0.5 展开！）</text>
+<text x="665.0" y="1199.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   避开了极高噪声（只能猜均值）和极低噪声（肉眼不可辨）的算力浪费区！</text>
+<rect x="85" y="1280" width="1160" height="174" fill="#fff0f0" stroke="#c74e4e" stroke-width="1.8" rx="7"/>
+<text x="665.0" y="1342.6" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">2. 完整 EDM Loss 与单位方差等价化简：</text>
+<text x="665.0" y="1367.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">   L_EDM(θ) = E_{y, σ, n} [ λ(σ) · || D_θ(y + n; σ) − y ||₂² ] ,    λ(σ) = (σ² + σ_data²) / (σ · σ_data)² = 1 / c_out(σ)²</text>
+<text x="665.0" y="1391.4" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">   ★ 代入 D_θ 展开，恰好消去 c_out² ⇒  L_EDM = E [ || F_θ(c_in·x; c_noise) − F_target ||₂² ]（完美单位权重!）</text>
+<rect x="85" y="1478" width="1160" height="148" fill="#ffffff" stroke="#e37e7e" stroke-width="1.8" rx="7"/>
+<text x="665.0" y="1540.1" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">3. Non-Leaky Augmentation（非泄漏数据增强，源自 StyleGAN2-ADA）：</text>
+<text x="665.0" y="1563.9" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   将几何增强参数编码为增强标签向量 a_cond 喂给 F_θ，推理期置 a_cond = 0，彻底防止增强伪影泄漏进生成样本！</text>
+<rect x="40" y="1686" width="1250" height="664" fill="#fffaf2" stroke="#e8a038" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="665.0" y="1720.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">C. 解耦设计空间：σ(t) = t 与 s(t) = 1 的极简 PF-ODE</text>
+<text x="665.0" y="1754.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">Karras et al. 把此前高度耦合的扩散数学拆解为 4 个完全正交的工程模块</text>
+<rect x="85" y="1794" width="1160" height="170" fill="#fff9eb" stroke="#d18824" stroke-width="1.8" rx="7"/>
+<text x="665.0" y="1853.9" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">统一缩放 PF-ODE（Paper Eq. 4）：</text>
+<text x="665.0" y="1879.0" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">  令尺度函数 s(t) ≡ 1（不缩放图像幅值），噪声日程 σ(t) ≡ t（时间直接等于噪声标准差！）</text>
+<text x="665.0" y="1904.1" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">  ⇒  dx / dt  =  −t · ∇_x log p(x; t)  =  ( x − D_θ(x; t) ) / t   （史上最简扩散 ODE！）</text>
+<rect x="85" y="1988" width="1160" height="332" fill="#ffffff" stroke="#e8a038" stroke-width="1.8" rx="7"/>
+<text x="665.0" y="2082.7" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">多项式时间步网格（ρ = 7，低噪段步长极密、高噪段步长大跨度）：</text>
+<text x="665.0" y="2106.5" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  t_i = ( σ_max^{1/ρ}  +  (i / (N − 1)) · (σ_min^{1/ρ} − σ_max^{1/ρ}) )^ρ ,   i = 0..N−1,  t_N = 0</text>
+<text x="665.0" y="2130.2" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central"></text>
+<text x="665.0" y="2154.0" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">为何 σ(t)=t 是最优选择？</text>
+<text x="665.0" y="2177.8" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 在 σ(t)=t 坐标系下，理想 PF-ODE 轨迹在 t→∞ 与 t→0 两端都趋于笔直线性切线！</text>
+<text x="665.0" y="2201.5" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 因此仅需二阶 Heun 求解器走 N=18 步（35 NFE）即可超越原版 1000 步 VP/VE 采样器，</text>
+<text x="665.0" y="2225.3" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  直接把 NFE 压缩 7.3× (VP) 与 300× (VE)！</text>
+<rect x="2310" y="232" width="1250" height="690" fill="#fcf8ff" stroke="#a982e0" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="2935.0" y="266.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">D. EDM 随机采样器（Algorithm 2 · 可控 S_churn 纠偏）</text>
+<text x="2935.0" y="300.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">在 Heun 确定性 ODE 前临时加一点噪声回退再前推，专门在中段修复早期截断误差</text>
+<rect x="2355" y="344" width="1157" height="110" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2933.5" y="386.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Step 1（临时升噪）：仅当 t_i ∈ [S_tmin, S_tmax] 时，令 γ_i = min(S_churn/N, √2−1)</text>
+<text x="2933.5" y="411.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">  t̂_i = t_i + γ_i·t_i ,    x̂_i = x_i + √(t̂_i² − t_i²) · ε_i ,   ε_i ~ N(0, S_noise² I)</text>
+<line x1="2933" y1="454" x2="2933" y2="494" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="2355" y="498" width="1157" height="108" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2933.5" y="539.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Step 2（从升噪点 x̂_i 做欧拉预测）：</text>
+<text x="2933.5" y="564.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">  d_i = (x̂_i − D_θ(x̂_i; t̂_i)) / t̂_i ,    x_{i+1} = x̂_i + (t_{i+1} − t̂_i) · d_i</text>
+<line x1="2933" y1="606" x2="2933" y2="646" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="2355" y="650" width="1157" height="108" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2933.5" y="691.8" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Step 3（若 t_{i+1} ≠ 0 执行二阶 Heun 校正）：</text>
+<text x="2933.5" y="716.2" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">  d'_i = (x_{i+1} − D_θ(x_{i+1}; t_{i+1})) / t_{i+1} ,    x_{i+1} = x̂_i + ½(t_{i+1} − t̂_i)·(d_i + d'_i)</text>
+<rect x="2355" y="784" width="1157" height="114" fill="#ffffff" stroke="#a982e0" stroke-width="1.8" rx="7"/>
+<text x="2933.5" y="829.1" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">关键区别：与 Euler-Maruyama 不同，EDM 是在注入新噪声之后的 (x̂_i, t̂_i) 上评估 D_θ，</text>
+<text x="2933.5" y="852.9" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">在 ImageNet-64 上以极低 NFE 刷新 FID 1.55！令 S_churn=0 即退化为纯确定性 Algorithm 1。</text>
+<rect x="2310" y="954" width="1250" height="690" fill="#f7f9fc" stroke="#6c8ab8" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="2935.0" y="988.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">E. EDM 预条件壳 + 训练 Loss 极简 PyTorch 实现</text>
+<text x="2935.0" y="1022.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">任何现有 U-Net 或 DiT 只需包上这 15 行代码，立刻获得 EDM 全部数值稳定性！</text>
+<rect x="2350" y="1060" width="1170" height="560" fill="#15252b" stroke="#3c5863" stroke-width="2.0" rx="10"/>
+<text x="2376" y="1090.0" font-size="18.5" fill="#ffd28c" font-weight="500" text-anchor="start" dominant-baseline="central">class EDMPrecond(nn.Module):</text>
+<text x="2376" y="1121.2" font-size="18.5" fill="#ffd28c" font-weight="500" text-anchor="start" dominant-baseline="central">    def __init__(self, net_F, sigma_data=0.5):</text>
+<text x="2376" y="1152.4" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        super().__init__(); self.F = net_F; self.sd = sigma_data</text>
+<text x="2376" y="1183.6" font-size="18.5" fill="#ffd28c" font-weight="500" text-anchor="start" dominant-baseline="central">    def forward(self, x, sigma, cond=None):</text>
+<text x="2376" y="1214.8" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        s = sigma.view(-1, *([1]*(x.ndim-1)))</text>
+<text x="2376" y="1246.0" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        c_skip = (self.sd**2) / (s**2 + self.sd**2)</text>
+<text x="2376" y="1277.2" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        c_out  = s * self.sd / (s**2 + self.sd**2).sqrt()</text>
+<text x="2376" y="1308.4" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        c_in   = 1.0 / (s**2 + self.sd**2).sqrt()</text>
+<text x="2376" y="1339.6" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        c_noise = 0.25 * sigma.log()</text>
+<text x="2376" y="1370.8" font-size="18.5" fill="#ffd28c" font-weight="500" text-anchor="start" dominant-baseline="central">        return c_skip * x + c_out * self.F(c_in * x, c_noise, cond)</text>
+<text x="2376" y="1402.0" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central"></text>
+<text x="2376" y="1433.2" font-size="18.5" fill="#ffd28c" font-weight="500" text-anchor="start" dominant-baseline="central">def edm_loss(model, y, cond, P_mean=-1.2, P_std=1.2, sd=0.5):</text>
+<text x="2376" y="1464.4" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">    sigma = (torch.randn(y.shape[0], device=y.device)*P_std + P_mean).exp()</text>
+<text x="2376" y="1495.6" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">    n = torch.randn_like(y) * sigma.view(-1, *([1]*(y.ndim-1)))</text>
+<text x="2376" y="1526.8" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">    D_y = model(y + n, sigma, cond)</text>
+<text x="2376" y="1558.0" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">    weight = (sigma**2 + sd**2) / ((sigma * sd)**2)</text>
+<text x="2376" y="1589.2" font-size="18.5" fill="#ffd28c" font-weight="500" text-anchor="start" dominant-baseline="central">    return (weight.view(-1,*([1]*(y.ndim-1))) * (D_y - y)**2).mean()</text>
+<rect x="2310" y="1676" width="1250" height="674" fill="#f7fcf9" stroke="#55b884" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="2935.0" y="1710.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">F. EDM 在具身智能与世界模型中的四大直接继承者</text>
+<text x="2935.0" y="1744.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">EDM 预条件化已成为高精度扩散世界模型与单步蒸馏策略的事实工程底座</text>
+<rect x="2355" y="1784" width="1157" height="120" fill="#ffffff" stroke="#55b884" stroke-width="1.8" rx="7"/>
+<text x="2933.5" y="1832.1" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">1. DIAMOND 扩散世界模型 (NeurIPS 2024)：直接将 EDM 预条件壳套在像素 2D U-Net 上，</text>
+<text x="2933.5" y="1855.9" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   仅需 3 步去噪即实时仿真 Atari &amp; CS:GO，防止自回归长程 Rollout 画面漂移发散！</text>
+<rect x="2355" y="1922" width="1157" height="120" fill="#eef9f3" stroke="#2c7a5b" stroke-width="1.8" rx="7"/>
+<text x="2933.5" y="1970.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">2. Consistency Models (ICML 2023) &amp; Consistency Policy (RSS 2024)：</text>
+<text x="2933.5" y="1993.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">   直接以 EDM 预条件 PF-ODE 为教师，将边界条件 c_skip(ε)=1, c_out(ε)=0 用于 1 步动作蒸馏！</text>
+<rect x="2355" y="2060" width="1157" height="120" fill="#ffffff" stroke="#55b884" stroke-width="1.8" rx="7"/>
+<text x="2933.5" y="2108.1" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">3. Stable Diffusion 3 / Flux / Cosmos Predict：沿用 EDM 的 Log-Normal 噪声聚焦思想</text>
+<text x="2933.5" y="2131.9" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   （演变为 Flow Matching 的 Logit-Normal 时间步采样），极大加速大规模模型收敛！</text>
+<rect x="2355" y="2198" width="1157" height="120" fill="#fff8f0" stroke="#d18824" stroke-width="1.8" rx="7"/>
+<text x="2933.5" y="2246.1" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">4. 核心工程边界：EDM 需准确估计数据集 σ_data（[-1,1] 图像约 0.5，动作需按实测方差设置），</text>
+<text x="2933.5" y="2269.9" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   且二阶 Heun 每步需评估 2 次 F_θ（最后一步除外，总 NFE = 2N − 1）。</text>
+<rect x="610.0" y="2412" width="38" height="26" fill="#66c7ba" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="660.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">c_in / c_out / σ 预条件系数</text>
+<rect x="1080.0" y="2412" width="38" height="26" fill="#85c7eb" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="1130.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">c_skip 透传捷径 / 输出</text>
+<rect x="1500.0" y="2412" width="38" height="26" fill="#b5d97c" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="1550.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">裸网络 F_θ / Heun 求解器</text>
+<rect x="1940.0" y="2412" width="38" height="26" fill="#f8b654" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="1990.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">c_noise = ¼ln(σ)</text>
+<rect x="2290.0" y="2412" width="38" height="26" fill="#899afa" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="2340.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">去噪器总输出 D_θ</text>
+<rect x="2630.0" y="2412" width="38" height="26" fill="#f48c8c" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="2680.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">加性噪声 x = y + n</text>
+<text x="1800.0" y="2494.0" font-size="20" fill="#5a6b75" font-weight="400" text-anchor="middle" dominant-baseline="central">精确公式与消融核验自 Karras, Aittala, Aila &amp; Laine, Elucidating the Design Space of Diffusion-Based Generative Models (NeurIPS 2022, arXiv:2206.00364, Table 1–2 &amp; §5)。</text>
+</svg>

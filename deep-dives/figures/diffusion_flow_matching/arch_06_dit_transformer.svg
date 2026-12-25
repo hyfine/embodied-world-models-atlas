@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3600 2550" width="3600" height="2550" font-family="STHeiti, PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, sans-serif">
+<defs>
+  <marker id="arr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#44515a"/></marker>
+  <marker id="arr-b" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#2b6cb0"/></marker>
+  <marker id="arr-g" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#2c7a5b"/></marker>
+  <marker id="arr-r" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#b83b3b"/></marker>
+</defs>
+<rect width="3600" height="2550" fill="white"/>
+<text x="1800.0" y="60.0" font-size="50" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">6. DiT 模型架构全景（Scalable Diffusion Models with Transformers · ICCV 2023）</text>
+<text x="1800.0" y="120.0" font-size="27" fill="#33434d" font-weight="500" text-anchor="middle" dominant-baseline="central">彻底抛弃卷积 U-Net！纯 ViT Transformer 堆叠  |  adaLN-Zero 零初始化六路门控调制  |  严格 Gflops 缩放律</text>
+<text x="1800.0" y="166.0" font-size="23" fill="#50616b" font-weight="400" text-anchor="middle" dominant-baseline="central">DiT-XL/2 (28层, d=1152, 16头) ImageNet 256² FID=2.27 · Sora / Wan / Cosmos / GR00T / RDT-1B 共同母版</text>
+<text x="1800" y="214.0" font-size="22.5" fill="#1b4d45" font-weight="700" text-anchor="middle" dominant-baseline="central">中央主干：Latent DiT (图像) / Action DiT (具身) 纯 Transformer 堆叠</text>
+<rect x="1470" y="244" width="660" height="64" fill="#85c7eb" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1800.0" y="276.0" font-size="19.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">图像：冻结 SD-VAE Decoder → 256×256×3  |  具身：反归一化动作块 A_{t:t+H}</text>
+<line x1="1800" y1="354" x2="1800" y2="312" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1440" y="354" width="720" height="68" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1800.0" y="388.0" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">迭代采样器（DDPM/DDIM 250步 + CFG w=1.5  |  具身 OT-CFM 4–10 步欧拉）</text>
+<line x1="1800" y1="466" x2="1800" y2="426" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1440" y="466" width="720" height="74" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1800.0" y="478.6" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Layer 4 · Final Layer &amp; Unpatchify：</text>
+<text x="1800.0" y="503.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Final adaLN(c) → Zero-Init Linear(d → p²·2C 或 D) → Reshape</text>
+<text x="1800.0" y="527.4" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">输出预测噪声 ε_θ (+ 对角协方差 Σ_θ)  或  速度场 v_θ</text>
+<path d="M 2160 388 H 2284 V 2075 H 2170" fill="none" stroke="#2c7a5b" stroke-width="2.8" stroke-dasharray="9 5" marker-end="url(#arr-g)"/>
+<rect x="2258" y="1130" width="52" height="220" fill="#ffffff" stroke="#2c7a5b" stroke-width="1.8" rx="7"/>
+<text x="2284" y="1202.4" font-size="19" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">共享</text>
+<text x="2284" y="1227.5" font-size="19" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">权重</text>
+<text x="2284" y="1252.5" font-size="19" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">迭代</text>
+<text x="2284" y="1277.6" font-size="19" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">去噪</text>
+<rect x="1345" y="582" width="895" height="1188" fill="#fafcff" stroke="#526a85" stroke-width="2.2" rx="12" stroke-dasharray="12 8"/>
+<text x="1792" y="616.0" font-size="22" fill="#1c354f" font-weight="700" text-anchor="middle" dominant-baseline="central">Layer 3 · N × DiT Block with adaLN-Zero（无任何下采样/上采样！）</text>
+<text x="1792" y="646.0" font-size="18.5" fill="#3b5978" font-weight="500" text-anchor="middle" dominant-baseline="central">DiT-S/B: N=12  ·  DiT-L: N=24  ·  DiT-XL: N=28（全层严格保持相同序列长度 T 与宽度 d）</text>
+<rect x="1400" y="680" width="785" height="218" fill="#ffffff" stroke="#7e95ad" stroke-width="1.8" rx="9"/>
+<text x="1792" y="704.0" font-size="19.5" fill="#1c354f" font-weight="700" text-anchor="middle" dominant-baseline="central">DiT Block N (顶层 · 例 L28)</text>
+<rect x="1424" y="728" width="355" height="154" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1601.5" y="781.9" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Sublayer 1：Self-Attention</text>
+<text x="1601.5" y="805.0" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">LN(无仿射) → adaLN(γ₁,β₁)</text>
+<text x="1601.5" y="828.1" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ MHSA (16 heads) → ×α₁ + 残差</text>
+<rect x="1806" y="728" width="355" height="154" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1983.5" y="781.9" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Sublayer 2：Pointwise FFN</text>
+<text x="1983.5" y="805.0" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">LN(无仿射) → adaLN(γ₂,β₂)</text>
+<text x="1983.5" y="828.1" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ 4× MLP (GELU/SwiGLU) → ×α₂ + 残差</text>
+<line x1="1779" y1="799.0" x2="1804" y2="799.0" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1400" y="934" width="785" height="234" fill="#ffffff" stroke="#7e95ad" stroke-width="1.8" rx="9"/>
+<text x="1792" y="958.0" font-size="19.5" fill="#1c354f" font-weight="700" text-anchor="middle" dominant-baseline="central">DiT Block 3 ~ Block N−1（同构堆叠 · 遵循严格计算量 Scaling Law）</text>
+<rect x="1424" y="982" width="355" height="170" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1601.5" y="1043.9" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Sublayer 1：Self-Attention</text>
+<text x="1601.5" y="1067.0" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">LN(无仿射) → adaLN(γ₁,β₁)</text>
+<text x="1601.5" y="1090.1" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ MHSA (16 heads) → ×α₁ + 残差</text>
+<rect x="1806" y="982" width="355" height="170" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1983.5" y="1043.9" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Sublayer 2：Pointwise FFN</text>
+<text x="1983.5" y="1067.0" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">LN(无仿射) → adaLN(γ₂,β₂)</text>
+<text x="1983.5" y="1090.1" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ 4× MLP (GELU/SwiGLU) → ×α₂ + 残差</text>
+<line x1="1779" y1="1061.0" x2="1804" y2="1061.0" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1400" y="1204" width="785" height="218" fill="#ffffff" stroke="#7e95ad" stroke-width="1.8" rx="9"/>
+<text x="1792" y="1228.0" font-size="19.5" fill="#1c354f" font-weight="700" text-anchor="middle" dominant-baseline="central">DiT Block 2</text>
+<rect x="1424" y="1252" width="355" height="154" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1601.5" y="1305.9" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Sublayer 1：Self-Attention</text>
+<text x="1601.5" y="1329.0" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">LN(无仿射) → adaLN(γ₁,β₁)</text>
+<text x="1601.5" y="1352.1" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ MHSA (16 heads) → ×α₁ + 残差</text>
+<rect x="1806" y="1252" width="355" height="154" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1983.5" y="1305.9" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Sublayer 2：Pointwise FFN</text>
+<text x="1983.5" y="1329.0" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">LN(无仿射) → adaLN(γ₂,β₂)</text>
+<text x="1983.5" y="1352.1" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ 4× MLP (GELU/SwiGLU) → ×α₂ + 残差</text>
+<line x1="1779" y1="1323.0" x2="1804" y2="1323.0" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1400" y="1458" width="785" height="218" fill="#ffffff" stroke="#7e95ad" stroke-width="1.8" rx="9"/>
+<text x="1792" y="1482.0" font-size="19.5" fill="#1c354f" font-weight="700" text-anchor="middle" dominant-baseline="central">DiT Block 1 (底层)</text>
+<rect x="1424" y="1506" width="355" height="154" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1601.5" y="1559.9" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Sublayer 1：Self-Attention</text>
+<text x="1601.5" y="1583.0" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">LN(无仿射) → adaLN(γ₁,β₁)</text>
+<text x="1601.5" y="1606.1" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ MHSA (16 heads) → ×α₁ + 残差</text>
+<rect x="1806" y="1506" width="355" height="154" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1983.5" y="1559.9" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Sublayer 2：Pointwise FFN</text>
+<text x="1983.5" y="1583.0" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">LN(无仿射) → adaLN(γ₂,β₂)</text>
+<text x="1983.5" y="1606.1" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ 4× MLP (GELU/SwiGLU) → ×α₂ + 残差</text>
+<line x1="1779" y1="1577.0" x2="1804" y2="1577.0" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1792" y1="1458" x2="1792" y2="1426" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1792" y1="1204" x2="1792" y2="1172" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1792" y1="934" x2="1792" y2="902" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1792" y1="680" x2="1792" y2="544" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1425" y="1696" width="735" height="56" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1792.5" y="1724.0" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">条件向量 c = e_t + e_y  [B, d]  →  经每层 Zero-Init MLP 回归 6 组调制参数 (γ₁,β₁,α₁,γ₂,β₂,α₂)</text>
+<path d="M 2160 1724 H 2218 V 788 H 2188" fill="none" stroke="#18786d" stroke-width="2.2" stroke-dasharray="7 4" marker-end="url(#arr)"/>
+<line x1="1792" y1="1814" x2="1792" y2="1680" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1395" y="1816" width="795" height="96" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1792.5" y="1840.2" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Layer 1 · Patchify / Action Embedding + 位置编码：</text>
+<text x="1792.5" y="1864.0" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 图像 DiT：Conv2d(4→d, k=p, s=p) 切为 T=(32/p)² 个 Token (p=2⇒256) + 2D SinCos PE</text>
+<text x="1792.5" y="1887.8" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 具身 Action DiT：Linear(D→d) 投影为 H 个动作 Token + 1D SinCos / RoPE</text>
+<line x1="1600" y1="1986" x2="1600" y2="1916" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<path d="M 2035 1988 V 1946 H 2216 V 1724 H 2164" fill="none" stroke="#18786d" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1375" y="1988" width="435" height="110" fill="#ffeaea" stroke="#b83b3b" stroke-width="1.8" rx="7"/>
+<text x="1592.5" y="2007.4" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Layer 0 / 输入 1：</text>
+<text x="1592.5" y="2031.1" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">• 图像：SD-VAE 8×压缩带噪潜特征</text>
+<text x="1592.5" y="2054.9" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">  z_t [B, 4, 32, 32]</text>
+<text x="1592.5" y="2078.6" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">• 具身：带噪动作块 x_t [B, H, D]</text>
+<rect x="1840" y="1988" width="390" height="110" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2035.0" y="2007.4" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Layer 2 / 输入 2：条件嵌入</text>
+<text x="2035.0" y="2031.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 步数 t → SinCos + 2层 SiLU MLP</text>
+<text x="2035.0" y="2054.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 类别 y → Embedding Lookup</text>
+<text x="2035.0" y="2078.6" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 相加：c = e_t + e_y  [B, d]</text>
+<rect x="1375" y="2132" width="855" height="218" fill="#f4f7f9" stroke="#7c93a6" stroke-width="1.8" rx="7"/>
+<text x="1802.5" y="2204.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">DiT 的核心颠覆性结论（Peebles &amp; Xie, ICCV 2023）：</text>
+<text x="1802.5" y="2228.8" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">1. 卷积 U-Net 的归纳偏置对扩散建模完全不是必需的！纯 Transformer 在大算力下全面反超 ADM U-Net；</text>
+<text x="1802.5" y="2253.2" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">2. 决定生成质量的根本标尺是 Gflops（计算量），而非单纯参数量：把 Patch Size p 从 4 减到 2，</text>
+<text x="1802.5" y="2277.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   参数几乎不变但 Token 数与 Gflops 暴涨 4×，FID 从 10.67 断崖式暴降到 2.27！</text>
+<rect x="40" y="232" width="1250" height="770" fill="#fbfdf7" stroke="#9ac955" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="665.0" y="266.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">A. DiT Block 核心：adaLN-Zero 零初始化六路调制电路</text>
+<text x="665.0" y="300.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">DiT Fig. 5 消融冠军：几乎零新增 Gflops，训练收敛速度与最终 FID 全面碾压 Cross-Attn 与 In-Context</text>
+<rect x="125" y="916" width="485" height="54" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="367.5" y="943.0" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输入 Token 序列 h  [B, T, d]</text>
+<line x1="368" y1="916" x2="368" y2="872" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="125" y="816" width="485" height="52" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="367.5" y="842.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">LayerNorm(h, elementwise_affine=False)</text>
+<line x1="368" y1="816" x2="368" y2="772" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="125" y="710" width="485" height="58" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="367.5" y="739.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Scale &amp; Shift：h_1 = LN(h) ⊙ (1 + γ₁) + β₁</text>
+<line x1="368" y1="710" x2="368" y2="668" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="125" y="606" width="485" height="58" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="367.5" y="635.0" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Multi-Head Self-Attention (MHSA)</text>
+<line x1="368" y1="606" x2="368" y2="566" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<circle cx="368" cy="542" r="22" fill="#66c7ba" stroke="#44515a" stroke-width="2"/>
+<text x="368" y="542.0" font-size="28" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">×</text>
+<text x="260" y="542.0" font-size="18" fill="#14695e" font-weight="700" text-anchor="middle" dominant-baseline="central">门控 α₁</text>
+<line x1="368" y1="520" x2="368" y2="486" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<circle cx="368" cy="462" r="22" fill="#ffffff" stroke="#44515a" stroke-width="2"/>
+<text x="368" y="462.0" font-size="28" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">+</text>
+<path d="M 125 943 H 74 V 462 H 342" fill="none" stroke="#4e63b8" stroke-width="2.3" marker-end="url(#arr)"/>
+<rect x="680" y="742" width="565" height="98" fill="#f48c8c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="962.5" y="766.6" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">★ Zero-Init 6-Way 调制 MLP ★</text>
+<text x="962.5" y="791.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">SiLU(c) → Linear(d → 6d)（权重与偏置全零初始化！）</text>
+<text x="962.5" y="815.4" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">拆分为：(γ₁, β₁, α₁,  γ₂, β₂, α₂)</text>
+<line x1="680" y1="738" x2="614" y2="738" stroke="#18786d" stroke-width="2.2" marker-end="url(#arr)"/>
+<path d="M 680 790 H 644 V 542 H 394" fill="none" stroke="#18786d" stroke-width="2.0" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+<path d="M 390 462 H 676" fill="none" stroke="#44515a" stroke-width="2.3" marker-end="url(#arr)"/>
+<rect x="680" y="412" width="565" height="100" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="962.5" y="437.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Sublayer 2（结构完全对称）：</text>
+<text x="962.5" y="462.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">h_out = h' + α₂ ⊙ FFN( LN(h')⊙(1+γ₂) + β₂ )</text>
+<text x="962.5" y="486.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">(FFN 为 2 层 4× 宽度 GELU MLP)</text>
+<rect x="680" y="548" width="565" height="162" fill="#f2faea" stroke="#9ac955" stroke-width="1.8" rx="7"/>
+<text x="962.5" y="593.4" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">为何 Zero-Init 如此关键？</text>
+<text x="962.5" y="617.1" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 训练第 0 步 α₁ = α₂ = 0 ⇒ 全部 28 层初始均为严格恒等映射；</text>
+<text x="962.5" y="640.9" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• DiT 论文全程无需 LR Warmup、无需 Weight Decay、无需梯度裁剪</text>
+<text x="962.5" y="664.6" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  即可极其稳定地训练 700 万步（AdamW lr=1e-4 恒定）！</text>
+<rect x="680" y="868" width="565" height="102" fill="#ffffff" stroke="#9ac955" stroke-width="1.8" rx="7"/>
+<text x="962.5" y="895.2" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">现代具身 DiT 常用微调升级：</text>
+<text x="962.5" y="919.0" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• LayerNorm → RMSNorm + QK-Norm；GELU → SwiGLU；</text>
+<text x="962.5" y="942.8" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• FLOWER/π₁ 将逐层 MLP 改为 Global-AdaLN 省 30% 参数！</text>
+<rect x="40" y="1034" width="1250" height="620" fill="#fffaf2" stroke="#e8a038" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="665.0" y="1068.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">B. DiT 原论文四种条件注入变体对比（Paper Fig. 3 &amp; Fig. 5）</text>
+<text x="665.0" y="1102.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">在相同 DiT-XL/2 规模下，adaLN-Zero 全面碾压其余三种方案</text>
+<rect x="85" y="1140" width="315" height="104" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="242.5" y="1192.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">① In-Context Conditioning</text>
+<rect x="418" y="1140" width="825" height="104" fill="#ffffff" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="830.5" y="1192.0" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">把 (t, y) 当作 2 个额外 Token 直接拼在输入序列尾部，末层丢弃。新增算力 ≈0%，但条件信号在深层易被稀释（FID 最差）。</text>
+<rect x="85" y="1264" width="315" height="104" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="242.5" y="1316.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">② Cross-Attention Block</text>
+<rect x="418" y="1264" width="825" height="104" fill="#ffffff" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="830.5" y="1316.0" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">每层 Self-Attention 后插一层 Cross-Attention（图像/动作做 Q，条件序列做 K/V）。额外 +15% Gflops，最适合变长图文/VLM 条件（GR00T / RDT）。</text>
+<rect x="85" y="1388" width="315" height="104" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="242.5" y="1440.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">③ Standard adaLN Block</text>
+<rect x="418" y="1388" width="825" height="104" fill="#ffffff" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="830.5" y="1440.0" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">用条件向量回归 (γ₁,β₁,γ₂,β₂) 替代固定 LN 仿射参数，无残差门控 α。表现好于前两者，但仍逊于 adaLN-Zero。</text>
+<rect x="85" y="1512" width="315" height="104" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="242.5" y="1564.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">④ adaLN-Zero（★ 冠军 ★）</text>
+<rect x="418" y="1512" width="825" height="104" fill="#ffffff" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="830.5" y="1564.0" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">在 adaLN 基础上新增零初始化残差门控 (α₁, α₂) + 输出头零初始化。几乎零额外 Gflops，FID 与收敛速度全线断层第一！</text>
+<rect x="40" y="1686" width="1250" height="664" fill="#f7f9fc" stroke="#6c8ab8" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="665.0" y="1720.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">C. DiT 四档标准模型规模表（Table 1）与具身 VLA 对应关系</text>
+<text x="665.0" y="1754.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">同一套架构从 33M 丝滑扩展到 675M+（乃至 1.2B RDT-1B 与 14B 视频世界模型）</text>
+<rect x="85" y="1796" width="150" height="56" fill="#25313a" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="160.0" y="1824.0" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">规格</text>
+<rect x="235" y="1796" width="110" height="56" fill="#25313a" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="290.0" y="1824.0" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">层数 N</text>
+<rect x="345" y="1796" width="130" height="56" fill="#25313a" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="410.0" y="1824.0" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">宽度 d</text>
+<rect x="475" y="1796" width="110" height="56" fill="#25313a" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="530.0" y="1824.0" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">头数</text>
+<rect x="585" y="1796" width="215" height="56" fill="#25313a" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="692.5" y="1824.0" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">Gflops (p=4→2)</text>
+<rect x="800" y="1796" width="445" height="56" fill="#25313a" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="1022.5" y="1824.0" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">代表具身 VLA / WAM 对应规模</text>
+<rect x="85" y="1852" width="150" height="86" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="160.0" y="1895.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">DiT-S</text>
+<rect x="235" y="1852" width="110" height="86" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="290.0" y="1895.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">12</text>
+<rect x="345" y="1852" width="130" height="86" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="410.0" y="1895.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">384</text>
+<rect x="475" y="1852" width="110" height="86" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="530.0" y="1895.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">6</text>
+<rect x="585" y="1852" width="215" height="86" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="692.5" y="1895.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">1.4 → 6.1</text>
+<rect x="800" y="1852" width="445" height="86" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="1022.5" y="1895.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">轻量级（VLA-Adapter 97M / SmolVLA 100M）</text>
+<rect x="85" y="1938" width="150" height="86" fill="#f4f7fa" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="160.0" y="1981.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">DiT-B</text>
+<rect x="235" y="1938" width="110" height="86" fill="#f4f7fa" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="290.0" y="1981.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">12</text>
+<rect x="345" y="1938" width="130" height="86" fill="#f4f7fa" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="410.0" y="1981.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">768</text>
+<rect x="475" y="1938" width="110" height="86" fill="#f4f7fa" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="530.0" y="1981.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">12</text>
+<rect x="585" y="1938" width="215" height="86" fill="#f4f7fa" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="692.5" y="1981.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">5.6 → 23.0</text>
+<rect x="800" y="1938" width="445" height="86" fill="#f4f7fa" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="1022.5" y="1981.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">中型标准（CogACT-Base / π₀ 311M Expert）</text>
+<rect x="85" y="2024" width="150" height="86" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="160.0" y="2067.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">DiT-L</text>
+<rect x="235" y="2024" width="110" height="86" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="290.0" y="2067.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">24</text>
+<rect x="345" y="2024" width="130" height="86" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="410.0" y="2067.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">1024</text>
+<rect x="475" y="2024" width="110" height="86" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="530.0" y="2067.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">16</text>
+<rect x="585" y="2024" width="215" height="86" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="692.5" y="2067.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">19.7 → 80.7</text>
+<rect x="800" y="2024" width="445" height="86" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="1022.5" y="2067.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">大型（GR00T N1 ~550M / X-VLA / π₀.₆ 860M）</text>
+<rect x="85" y="2110" width="150" height="86" fill="#edf8f3" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="160.0" y="2153.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">DiT-XL</text>
+<rect x="235" y="2110" width="110" height="86" fill="#edf8f3" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="290.0" y="2153.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">28</text>
+<rect x="345" y="2110" width="130" height="86" fill="#edf8f3" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="410.0" y="2153.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">1152</text>
+<rect x="475" y="2110" width="110" height="86" fill="#edf8f3" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="530.0" y="2153.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">16</text>
+<rect x="585" y="2110" width="215" height="86" fill="#edf8f3" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="692.5" y="2153.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">29.1 → 118.6</text>
+<rect x="800" y="2110" width="445" height="86" fill="#edf8f3" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="1022.5" y="2153.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">旗舰（RDT-1B 1.2B；ImageNet 256² FID 2.27）</text>
+<rect x="85" y="2224" width="1160" height="96" fill="#eef3ff" stroke="#5f7ec2" stroke-width="1.8" rx="7"/>
+<text x="665.0" y="2260.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Patch Size 四倍算力律：p 减半 ⇒ 序列长度 T=(I/p)² 变 4× ⇒ 注意力与总 Gflops 至少暴涨 4×！</text>
+<text x="665.0" y="2283.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">在具身视频世界模型（Wan2.2 / Cosmos / DreamZero）中，这直接决定了显存与实时推理帧率上限。</text>
+<rect x="2310" y="232" width="1250" height="740" fill="#fff7f7" stroke="#e37e7e" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="2935.0" y="266.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">D. DiT 如何训练？原版 DDPM+VLB 双损失 vs 现代 Flow 损失</text>
+<text x="2935.0" y="300.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">Peebles &amp; Xie 采用极其干净的训练配方，后来被 SiT / SD3 / GR00T 直接切换为 OT-CFM 速度场损失</text>
+<rect x="2355" y="344" width="1157" height="212" fill="#fff0f0" stroke="#c74e4e" stroke-width="1.8" rx="7"/>
+<text x="2933.5" y="413.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">① 原版 DiT（ICCV 2023，沿用 Improved DDPM 学习均值 ε_θ 与协方差 Σ_θ）：</text>
+<text x="2933.5" y="437.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">   L_DiT = L_simple(ε_θ)  +  λ · L_vlb( sg(ε_θ),  Σ_θ )</text>
+<text x="2933.5" y="462.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">   • L_simple = || ε − ε_θ(z_t, t, y) ||₂²  仅监督噪声（决定均值）；</text>
+<text x="2933.5" y="486.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">   • L_vlb 对 ε_θ 施加 stop_grad，专门监督对角方差 Σ_θ（因此输出通道为 2C = 8）！</text>
+<rect x="2355" y="580" width="1157" height="178" fill="#edf9f4" stroke="#2c7a5b" stroke-width="1.8" rx="7"/>
+<text x="2933.5" y="644.6" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">② 现代 DiT（SiT / SD3 / GR00T / FLOWER / RDT，全面升级为 Flow Matching）：</text>
+<text x="2933.5" y="669.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">   L_Flow = E_{τ, ε} [ || v_θ( (1−τ)ε + τ x₀,  τ,  c )  −  (x₀ − ε) ||₂² ]</text>
+<text x="2933.5" y="693.4" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">   ★ 不再需要 Σ_θ（输出通道减半为 C 或 D），且仅需 4–10 步欧拉积分即可推理！</text>
+<rect x="2355" y="782" width="1157" height="158" fill="#ffffff" stroke="#e37e7e" stroke-width="1.8" rx="7"/>
+<text x="2933.5" y="825.4" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">原论文黄金训练超参（Paper §4）：</text>
+<text x="2933.5" y="849.1" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 优化器：AdamW，恒定学习率 1e-4，无 Warmup，Weight Decay = 0.0，Batch Size = 256；</text>
+<text x="2933.5" y="872.9" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 正则化：无 Dropout，仅做水平翻转（⚠️ 具身机器人绝对禁止左右翻转！），EMA decay = 0.9999；</text>
+<text x="2933.5" y="896.6" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• CFG 训练：以 10% 概率将类别标签 y 替换为 Null Token ∅，推理 w = 1.5。</text>
+<rect x="2310" y="1004" width="1250" height="670" fill="#f5fcfa" stroke="#46a89b" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="2935.0" y="1038.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">E. 图像 DiT（LDM-DiT） ↔ 具身动作专家 DiT 逐层精准映射</text>
+<text x="2935.0" y="1072.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">读懂原版 DiT，就同时读懂了 RDT-1B、CogACT、GR00T N1~1.7、FLOWER 与 X-VLA！</text>
+<rect x="2350" y="1112" width="210" height="54" fill="#154c44" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="2455.0" y="1139.0" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">层级</text>
+<rect x="2560" y="1112" width="470" height="54" fill="#154c44" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="2795.0" y="1139.0" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">原版图像 DiT (256×256)</text>
+<rect x="3030" y="1112" width="490" height="54" fill="#154c44" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="3275.0" y="1139.0" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">具身 VLA 动作专家 DiT (H×D)</text>
+<rect x="2350" y="1166" width="210" height="94" fill="#ffffff" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="2455.0" y="1213.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">外部压缩器</text>
+<rect x="2560" y="1166" width="470" height="94" fill="#ffffff" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="2795.0" y="1213.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">冻结 SD-VAE (8×下采样→32×32×4)</text>
+<rect x="3030" y="1166" width="490" height="94" fill="#ffffff" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="3275.0" y="1213.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">通常省略（动作低维直接归一化去噪）</text>
+<rect x="2350" y="1260" width="210" height="94" fill="#f2faf7" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="2455.0" y="1307.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">输入 Token化</text>
+<rect x="2560" y="1260" width="470" height="94" fill="#f2faf7" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="2795.0" y="1307.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">Conv2d(p×p) → T=256 + 2D PE</text>
+<rect x="3030" y="1260" width="490" height="94" fill="#f2faf7" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="3275.0" y="1307.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">Linear(D→d) / 本体路由 → H 个 Token + RoPE</text>
+<rect x="2350" y="1354" width="210" height="94" fill="#ffffff" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="2455.0" y="1401.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">条件注入</text>
+<rect x="2560" y="1354" width="470" height="94" fill="#ffffff" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="2795.0" y="1401.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">t + class y → adaLN-Zero (6路)</text>
+<rect x="3030" y="1354" width="490" height="94" fill="#ffffff" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="3275.0" y="1401.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">τ → adaLN/adaRMS；VLM 图文 → Cross/Joint Attn</text>
+<rect x="2350" y="1448" width="210" height="94" fill="#f2faf7" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="2455.0" y="1495.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">输出解码</text>
+<rect x="2560" y="1448" width="470" height="94" fill="#f2faf7" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="2795.0" y="1495.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">Unpatchify → ε_θ &amp; Σ_θ (2C)</text>
+<rect x="3030" y="1448" width="490" height="94" fill="#f2faf7" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="3275.0" y="1495.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">Linear(d→D) → v_θ / x₀_θ（无需 Σ_θ）</text>
+<rect x="2350" y="1542" width="210" height="94" fill="#ffffff" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="2455.0" y="1589.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">采样步数</text>
+<rect x="2560" y="1542" width="470" height="94" fill="#ffffff" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="2795.0" y="1589.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">250 步 DDPM + CFG (w=1.5)</text>
+<rect x="3030" y="1542" width="490" height="94" fill="#ffffff" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="3275.0" y="1589.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">4–10 步 OT-CFM 欧拉 / 5 步 DPM-Solver++</text>
+<rect x="2310" y="1706" width="1250" height="644" fill="#f7f9fc" stroke="#6c8ab8" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="2935.0" y="1740.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">F. DiTBlock (adaLN-Zero) 完整核心 PyTorch 代码</text>
+<text x="2935.0" y="1774.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">全行业图像/视频/机器人 DiT 共同的 14 行灵魂积木</text>
+<rect x="2350" y="1814" width="1170" height="506" fill="#15252b" stroke="#3c5863" stroke-width="2.0" rx="10"/>
+<text x="2374" y="1848.0" font-size="18.5" fill="#ffd28c" font-weight="500" text-anchor="start" dominant-baseline="central">class DiTBlock(nn.Module):</text>
+<text x="2374" y="1881.8" font-size="18.5" fill="#ffd28c" font-weight="500" text-anchor="start" dominant-baseline="central">    def __init__(self, d, num_heads, mlp_ratio=4.0):</text>
+<text x="2374" y="1915.6" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        super().__init__()</text>
+<text x="2374" y="1949.4" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        self.norm1 = nn.LayerNorm(d, elementwise_affine=False, eps=1e-6)</text>
+<text x="2374" y="1983.2" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        self.attn  = MultiHeadSelfAttention(d, num_heads)</text>
+<text x="2374" y="2017.0" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        self.norm2 = nn.LayerNorm(d, elementwise_affine=False, eps=1e-6)</text>
+<text x="2374" y="2050.8" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        self.mlp   = Mlp(d, int(d * mlp_ratio), act_layer=nn.GELU)</text>
+<text x="2374" y="2084.6" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        self.adaLN = nn.Sequential(nn.SiLU(), nn.Linear(d, 6 * d))</text>
+<text x="2374" y="2118.4" font-size="18.5" fill="#9de8c8" font-weight="500" text-anchor="start" dominant-baseline="central">        nn.init.zeros_(self.adaLN[-1].weight); nn.init.zeros_(self.adaLN[-1].bias)</text>
+<text x="2374" y="2152.2" font-size="18.5" fill="#ffd28c" font-weight="500" text-anchor="start" dominant-baseline="central">    def forward(self, x, c):</text>
+<text x="2374" y="2186.0" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        b1, s1, g1, b2, s2, g2 = self.adaLN(c).chunk(6, dim=-1)</text>
+<text x="2374" y="2219.8" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        x = x + g1[:,None] * self.attn(self.norm1(x)*(1+s1[:,None]) + b1[:,None])</text>
+<text x="2374" y="2253.6" font-size="18.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        x = x + g2[:,None] * self.mlp (self.norm2(x)*(1+s2[:,None]) + b2[:,None])</text>
+<text x="2374" y="2287.4" font-size="18.5" fill="#ffd28c" font-weight="500" text-anchor="start" dominant-baseline="central">        return x</text>
+<rect x="420.0" y="2412" width="38" height="26" fill="#c39ef3" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="470.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">Patchify / LayerNorm</text>
+<rect x="800.0" y="2412" width="38" height="26" fill="#66c7ba" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="850.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">adaLN-Zero 6 路调制</text>
+<rect x="1210.0" y="2412" width="38" height="26" fill="#f8b654" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="1260.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">Multi-Head Self-Attention</text>
+<rect x="1660.0" y="2412" width="38" height="26" fill="#b5d97c" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="1710.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">4×FFN / 迭代采样</text>
+<rect x="2040.0" y="2412" width="38" height="26" fill="#899afa" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="2090.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">Final Layer / Unpatchify</text>
+<rect x="2470.0" y="2412" width="38" height="26" fill="#f48c8c" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="2520.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">带噪输入 / Zero-Init MLP</text>
+<rect x="2910.0" y="2412" width="38" height="26" fill="#85c7eb" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="2960.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">最终输出</text>
+<text x="1800.0" y="2494.0" font-size="20" fill="#5a6b75" font-weight="400" text-anchor="middle" dominant-baseline="central">精确架构、规模表与消融核验自 Peebles &amp; Xie, Scalable Diffusion Models with Transformers (ICCV 2023, arXiv:2212.09748, Fig. 3, Fig. 5 &amp; Table 1)。</text>
+</svg>

@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3600 2550" width="3600" height="2550" font-family="STHeiti, PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, sans-serif">
+<defs>
+  <marker id="arr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#44515a"/></marker>
+  <marker id="arr-b" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#2b6cb0"/></marker>
+  <marker id="arr-g" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#2c7a5b"/></marker>
+  <marker id="arr-r" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#b83b3b"/></marker>
+</defs>
+<rect width="3600" height="2550" fill="white"/>
+<text x="1800.0" y="60.0" font-size="50" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">2. DDIM 模型架构全景（Denoising Diffusion Implicit Models · ICLR 2021）</text>
+<text x="1800.0" y="120.0" font-size="27" fill="#33434d" font-weight="500" text-anchor="middle" dominant-baseline="central">零重训！100% 复用 DDPM 训练好的 U-Net / DiT 权重  |  非马尔可夫推理图  |  确定性跳步加速 10×–50×</text>
+<text x="1800.0" y="166.0" font-size="23" fill="#50616b" font-weight="400" text-anchor="middle" dominant-baseline="central">关键洞察：L_simple 仅依赖边缘分布 q(x_t|x₀) · 令 η=0 消除随机噪声 · S=10~20 步实现真机 10 Hz 闭环</text>
+<text x="1800" y="214.0" font-size="22.5" fill="#1b4d45" font-weight="700" text-anchor="middle" dominant-baseline="central">中央主干：DDIM 确定性跳步采样电路（仅改推理图，权重 100% 继承 DDPM！）</text>
+<rect x="1465" y="244" width="670" height="68" fill="#85c7eb" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1800.0" y="278.0" font-size="20" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">最终干净样本 x₀（仅需 S = 10 ~ 20 次网络前向，比 DDPM 快 10–50×！）</text>
+<line x1="1800" y1="362" x2="1800" y2="316" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1345" y="362" width="910" height="1465" fill="#fafcff" stroke="#526a85" stroke-width="2.2" rx="12" stroke-dasharray="12 8"/>
+<text x="1800" y="396.0" font-size="21" fill="#1c354f" font-weight="700" text-anchor="middle" dominant-baseline="central">DDIM 单次跳步更新电路（在稀疏时间子序列 τ_S → τ_{S-1} → ... → τ_1 上迭代）</text>
+<text x="1800" y="428.0" font-size="18.5" fill="#9e3535" font-weight="500" text-anchor="middle" dominant-baseline="central">例：从 1000 步中均匀抽 10 步 τ = [1000, 900, 800, ..., 100]，每步跨度 Δt = 100！</text>
+<rect x="1430" y="464" width="740" height="72" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1800.0" y="487.5" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">输出下一稀疏时刻状态 x_{τ_{i-1}}</text>
+<text x="1800.0" y="512.5" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">= √ᾱ_{τ_{i-1}}·x̂₀  +  √(1 − ᾱ_{τ_{i-1}} − σ²_τ)·ε̂_θ  +  σ_τ·z</text>
+<line x1="1555" y1="588" x2="1640" y2="540" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1800" y1="588" x2="1800" y2="540" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="2045" y1="588" x2="1960" y2="540" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1375" y="592" width="270" height="150" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1510.0" y="619.5" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">分支 ①：预测干净终点</text>
+<text x="1510.0" y="643.2" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">√ᾱ_{τ_{i-1}} · x̂₀</text>
+<text x="1510.0" y="667.0" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central"></text>
+<text x="1510.0" y="690.8" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">把当前状态一步</text>
+<text x="1510.0" y="714.5" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">投影回数据流形！</text>
+<rect x="1665" y="592" width="270" height="150" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1800.0" y="619.5" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">分支 ②：确定性指向项</text>
+<text x="1800.0" y="643.2" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">√(1−ᾱ_{τ_{i-1}}−σ²)·ε̂_θ</text>
+<text x="1800.0" y="667.0" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central"></text>
+<text x="1800.0" y="690.8" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">沿 ε̂_θ 方向精确</text>
+<text x="1800.0" y="714.5" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">指向目标噪声层！</text>
+<rect x="1955" y="592" width="270" height="150" fill="#f48c8c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2090.0" y="619.5" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">分支 ③：可控随机项</text>
+<text x="2090.0" y="643.2" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">σ_τ(η) · z</text>
+<text x="2090.0" y="667.0" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central"></text>
+<text x="2090.0" y="690.8" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">★ DDIM 令 η=0 ⇒ σ=0 ★</text>
+<text x="2090.0" y="714.5" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">彻底关掉随机注入！</text>
+<line x1="1510" y1="816" x2="1510" y2="746" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1800" y1="994" x2="1800" y2="746" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1375" y="818" width="375" height="114" fill="#85c7eb" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1562.5" y="863.1" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">闭式反推预测干净样本 x̂₀：</text>
+<text x="1562.5" y="886.9" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">x̂₀ = ( x_{τ_i} − √(1−ᾱ_{τ_i})·ε̂_θ ) / √ᾱ_{τ_i}</text>
+<line x1="1680" y1="994" x2="1580" y2="936" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1415" y="996" width="770" height="270" fill="#eef3ff" stroke="#3b5fa8" stroke-width="2.4" rx="7"/>
+<text x="1800.0" y="1057.7" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">★ 100% 复用 DDPM 训练好的去噪网络 ε_θ(x_{τ_i}, τ_i, c) ★</text>
+<text x="1800.0" y="1082.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central"></text>
+<text x="1800.0" y="1106.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 图像任务：完全相同的 2D Wide-ResNet U-Net（原封不动加载 checkpoint!）</text>
+<text x="1800.0" y="1131.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 具身任务：完全相同的 Diffusion Policy 1D Temporal U-Net / DiT</text>
+<text x="1800.0" y="1155.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 参数量、层数、GroupNorm、Self-Attention、SinCos 时间编码一字不改！</text>
+<text x="1800.0" y="1179.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central"></text>
+<text x="1800.0" y="1204.3" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输出预测噪声：ε̂_θ = ε_θ( x_{τ_i},  τ_i,  c )   [与 x_{τ_i} 严格同形状]</text>
+<path d="M 1560 1350 H 1358 V 875 H 1372" fill="none" stroke="#2b6cb0" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arr-b)"/>
+<line x1="1620" y1="1350" x2="1620" y2="1270" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1980" y1="1350" x2="1980" y2="1270" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1415" y="1352" width="390" height="96" fill="#ffeaea" stroke="#b83b3b" stroke-width="1.8" rx="7"/>
+<text x="1610.0" y="1388.1" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">当前稀疏时刻样本 x_{τ_i}</text>
+<text x="1610.0" y="1411.9" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">初始 i=S 时为纯高斯噪声 x_T ~ N(0,I)</text>
+<rect x="1835" y="1352" width="350" height="96" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2010.0" y="1388.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">稀疏子序列时间步 τ_i</text>
+<text x="2010.0" y="1411.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">+ 观测/文本条件 c</text>
+<rect x="1415" y="1488" width="770" height="124" fill="#f4fbf7" stroke="#2c7a5b" stroke-width="1.8" rx="7"/>
+<text x="1800.0" y="1526.2" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">时间子序列采样调度器（Sub-sequence Selector，训练 T=1000 → 推理 S=10）：</text>
+<text x="1800.0" y="1550.0" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">线性子序列：τ_i = floor(c · i)   或   二次子序列：τ_i = floor(c · i²)（低噪段更密）</text>
+<text x="1800.0" y="1573.8" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">★ 只需在推理配置文件里把 num_inference_steps=1000 改成 10~16 即可生效！★</text>
+<rect x="1415" y="1646" width="770" height="142" fill="#fffaf0" stroke="#c9841e" stroke-width="1.8" rx="7"/>
+<text x="1800.0" y="1693.2" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">超参 η 一键连续插值 DDPM ↔ DDIM 整个采样族：</text>
+<text x="1800.0" y="1717.0" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">σ_{τ_i}(η) = η · √[(1 − ᾱ_{τ_{i-1}}) / (1 − ᾱ_{τ_i})] · √(1 − ᾱ_{τ_i}/ᾱ_{τ_{i-1}})</text>
+<text x="1800.0" y="1740.8" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• η = 1.0 → 严格退化回原版随机 DDPM；   • η = 0.0 → 完全确定性隐式模型 DDIM！</text>
+<path d="M 2170 500 H 2282 V 1400 H 2190" fill="none" stroke="#2c7a5b" stroke-width="2.8" stroke-dasharray="9 5" marker-end="url(#arr-g)"/>
+<rect x="2256" y="865" width="52" height="210" fill="#ffffff" stroke="#2c7a5b" stroke-width="1.8" rx="7"/>
+<text x="2282" y="919.8" font-size="19" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">跳</text>
+<text x="2282" y="944.9" font-size="19" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">步</text>
+<text x="2282" y="970.0" font-size="19" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">S</text>
+<text x="2282" y="995.1" font-size="19" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">次</text>
+<text x="2282" y="1020.2" font-size="19" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">循环</text>
+<rect x="1345" y="1872" width="910" height="478" fill="#f4f7f9" stroke="#7c93a6" stroke-width="1.8" rx="7"/>
+<text x="1800.0" y="2001.1" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">DDIM 在具身智能与生成模型中的三大工程红利：</text>
+<text x="1800.0" y="2025.5" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central"></text>
+<text x="1800.0" y="2049.9" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">1. 10×–50× 零成本推理加速：Diffusion Policy 原论文训练用 T=100 DDPM，真机部署</text>
+<text x="1800.0" y="2074.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   直接无缝切换为 10–16 步 DDIM (η=0)，将延迟压至 ~0.1s，解锁 10 Hz 真机闭环！</text>
+<text x="1800.0" y="2098.8" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central"></text>
+<text x="1800.0" y="2123.2" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">2. 完全确定性映射（一致性极强）：固定初始高斯噪声 x_T，不管跑多少次生成完全一致</text>
+<text x="1800.0" y="2147.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   的样本/轨迹；在潜空间对两个噪声做球面插值 Slerp(x_T^{(1)}, x_T^{(2)})，生成平滑过渡！</text>
+<text x="1800.0" y="2172.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central"></text>
+<text x="1800.0" y="2196.5" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">3. 可逆神经 ODE 编码（DDIM Inversion）：把确定性更新式反过来从 t=0 走到 t=T，</text>
+<text x="1800.0" y="2220.9" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   即可将真实图像精确反演回潜噪声 x_T，直接支持零样本图像编辑（Prompt-to-Prompt）！</text>
+<rect x="40" y="232" width="1250" height="680" fill="#fbfdf7" stroke="#9ac955" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="665.0" y="266.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">A. 本质区别：DDPM 马尔可夫图模型 vs DDIM 非马尔可夫图模型</text>
+<text x="665.0" y="300.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">Song et al. 的天才发现：改变联合前向图结构，同时严格保持边缘分布 q(x_t | x₀) 不变！</text>
+<rect x="85" y="342" width="1160" height="210" fill="#ffffff" stroke="#8f6cc9" stroke-width="1.8" rx="8"/>
+<text x="665" y="374.0" font-size="19.5" fill="#4f2d85" font-weight="700" text-anchor="middle" dominant-baseline="central">① DDPM 前向图（马尔可夫链：x_t 仅依赖 x_{t-1}，因此逆向被迫逐步小步走）</text>
+<rect x="140" y="424" width="150" height="70" fill="#85c7eb" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="215.0" y="459.0" font-size="22" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">x₀</text>
+<line x1="290" y1="459" x2="395" y2="459" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="400" y="424" width="150" height="70" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="475.0" y="459.0" font-size="22" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">x_{t-1}</text>
+<line x1="550" y1="459" x2="655" y2="459" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="660" y="424" width="150" height="70" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="735.0" y="459.0" font-size="22" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">x_t</text>
+<line x1="810" y1="459" x2="915" y2="459" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="920" y="424" width="190" height="70" fill="#f48c8c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1015.0" y="459.0" font-size="20" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">x_T ~ N(0,I)</text>
+<text x="665" y="524.0" font-size="18" fill="#556" font-weight="500" text-anchor="middle" dominant-baseline="central">联合分布被锁死为链式乘积：q(x_{1:T}|x₀) = ∏ q(x_t | x_{t-1})</text>
+<rect x="85" y="586" width="1160" height="290" fill="#f2faf0" stroke="#2c7a5b" stroke-width="2.0" rx="8"/>
+<text x="665" y="618.0" font-size="19.5" fill="#17523b" font-weight="700" text-anchor="middle" dominant-baseline="central">② DDIM 非马尔可夫前向图（每个中间态 x_{t-1} 同时直接依赖 x_t 与终点 x₀！）</text>
+<rect x="140" y="708" width="150" height="70" fill="#85c7eb" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="215.0" y="743.0" font-size="22" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">x₀</text>
+<rect x="450" y="708" width="150" height="70" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="525.0" y="743.0" font-size="22" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">x_{t-1}</text>
+<rect x="760" y="708" width="150" height="70" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="835.0" y="743.0" font-size="22" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">x_t</text>
+<rect x="1030" y="708" width="175" height="70" fill="#f48c8c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1117.5" y="743.0" font-size="22" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">x_T</text>
+<line x1="760" y1="743" x2="604" y2="743" stroke="#2c7a5b" stroke-width="2.4" marker-end="url(#arr-g)"/>
+<line x1="1030" y1="743" x2="914" y2="743" stroke="#2c7a5b" stroke-width="2.4" marker-end="url(#arr-g)"/>
+<path d="M 215 708 Q 360 638 515 704" fill="none" stroke="#b83b3b" stroke-width="2.4" marker-end="url(#arr-r)"/>
+<path d="M 215 708 Q 520 622 830 704" fill="none" stroke="#b83b3b" stroke-width="2.4" marker-end="url(#arr-r)"/>
+<path d="M 215 778 Q 620 845 1110 782" fill="none" stroke="#b83b3b" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arr-r)"/>
+<text x="665" y="846.0" font-size="18" fill="#17523b" font-weight="700" text-anchor="middle" dominant-baseline="central">构造后验 q_σ(x_{t-1} | x_t, x₀) 使边缘分布仍满足 q_σ(x_t | x₀) = N(√ᾱ_t·x₀, (1−ᾱ_t)I)！</text>
+<rect x="40" y="946" width="1250" height="625" fill="#fffaf2" stroke="#e8a038" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="665.0" y="980.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">B. 为什么完全不需要重新训练？（数学等价性核心证明）</text>
+<text x="665.0" y="1014.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">一句话：DDPM 的训练目标 L_simple 里根本没有出现联合分布，只出现了单时刻边缘分布！</text>
+<rect x="85" y="1054" width="1160" height="154" fill="#ffffff" stroke="#e8a038" stroke-width="1.8" rx="7"/>
+<text x="665.0" y="1106.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">Step 1 — 检查 DDPM 训练 Loss 的真实依赖：</text>
+<text x="665.0" y="1131.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  L_simple(θ) = E_{t, x₀, ε} [ || ε − ε_θ( √ᾱ_t·x₀ + √(1−ᾱ_t)·ε, t ) ||₂² ]</text>
+<text x="665.0" y="1155.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  其中 x_t 仅由边缘分布 q(x_t | x₀) = N(√ᾱ_t·x₀, (1−ᾱ_t)I) 采样得到！</text>
+<rect x="85" y="1230" width="1160" height="154" fill="#fff7e6" stroke="#d18824" stroke-width="1.8" rx="7"/>
+<text x="665.0" y="1282.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Step 2 — 构造一整族非马尔可夫推理分布 {q_σ}（由 σ 控制）：</text>
+<text x="665.0" y="1307.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">  Song et al. 定理 1 证明：只要满足 q_σ(x_t | x₀) = N(√ᾱ_t·x₀, (1−ᾱ_t)I)，</text>
+<text x="665.0" y="1331.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">  任意非马尔可夫过程 q_σ 对应的变分目标 J_σ(θ) 与 DDPM 的 L_simple(θ) 仅差常数缩放！</text>
+<rect x="85" y="1406" width="1160" height="134" fill="#e9f7ee" stroke="#2c7a5b" stroke-width="1.8" rx="7"/>
+<text x="665.0" y="1460.5" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Step 3 — 工程推论（立省数千 GPU 卡时）：</text>
+<text x="665.0" y="1485.5" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">  ★ 用 DDPM 训好的任意模型权重 θ*，天生就是全部 DDIM 族（任意 η ∈ [0,1]、任意跳步数 S）的最优解！★</text>
+<rect x="40" y="1604" width="1250" height="746" fill="#f5fcfa" stroke="#59b8ab" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="665.0" y="1638.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">C. DDIM 作为一阶欧拉 ODE 求解器（通往 Score SDE 与 Flow Matching 的桥梁）</text>
+<text x="665.0" y="1672.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">改写 DDIM (η=0) 的更新公式，它其实就是在解一条连续时间常微分方程（ODE）！</text>
+<rect x="85" y="1712" width="1160" height="198" fill="#ffffff" stroke="#59b8ab" stroke-width="1.8" rx="7"/>
+<text x="665.0" y="1748.3" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">把 DDIM (η=0) 两边同时除以 √ᾱ_{t-1}，并令 σ_t = √((1−ᾱ_t)/ᾱ_t) 与 x̄_t = x_t / √ᾱ_t：</text>
+<text x="665.0" y="1773.4" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central"></text>
+<text x="665.0" y="1798.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">    x̄_{t-1} − x̄_t  =  ( σ_{t-1} − σ_t ) · ε_θ( x_t,  t )</text>
+<text x="665.0" y="1823.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central"></text>
+<text x="665.0" y="1848.6" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">当 Δt → 0 取连续极限，立刻得到一条确定性常微分方程（ODE）：</text>
+<text x="665.0" y="1873.7" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">    d x̄(t)  =  ε_θ( x(t), t ) · d σ(t)</text>
+<rect x="85" y="1936" width="1160" height="180" fill="#edf9f6" stroke="#59b8ab" stroke-width="1.8" rx="7"/>
+<text x="665.0" y="1989.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">这一改写揭示了三大历史性联系：</text>
+<text x="665.0" y="2013.8" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">1. DDIM 本质是 Score SDE 中 VP-SDE 对应 Probability Flow ODE 的一阶欧拉离散化；</text>
+<text x="665.0" y="2038.2" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">2. 既然是 ODE，就可以反向积分（t: 0 → T）实现 DDIM Inversion（图像反演与编辑）；</text>
+<text x="665.0" y="2062.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">3. 既然步长受限于轨道曲率，下一步自然演化出高阶求解器（DPM-Solver / Heun）与直线化 Flow Matching！</text>
+<rect x="85" y="2142" width="1160" height="176" fill="#ffffff" stroke="#3b78a8" stroke-width="1.8" rx="7"/>
+<text x="665.0" y="2193.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">DDIM (η=0) vs DDPM (η=1) 实测性能（CIFAR-10 FID，越低越好 · Paper Table 1）：</text>
+<text x="665.0" y="2217.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• S = 10 步：DDIM FID = 13.36   vs   DDPM FID = 44.45（DDIM 完胜 3.3×！）</text>
+<text x="665.0" y="2242.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• S = 20 步：DDIM FID = 6.84    vs   DDPM FID = 23.34</text>
+<text x="665.0" y="2266.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• S = 50 步：DDIM FID = 4.67    vs   DDPM FID = 8.01（20× 加速几乎无损！）</text>
+<rect x="2310" y="232" width="1250" height="620" fill="#fcf8ff" stroke="#a982e0" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="2935.0" y="266.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">D. DDIM 正向生成 vs 反向反演（Inversion）与潜空间插值</text>
+<text x="2935.0" y="300.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">η=0 赋予了 DDIM 类似 Normalizing Flow 的确定性双射能力</text>
+<rect x="2355" y="348" width="250" height="84" fill="#f48c8c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2480.0" y="377.5" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">潜空间噪声</text>
+<text x="2480.0" y="402.5" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">x_T ~ N(0,I)</text>
+<rect x="3260" y="348" width="250" height="84" fill="#85c7eb" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3385.0" y="377.5" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">清晰样本</text>
+<text x="3385.0" y="402.5" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">x₀ ∈ R^d</text>
+<line x1="2605" y1="370" x2="3255" y2="370" stroke="#2c7a5b" stroke-width="2.8" marker-end="url(#arr-g)"/>
+<text x="2930" y="348.0" font-size="18.5" fill="#17523b" font-weight="700" text-anchor="middle" dominant-baseline="central">正向确定性生成（t: T → 0，10–50 步）</text>
+<line x1="3260" y1="412" x2="2610" y2="412" stroke="#8a42b8" stroke-width="2.8" stroke-dasharray="8 4" marker-end="url(#arr)"/>
+<text x="2930" y="434.0" font-size="18.5" fill="#5e2985" font-weight="700" text-anchor="middle" dominant-baseline="central">反向 DDIM Inversion（t: 0 → T，精确编码真实样本回 x_T）</text>
+<rect x="2355" y="484" width="1155" height="160" fill="#ffffff" stroke="#a982e0" stroke-width="1.8" rx="7"/>
+<text x="2932.5" y="540.2" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">球面线性插值（Semantic Interpolation）：</text>
+<text x="2932.5" y="564.0" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  给定两张图对应的噪声 x_T^{(1)}, x_T^{(2)}，沿超球面大圆插值：</text>
+<text x="2932.5" y="587.8" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  x_T(α) = [ sin((1−α)θ)·x_T^{(1)} + sin(αθ)·x_T^{(2)} ] / sin(θ)  →  解码出语义平滑过渡的新图像/轨迹！</text>
+<rect x="2355" y="668" width="1155" height="154" fill="#f7f2ff" stroke="#8a63c9" stroke-width="1.8" rx="7"/>
+<text x="2932.5" y="720.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">局部一致性（Consistency Property）：</text>
+<text x="2932.5" y="745.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">  同一个初始噪声 x_T，不管跑 S=20 步还是 S=100 步 DDIM，生成样本的高层布局与朝向</text>
+<text x="2932.5" y="769.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">  几乎完全一致——这一性质直接启发了 2023 年的 Consistency Models（1 步直出）！</text>
+<rect x="2310" y="884" width="1250" height="740" fill="#f7f9fc" stroke="#6c8ab8" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="2935.0" y="918.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">E. DDIM 极简推理 PyTorch 核心实现（可直接接任意 DDPM 权重）</text>
+<text x="2935.0" y="952.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">只需 12 行代码，将现有 100 步 DDPM 机器人策略无缝提速 10×！</text>
+<rect x="2350" y="992" width="1170" height="602" fill="#15252b" stroke="#3c5863" stroke-width="2.0" rx="10"/>
+<text x="2376" y="1026.0" font-size="19.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">@torch.no_grad()</text>
+<text x="2376" y="1061.5" font-size="19.5" fill="#ffd28c" font-weight="500" text-anchor="start" dominant-baseline="central">def ddim_sample(unet, cond, shape, alpha_bar, S=10, eta=0.0):</text>
+<text x="2376" y="1097.0" font-size="19.5" fill="#9de8c8" font-weight="500" text-anchor="start" dominant-baseline="central">    # 1. 从训练 T=100 中均匀抽取 S=10 个跳步时间点</text>
+<text x="2376" y="1132.5" font-size="19.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">    tau = torch.linspace(99, 0, S, dtype=torch.long)</text>
+<text x="2376" y="1168.0" font-size="19.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">    x = torch.randn(shape, device=cond.device)     # 纯高斯起点 x_T</text>
+<text x="2376" y="1203.5" font-size="19.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">    for i in range(S):</text>
+<text x="2376" y="1239.0" font-size="19.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        t = tau[i]</text>
+<text x="2376" y="1274.5" font-size="19.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        ab_t    = alpha_bar[t]</text>
+<text x="2376" y="1310.0" font-size="19.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        ab_prev = alpha_bar[tau[i+1]] if i+1 &lt; S else torch.tensor(1.0)</text>
+<text x="2376" y="1345.5" font-size="19.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        eps_hat = unet(x, t, cond)                 # 复用原版 DDPM 权重!</text>
+<text x="2376" y="1381.0" font-size="19.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        x0_hat  = (x - (1 - ab_t).sqrt() * eps_hat) / ab_t.sqrt()</text>
+<text x="2376" y="1416.5" font-size="19.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        sigma   = eta * (((1-ab_prev)/(1-ab_t))*(1-ab_t/ab_prev)).sqrt()</text>
+<text x="2376" y="1452.0" font-size="19.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        dir_xt  = (1 - ab_prev - sigma**2).clamp(min=0).sqrt() * eps_hat</text>
+<text x="2376" y="1487.5" font-size="19.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        noise   = sigma * torch.randn_like(x) if eta &gt; 0 else 0.0</text>
+<text x="2376" y="1523.0" font-size="19.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        x       = ab_prev.sqrt() * x0_hat + dir_xt + noise</text>
+<text x="2376" y="1558.5" font-size="19.5" fill="#ffd28c" font-weight="500" text-anchor="start" dominant-baseline="central">    return x</text>
+<rect x="2310" y="1656" width="1250" height="696" fill="#fff7f7" stroke="#e37e7e" stroke-width="2.2" rx="10" stroke-dasharray="14 8"/>
+<text x="2935.0" y="1690.0" font-size="27" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">F. 具身 VLA 工程部署实战与局限性</text>
+<text x="2935.0" y="1724.0" font-size="19.5" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">Diffusion Policy / HybridVLA / Octo 真机部署的标准加速器</text>
+<rect x="2355" y="1764" width="1157" height="232" fill="#ffffff" stroke="#55b884" stroke-width="1.8" rx="7"/>
+<text x="2933.5" y="1832.5" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">具身机器人经典部署配置：</text>
+<text x="2933.5" y="1856.2" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• Diffusion Policy (RSS 2023)：训练 T=100 DDPM (SquaredCos) → 真机部署 S=10~16 步 DDIM (η=0)</text>
+<text x="2933.5" y="1880.0" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  将单次动作块推理压至 ~100 ms，实现 10 Hz 灵巧推 T / 叠衣 / 舀酱闭环控制；</text>
+<text x="2933.5" y="1903.8" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• HybridVLA (2025)：配合 4 步 DDIM 协同自回归投票，平衡精度与实时性；</text>
+<text x="2933.5" y="1927.5" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 工程技巧：动作输出空间有界，常对中间 x̂₀ 做 clip(-1, 1)（Thresholding）防跳步数值发散！</text>
+<rect x="2355" y="2024" width="1157" height="300" fill="#fff4f2" stroke="#c95340" stroke-width="1.8" rx="7"/>
+<text x="2933.5" y="2112.9" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">★ DDIM 的核心局限与后继演进：</text>
+<text x="2933.5" y="2137.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">1. 仅是一阶欧拉 ODE 离散化：当步数压到极低（S ≤ 4 步）时，由于 VP-SDE 轨道弯曲，</text>
+<text x="2933.5" y="2161.8" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   一阶截断误差急剧增大，生成质量迅速下滑；</text>
+<text x="2933.5" y="2186.2" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">2. η=0 完全关闭随机性后，无法在中间步通过注入新噪声自我修复早期去噪误差</text>
+<text x="2933.5" y="2210.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   （EDM 提出在特定区间用 S_churn 适度加回随机性纠偏）；</text>
+<text x="2933.5" y="2235.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">3. 后续演进：高阶 ODE 求解器 (DPM-Solver++ / EDM Heun) 与从根源拉直轨道的 Flow Matching！</text>
+<rect x="660.0" y="2412" width="38" height="26" fill="#899afa" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="710.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">预测终点 x̂₀ 分支</text>
+<rect x="1020.0" y="2412" width="38" height="26" fill="#f8b654" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="1070.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">确定性方向分支</text>
+<rect x="1370.0" y="2412" width="38" height="26" fill="#f48c8c" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="1420.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">可控随机项 (η=0 归零)</text>
+<rect x="1800.0" y="2412" width="38" height="26" fill="#b5d97c" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="1850.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">DDIM 跳步更新 / 非马尔可夫</text>
+<rect x="2290.0" y="2412" width="38" height="26" fill="#66c7ba" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="2340.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">稀疏子序列 τ_i</text>
+<rect x="2630.0" y="2412" width="38" height="26" fill="#85c7eb" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="2680.0" y="2425.0" font-size="21" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">清晰输出 x₀</text>
+<text x="1800.0" y="2494.0" font-size="20" fill="#5a6b75" font-weight="400" text-anchor="middle" dominant-baseline="central">精确架构与推导核验自 Song, Meng &amp; Ermon, Denoising Diffusion Implicit Models (ICLR 2021, arXiv:2010.02502, §3–§4 &amp; Table 1)。</text>
+</svg>
