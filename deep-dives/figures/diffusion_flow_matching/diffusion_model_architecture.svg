@@ -1,0 +1,492 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4000 3400" width="4000" height="3400" role="img" aria-labelledby="t d" font-family="STHeiti, PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, sans-serif">
+<title id="t">Diffusion Model 完整架构与逐层模块详解</title>
+<desc id="d">涵盖 DDPM、DDIM、Score SDE (DDPM++/NCSN++)、EDM 与具身 1D U-Net / DiT 的三栏电路级完整模型结构图。</desc>
+<defs>
+  <marker id="arr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+    <path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#44515a"/>
+  </marker>
+  <marker id="arr-b" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+    <path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#2b6cb0"/>
+  </marker>
+  <marker id="arr-g" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+    <path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#2c7a5b"/>
+  </marker>
+  <marker id="arr-r" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+    <path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#b83b3b"/>
+  </marker>
+</defs>
+<rect width="4000" height="3400" fill="white"/>
+
+<text x="2000" y="68" font-size="54" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Diffusion Model 完整模型结构全景（DDPM / DDIM · Score SDE · EDM · 具身 1D U-Net / DiT）</text>
+<text x="2000" y="134" font-size="30" fill="#33434d" font-weight="500" text-anchor="middle" dominant-baseline="central">Time-Conditioned U-Net (DDPM / DDPM++ / NCSN++)  |  EDM Preconditioning 预条件壳  |  全时间步权重共享</text>
+<text x="2000" y="186" font-size="26" fill="#4c5d67" font-weight="400" text-anchor="middle" dominant-baseline="central">输入：带噪样本 x_t [B,C,H,W] 或动作块 [B,H,D] + 时间步 t / 噪声 σ + 条件 c  ·  输出：同形状 ε_θ / s_θ / x₀_θ</text>
+<text x="1985" y="238" font-size="24.5" fill="#1b4d45" font-weight="700" text-anchor="middle" dominant-baseline="central">整体架构：自下而上（Encoder 下采样 → Bottleneck → Decoder 上采样 + Skip 连接 + S 步去噪环）</text>
+<rect x="1625" y="272" width="720" height="74" fill="#85c7eb" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1985.0" y="309.0" font-size="21.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">最终生成干净样本 x₀（图像 [-1,1]→[0,255] 或动作块 norm_stats 反归一化）</text>
+<line x1="1985" y1="408" x2="1985" y2="350" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1535" y="408" width="900" height="132" fill="#f3fbf6" stroke="#2c7a5b" stroke-width="2.4" rx="10"/>
+<text x="1985" y="438" font-size="22" fill="#17523b" font-weight="700" text-anchor="middle" dominant-baseline="central">逆向迭代采样器（循环 S 步 · 100% 共享同一 U-Net 权重 θ）</text>
+<rect x="1568" y="460" width="834" height="62" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1985.0" y="478.1" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">DDPM (T=1000 随机) / DDIM (S=10~20 确定性跳步) / EDM (S=18~35 二阶 Heun ODE)</text>
+<text x="1985.0" y="503.9" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">x_{t-1} = SamplerStep( x_t,  pred_θ(x_t, t, c),  t )</text>
+<line x1="1985" y1="598" x2="1985" y2="544" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1580" y="598" width="810" height="72" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1985.0" y="621.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">可选 EDM 输出壳：D_θ(x; σ) = c_skip(σ)·x + c_out(σ)·F_θ</text>
+<text x="1985.0" y="646.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">(普通 DDPM/Score SDE 直接输出 ε_θ / s_θ / x₀_θ，形状与 x_t 严格一致)</text>
+<line x1="1985" y1="722" x2="1985" y2="674" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1625" y="722" width="720" height="66" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1985.0" y="755.0" font-size="21" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Output Head：GroupNorm(32) → SiLU → Zero-Init Conv 3×3 (128 → C)</text>
+<path d="M 2435 474 H 2518 V 2808 H 2350" fill="none" stroke="#2c7a5b" stroke-width="3.0" stroke-dasharray="10 6" marker-end="url(#arr-g)"/>
+<rect x="2488" y="1520" width="60" height="270" fill="#ffffff" stroke="#2c7a5b" stroke-width="1.8" rx="8"/>
+<text x="2518" y="1589.0" font-size="20" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">第</text>
+<text x="2518" y="1615.4" font-size="20" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">s+1</text>
+<text x="2518" y="1641.8" font-size="20" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">步</text>
+<text x="2518" y="1668.2" font-size="20" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">写</text>
+<text x="2518" y="1694.6" font-size="20" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">回</text>
+<text x="2518" y="1721.0" font-size="20" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">x_{t-1}</text>
+<rect x="1490" y="830" width="976" height="1695" fill="#fafcff" stroke="#526a85" stroke-width="2.2" rx="12" stroke-dasharray="12 8"/>
+<text x="1978" y="864" font-size="24" fill="#1c354f" font-weight="700" text-anchor="middle" dominant-baseline="central">核心去噪主干 F_θ：多尺度对称 U-Net（以 32×32 四级为例；256×256 为六级）</text>
+<text x="1978" y="896" font-size="19" fill="#3d5670" font-weight="400" text-anchor="middle" dominant-baseline="central">时间步嵌入 e_t 与条件 c 注入每一级 ResBlock；左侧蓝色虚线为编码器 → 解码器多尺度 Skip Concat</text>
+<rect x="1570" y="924" width="872" height="650" fill="#f5fbf2" stroke="#7cb352" stroke-width="1.8" rx="10"/>
+<text x="2006" y="952" font-size="21" fill="#295918" font-weight="700" text-anchor="middle" dominant-baseline="central">Decoder 上采样解码路径（通道拼接 Encoder Skip → 还原高频细节）</text>
+<rect x="1596" y="980" width="820" height="124" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2006.0" y="1029.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Dec Level 1（32×32 · 128 ch）</text>
+<text x="2006.0" y="1054.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Concat(Enc L1 Skip) → 2× ResBlock(e_t, c)</text>
+<rect x="1596" y="1132" width="820" height="134" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2006.0" y="1186.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Dec Level 2（16×16 · 256 ch · ★ 含 Self-Attention ★）</text>
+<text x="2006.0" y="1211.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Concat(Enc L2 Skip) → 2× [ResBlock + MHSA/Cross-Attn] → Upsample(Nearest/FIR)</text>
+<rect x="1596" y="1294" width="820" height="124" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2006.0" y="1343.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Dec Level 3（8×8 · 256 ch）</text>
+<text x="2006.0" y="1368.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Concat(Enc L3 Skip) → 2× ResBlock(e_t, c) → Upsample(Nearest/FIR)</text>
+<rect x="1596" y="1444" width="820" height="112" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2006.0" y="1487.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Dec Level 4（4×4 · 512 ch）</text>
+<text x="2006.0" y="1512.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Concat(Enc L4 Skip) → 2× ResBlock(e_t, c) → Upsample</text>
+<line x1="2006" y1="1444" x2="2006" y2="1422" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="2006" y1="1294" x2="2006" y2="1270" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="2006" y1="1132" x2="2006" y2="1108" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="2006" y1="980" x2="2006" y2="792" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1596" y="1608" width="820" height="128" fill="#f8b654" stroke="#b87314" stroke-width="1.8" rx="7"/>
+<text x="2006.0" y="1659.1" font-size="19.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Bottleneck 最低分辨率瓶颈层（4×4 · 512 ch · 全局语义汇总）</text>
+<text x="2006.0" y="1684.9" font-size="19.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">ResBlock(e_t)  →  Global Multi-Head Self-Attention (16 tok)  →  ResBlock(e_t)</text>
+<line x1="2006" y1="1608" x2="2006" y2="1560" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1570" y="1770" width="872" height="646" fill="#f7f3ff" stroke="#8f6cc9" stroke-width="1.8" rx="10"/>
+<text x="2006" y="1798" font-size="21" fill="#492a7d" font-weight="700" text-anchor="middle" dominant-baseline="central">Encoder 下采样编码路径（逐级压缩空间尺寸、翻倍通道数、提取多尺度特征）</text>
+<rect x="1596" y="1826" width="820" height="112" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2006.0" y="1869.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Enc Level 4（4×4 · 512 ch）</text>
+<text x="2006.0" y="1894.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">2× ResBlock(e_t, c)  →  保存 Skip 特征送入 Dec L4</text>
+<rect x="1596" y="1966" width="820" height="124" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2006.0" y="2015.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Enc Level 3（8×8 · 256 ch）</text>
+<text x="2006.0" y="2040.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">2× ResBlock(e_t, c)  →  Downsample (Stride-2 Conv / FIR 抗混叠)</text>
+<rect x="1596" y="2118" width="820" height="134" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2006.0" y="2172.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Enc Level 2（16×16 · 256 ch · ★ 含 Self-Attention ★）</text>
+<text x="2006.0" y="2197.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">2× [ResBlock + MHSA/Cross-Attn]  →  Downsample (Stride-2 / FIR)</text>
+<rect x="1596" y="2280" width="820" height="116" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2006.0" y="2325.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Enc Level 1（32×32 · 128 ch）</text>
+<text x="2006.0" y="2350.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">2× ResBlock(e_t, c)  →  Downsample (Stride-2 Conv / AvgPool / FIR)</text>
+<line x1="2006" y1="2280" x2="2006" y2="2256" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="2006" y1="2118" x2="2006" y2="2094" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="2006" y1="1966" x2="2006" y2="1942" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="2006" y1="1826" x2="2006" y2="1740" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<path d="M 1596 2338 H 1506 V 1042 H 1592" fill="none" stroke="#2b6cb0" stroke-width="2.2" stroke-dasharray="7 4" marker-end="url(#arr-b)"/>
+<path d="M 1596 2185 H 1524 V 1199 H 1592" fill="none" stroke="#2b6cb0" stroke-width="2.2" stroke-dasharray="7 4" marker-end="url(#arr-b)"/>
+<path d="M 1596 2028 H 1542 V 1356 H 1592" fill="none" stroke="#2b6cb0" stroke-width="2.2" stroke-dasharray="7 4" marker-end="url(#arr-b)"/>
+<path d="M 1596 1882 H 1558 V 1500 H 1592" fill="none" stroke="#2b6cb0" stroke-width="2.2" stroke-dasharray="7 4" marker-end="url(#arr-b)"/>
+<rect x="1610" y="2440" width="792" height="66" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2006.0" y="2473.0" font-size="20" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Input Stem：Conv2d(C → 128, k=3×3)   [具身 1D U-Net：Conv1d(D → 256, k=5)]</text>
+<line x1="2006" y1="2440" x2="2006" y2="2400" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="2006" y1="2568" x2="2006" y2="2510" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1590" y="2568" width="830" height="76" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2005.0" y="2593.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">可选 EDM 输入预条件壳：x_in = c_in(σ)·x_t  &amp;  c_noise = 0.25·ln(σ)</text>
+<text x="2005.0" y="2618.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">保证无论 σ 从 0.002 到 80，送入 F_θ 的输入方差恒定为 1.0</text>
+<line x1="1760" y1="2756" x2="1880" y2="2648" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="2240" y1="2756" x2="2120" y2="2648" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1510" y="2756" width="470" height="102" fill="#ffeaea" stroke="#b83b3b" stroke-width="1.8" rx="7"/>
+<text x="1745.0" y="2781.9" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">输入 1：加噪样本 x_t</text>
+<text x="1745.0" y="2807.0" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">• 推理起点：x_T ~ N(0, I)</text>
+<text x="1745.0" y="2832.1" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">• 训练：√ᾱ_t·x₀ + √(1−ᾱ_t)·ε</text>
+<rect x="2016" y="2756" width="444" height="102" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2238.0" y="2782.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输入 2：时间步 t / 噪声尺度 σ</text>
+<text x="2238.0" y="2807.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">+ 条件 c (类别 / 文本 / 视觉观测 O_t)</text>
+<text x="2238.0" y="2831.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">经 SinCos/Fourier MLP → e_t</text>
+<path d="M 2440 2756 V 2475 H 2452 V 1042 H 2420" fill="none" stroke="#18786d" stroke-width="2.0" stroke-dasharray="8 5" marker-end="url(#arr)"/>
+<rect x="1506" y="2902" width="950" height="260" fill="#f4f7f9" stroke="#7c93a6" stroke-width="1.8" rx="7"/>
+<text x="1981.0" y="2981.8" font-size="19" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">四个核心认知（一次打通 DDPM → DDIM → Score SDE → EDM）：</text>
+<text x="1981.0" y="3006.9" font-size="19" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">1. 四者共享同一类「时间条件化 U-Net（后演进至 DiT）」主干，全时间步共享同一套权重 θ；</text>
+<text x="1981.0" y="3032.0" font-size="19" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">2. DDIM 0 重训、100% 复用 DDPM 权重与 Loss，只把随机马尔可夫采样换成确定性跳步 ODE；</text>
+<text x="1981.0" y="3057.1" font-size="19" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">3. Score SDE 把离散步推广到连续 VP/VE SDE + PF-ODE，并将 U-Net 升级为 DDPM++/NCSN++；</text>
+<text x="1981.0" y="3082.2" font-size="19" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">4. EDM 在裸网络 F_θ 外包一层 (c_skip, c_out, c_in, c_noise) 预条件壳 + Log-Normal 采样 + 二阶 Heun。</text>
+<rect x="45" y="260" width="1390" height="855" fill="#fbfdf7" stroke="#9ac955" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="740.0" y="296" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">A. 核心基础块 ResBlock 内部电路（DDPM vs Score SDE BigGAN 升级版）</text>
+<text x="740.0" y="334" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">每一级分辨率堆叠 2 个 ResBlock：GroupNorm → SiLU → Conv + 时间/条件注入 → Dropout → Zero-Init Conv + 残差</text>
+<rect x="165" y="1024" width="540" height="62" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="435.0" y="1055.0" font-size="21" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输入特征图 h_in  [B, C_in, H, W]</text>
+<line x1="435" y1="1024" x2="435" y2="976" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="165" y="912" width="540" height="60" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="435.0" y="942.0" font-size="20.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">GroupNorm(32 组)  →  SiLU (Swish)</text>
+<line x1="435" y1="912" x2="435" y2="864" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="165" y="800" width="540" height="60" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="435.0" y="830.0" font-size="20.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Conv2d 3×3 (C_in → C_out, pad=1)</text>
+<line x1="435" y1="800" x2="435" y2="756" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<circle cx="435" cy="730" r="24" fill="#66c7ba" stroke="#44515a" stroke-width="2"/>
+<text x="435" y="730" font-size="31" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">+</text>
+<rect x="805" y="690" width="575" height="82" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1092.5" y="706.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">时间步 &amp; 条件注入（两种主流做法）：</text>
+<text x="1092.5" y="731.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• DDPM：h + Linear(SiLU(e_t))[:, :, None, None]</text>
+<text x="1092.5" y="755.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• ADM / Diffusion Policy FiLM：h·(1 + γ) + β</text>
+<line x1="805" y1="730" x2="463" y2="730" stroke="#18786d" stroke-width="2.4" marker-end="url(#arr)"/>
+<line x1="435" y1="706" x2="435" y2="658" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="165" y="594" width="540" height="60" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="435.0" y="624.0" font-size="20.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">GroupNorm(32 组)  →  SiLU  →  Dropout(0.1)</text>
+<line x1="435" y1="594" x2="435" y2="544" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="165" y="480" width="540" height="60" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="435.0" y="510.0" font-size="20.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Zero-Init Conv2d 3×3 (C_out → C_out)</text>
+<line x1="435" y1="480" x2="435" y2="436" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<circle cx="435" cy="412" r="24" fill="#ffffff" stroke="#44515a" stroke-width="2"/>
+<text x="435" y="412" font-size="31" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">+</text>
+<path d="M 165 1055 H 88 V 412 H 407" fill="none" stroke="#4e63b8" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="56" y="675" width="92" height="92" fill="#dde4ff" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="102.0" y="697.9" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">1×1</text>
+<text x="102.0" y="721.0" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Conv</text>
+<text x="102.0" y="744.1" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Skip</text>
+<path d="M 459 412 H 800" fill="none" stroke="#44515a" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="805" y="376" width="575" height="74" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1092.5" y="399.5" font-size="20.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">输出 h_out = (h_skip + h_branch) / √2</text>
+<text x="1092.5" y="426.5" font-size="20.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">形状：[B, C_out, H, W]</text>
+<rect x="805" y="482" width="575" height="178" fill="#ffffff" stroke="#9ac955" stroke-width="1.8" rx="7"/>
+<text x="1092.5" y="522.2" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">Score SDE (DDPM++ / NCSN++) 四大结构升级：</text>
+<text x="1092.5" y="546.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">1. BigGAN 风格残差块：上下采样直接内嵌进残差支路；</text>
+<text x="1092.5" y="571.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">2. 残差连接按 1/√2 缩放：防止深层 U-Net 方差指数爆炸；</text>
+<text x="1092.5" y="595.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">3. FIR 低通抗混叠滤波器：取代朴素步长卷积/近邻插值；</text>
+<text x="1092.5" y="619.8" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">4. NCSN++ 渐进式多尺度输入残差分支（直降 FID 至 2.45）</text>
+<rect x="805" y="814" width="575" height="272" fill="#f2faea" stroke="#9ac955" stroke-width="1.8" rx="7"/>
+<text x="1092.5" y="864.5" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">为什么 DDPM 用 GroupNorm 而非 BatchNorm？</text>
+<text x="1092.5" y="888.9" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 高分辨率扩散训练 Batch Size 往往很小（甚至 B=2~8）；</text>
+<text x="1092.5" y="913.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• BatchNorm 统计量在小 Batch 下噪声极大，直接毁掉生成质量；</text>
+<text x="1092.5" y="937.8" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• GroupNorm 按通道分 32 组独立归一化，完全不依赖 Batch Size！</text>
+<text x="1092.5" y="962.2" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central"></text>
+<text x="1092.5" y="986.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">为什么第二个 Conv 必须 Zero-Init？</text>
+<text x="1092.5" y="1011.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 训练第 0 步残差分支输出严格为 0，整个深层 U-Net 退化为</text>
+<text x="1092.5" y="1035.5" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  稳定恒等映射，梯度极平滑！</text>
+<rect x="45" y="1148" width="1390" height="630" fill="#fffaf2" stroke="#e8a038" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="740.0" y="1184" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">B. 16×16 分辨率 Self-Attention 与条件 Cross-Attention 电路</text>
+<text x="740.0" y="1222" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">高分辨率（32²/256²）注意力 O(N²) 太贵，经典 U-Net 仅在 16×16、8×8 与 4×4 瓶颈层嵌入注意力</text>
+<rect x="85" y="1254" width="620" height="496" fill="#ffffff" stroke="#e8a038" stroke-width="1.6" rx="8"/>
+<text x="395" y="1284" font-size="20.5" fill="#8a520a" font-weight="700" text-anchor="middle" dominant-baseline="central">空间 Self-Attention（以 16×16, C=256 为例）</text>
+<rect x="118" y="1666" width="554" height="60" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="395.0" y="1696.0" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">2D 特征图 [B, 256, 16, 16] → GroupNorm → Flatten [B, 256 tok, 256]</text>
+<line x1="395" y1="1666" x2="395" y2="1622" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="118" y="1554" width="172" height="64" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="204.0" y="1574.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Q: 1×1 Conv</text>
+<text x="204.0" y="1597.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">[B, 256, 256]</text>
+<rect x="309" y="1554" width="172" height="64" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="395.0" y="1574.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">K: 1×1 Conv</text>
+<text x="395.0" y="1597.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">[B, 256, 256]</text>
+<rect x="500" y="1554" width="172" height="64" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="586.0" y="1574.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">V: 1×1 Conv</text>
+<text x="586.0" y="1597.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">[B, 256, 256]</text>
+<line x1="395" y1="1554" x2="395" y2="1510" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="118" y="1434" width="554" height="72" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="395.0" y="1457.8" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Multi-Head Scaled Dot-Product Attention</text>
+<text x="395.0" y="1482.2" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Softmax( Q·Kᵀ / √d_head ) · V  →  建立全局长距离空间关联</text>
+<line x1="395" y1="1434" x2="395" y2="1394" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="118" y="1322" width="554" height="68" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="395.0" y="1356.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Zero-Init Out Proj → Reshape [B,256,16,16] + 残差 h_in</text>
+<rect x="735" y="1254" width="660" height="496" fill="#ffffff" stroke="#3d7bb8" stroke-width="1.6" rx="8"/>
+<text x="1065" y="1284" font-size="20.5" fill="#194a7a" font-weight="700" text-anchor="middle" dominant-baseline="central">多模态条件 Cross-Attention（文生图 LDM / 机器人 VLA）</text>
+<rect x="765" y="1656" width="285" height="70" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="907.5" y="1678.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">当前带噪特征 h</text>
+<text x="907.5" y="1703.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">投影为 Query Q</text>
+<rect x="1080" y="1656" width="285" height="70" fill="#85c7eb" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1222.5" y="1678.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">条件序列 c (CLIP/T5/VLM)</text>
+<text x="1222.5" y="1703.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">投影为 Key K &amp; Value V</text>
+<line x1="908" y1="1656" x2="980" y2="1600" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1222" y1="1656" x2="1150" y2="1600" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="765" y="1516" width="600" height="80" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1065.0" y="1543.8" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Cross-Attention：Softmax( Q_x · K_cᵀ / √d ) · V_c</text>
+<text x="1065.0" y="1568.2" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">让每个空间 Patch / 动作步按需查询对应文本词或视觉目标</text>
+<line x1="1065" y1="1516" x2="1065" y2="1468" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="765" y="1322" width="600" height="142" fill="#f0f7ff" stroke="#3d7bb8" stroke-width="1.8" rx="7"/>
+<text x="1065.0" y="1344.2" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">Classifier-Free Guidance (CFG，推理条件增强)：</text>
+<text x="1065.0" y="1368.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">训练期按 10–20% 概率将条件 c 置空 (∅)；</text>
+<text x="1065.0" y="1393.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">推理期每步组合有条件与无条件预测：</text>
+<text x="1065.0" y="1417.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">ε̂_CFG = ε_θ(x_t, t, ∅) + w · [ ε_θ(x_t, t, c) − ε_θ(x_t, t, ∅) ]</text>
+<text x="1065.0" y="1441.8" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">(w &gt; 1 显著强化指令/文本对齐度)</text>
+<rect x="45" y="1810" width="1390" height="558" fill="#f5fcfa" stroke="#59b8ab" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="740.0" y="1846" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">C. 时间步 t 与连续噪声尺度 σ 编码器（全链共享参数的核心开关）</text>
+<text x="740.0" y="1884" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">DDPM 离散步用 Sinusoidal PE · Score SDE (NCSN++) 连续噪声用 Random Gaussian Fourier Features</text>
+<rect x="95" y="2248" width="355" height="86" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="272.5" y="2265.9" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输入时间 / 噪声标量</text>
+<text x="272.5" y="2291.0" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• DDPM: t ∈ {1..1000}</text>
+<text x="272.5" y="2316.1" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• EDM: c_noise = 0.25·ln(σ)</text>
+<line x1="450" y1="2291" x2="505" y2="2291" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="509" y="2248" width="435" height="86" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="726.5" y="2265.9" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">高频频率展开（2 选 1）</text>
+<text x="726.5" y="2291.0" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• SinCos: [sin(ω_i t), cos(ω_i t)]</text>
+<text x="726.5" y="2316.1" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• Fourier: [sin(2πW·logσ), cos(...)]</text>
+<line x1="944" y1="2291" x2="998" y2="2291" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1002" y="2248" width="385" height="86" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1194.5" y="2265.9" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">2-Layer MLP (128→512→512)</text>
+<text x="1194.5" y="2291.0" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Linear → SiLU → Linear</text>
+<text x="1194.5" y="2316.1" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">输出 e_t [B, 512]</text>
+<rect x="95" y="1930" width="1292" height="280" fill="#ffffff" stroke="#59b8ab" stroke-width="1.8" rx="7"/>
+<text x="741.0" y="2018.5" font-size="19.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">物理机制：为什么 U-Net 只用一套权重就能同时搞定“从纯雪花猜轮廓”和“给边缘去噪磨皮”？</text>
+<text x="741.0" y="2044.3" font-size="19.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 当 t 很大 / σ 很大（高噪期）：e_t 激活偏向全局低频语义的通道权重，网络大胆重建整体几何与大方向；</text>
+<text x="741.0" y="2070.0" font-size="19.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 当 t 很小 / σ 很小（低噪期）：e_t 切换到高频纹理与精确边界通道，网络仅做微小精细修补；</text>
+<text x="741.0" y="2095.7" font-size="19.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 在类条件扩散中，类别嵌入 Embedding(y) 直接与 e_t 相加：e_cond = e_t + e_y；</text>
+<text x="741.0" y="2121.5" font-size="19.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 每一层 ResBlock 用各自独立的 Linear(512 → C_out 或 2·C_out) 将全局 e_t 投影为本层专属偏置或 FiLM (γ, β)。</text>
+<rect x="45" y="2400" width="1390" height="792" fill="#fcf8ff" stroke="#a982e0" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="740.0" y="2436" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">D. 具身机器人 VLA 两大去噪主干变体：1D Temporal U-Net vs DiT</text>
+<text x="740.0" y="2474" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">图像扩散是 2D 空间网格 (H×W)，而机器人动作扩散是 1D 时间序列 (H×D)，演化出两大主流主干</text>
+<rect x="85" y="2506" width="628" height="652" fill="#ffffff" stroke="#8a63c9" stroke-width="1.8" rx="8"/>
+<text x="399" y="2538" font-size="20.5" fill="#4f2d85" font-weight="700" text-anchor="middle" dominant-baseline="central">① 1D Temporal U-Net (Diffusion Policy CNN)</text>
+<rect x="116" y="3064" width="566" height="66" fill="#f48c8c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="399.0" y="3097.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输入带噪动作块 x_t  [B, H=16, D=7]  (转置为 B×7×16)</text>
+<line x1="399" y1="3064" x2="399" y2="3026" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="116" y="2948" width="566" height="74" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="399.0" y="2973.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">条件拼接：c = Concat( SinCos(t),  VisualEnc(O_{t-1:t}),  q_t )</text>
+<text x="399.0" y="2996.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">经 Linear 生成每层通道级 FiLM 调制参数 (γ, β)</text>
+<line x1="399" y1="2948" x2="399" y2="2908" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="116" y="2810" width="566" height="94" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="399.0" y="2845.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">3 级 1D 时序卷积下采样（时间维 H: 16 → 8 → 4）</text>
+<text x="399.0" y="2868.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">每级：Conv1d(k=5) → GroupNorm → Mish → FiLM(γ,β) + Skip</text>
+<line x1="399" y1="2810" x2="399" y2="2770" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="116" y="2678" width="566" height="88" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="399.0" y="2710.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">3 级 1D 反卷积上采样（4 → 8 → 16）+ Concat(Enc Skip)</text>
+<text x="399.0" y="2733.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">最终 Conv1d(k=1) → 输出预测噪声 ε_θ [B, 16, 7]</text>
+<rect x="116" y="2576" width="566" height="84" fill="#f6f2ff" stroke="#a982e0" stroke-width="1.8" rx="7"/>
+<text x="399.0" y="2606.4" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">特点：强局部时序平滑归纳偏置、仅 10–60M 参数、</text>
+<text x="399.0" y="2629.5" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">50 条真机示范即可稳健收敛；但跨本体大算力扩展性弱于 DiT</text>
+<rect x="742" y="2506" width="653" height="652" fill="#ffffff" stroke="#2d7a5b" stroke-width="1.8" rx="8"/>
+<text x="1068" y="2538" font-size="20.5" fill="#16573d" font-weight="700" text-anchor="middle" dominant-baseline="central">② DiT 纯 Transformer 主干 (Peebles &amp; Xie / RDT / GR00T)</text>
+<rect x="772" y="3064" width="592" height="66" fill="#f48c8c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1068.0" y="3097.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Patchify (图像 2D) / Linear(D→d) (动作 1D) + 位置编码</text>
+<line x1="1068" y1="3064" x2="1068" y2="3024" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="772" y="2944" width="592" height="76" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1068.0" y="2970.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">N × DiT Block (12~28 层，彻底取消 U-Net 上下采样)：</text>
+<text x="1068.0" y="2993.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">LN → adaLN-Zero(γ₁,β₁) → MHSA → ×α₁ + 残差</text>
+<line x1="1068" y1="2944" x2="1068" y2="2904" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="772" y="2826" width="592" height="74" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1068.0" y="2851.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">[具身/文生图扩展] Cross-Attention (读 VLM/T5 条件)</text>
+<text x="1068.0" y="2874.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ LN → adaLN-Zero(γ₂,β₂) → 4×FFN (GELU/SwiGLU) → ×α₂</text>
+<line x1="1068" y1="2826" x2="1068" y2="2784" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="772" y="2704" width="592" height="76" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1068.0" y="2730.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Final adaLN → Zero-Init Linear → Unpatchify / Action Out</text>
+<text x="1068.0" y="2753.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输出同形状 ε_θ / x₀_θ / v_θ（ImageNet DiT-XL/2 FID 2.27）</text>
+<rect x="772" y="2576" width="592" height="108" fill="#edf9f4" stroke="#2d7a5b" stroke-width="1.8" rx="7"/>
+<text x="1068.0" y="2606.9" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">核心优势：严格遵循 Gflops 缩放律（Scaling Law），</text>
+<text x="1068.0" y="2630.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">同一 Token 接口无缝统一图像 Patch、视频时空块与多本体</text>
+<text x="1068.0" y="2653.1" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">动作块，已成为 2025–2026 VLA &amp; WAM 绝对主流！</text>
+<rect x="2565" y="260" width="1390" height="726" fill="#f5fcfa" stroke="#46a89b" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="3260.0" y="296" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">E. EDM 预条件化包装壳完整电路（Karras et al., NeurIPS 2022）</text>
+<text x="3260.0" y="334" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">核心工程思想：无论噪声 σ 跨越几个数量级 (0.002→80)，裸网络 F_θ 的输入与目标方差恒定为 1！</text>
+<rect x="2625" y="880" width="480" height="74" fill="#f48c8c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2865.0" y="904.1" font-size="19.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">带噪输入 x = y + n</text>
+<text x="2865.0" y="929.9" font-size="19.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">(n ~ N(0, σ²I),  σ_data ≈ 0.5)</text>
+<rect x="3185" y="880" width="320" height="74" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3345.0" y="904.1" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">噪声尺度 σ</text>
+<text x="3345.0" y="929.9" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">(推理网格 ρ=7)</text>
+<line x1="2740" y1="880" x2="2740" y2="668" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="2625" y="590" width="230" height="74" fill="#85c7eb" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2740.0" y="614.5" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">× c_skip(σ)</text>
+<text x="2740.0" y="639.5" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">低噪→1, 高噪→0</text>
+<line x1="2740" y1="590" x2="2740" y2="504" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="2980" y1="880" x2="2980" y2="814" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="2870" y="742" width="220" height="68" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2980.0" y="763.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">× c_in(σ)</text>
+<text x="2980.0" y="788.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输入方差=1</text>
+<line x1="2980" y1="742" x2="2980" y2="680" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="3345" y1="880" x2="3345" y2="814" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="3190" y="742" width="310" height="68" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3345.0" y="776.0" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">c_noise = 0.25·ln(σ)</text>
+<path d="M 3345 742 V 642 H 3108" fill="none" stroke="#18786d" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="2870" y="608" width="234" height="68" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2987.0" y="629.1" font-size="19.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">裸网络 F_θ</text>
+<text x="2987.0" y="654.9" font-size="19.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">(DDPM++/DiT)</text>
+<line x1="2980" y1="608" x2="2980" y2="566" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="2870" y="496" width="220" height="66" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2980.0" y="529.0" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">× c_out(σ)</text>
+<path d="M 2740 504 V 420 H 2848" fill="none" stroke="#44515a" stroke-width="2.4" marker-end="url(#arr)"/>
+<path d="M 2980 496 V 420 H 2902" fill="none" stroke="#44515a" stroke-width="2.4" marker-end="url(#arr)"/>
+<circle cx="2875" cy="420" r="25" fill="#ffffff" stroke="#44515a" stroke-width="2"/>
+<text x="2875" y="420" font-size="33" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">+</text>
+<path d="M 2875 395 V 366 H 3145" fill="none" stroke="#44515a" stroke-width="2.4" marker-end="url(#arr)"/>
+<rect x="3150" y="362" width="750" height="74" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3525.0" y="386.5" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">去噪器输出 D_θ(x; σ) = c_skip·x + c_out·F_θ(c_in·x; c_noise)</text>
+<text x="3525.0" y="411.5" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">对应极简 PF-ODE：dx/dt = (x − D_θ(x; t)) / t</text>
+<rect x="3535" y="466" width="385" height="488" fill="#ffffff" stroke="#46a89b" stroke-width="1.8" rx="7"/>
+<text x="3727.5" y="519.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">四个解析缩放系数：</text>
+<text x="3727.5" y="543.7" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central"></text>
+<text x="3727.5" y="567.4" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">c_skip(σ) =</text>
+<text x="3727.5" y="591.2" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">  σ_data² / (σ² + σ_data²)</text>
+<text x="3727.5" y="615.0" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central"></text>
+<text x="3727.5" y="638.7" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">c_out(σ) =</text>
+<text x="3727.5" y="662.5" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">  σ·σ_data / √(σ²+σ_data²)</text>
+<text x="3727.5" y="686.2" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central"></text>
+<text x="3727.5" y="710.0" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">c_in(σ) =</text>
+<text x="3727.5" y="733.8" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">  1 / √(σ² + σ_data²)</text>
+<text x="3727.5" y="757.5" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central"></text>
+<text x="3727.5" y="781.3" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">c_noise(σ) = 0.25·ln(σ)</text>
+<text x="3727.5" y="805.0" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central"></text>
+<text x="3727.5" y="828.8" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">工程价值（DIAMOND /</text>
+<text x="3727.5" y="852.6" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Consistency Policy 标配）：</text>
+<text x="3727.5" y="876.3" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">低噪端直接透传 x 防误差</text>
+<text x="3727.5" y="900.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">破坏细节；高噪端全靠 F_θ。</text>
+<rect x="2565" y="1018" width="1390" height="744" fill="#fff7f7" stroke="#e37e7e" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="3260.0" y="1054" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">F. 训练流程（单步无循环！）与四大框架精确 Loss 公式对照</text>
+<text x="3260.0" y="1092" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">每个训练 Step 只随机采 1 个时间步 t/σ 一步加噪并反向传播，同时维护 EMA (0.999~0.9999) 权重</text>
+<rect x="2605" y="1126" width="265" height="76" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2737.5" y="1151.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">干净样本 x₀ [-1,1]</text>
+<text x="2737.5" y="1176.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">+ 条件 c</text>
+<line x1="2870" y1="1164" x2="2912" y2="1164" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="2916" y="1126" width="330" height="76" fill="#f48c8c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3081.0" y="1151.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">随机采 1 个 t/σ + ε~N(0,I)</text>
+<text x="3081.0" y="1176.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">闭式合成 x_t (无循环!)</text>
+<line x1="3246" y1="1164" x2="3288" y2="1164" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="3292" y="1126" width="285" height="76" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3434.5" y="1151.8" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">U-Net / DiT</text>
+<text x="3434.5" y="1176.2" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">单次前向预测</text>
+<line x1="3577" y1="1164" x2="3619" y2="1164" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="3623" y="1126" width="295" height="76" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3770.5" y="1151.8" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">加权 MSE Loss</text>
+<text x="3770.5" y="1176.2" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">反向更新 θ + EMA</text>
+<rect x="2605" y="1228" width="1312" height="108" fill="#fffefe" stroke="#d97575" stroke-width="1.8" rx="8"/>
+<text x="2625" y="1260" font-size="19" fill="#25313a" font-weight="700" text-anchor="start" dominant-baseline="central">1. DDPM (Ho et al., 2020) — 去掉 ELBO 剧烈波动权重的简化噪声预测损失（最经典）：</text>
+<text x="2625" y="1304" font-size="18.5" fill="#223b45" font-weight="500" text-anchor="start" dominant-baseline="central">L_simple(θ) = E_{t~U{1..T}, x₀, ε} [ || ε − ε_θ( √ᾱ_t·x₀ + √(1−ᾱ_t)·ε,  t,  c ) ||₂² ]    （等价变体：x₀-pred [RDT-1B] / v-pred）</text>
+<rect x="2605" y="1352" width="1312" height="108" fill="#f7f9ff" stroke="#6e8cd9" stroke-width="1.8" rx="8"/>
+<text x="2625" y="1384" font-size="19" fill="#25313a" font-weight="700" text-anchor="start" dominant-baseline="central">2. DDIM (Song et al., 2021) — 零重训！100% 直接加载 DDPM L_simple 训好的 U-Net 权重：</text>
+<text x="2625" y="1428" font-size="18.5" fill="#223b45" font-weight="500" text-anchor="start" dominant-baseline="central">训练 Loss 与 DDPM 完全相同（因 L_simple 仅依赖边缘分布 q(x_t | x₀)，不依赖前向马尔可夫联合结构）！</text>
+<rect x="2605" y="1476" width="1312" height="108" fill="#fffbf2" stroke="#d99b38" stroke-width="1.8" rx="8"/>
+<text x="2625" y="1508" font-size="19" fill="#25313a" font-weight="700" text-anchor="start" dominant-baseline="central">3. Score-Based SDE (Song et al., 2021) — 连续时间加权去噪得分匹配损失 (Weighted DSM)：</text>
+<text x="2625" y="1552" font-size="18.5" fill="#223b45" font-weight="500" text-anchor="start" dominant-baseline="central">L_DSM(θ) = E_{t~U(0,T]} [ λ(t) · || s_θ(x_t, t) − ∇log p_{0t}(x_t|x₀) ||₂² ]，其中 ∇log p_{0t} = −ε/σ_t，取 λ(t)∝σ_t² 量级恒稳</text>
+<rect x="2605" y="1600" width="1312" height="108" fill="#f2fbf7" stroke="#3ca17d" stroke-width="1.8" rx="8"/>
+<text x="2625" y="1632" font-size="19" fill="#25313a" font-weight="700" text-anchor="start" dominant-baseline="central">4. EDM (Karras et al., 2022) — Log-Normal 中段聚焦采样 ln(σ) ~ N(−1.2, 1.2²) + 均衡权重：</text>
+<text x="2625" y="1676" font-size="18.5" fill="#223b45" font-weight="500" text-anchor="start" dominant-baseline="central">L_EDM(θ) = E_{y, σ, n} [ λ(σ) · || D_θ(y+n; σ) − y ||₂² ]，λ(σ)=(σ²+σ_data²)/(σ·σ_data)²=1/c_out² ⇒ 等价于 F_θ 的单位方差无权 MSE！</text>
+<rect x="2565" y="1794" width="1390" height="630" fill="#f7fcf9" stroke="#55b884" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="3260.0" y="1830" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">G. 推理期四大采样器对照：同一套去噪权重如何加速 50×？</text>
+<text x="3260.0" y="1868" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">从 1000 步随机马尔可夫链 → 10 步确定性 DDIM → 连续 PF-ODE → 18–35 步二阶 Heun 求解器</text>
+<rect x="2605" y="1898" width="315" height="110" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2762.5" y="1940.8" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">DDPM 随机采样</text>
+<text x="2762.5" y="1965.2" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">(T = 100 ~ 1000 步)</text>
+<rect x="2938" y="1898" width="978" height="110" fill="#ffffff" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3427.0" y="1941.1" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">x_{t-1} = (1/√α_t)·[ x_t − (1−α_t)/√(1−ᾱ_t)·ε_θ(x_t,t) ] + σ_t·z  (z~N(0,I))</text>
+<text x="3427.0" y="1964.9" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">每步注入随机噪声，质量稳但太慢，真机难以实时闭环</text>
+<rect x="2605" y="2026" width="315" height="110" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2762.5" y="2068.8" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">DDIM 确定性跳步</text>
+<text x="2762.5" y="2093.2" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">(S = 10 ~ 20 步 · η=0)</text>
+<rect x="2938" y="2026" width="978" height="110" fill="#ffffff" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3427.0" y="2069.1" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">x_{τ_{i-1}} = √ᾱ_{τ_{i-1}}·x̂₀(x_{τ_i}) + √(1−ᾱ_{τ_{i-1}})·ε_θ(x_{τ_i}, τ_i)</text>
+<text x="3427.0" y="2092.9" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">σ=0 零随机项！在稀疏子序列大幅跳步；Diffusion Policy 靠 10–16 步实现 10 Hz 真机</text>
+<rect x="2605" y="2154" width="315" height="110" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2762.5" y="2196.8" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Score SDE / PF-ODE</text>
+<text x="2762.5" y="2221.2" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">(PC 采样 / RK45)</text>
+<rect x="2938" y="2154" width="978" height="110" fill="#ffffff" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3427.0" y="2197.1" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">dx = [ f(x,t) − 0.5·g(t)²·s_θ(x,t) ] dt   (共享完全相同边缘概率密度 p_t(x)!)</text>
+<text x="3427.0" y="2220.9" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">揭示 DDIM 本质是 VP-SDE 对应 PF-ODE 离散化，并直接催生 Flow Matching 与 Consistency</text>
+<rect x="2605" y="2282" width="315" height="110" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2762.5" y="2324.8" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">EDM 二阶 Heun ODE</text>
+<text x="2762.5" y="2349.2" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">(S = 18 ~ 35 NFE)</text>
+<rect x="2938" y="2282" width="978" height="110" fill="#ffffff" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3427.0" y="2325.1" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">d_i = (x_i − D_θ(x_i; t_i))/t_i → 欧拉预测 x̃_{i+1} → 二阶校正 x_{i+1}=x_i+0.5(t_{i+1}−t_i)(d_i+d'_i)</text>
+<text x="3427.0" y="2348.9" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">配合多项式网格 (ρ=7)，35 NFE 刷新 CIFAR-10 FID 1.79；可选 S_churn 注入随机纠偏</text>
+<rect x="2565" y="2456" width="1390" height="736" fill="#f7f9fc" stroke="#6c8ab8" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="3260.0" y="2492" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">H. 训练数据格式（图像 vs 具身动作）与四大 Diffusion 框架工程总表</text>
+<text x="3260.0" y="2530" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">自监督加噪-去噪学习：原始干净数据归一化至 [-1, 1] 本身就是监督真值，无需逐去噪步人工标注</text>
+<rect x="2605" y="2558" width="642" height="178" fill="#eef3ff" stroke="#5f7ec2" stroke-width="1.8" rx="7"/>
+<text x="2926.0" y="2599.5" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">① 经典图像 / 潜空间扩散数据格式</text>
+<text x="2926.0" y="2623.2" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 张量：干净图像 x₀ ∈ R^(B×C×H×W) (如 3×32×32)</text>
+<text x="2926.0" y="2647.0" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  或经冻结 SD-VAE 压为潜特征 z₀ (4×32×32)</text>
+<text x="2926.0" y="2670.8" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 归一化：像素 [0, 255] → [-1, 1] (σ_data ≈ 0.5)</text>
+<text x="2926.0" y="2694.5" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 条件 c：类别 ID y 或 CLIP/T5 文本 Token 序列</text>
+<rect x="3272" y="2558" width="645" height="178" fill="#edf8f3" stroke="#2f8564" stroke-width="1.8" rx="7"/>
+<text x="3594.5" y="2599.5" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">② 具身 VLA 机器人动作扩散数据格式</text>
+<text x="3594.5" y="2623.2" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 张量：专家轨迹切片动作块 x₀ = A_{t:t+H} ∈ R^(B×H×D)</text>
+<text x="3594.5" y="2647.0" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  (HDF5 / Zarr / LeRobot Parquet+MP4 存储)</text>
+<text x="3594.5" y="2670.8" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 归一化：按 q01/q99 分位数缩至 [-1, 1] (存 norm_stats)</text>
+<text x="3594.5" y="2694.5" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 条件 c：对齐观测窗口 (多视角 RGB + 本体 q_t + 指令)</text>
+<rect x="2605" y="2762" width="175" height="56" fill="#25313a" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="2692.5" y="2790" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">框架</text>
+<rect x="2780" y="2762" width="275" height="56" fill="#25313a" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="2917.5" y="2790" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">典型网络主干与层</text>
+<rect x="3055" y="2762" width="265" height="56" fill="#25313a" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="3187.5" y="2790" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">输入 → 输出</text>
+<rect x="3320" y="2762" width="315" height="56" fill="#25313a" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="3477.5" y="2790" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">时间采样与 Loss</text>
+<rect x="3635" y="2762" width="282" height="56" fill="#25313a" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="3776.0" y="2790" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">推理步数 &amp; 具身代表</text>
+<rect x="2605" y="2818" width="175" height="84" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="2692.5" y="2848.8" font-size="17" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">DDPM</text>
+<text x="2692.5" y="2871.2" font-size="17" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">(2020)</text>
+<rect x="2780" y="2818" width="275" height="84" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="2917.5" y="2848.8" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">2D Wide-ResNet U-Net</text>
+<text x="2917.5" y="2871.2" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">GN+SiLU+16² SA</text>
+<rect x="3055" y="2818" width="265" height="84" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3187.5" y="2848.8" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">(x_t, t, c) → ε̂</text>
+<text x="3187.5" y="2871.2" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">(或 x̂₀, v̂)</text>
+<rect x="3320" y="2818" width="315" height="84" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3477.5" y="2848.8" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">离散均匀 U{1..T}</text>
+<text x="3477.5" y="2871.2" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">L_simple = ||ε_θ−ε||²</text>
+<rect x="3635" y="2818" width="282" height="84" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3776.0" y="2848.8" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">100–1000 步随机</text>
+<text x="3776.0" y="2871.2" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">Diffusion Policy / RDT</text>
+<rect x="2605" y="2902" width="175" height="84" fill="#f4f7fa" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="2692.5" y="2932.8" font-size="17" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">DDIM</text>
+<text x="2692.5" y="2955.2" font-size="17" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">(2021)</text>
+<rect x="2780" y="2902" width="275" height="84" fill="#f4f7fa" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="2917.5" y="2932.8" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">100% 复用 DDPM</text>
+<text x="2917.5" y="2955.2" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">权重与网络结构</text>
+<rect x="3055" y="2902" width="265" height="84" fill="#f4f7fa" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3187.5" y="2932.8" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">同 DDPM</text>
+<text x="3187.5" y="2955.2" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">(零重训!)</text>
+<rect x="3320" y="2902" width="315" height="84" fill="#f4f7fa" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3477.5" y="2932.8" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">同 DDPM L_simple</text>
+<text x="3477.5" y="2955.2" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">(仅改推理非马尔可夫)</text>
+<rect x="3635" y="2902" width="282" height="84" fill="#f4f7fa" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3776.0" y="2932.8" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">10–20 步确定性 (η=0)</text>
+<text x="3776.0" y="2955.2" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">DP 真机 10Hz / Hybrid</text>
+<rect x="2605" y="2986" width="175" height="84" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="2692.5" y="3016.8" font-size="17" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Score SDE</text>
+<text x="2692.5" y="3039.2" font-size="17" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">(2021)</text>
+<rect x="2780" y="2986" width="275" height="84" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="2917.5" y="3016.8" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">DDPM++ / NCSN++</text>
+<text x="2917.5" y="3039.2" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">BigGAN+FIR+Fourier</text>
+<rect x="3055" y="2986" width="265" height="84" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3187.5" y="3016.8" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">(x_t, t, c) → ŝ</text>
+<text x="3187.5" y="3039.2" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">(≈ −ε/σ_t)</text>
+<rect x="3320" y="2986" width="315" height="84" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3477.5" y="3016.8" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">连续均匀 U(0, T]</text>
+<text x="3477.5" y="3039.2" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">加权 DSM 损失</text>
+<rect x="3635" y="2986" width="282" height="84" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3776.0" y="3016.8" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">PC 采样 / PF-ODE</text>
+<text x="3776.0" y="3039.2" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">DPM-Solver++ 理论底座</text>
+<rect x="2605" y="3070" width="175" height="84" fill="#edf8f5" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="2692.5" y="3100.8" font-size="17" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">EDM</text>
+<text x="2692.5" y="3123.2" font-size="17" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">(2022)</text>
+<rect x="2780" y="3070" width="275" height="84" fill="#edf8f5" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="2917.5" y="3100.8" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">裸网络 F_θ 外包</text>
+<text x="2917.5" y="3123.2" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">4 系数预条件壳</text>
+<rect x="3055" y="3070" width="265" height="84" fill="#edf8f5" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3187.5" y="3100.8" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">(c_in·x, ¼lnσ)</text>
+<text x="3187.5" y="3123.2" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">→ F_θ ⇒ D_θ≈ŷ</text>
+<rect x="3320" y="3070" width="315" height="84" fill="#edf8f5" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3477.5" y="3100.8" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">Log-Normal(-1.2,1.2²)</text>
+<text x="3477.5" y="3123.2" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">λ(σ)||D_θ−y||²</text>
+<rect x="3635" y="3070" width="282" height="84" fill="#edf8f5" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3776.0" y="3100.8" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">18–35 步二阶 Heun</text>
+<text x="3776.0" y="3123.2" font-size="17" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">DIAMOND / Consist.Pol</text>
+<rect x="287.5" y="3252" width="42" height="30" fill="#899afa" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="343.5" y="3267" font-size="22.5" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">主干 / Stem / 输出头</text>
+<rect x="722.5" y="3252" width="42" height="30" fill="#c39ef3" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="778.5" y="3267" font-size="22.5" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">Encoder / 下采样 / 归一化</text>
+<rect x="1217.5" y="3252" width="42" height="30" fill="#b5d97c" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="1273.5" y="3267" font-size="22.5" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">Decoder / 1D U-Net / 采样器</text>
+<rect x="1752.5" y="3252" width="42" height="30" fill="#f8b654" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="1808.5" y="3267" font-size="22.5" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">16×16 SA / Cross-Attn / 瓶颈</text>
+<rect x="2297.5" y="3252" width="42" height="30" fill="#66c7ba" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="2353.5" y="3267" font-size="22.5" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">时间编码 / FiLM / EDM 预条件</text>
+<rect x="2842.5" y="3252" width="42" height="30" fill="#f48c8c" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="2898.5" y="3267" font-size="22.5" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">噪声输入 / Loss 公式</text>
+<rect x="3287.5" y="3252" width="42" height="30" fill="#85c7eb" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="3343.5" y="3267" font-size="22.5" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">Skip 连接 / 干净输出</text>
+<text x="2000" y="3338" font-size="21" fill="#586873" font-weight="400" text-anchor="middle" dominant-baseline="central">精确架构与公式核验自一手论文：DDPM (arXiv:2006.11239 App. B) · DDIM (2010.02502) · Score SDE (2011.13456 §4.4/App. H) · EDM (2206.00364 §5/Table 1) · Diffusion Policy (2303.04137) · DiT (2212.09748)。</text>
+</svg>

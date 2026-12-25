@@ -3,7 +3,7 @@
   "counts": {
     "total": 33,
     "interactiveDiagrams": 13,
-    "embeddedFigures": 169,
+    "embeddedFigures": 170,
     "byCategory": {
       "SURVEY": 3,
       "VLA": 13,
@@ -201,9 +201,9 @@
       "github": [],
       "summary": "一句话主旨：在具身智能 VLA（Vision-Language-Action）中，Diffusion 与 Flow Matching 解决的不是“画更逼真的图”，而是如何稳定、高精度、高频实时地从多模态连续动作分布 $p(\\mathbf{A}_{t:t+H} \\mid \\mathbf{O}_t, \\ell_t)$ 中采样出物理可执行轨迹；二者在连续时间下通过 Probability Flow ODE（概率流常微分方程） 深度统一，而 F",
       "heroImage": "deep-dives/figures/diffusion_flow_matching/fig06_diffusion_policy_representations.png",
-      "figureCount": 13,
+      "figureCount": 14,
       "diagrams": [],
-      "sizeKB": 107.7
+      "sizeKB": 108.9
     },
     {
       "slug": "pi1-actionnative-deep-dive",

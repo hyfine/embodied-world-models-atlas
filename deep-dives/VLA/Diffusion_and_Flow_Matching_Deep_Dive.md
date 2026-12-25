@@ -128,6 +128,9 @@ Diffusion Model 的训练本质上是**“自监督加噪-去噪监督学习”*
 
 **核心事实**：DDPM、DDIM、Score SDE 与 EDM **不是四种互不相干的网络拓扑，而是共享同一大类「时间步条件化 U-Net（后演进至 DiT）」作为底层函数逼近器**，区别在于**残差块细节、时间/条件注入层、预条件包装与数学采样器**：
 
+![Diffusion Model 逐层完整模型架构图（DDPM / DDIM / Score SDE / EDM / 1D U-Net & DiT）](../figures/diffusion_flow_matching/diffusion_model_architecture.png)
+*自绘三栏电路级总图（[打开无限放大矢量 SVG 原图 ↗](../figures/diffusion_flow_matching/diffusion_model_architecture.svg)）：精确核验自 DDPM (`2006.11239` App. B)、DDIM (`2010.02502`)、Score SDE (`2011.13456` §4.4/App. H)、EDM (`2206.00364` §5/Table 1)、Diffusion Policy (`2303.04137`) 与 DiT (`2212.09748`) 一手论文。**中央自下而上**完整展示多尺度对称 U-Net（Encoder 下采样 → Bottleneck → Decoder 上采样 + 左侧蓝色多尺度 Skip Connections + 右外侧绿色 S 步迭代去噪环 + 可选 EDM 输入/输出预条件壳）；**左侧 A–D** 逐一放大核心 `ResBlock`（DDPM vs BigGAN `1/√2` + FIR）、`16×16` Self-Attention / Cross-Attention + CFG、时间/噪声编码器（SinCos vs Random Fourier）以及具身 VLA 两大主干变体（1D Temporal U-Net + FiLM vs DiT）；**右侧 E–H** 剖析 EDM 预条件壳电路、单步无循环训练与四大精确 Loss、四大采样器加速公式，以及图像/具身训练数据格式与工程总对照表。*
+
 ```mermaid
 flowchart TB
     IN["输入：加噪样本 x_t<br/>图像 (B,C,H,W) 或 动作块 (B,H,D)"] --> STEM["Input Conv (2D 3×3 / 1D k=3)"]
