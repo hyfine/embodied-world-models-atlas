@@ -109,8 +109,13 @@
 
 ## 3. Action Expert 内部逐层、逐模块精细解剖
 
+### 3.0 旗舰级电路架构总图：以 π 系列（$\pi_0 / \pi_{0.5} \to \pi_1$）为例的逐层完整模型结构
+
+![π 系列 Action Expert 逐层完整模型架构图（参考 DeepSeek-V4.1-Flash 三栏电路风格绘制）](../figures/action_expert_deepdive/pi_action_expert_architecture.png)
+*自绘旗舰架构图（[打开高清矢量 SVG 原图 ↗](../figures/action_expert_deepdive/pi_action_expert_architecture.svg)）：精确核验自 Physical Intelligence 一手论文与 `openpi` 源码（`pi0.py` / `gemma.py`）。**中央自下而上**展示 18 层 MoT 双专家主干（左轨 PaliGemma 3B `d=2048` 仅算 1 次缓存 KV + 右轨 Gemma-300M Action Expert `d=1024` 复用 KV 循环去噪 10 步 → 物理关节控制指令）；**左侧 A–D** 逐一放大单层 `adaRMSNorm + Joint MQA + SwiGLU` 内部电路、时间步调制公式、统一 32D 槽位/状态路由与 VLM Prefix；**右侧 E–H** 完整剖析跨宽度 Joint MQA（为何 `2048d` 与 `1024d` 能共用 `8Q/1KV, head_dim=256`）、Block-Causal + Knowledge Insulation + $\pi_1$ 非对称视频掩码矩阵、训练（单步无循环）vs 推理（10 步去噪）对照，以及输出张量到 1000 Hz 电机力矩的 6 步落地管线与 $\pi_0 \to \pi_1$ 演进规格表。*
+
 ![Action Expert 逐层张量流与四大注意力掩码矩阵](../figures/action_expert_deepdive/fig00b_action_expert_layer_anatomy.svg)
-*自绘工程蓝图：Action Expert 从原始带噪动作张量到物理控制指令的 5 级逐层解剖，以及行业四大主流注意力掩码矩阵逐格对照。*
+*自绘工程蓝图：面向通用七大族类的 5 级逐层张量流与四大主流注意力掩码矩阵横向对照。*
 
 一个现代工业级 **Transformer Action Expert**（以 $\pi_{0.5}$ / GR00T N1.7 / FLOWER / SmolVLA 为代表）由 **6 个严密衔接的层级模块**构成，下面逐层、逐张量维度拆解：
 
@@ -564,11 +569,12 @@ flowchart LR
 
 ---
 
-## 10. 正文引用原论文与自绘插图清单（共 10 张）
+## 10. 正文引用原论文与自绘插图清单（共 11 张）
 
-|  # | 插图文件                                                                                                      | 来源与展示内容                                                                                                          |
-| -: | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-|  1 | `action_expert_deepdive/fig00_action_expert_7_families.svg`                                                 | **自绘矢量总图**：Action Expert 七大核心族类拓扑、代表模型与 Loss 全景                                            |
+|  # | 插图文件 | 来源与展示内容 |
+| -: | --- | --- |
+|  0 | `action_expert_deepdive/pi_action_expert_architecture.png` ([`.svg`](../figures/action_expert_deepdive/pi_action_expert_architecture.svg)) | **自绘三栏电路级总图**：以 $\pi_0/\pi_{0.5}\to\pi_1$ 为蓝本的 18 层 MoT Action Expert 完整逐层模型结构（A–H 八大放大子面板） |
+|  1 | `action_expert_deepdive/fig00_action_expert_7_families.svg` | **自绘矢量总图**：Action Expert 七大核心族类拓扑、代表模型与 Loss 全景 |
 |  2 | `action_expert_deepdive/fig00b_action_expert_layer_anatomy.svg`                                             | **自绘工程蓝图**：Action Expert 5 级逐层张量流 + 四大主流注意力掩码矩阵                                           |
 |  3 | `action_expert_deepdive/fig06_mechanistic_override_rates.png`                                               | **原论文**：Mechanistic VLA (`2603.19233`) Fig. 2, p. 8 — 五大 VLA 动作专家激活覆写实证                        |
 |  4 | `pi_series/fig01_pi0_architecture.png`                                                                      | **原论文**：$\pi_0$ (`2410.24164v4`) Fig. 3, p. 4 — Family A MoT 逐层共享注意力专家                          |

@@ -1,0 +1,594 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4000 3400" width="4000" height="3400" role="img" aria-labelledby="t d" font-family="STHeiti, PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, sans-serif">
+<title id="t">π 系列 Action Expert 模型结构与逐层模块详解</title>
+<desc id="d">以 π0 / π0.5 (OpenPI) 为蓝本并标注 π0.6/π0.7 与 π1 演进，完整绘制 Action Expert 18 层 MoT 双专家主干、单层 adaRMSNorm + Joint MQA + SwiGLU 电路、注意力掩码与 Knowledge Insulation、10 步 Flow Matching 循环及物理控制输出管线。</desc>
+<defs>
+  <marker id="arr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+    <path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#44515a"/>
+  </marker>
+  <marker id="arr-r" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+    <path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#b83b3b"/>
+  </marker>
+  <marker id="arr-g" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+    <path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#2c7a5b"/>
+  </marker>
+</defs>
+<rect width="4000" height="3400" fill="white"/>
+
+<text x="2000" y="68" font-size="56" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">π 系列 Action Expert 模型结构全景（以 π₀ / π₀.₅ 为蓝本 · 标注 π₀.₆~π₁ 演进）</text>
+<text x="2000" y="134" font-size="30" fill="#33434d" font-weight="500" text-anchor="middle" dominant-baseline="central">PaliGemma 3B VLM (d=2048) + Gemma-300M Action Expert (d=1024)  |  18 层 MoT 共享 Joint MQA  |  OT-CFM 10 步去噪</text>
+<text x="2000" y="186" font-size="26" fill="#4c5d67" font-weight="400" text-anchor="middle" dominant-baseline="central">输入：3 路 224² RGB + 语言指令 + 高斯噪声 x₀ [B, H=50, D=32] + 流时间步 τ  ·  输出：50 Hz 连续动作块 (~73 ms / RTX 4090)</text>
+<text x="1985" y="238" font-size="25.5" fill="#1b4d45" font-weight="700" text-anchor="middle" dominant-baseline="central">整体架构：自下而上（VLM Prefix 仅前向 1 次缓存 KV · Action Expert 循环迭代 N=10 次）</text>
+<rect x="1625" y="272" width="720" height="74" fill="#85c7eb" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1985.0" y="309.0" font-size="23" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">物理关节控制指令 A_phys (50, 14) → 50Hz 队列 / 1000Hz PD 伺服</text>
+<line x1="1985" y1="408" x2="1985" y2="350" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1625" y="408" width="720" height="76" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1985.0" y="432.5" font-size="20.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">切片有效自由度 [:, :D_valid] → norm_stats (q01/q99) 反归一化</text>
+<text x="1985.0" y="459.5" font-size="20.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">+ Delta 增量还原绝对目标 + 可选 RTC 前缀平滑</text>
+<line x1="1985" y1="550" x2="1985" y2="488" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1535" y="550" width="900" height="126" fill="#f3fbf6" stroke="#2c7a5b" stroke-width="2.4" rx="10"/>
+<text x="1985" y="580" font-size="22.5" fill="#17523b" font-weight="700" text-anchor="middle" dominant-baseline="central">Flow Matching 欧拉积分循环（重复 N=10 步 · 复用同一 Expert 权重 θ）</text>
+<rect x="1570" y="602" width="830" height="56" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1985.0" y="630.0" font-size="21.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">x_{k+1} = x_k + Δτ · v_θ(x_k, τ_k, VLM_KV_Cache)    (k = 0..9, 最终得 x_10)</text>
+<line x1="1985" y1="736" x2="1985" y2="680" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1625" y="736" width="720" height="74" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1985.0" y="758.8" font-size="21.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Action Output Head：Final adaRMSNorm → Linear(1024 → 32)</text>
+<text x="1985.0" y="787.2" font-size="21.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输出预测速度场 v_k  [B, H=50, D_max=32]</text>
+<path d="M 2435 612 H 2516 V 2748 H 2445" fill="none" stroke="#2c7a5b" stroke-width="3.0" stroke-dasharray="10 6" marker-end="url(#arr-g)"/>
+<rect x="2486" y="1525" width="60" height="260" fill="#ffffff" stroke="#2c7a5b" stroke-width="1.8" rx="8"/>
+<text x="2516" y="1589.0" font-size="20" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">第</text>
+<text x="2516" y="1615.4" font-size="20" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">k+1</text>
+<text x="2516" y="1641.8" font-size="20" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">步</text>
+<text x="2516" y="1668.2" font-size="20" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">写</text>
+<text x="2516" y="1694.6" font-size="20" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">回</text>
+<text x="2516" y="1721.0" font-size="20" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">x_{k+1}</text>
+<rect x="1490" y="858" width="976" height="1612" fill="#fafcff" stroke="#526a85" stroke-width="2.2" rx="12" stroke-dasharray="12 8"/>
+<text x="1978" y="892" font-size="25.5" fill="#1c354f" font-weight="700" text-anchor="middle" dominant-baseline="central">18 层 Mixture-of-Transformers (MoT) 双专家主干（Layer 0 → Layer 17）</text>
+<text x="1978" y="926" font-size="19.5" fill="#9e3535" font-weight="500" text-anchor="middle" dominant-baseline="central">两轨权重独立，每层在 Joint MQA 共享注意；VLM KV → Expert（训练期 stop_grad · 推理期 0 重算）</text>
+<rect x="1518" y="954" width="405" height="56" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1720.5" y="969.1" font-size="19.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">左轨：VLM Prefix (Gemma 2B)</text>
+<text x="1720.5" y="994.9" font-size="19.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">d=2048 · mlp=16384 · 仅前向 1 次</text>
+<rect x="2034" y="954" width="405" height="56" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2236.5" y="969.1" font-size="19.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">右轨：Action Expert (Gemma 300M)</text>
+<text x="2236.5" y="994.9" font-size="19.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">d=1024 · mlp=4096 · 循环 N=10 次</text>
+<rect x="1514" y="1038" width="928" height="178" fill="#ffffff" stroke="#8aa0b5" stroke-width="1.6" rx="8"/>
+<text x="1978" y="1060" font-size="20.5" fill="#2c445c" font-weight="700" text-anchor="middle" dominant-baseline="central">Layer 17（顶层）</text>
+<rect x="1532" y="1082" width="348" height="120" fill="#dde4ff" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1706.0" y="1117.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">RMSNorm → Q/K/V (2048)</text>
+<text x="1706.0" y="1142.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">→ RoPE → 缓存 KV_vlm</text>
+<text x="1706.0" y="1166.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">→ O_proj + SwiGLU(16384)</text>
+<rect x="1896" y="1090" width="164" height="104" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1978.0" y="1106.4" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Joint MQA</text>
+<text x="1978.0" y="1130.1" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">8Q / 1KV</text>
+<text x="1978.0" y="1153.9" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">hd=256</text>
+<text x="1978.0" y="1177.6" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">BlockMask</text>
+<rect x="2076" y="1082" width="348" height="120" fill="#e0f4c4" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2250.0" y="1117.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">adaRMSNorm(c_τ) → Q/K/V (1024)</text>
+<text x="2250.0" y="1142.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ RoPE → 读 KV_vlm (SG)</text>
+<text x="2250.0" y="1166.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ O_proj + SwiGLU(4096)</text>
+<line x1="1880" y1="1135.0" x2="1894" y2="1135.0" stroke="#b83b3b" stroke-width="2.0" marker-end="url(#arr-r)"/>
+<line x1="2076" y1="1135.0" x2="2062" y2="1135.0" stroke="#2c7a5b" stroke-width="2.0" marker-end="url(#arr-g)"/>
+<rect x="1514" y="1254" width="928" height="178" fill="#ffffff" stroke="#8aa0b5" stroke-width="1.6" rx="8"/>
+<text x="1978" y="1276" font-size="20.5" fill="#2c445c" font-weight="700" text-anchor="middle" dominant-baseline="central">Layer 16</text>
+<rect x="1532" y="1298" width="348" height="120" fill="#dde4ff" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1706.0" y="1333.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">RMSNorm → Q/K/V (2048)</text>
+<text x="1706.0" y="1358.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">→ RoPE → 缓存 KV_vlm</text>
+<text x="1706.0" y="1382.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">→ O_proj + SwiGLU(16384)</text>
+<rect x="1896" y="1306" width="164" height="104" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1978.0" y="1322.4" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Joint MQA</text>
+<text x="1978.0" y="1346.1" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">8Q / 1KV</text>
+<text x="1978.0" y="1369.9" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">hd=256</text>
+<text x="1978.0" y="1393.6" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">BlockMask</text>
+<rect x="2076" y="1298" width="348" height="120" fill="#e0f4c4" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2250.0" y="1333.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">adaRMSNorm(c_τ) → Q/K/V (1024)</text>
+<text x="2250.0" y="1358.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ RoPE → 读 KV_vlm (SG)</text>
+<text x="2250.0" y="1382.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ O_proj + SwiGLU(4096)</text>
+<line x1="1880" y1="1351.0" x2="1894" y2="1351.0" stroke="#b83b3b" stroke-width="2.0" marker-end="url(#arr-r)"/>
+<line x1="2076" y1="1351.0" x2="2062" y2="1351.0" stroke="#2c7a5b" stroke-width="2.0" marker-end="url(#arr-g)"/>
+<rect x="1514" y="1476" width="928" height="206" fill="#ffffff" stroke="#8aa0b5" stroke-width="1.6" rx="8"/>
+<text x="1978" y="1498" font-size="20.5" fill="#2c445c" font-weight="700" text-anchor="middle" dominant-baseline="central">Layer 2 ~ Layer 15（共 14 层同构堆叠）</text>
+<rect x="1532" y="1520" width="348" height="148" fill="#dde4ff" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1706.0" y="1569.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">RMSNorm → Q/K/V (2048)</text>
+<text x="1706.0" y="1594.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">→ RoPE → 缓存 KV_vlm</text>
+<text x="1706.0" y="1618.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">→ O_proj + SwiGLU(16384)</text>
+<rect x="1896" y="1528" width="164" height="132" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1978.0" y="1558.4" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Joint MQA</text>
+<text x="1978.0" y="1582.1" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">8Q / 1KV</text>
+<text x="1978.0" y="1605.9" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">hd=256</text>
+<text x="1978.0" y="1629.6" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">BlockMask</text>
+<rect x="2076" y="1520" width="348" height="148" fill="#e0f4c4" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2250.0" y="1569.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">adaRMSNorm(c_τ) → Q/K/V (1024)</text>
+<text x="2250.0" y="1594.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ RoPE → 读 KV_vlm (SG)</text>
+<text x="2250.0" y="1618.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ O_proj + SwiGLU(4096)</text>
+<line x1="1880" y1="1587.0" x2="1894" y2="1587.0" stroke="#b83b3b" stroke-width="2.0" marker-end="url(#arr-r)"/>
+<line x1="2076" y1="1587.0" x2="2062" y2="1587.0" stroke="#2c7a5b" stroke-width="2.0" marker-end="url(#arr-g)"/>
+<rect x="1514" y="1726" width="928" height="178" fill="#ffffff" stroke="#8aa0b5" stroke-width="1.6" rx="8"/>
+<text x="1978" y="1748" font-size="20.5" fill="#2c445c" font-weight="700" text-anchor="middle" dominant-baseline="central">Layer 1</text>
+<rect x="1532" y="1770" width="348" height="120" fill="#dde4ff" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1706.0" y="1805.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">RMSNorm → Q/K/V (2048)</text>
+<text x="1706.0" y="1830.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">→ RoPE → 缓存 KV_vlm</text>
+<text x="1706.0" y="1854.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">→ O_proj + SwiGLU(16384)</text>
+<rect x="1896" y="1778" width="164" height="104" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1978.0" y="1794.4" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Joint MQA</text>
+<text x="1978.0" y="1818.1" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">8Q / 1KV</text>
+<text x="1978.0" y="1841.9" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">hd=256</text>
+<text x="1978.0" y="1865.6" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">BlockMask</text>
+<rect x="2076" y="1770" width="348" height="120" fill="#e0f4c4" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2250.0" y="1805.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">adaRMSNorm(c_τ) → Q/K/V (1024)</text>
+<text x="2250.0" y="1830.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ RoPE → 读 KV_vlm (SG)</text>
+<text x="2250.0" y="1854.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ O_proj + SwiGLU(4096)</text>
+<line x1="1880" y1="1823.0" x2="1894" y2="1823.0" stroke="#b83b3b" stroke-width="2.0" marker-end="url(#arr-r)"/>
+<line x1="2076" y1="1823.0" x2="2062" y2="1823.0" stroke="#2c7a5b" stroke-width="2.0" marker-end="url(#arr-g)"/>
+<rect x="1514" y="1942" width="928" height="178" fill="#ffffff" stroke="#8aa0b5" stroke-width="1.6" rx="8"/>
+<text x="1978" y="1964" font-size="20.5" fill="#2c445c" font-weight="700" text-anchor="middle" dominant-baseline="central">Layer 0（底层）</text>
+<rect x="1532" y="1986" width="348" height="120" fill="#dde4ff" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1706.0" y="2021.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">RMSNorm → Q/K/V (2048)</text>
+<text x="1706.0" y="2046.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">→ RoPE → 缓存 KV_vlm</text>
+<text x="1706.0" y="2070.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">→ O_proj + SwiGLU(16384)</text>
+<rect x="1896" y="1994" width="164" height="104" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1978.0" y="2010.4" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Joint MQA</text>
+<text x="1978.0" y="2034.1" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">8Q / 1KV</text>
+<text x="1978.0" y="2057.9" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">hd=256</text>
+<text x="1978.0" y="2081.6" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">BlockMask</text>
+<rect x="2076" y="1986" width="348" height="120" fill="#e0f4c4" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2250.0" y="2021.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">adaRMSNorm(c_τ) → Q/K/V (1024)</text>
+<text x="2250.0" y="2046.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ RoPE → 读 KV_vlm (SG)</text>
+<text x="2250.0" y="2070.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ O_proj + SwiGLU(4096)</text>
+<line x1="1880" y1="2039.0" x2="1894" y2="2039.0" stroke="#b83b3b" stroke-width="2.0" marker-end="url(#arr-r)"/>
+<line x1="2076" y1="2039.0" x2="2062" y2="2039.0" stroke="#2c7a5b" stroke-width="2.0" marker-end="url(#arr-g)"/>
+<line x1="1706" y1="1942" x2="1706" y2="1906" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="2250" y1="1942" x2="2250" y2="1906" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1706" y1="1726" x2="1706" y2="1684" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="2250" y1="1726" x2="2250" y2="1684" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1706" y1="1476" x2="1706" y2="1434" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="2250" y1="1476" x2="2250" y2="1434" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1706" y1="1254" x2="1706" y2="1218" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="2250" y1="1254" x2="2250" y2="1218" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<path d="M 2250 1038 V 814" fill="none" stroke="#2c7a5b" stroke-width="2.6" marker-end="url(#arr-g)"/>
+<rect x="1518" y="2170" width="412" height="102" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1724.0" y="2209.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">VLM Prefix Embedding  [B, ~968, 2048]</text>
+<text x="1724.0" y="2232.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">[3×256 SigLIP 图 Patch | 指令 | π₀.₅ 离散 State]</text>
+<rect x="2026" y="2170" width="412" height="102" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2232.0" y="2209.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Expert Suffix Embedding  [B, 50, 1024]</text>
+<text x="2232.0" y="2232.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">[π₀ 可选 State | action_in_proj(x_k)]</text>
+<line x1="1706" y1="2170" x2="1706" y2="2124" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="2250" y1="2170" x2="2250" y2="2124" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1768" y="2322" width="420" height="114" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1978.0" y="2353.9" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">流时间步条件向量 c_τ  [B, 1024]</text>
+<text x="1978.0" y="2379.0" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">SinCos(τ) → Linear → Swish → Linear</text>
+<text x="1978.0" y="2404.1" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">注入右轨全部 18 层 adaRMSNorm</text>
+<path d="M 2188 2379 H 2448 V 2030 H 2428" fill="none" stroke="#18786d" stroke-width="2.2" stroke-dasharray="8 5" marker-end="url(#arr)"/>
+<line x1="1706" y1="2520" x2="1706" y2="2276" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="2250" y1="2520" x2="2250" y2="2276" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1978" y1="2902" x2="1978" y2="2440" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1514" y="2520" width="392" height="104" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1710.0" y="2546.3" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">SigLIP-SO400M/14 (400M)</text>
+<text x="1710.0" y="2572.0" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">+ PaliGemma Tokenizer</text>
+<text x="1710.0" y="2597.7" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">(详见左下 Panel D)</text>
+<rect x="2050" y="2520" width="392" height="104" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2246.0" y="2546.3" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Action Input Encoder</text>
+<text x="2246.0" y="2572.0" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">action_in_proj: Linear(32→1024)</text>
+<text x="2246.0" y="2597.7" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">(详见左下 Panel C)</text>
+<line x1="1706" y1="2700" x2="1706" y2="2628" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="2250" y1="2700" x2="2250" y2="2628" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1514" y="2700" width="392" height="92" fill="#eef3ff" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1710.0" y="2733.1" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">多视角 RGB (3×224×224)</text>
+<text x="1710.0" y="2758.9" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">+ 任务语言指令 + 本体状态 q_t</text>
+<rect x="2050" y="2700" width="392" height="92" fill="#ffeaea" stroke="#b83b3b" stroke-width="1.8" rx="7"/>
+<text x="2246.0" y="2733.1" font-size="19.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">初始输入：标准高斯噪声 x₀</text>
+<text x="2246.0" y="2758.9" font-size="19.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">torch.randn(B, H=50, D=32)</text>
+<rect x="1812" y="2902" width="332" height="84" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1978.0" y="2931.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">当前流时间步标量 τ_k</text>
+<text x="1978.0" y="2956.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">推理: 0.0→0.9 / 训练: Beta(1.5,1)</text>
+<rect x="1506" y="3028" width="944" height="134" fill="#f4f7f9" stroke="#7c93a6" stroke-width="1.8" rx="7"/>
+<text x="1978.0" y="3069.9" font-size="19" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">关键工程事实（openpi 实测规格）：</text>
+<text x="1978.0" y="3095.0" font-size="19" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• VLM (3B) 每控制周期仅算 1 次 Prefix KV (~45 ms)；Action Expert (311M) 复用 KV 循环 10 步仅 ~28 ms</text>
+<text x="1978.0" y="3120.1" font-size="19" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 总推理延迟 ~73–76 ms (RTX 4090) → 一次性产出未来 1.0 秒 (H=50 @ 50Hz) 丝滑连续动作轨迹</text>
+<rect x="45" y="260" width="1390" height="890" fill="#fbfdf7" stroke="#9ac955" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="740.0" y="296" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">A. Action Expert 单层内部完整电路（Gemma-300M, Layer 0..17）</text>
+<text x="740.0" y="334" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">输入 h [B, 50, 1024] → adaRMSNorm + Joint MQA + 门控残差 → adaRMSNorm + SwiGLU FFN + 门控残差</text>
+<rect x="122" y="1054" width="515" height="58" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="379.5" y="1083.0" font-size="21" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输入隐状态 h_in  [B, H=50, d=1024]</text>
+<line x1="380" y1="1054" x2="380" y2="1004" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="122" y="934" width="515" height="66" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="379.5" y="954.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Pre-Attn adaRMSNorm(h_in, c_τ)</text>
+<text x="379.5" y="979.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输出：x_norm [B,50,1024] + 门控 g₁ [B,1,1024]</text>
+<line x1="240" y1="934" x2="186" y2="882" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="380" y1="934" x2="380" y2="882" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="520" y1="934" x2="574" y2="882" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="98" y="804" width="174" height="74" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="185.0" y="816.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">W_Q</text>
+<text x="185.0" y="841.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">1024→2048</text>
+<text x="185.0" y="865.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">(8×256)</text>
+<rect x="293" y="804" width="174" height="74" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="380.0" y="816.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">W_K</text>
+<text x="380.0" y="841.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">1024→256</text>
+<text x="380.0" y="865.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">(1×256)</text>
+<rect x="488" y="804" width="174" height="74" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="575.0" y="816.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">W_V</text>
+<text x="575.0" y="841.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">1024→256</text>
+<text x="575.0" y="865.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">(1×256)</text>
+<line x1="186" y1="804" x2="186" y2="758" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="380" y1="804" x2="380" y2="758" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="574" y1="804" x2="574" y2="758" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="98" y="666" width="564" height="88" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="380.0" y="685.6" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">1D RoPE (共享时间坐标) + Joint MQA Self-Attention</text>
+<text x="380.0" y="710.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">拼接 VLM 本层 KV Cache (stop_grad) + Block-Causal Mask</text>
+<text x="380.0" y="734.4" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">输出：[B, 8, 50, 256] → Reshape [B, 50, 2048]</text>
+<line x1="380" y1="666" x2="380" y2="616" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="145" y="550" width="470" height="62" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="380.0" y="581.0" font-size="20" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">W_O (attn_vec_einsum): 2048 → 1024</text>
+<line x1="380" y1="550" x2="380" y2="506" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<circle cx="380" cy="480" r="23" fill="#66c7ba" stroke="#44515a" stroke-width="2"/>
+<text x="380" y="480" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">×</text>
+<text x="262" y="480" font-size="18" fill="#14695e" font-weight="600" text-anchor="middle" dominant-baseline="central">门控 g₁ (Zero-Init)</text>
+<line x1="342" y1="480" x2="354" y2="480" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="380" y1="457" x2="380" y2="424" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<circle cx="380" cy="400" r="23" fill="#ffffff" stroke="#44515a" stroke-width="2"/>
+<text x="380" y="400" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">+</text>
+<path d="M 122 1083 H 72 V 400 H 353" fill="none" stroke="#4e63b8" stroke-width="2.4" marker-end="url(#arr)"/>
+<text x="112" y="528.1" font-size="18" fill="#3d4f99" font-weight="600" text-anchor="middle" dominant-baseline="central">残差</text>
+<text x="112" y="551.9" font-size="18" fill="#3d4f99" font-weight="600" text-anchor="middle" dominant-baseline="central">h_in</text>
+<path d="M 403 400 H 712 V 1083 H 764" fill="none" stroke="#44515a" stroke-width="2.4" marker-end="url(#arr)"/>
+<rect x="672" y="704" width="80" height="102" fill="#fbfdf7" stroke="none" stroke-width="1.8" rx="8"/>
+<text x="712" y="730.6" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">h_mid</text>
+<text x="712" y="755.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">[B,50,</text>
+<text x="712" y="779.4" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">1024]</text>
+<rect x="768" y="1054" width="582" height="58" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1059.0" y="1083.0" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">中间态 h_mid = h_in + g₁ ⊙ Attn(·)  [B, 50, 1024]</text>
+<line x1="1059" y1="1054" x2="1059" y2="1004" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="778" y="934" width="562" height="66" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1059.0" y="954.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Pre-FFN adaRMSNorm(h_mid, c_τ)</text>
+<text x="1059.0" y="979.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输出：x_ffn [B,50,1024] + 门控 g₂ [B,1,1024]</text>
+<line x1="945" y1="934" x2="908" y2="882" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1173" y1="934" x2="1210" y2="882" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="778" y="804" width="258" height="74" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="907.0" y="828.1" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">W_gate (SwiGLU)</text>
+<text x="907.0" y="853.9" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">1024 → 4096</text>
+<rect x="1082" y="804" width="258" height="74" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1211.0" y="828.1" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">W_up (SwiGLU)</text>
+<text x="1211.0" y="853.9" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">1024 → 4096</text>
+<line x1="907" y1="804" x2="907" y2="754" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="814" y="696" width="186" height="54" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="907.0" y="723.0" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">GELU / SiLU</text>
+<line x1="907" y1="696" x2="1031" y2="646" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1211" y1="804" x2="1087" y2="646" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<circle cx="1059" cy="636" r="25" fill="#b5d97c" stroke="#44515a" stroke-width="2"/>
+<text x="1059" y="636" font-size="33" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">⊙</text>
+<text x="1205" y="636" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">逐元素相乘 [B,50,4096]</text>
+<line x1="1059" y1="611" x2="1059" y2="570" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="836" y="506" width="446" height="60" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1059.0" y="536.0" font-size="20.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">W_down: 4096 → 1024</text>
+<line x1="1059" y1="506" x2="1059" y2="474" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<circle cx="1059" cy="452" r="22" fill="#66c7ba" stroke="#44515a" stroke-width="2"/>
+<text x="1059" y="452" font-size="29" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">×</text>
+<text x="1202" y="452" font-size="18" fill="#14695e" font-weight="600" text-anchor="middle" dominant-baseline="central">门控 g₂ (Zero-Init)</text>
+<line x1="1059" y1="430" x2="1059" y2="412" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="774" y="370" width="570" height="42" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1059.0" y="391.0" font-size="20" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">h_out = h_mid + g₂ ⊙ FFN(·)  [B, 50, 1024]</text>
+<path d="M 1350 1083 H 1404 V 391 H 1348" fill="none" stroke="#4e63b8" stroke-width="2.4" marker-end="url(#arr)"/>
+<rect x="45" y="1182" width="1390" height="654" fill="#f5fcfa" stroke="#59b8ab" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="740.0" y="1218" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">B. 时间步调制模块 adaRMSNorm（同一套权重如何区分第 1 步 vs 第 10 步？）</text>
+<text x="740.0" y="1256" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">π₀: concat(a,τ)→MLP  |  π₀.₅~π₀.₇: 每层独立 adaRMSNorm  |  π₁: 全局共享时间投影 + 逐层零偏置</text>
+<rect x="95" y="1732" width="380" height="74" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="285.0" y="1755.5" font-size="20.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输入流时间步 τ ∈ [0, 1]</text>
+<text x="285.0" y="1782.5" font-size="20.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">(标量，形状 [B])</text>
+<line x1="475" y1="1769" x2="535" y2="1769" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="539" y="1732" width="390" height="74" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="734.0" y="1755.5" font-size="20.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Sinusoidal 频率编码</text>
+<text x="734.0" y="1782.5" font-size="20.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">τ → φ(τ) [B, 1024]</text>
+<line x1="929" y1="1769" x2="989" y2="1769" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="993" y="1732" width="395" height="74" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1190.5" y="1755.5" font-size="20.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">2-Layer Swish MLP</text>
+<text x="1190.5" y="1782.5" font-size="20.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">1024 → 1024 → c_τ</text>
+<line x1="1190" y1="1732" x2="1190" y2="1668" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="830" y="1584" width="558" height="80" fill="#f48c8c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1109.0" y="1610.8" font-size="20" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">W_mod: Linear(1024 → 3072)</text>
+<text x="1109.0" y="1637.2" font-size="20" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">★ 全零初始化 (Zero-Init) ★ → 拆分为 (s, b, g)</text>
+<line x1="935" y1="1584" x2="935" y2="1510" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1108" y1="1584" x2="1108" y2="1510" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1285" y1="1584" x2="1285" y2="1510" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="850" y="1442" width="170" height="64" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="935.0" y="1461.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">scale s</text>
+<text x="935.0" y="1486.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">[B, 1024]</text>
+<rect x="1038" y="1442" width="140" height="64" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1108.0" y="1461.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">shift b</text>
+<text x="1108.0" y="1486.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">[B, 1024]</text>
+<rect x="1196" y="1442" width="185" height="64" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1288.5" y="1461.5" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">gate g</text>
+<text x="1288.5" y="1486.5" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">[B, 1024]</text>
+<rect x="95" y="1560" width="685" height="122" fill="#ffffff" stroke="#59b8ab" stroke-width="1.8" rx="7"/>
+<text x="437.5" y="1582.4" font-size="19.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">adaRMSNorm 精确计算公式（openpi/models/gemma.py）：</text>
+<text x="437.5" y="1608.1" font-size="19.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">RMSNorm(x) = x / sqrt(mean(x²) + 1e-6)</text>
+<text x="437.5" y="1633.9" font-size="19.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">x_norm = RMSNorm(x) ⊙ (1 + s) + b</text>
+<text x="437.5" y="1659.6" font-size="19.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">残差更新：x ← x + g ⊙ SubLayer(x_norm)</text>
+<rect x="95" y="1404" width="685" height="128" fill="#edf9f6" stroke="#59b8ab" stroke-width="1.8" rx="7"/>
+<text x="437.5" y="1431.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">为什么必须 Zero-Init？</text>
+<text x="437.5" y="1455.8" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 训练第 0 步时 s=b=g=0 ⇒ 每个 Block 严格退化为恒等映射 x_out = x</text>
+<text x="437.5" y="1480.2" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 彻底消灭深层 18–32 层 Action Transformer 的 Loss Spike</text>
+<text x="437.5" y="1504.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 推理时只需改 τ_k，同一套权重即可在第 1 步定大方向、第 10 步精修毫米位姿</text>
+<rect x="95" y="1288" width="1293" height="86" fill="#ffffff" stroke="#59b8ab" stroke-width="1.8" rx="7"/>
+<text x="741.5" y="1318.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">代际演进对照：π₀ 仅在输入层做 concat(a,τ)→MLP（深层信号易衰减）  ⇒  π₀.₅~π₀.₇ 升级为每层独立 adaRMSNorm</text>
+<text x="741.5" y="1343.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">⇒  π₁ / FLOWER 升级为「全局共享时间投影 + 逐层零偏置 / LoRA」，直省 20%–30% 参数并支持动作与视频各自不同噪声日程！</text>
+<rect x="45" y="1868" width="1390" height="594" fill="#fcf8ff" stroke="#a982e0" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="740.0" y="1904" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">C. 输入投影、统一 32D 槽位与本体状态路由（π₀ vs π₀.₅ vs π₁）</text>
+<text x="740.0" y="1942" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">如何把不同自由度的真实机器人（7-DoF / 14-DoF / 32-DoF）统一喂入同一个 Action Expert？</text>
+<rect x="92" y="2328" width="595" height="96" fill="#f48c8c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="389.5" y="2352.2" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">加噪动作块 x_τ  [B, H=50, D_max=32]</text>
+<text x="389.5" y="2376.0" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Franka 有效前 7 列 / ALOHA 前 14 列</text>
+<text x="389.5" y="2399.8" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">其余列零填充 + action_mask 屏蔽梯度</text>
+<line x1="390" y1="2328" x2="390" y2="2270" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="92" y="2184" width="595" height="82" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="389.5" y="2212.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">action_in_proj: Linear(32 → 1024)</text>
+<text x="389.5" y="2237.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">(GR00T 替换为 32 路 CategorySpecificLinear W[emb_id])</text>
+<line x1="390" y1="2184" x2="390" y2="2128" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="92" y="2032" width="595" height="92" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="389.5" y="2065.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">动作 Token 序列  [B, 50, 1024]</text>
+<text x="389.5" y="2090.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">+ 1D RoPE (π₀/π₀.₅) 或共享时间原点 mRoPE (π₁ 丢相机不变)</text>
+<rect x="728" y="2298" width="662" height="126" fill="#f2edff" stroke="#8a63c9" stroke-width="1.8" rx="7"/>
+<text x="1059.0" y="2336.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">π₀ 方案（连续状态进 Action Expert 后缀）：</text>
+<text x="1059.0" y="2361.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">本体 q_t (32D) → state_proj: Linear(32 → 1024)</text>
+<text x="1059.0" y="2385.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">生成 1 个连续 Token 拼在 50 个动作 Token 之前 [State, Act_0..49]</text>
+<rect x="728" y="2148" width="662" height="126" fill="#e9f7f2" stroke="#2d8a6e" stroke-width="1.8" rx="7"/>
+<text x="1059.0" y="2186.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">π₀.₅ 方案（discrete_state_input=True · 效果更佳）：</text>
+<text x="1059.0" y="2211.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">归一化状态 q_t 按 256-bin 离散化拼入 VLM 文本 Prompt：</text>
+<text x="1059.0" y="2235.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">"Task: {text}, State: {s_0 s_1 ...};\nAction: " (max_len=200)</text>
+<rect x="728" y="1998" width="662" height="126" fill="#fff6ea" stroke="#c77a24" stroke-width="1.8" rx="7"/>
+<text x="1059.0" y="2036.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">π₀.₆-MEM / π₁ 方案（历史多帧视觉-状态记忆）：</text>
+<text x="1059.0" y="2061.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">MEM 将多帧历史状态投影为 K 个连续 Token 随历史帧同步 mask；</text>
+<text x="1059.0" y="2085.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">π₁ 用恒定 O(1) 滑动窗口（当前 + 前 5 帧 @ 1Hz）+ &lt;plan&gt;/&lt;memory&gt;</text>
+<rect x="45" y="2494" width="1390" height="698" fill="#f6f9fe" stroke="#7698e0" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="740.0" y="2530" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">D. 左轨 VLM Prefix 语义主干（PaliGemma 3B · 全程只算 1 次）</text>
+<text x="740.0" y="2568" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">SigLIP-SO400M/14 视觉编码 + Gemma-2B 语言骨干 → 为 Action Expert 提供 18 层空间-语义 KV Cache</text>
+<rect x="95" y="3076" width="565" height="82" fill="#eef3ff" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="377.5" y="3104.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">最多 3 路多视角 RGB (224×224×3)</text>
+<text x="377.5" y="3129.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">base_0_rgb / left_wrist / right_wrist（缺失视角置零掩蔽）</text>
+<rect x="725" y="3076" width="660" height="82" fill="#eef3ff" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1055.0" y="3104.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">自然语言任务指令 / 子任务 CoT (+ π₀.₅ 256-bin State)</text>
+<text x="1055.0" y="3129.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">PaliGemma Tokenizer (V = 257,152)</text>
+<line x1="378" y1="3076" x2="378" y2="3022" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1055" y1="3076" x2="1055" y2="3022" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="95" y="2936" width="565" height="82" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="377.5" y="2964.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">SigLIP-SO400M/14 (400M) + Linear(1152→2048)</text>
+<text x="377.5" y="2989.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">每路 16×16 = 256 Patch → 3×256 = 768 视觉 Token</text>
+<rect x="725" y="2936" width="660" height="82" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1055.0" y="2964.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Token Embedding Lookup (257,152 × 2048)</text>
+<text x="1055.0" y="2989.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输出文本 Token 序列  [B, L_txt ≤ 200, 2048]</text>
+<line x1="378" y1="2936" x2="600" y2="2894" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1055" y1="2936" x2="840" y2="2894" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="145" y="2824" width="1190" height="66" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="740.0" y="2857.0" font-size="20" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Prefix 序列拼接  [B, S_vl ≈ 968, 2048]（内部全双向注意力 · 严禁回看 Action！）</text>
+<line x1="740" y1="2824" x2="740" y2="2792" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="145" y="2700" width="1190" height="88" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="740.0" y="2731.1" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">18 × Gemma-2B Transformer Blocks (width=2048, mlp_dim=16384, 8Q/1KV MQA, head_dim=256)</text>
+<text x="740.0" y="2756.9" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">训练期同步监督：Web VQA + 检测框 + 子任务 CoT + FAST 离散动作 Token (交叉熵)</text>
+<line x1="740" y1="2700" x2="740" y2="2670" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="145" y="2598" width="1190" height="68" fill="#85c7eb" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="740.0" y="2632.0" font-size="20" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">输出 18 层冻结 KV Cache：18 × 2 × [B, 1, ~968, 256]  →  喂给右轨 Action Expert 循环复用 10 次！</text>
+<rect x="2565" y="260" width="1390" height="774" fill="#fffaf2" stroke="#e8a038" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="3260.0" y="296" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">E. 核心绝技：不同宽度 (2048 vs 1024) 如何共享 Joint MQA？</text>
+<text x="3260.0" y="334" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">关键不变量：两边层数同为 18 层、头数同为 8Q/1KV、单头维 head_dim 同为 256！</text>
+<rect x="2615" y="922" width="485" height="76" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2857.5" y="947.1" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">VLM 本层隐状态 h_vlm</text>
+<text x="2857.5" y="972.9" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">[B, S_vl≈968, d=2048]</text>
+<rect x="3205" y="922" width="695" height="76" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3552.5" y="947.1" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Action Expert 本层归一化状态 h_exp</text>
+<text x="3552.5" y="972.9" font-size="19.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">[B, H=50, d=1024]</text>
+<line x1="2858" y1="922" x2="2858" y2="868" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="3368" y1="922" x2="3368" y2="868" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="3732" y1="922" x2="3732" y2="868" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="2615" y="778" width="485" height="86" fill="#85c7eb" stroke="#b83b3b" stroke-width="1.8" rx="7"/>
+<text x="2857.5" y="797.2" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">VLM KV 投影 (2048 → 1×256)</text>
+<text x="2857.5" y="821.0" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">K_vlm, V_vlm [B, 1, 968, 256]</text>
+<text x="2857.5" y="844.8" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">★ 训练期 stop_grad · 推理期读 Cache ★</text>
+<rect x="3195" y="778" width="345" height="86" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3367.5" y="797.2" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Expert KV 投影</text>
+<text x="3367.5" y="821.0" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">1024 → 1×256</text>
+<text x="3367.5" y="844.8" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">K_exp, V_exp [B,1,50,256]</text>
+<rect x="3565" y="778" width="335" height="86" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3732.5" y="797.2" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Expert Q 投影</text>
+<text x="3732.5" y="821.0" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">1024 → 8×256 (=2048)</text>
+<text x="3732.5" y="844.8" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Q_exp [B, 8, 50, 256]</text>
+<line x1="2858" y1="778" x2="3070" y2="718" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="3368" y1="778" x2="3155" y2="718" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="3732" y1="778" x2="3732" y2="580" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="2635" y="638" width="885" height="76" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3077.5" y="663.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">沿序列维拼接 K_all = Concat(sg(K_vlm), K_exp)  &amp;  V_all = Concat(sg(V_vlm), V_exp)</text>
+<text x="3077.5" y="688.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">统一形状：[B, 1, 968 + 50 = 1018, 256]（RoPE 后直接拼接！）</text>
+<line x1="3100" y1="638" x2="3230" y2="580" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="2660" y="486" width="1210" height="90" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3265.0" y="518.5" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">联合缩放点积注意力：Attn_exp = Softmax( Q_exp · K_allᵀ / √256 + BlockMask ) · V_all</text>
+<text x="3265.0" y="543.5" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">8 个 Query 头广播共享 1 份 KV 头（MQA），每个动作步直接按需聚焦任意相机 Patch 与指令词！</text>
+<line x1="3265" y1="486" x2="3265" y2="438" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="2805" y="370" width="920" height="64" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3265.0" y="402.0" font-size="20.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Expert 独立输出投影 W_O_exp: Linear(2048 → 1024)  →  [B, 50, 1024]</text>
+<rect x="2565" y="1066" width="1390" height="690" fill="#fff7f7" stroke="#e37e7e" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="3260.0" y="1102" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">F. 注意力掩码矩阵、Knowledge Insulation 与 π₁ 非对称视频掩码</text>
+<text x="3260.0" y="1140" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">为什么 VLM 能只算 1 次 KV Cache、不被噪声洗掉语义、且 π₁ 推理 0 ms 视频开销？全靠这 2 张掩码！</text>
+<text x="2905" y="1184" font-size="21.5" fill="#164a40" font-weight="700" text-anchor="middle" dominant-baseline="central">① π₀ / π₀.₅ + Knowledge Insulation</text>
+<text x="2782.0" y="1222" font-size="18" fill="#3b4d57" font-weight="700" text-anchor="middle" dominant-baseline="central">VL Prefix</text>
+<text x="2704" y="1291.0" font-size="18" fill="#3b4d57" font-weight="700" text-anchor="end" dominant-baseline="central">VL Prefix</text>
+<text x="2910.0" y="1222" font-size="18" fill="#3b4d57" font-weight="700" text-anchor="middle" dominant-baseline="central">State</text>
+<text x="2704" y="1385.0" font-size="18" fill="#3b4d57" font-weight="700" text-anchor="end" dominant-baseline="central">State</text>
+<text x="3038.0" y="1222" font-size="18" fill="#3b4d57" font-weight="700" text-anchor="middle" dominant-baseline="central">Action</text>
+<text x="2704" y="1479.0" font-size="18" fill="#3b4d57" font-weight="700" text-anchor="end" dominant-baseline="central">Action</text>
+<rect x="2718" y="1244" width="128" height="94" fill="#b5d97c" stroke="#ffffff" stroke-width="3" rx="5"/>
+<text x="2782.0" y="1291.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">全双向</text>
+<rect x="2846" y="1244" width="128" height="94" fill="#e8edf0" stroke="#ffffff" stroke-width="3" rx="5"/>
+<text x="2910.0" y="1291.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">✕ 屏蔽</text>
+<rect x="2974" y="1244" width="128" height="94" fill="#e8edf0" stroke="#ffffff" stroke-width="3" rx="5"/>
+<text x="3038.0" y="1291.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">✕ 屏蔽</text>
+<rect x="2718" y="1338" width="128" height="94" fill="#f8b654" stroke="#ffffff" stroke-width="3" rx="5"/>
+<text x="2782.0" y="1385.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">只读(SG)</text>
+<rect x="2846" y="1338" width="128" height="94" fill="#b5d97c" stroke="#ffffff" stroke-width="3" rx="5"/>
+<text x="2910.0" y="1385.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">自看</text>
+<rect x="2974" y="1338" width="128" height="94" fill="#e8edf0" stroke="#ffffff" stroke-width="3" rx="5"/>
+<text x="3038.0" y="1385.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">✕ 屏蔽</text>
+<rect x="2718" y="1432" width="128" height="94" fill="#f48c8c" stroke="#ffffff" stroke-width="3" rx="5"/>
+<text x="2782.0" y="1479.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">KV(SG)</text>
+<rect x="2846" y="1432" width="128" height="94" fill="#b5d97c" stroke="#ffffff" stroke-width="3" rx="5"/>
+<text x="2910.0" y="1479.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">可见</text>
+<rect x="2974" y="1432" width="128" height="94" fill="#b5d97c" stroke="#ffffff" stroke-width="3" rx="5"/>
+<text x="3038.0" y="1479.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">全双向</text>
+<text x="3585" y="1184" font-size="21.5" fill="#7d2525" font-weight="700" text-anchor="middle" dominant-baseline="central">② π₁ 非对称视频-动作掩码（0 ms 推理）</text>
+<text x="3472.0" y="1222" font-size="18" fill="#3b4d57" font-weight="700" text-anchor="middle" dominant-baseline="central">VL Prefix</text>
+<text x="3394" y="1291.0" font-size="18" fill="#3b4d57" font-weight="700" text-anchor="end" dominant-baseline="central">VL Prefix</text>
+<text x="3600.0" y="1222" font-size="18" fill="#3b4d57" font-weight="700" text-anchor="middle" dominant-baseline="central">Action</text>
+<text x="3394" y="1385.0" font-size="18" fill="#3b4d57" font-weight="700" text-anchor="end" dominant-baseline="central">Action</text>
+<text x="3728.0" y="1222" font-size="18" fill="#3b4d57" font-weight="700" text-anchor="middle" dominant-baseline="central">Fut.Video</text>
+<text x="3394" y="1479.0" font-size="18" fill="#3b4d57" font-weight="700" text-anchor="end" dominant-baseline="central">Fut.Video</text>
+<rect x="3408" y="1244" width="128" height="94" fill="#b5d97c" stroke="#ffffff" stroke-width="3" rx="5"/>
+<text x="3472.0" y="1291.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">全双向</text>
+<rect x="3536" y="1244" width="128" height="94" fill="#e8edf0" stroke="#ffffff" stroke-width="3" rx="5"/>
+<text x="3600.0" y="1291.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">✕ 屏蔽</text>
+<rect x="3664" y="1244" width="128" height="94" fill="#e8edf0" stroke="#ffffff" stroke-width="3" rx="5"/>
+<text x="3728.0" y="1291.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">✕ 屏蔽</text>
+<rect x="3408" y="1338" width="128" height="94" fill="#f48c8c" stroke="#ffffff" stroke-width="3" rx="5"/>
+<text x="3472.0" y="1385.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">KV(SG)</text>
+<rect x="3536" y="1338" width="128" height="94" fill="#b5d97c" stroke="#ffffff" stroke-width="3" rx="5"/>
+<text x="3600.0" y="1385.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">全双向</text>
+<rect x="3664" y="1338" width="128" height="94" fill="#d94c4c" stroke="#ffffff" stroke-width="3" rx="5"/>
+<text x="3728.0" y="1385.0" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">严禁看!</text>
+<rect x="3408" y="1432" width="128" height="94" fill="#f48c8c" stroke="#ffffff" stroke-width="3" rx="5"/>
+<text x="3472.0" y="1479.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">KV(SG)</text>
+<rect x="3536" y="1432" width="128" height="94" fill="#f8b654" stroke="#ffffff" stroke-width="3" rx="5"/>
+<text x="3600.0" y="1479.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">看动作</text>
+<rect x="3664" y="1432" width="128" height="94" fill="#b5d97c" stroke="#ffffff" stroke-width="3" rx="5"/>
+<text x="3728.0" y="1479.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">全双向</text>
+<rect x="2610" y="1562" width="1300" height="162" fill="#ffffff" stroke="#e37e7e" stroke-width="1.8" rx="7"/>
+<text x="3260.0" y="1606.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">三条铁律（决定工程成败）：</text>
+<text x="3260.0" y="1630.8" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">1. VL Prefix 不看 Action ⇒ 推理期 Prefix KV Cache 只需计算 1 次，10 步循环零重算；</text>
+<text x="3260.0" y="1655.2" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">2. Action 读 VL KV 时加 stop_grad (SG) ⇒ 阻断随机初始化 Action Expert 高方差噪声梯度，防止洗掉 VLM 开放语言能力；</text>
+<text x="3260.0" y="1679.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">3. π₁ 中 Video 看 Action 学物理因果动力学，但 Action 严禁看 Video ⇒ 推理期直接删掉 Video 分支，零延迟享用世界模型！</text>
+<rect x="2565" y="1788" width="1390" height="686" fill="#f7fcf9" stroke="#55b884" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="3260.0" y="1824" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">G. 训练期（单步并行无循环） vs 推理期（N=10 步迭代去噪）</text>
+<text x="3260.0" y="1862" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">彻底澄清常见误解：训练期从不跑 10 步循环！只有推理期才从纯噪声循环雕刻 10 步</text>
+<rect x="2605" y="1896" width="640" height="548" fill="#ffffff" stroke="#55b884" stroke-width="1.8" rx="8"/>
+<text x="2925" y="1928" font-size="21.5" fill="#1a633d" font-weight="700" text-anchor="middle" dominant-baseline="central">训练期 Training（单步并行 · 无循环）</text>
+<rect x="2635" y="1960" width="580" height="76" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2925.0" y="1986.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">干净动作块 A₀ [B,50,32] + 采样 ε ~ N(0,I)</text>
+<text x="2925.0" y="2009.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">偏高噪时间步 τ ~ Beta(1.5, 1.0)·0.999</text>
+<line x1="2925" y1="2036" x2="2925" y2="2074" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="2635" y="2078" width="580" height="68" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2925.0" y="2099.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">一步直线插值：x_τ = (1−τ)ε + τ A₀</text>
+<text x="2925.0" y="2124.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">真值恒定速度场：u_τ = A₀ − ε</text>
+<line x1="2925" y1="2146" x2="2925" y2="2184" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="2635" y="2188" width="580" height="72" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2925.0" y="2211.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">VLM + Action Expert 各前向仅 1 次！</text>
+<text x="2925.0" y="2236.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">(VLM→Expert 经 stop_grad 绝缘)</text>
+<line x1="2925" y1="2260" x2="2925" y2="2298" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="2635" y="2302" width="580" height="118" fill="#f48c8c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2925.0" y="2325.4" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">联合 Knowledge Insulation 总 Loss：</text>
+<text x="2925.0" y="2349.1" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">L = L_CE(VLM: Web/CoT/FAST)</text>
+<text x="2925.0" y="2372.9" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">  + 10.0 · ||M ⊙ (v_θ − (A₀−ε))||²</text>
+<text x="2925.0" y="2396.6" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">(M 屏蔽零填充列与回合越界步)</text>
+<rect x="3275" y="1896" width="640" height="548" fill="#ffffff" stroke="#3d7bb8" stroke-width="1.8" rx="8"/>
+<text x="3595" y="1928" font-size="21.5" fill="#194a7a" font-weight="700" text-anchor="middle" dominant-baseline="central">推理期 Inference（VLM×1 + Expert×10）</text>
+<rect x="3305" y="1960" width="580" height="76" fill="#85c7eb" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3595.0" y="1986.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">① VLM Prefix 算 1 次 → 缓存 18 层 KV</text>
+<text x="3595.0" y="2009.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">② 采样纯噪声 x₀ = randn(1, 50, 32)</text>
+<line x1="3595" y1="2036" x2="3595" y2="2074" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="3305" y="2078" width="580" height="76" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3595.0" y="2104.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Step 0–1 (τ=0.0→0.2 · 高噪)：</text>
+<text x="3595.0" y="2127.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">同一 Expert θ 锁定左绕/右绕宏观模态</text>
+<line x1="3595" y1="2154" x2="3595" y2="2192" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="3305" y="2196" width="580" height="76" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3595.0" y="2222.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Step 2–6 (τ=0.2→0.7 · 中噪)：</text>
+<text x="3595.0" y="2245.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">雕刻整段 1 秒平滑速度曲线与双臂协同</text>
+<line x1="3595" y1="2272" x2="3595" y2="2310" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="3305" y="2314" width="580" height="106" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3595.0" y="2343.2" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Step 7–9 (τ=0.7→1.0 · 低噪精修)：</text>
+<text x="3595.0" y="2367.0" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">精调毫米级位姿与夹爪闭合时机</text>
+<text x="3595.0" y="2390.8" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">→ 输出干净 x₁₀ [1, 50, 32] (仅 ~73ms)</text>
+<rect x="2565" y="2506" width="1390" height="686" fill="#f7f9fc" stroke="#6c8ab8" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="3260.0" y="2542" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">H. 输出张量 → 电机力矩 6 步落地 &amp; π₀ → π₁ 动作专家演进规格</text>
+<text x="3260.0" y="2580" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">无量纲 [-1, 1] 张量经反归一化/安全护栏/底层伺服驱动电机；及四代 π 系列专家演进对比</text>
+<rect x="2605" y="2608" width="398" height="74" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2804.0" y="2633.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">① 切片有效维</text>
+<text x="2804.0" y="2656.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">(1,50,32) → (50,14)</text>
+<rect x="3052" y="2608" width="416" height="74" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3260.0" y="2633.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">② q01/q99 反归一化</text>
+<text x="3260.0" y="2656.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">[-1,1] → 弧度 rad / 米 m</text>
+<rect x="3517" y="2608" width="398" height="74" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3716.0" y="2633.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">③ 空间还原</text>
+<text x="3716.0" y="2656.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Δq+q_t / Rotate6D→R</text>
+<rect x="3517" y="2718" width="398" height="74" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3716.0" y="2743.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">④ RHC / RTC 队列</text>
+<text x="3716.0" y="2766.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">取前 25 步 + 边界平滑</text>
+<rect x="3052" y="2718" width="416" height="74" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="3260.0" y="2743.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">⑤ IK + 安全限幅</text>
+<text x="3260.0" y="2766.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">关节限位 / 速度与 Jerk 保护</text>
+<rect x="2605" y="2718" width="398" height="74" fill="#85c7eb" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2804.0" y="2743.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">⑥ 1000Hz PD+重力补偿</text>
+<text x="2804.0" y="2766.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">τ = Kp·e + Kd·ė → 电机!</text>
+<line x1="3003" y1="2645" x2="3048" y2="2645" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="3468" y1="2645" x2="3513" y2="2645" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="3716" y1="2682" x2="3716" y2="2714" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="3517" y1="2755" x2="3472" y2="2755" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="3052" y1="2755" x2="3007" y2="2755" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="2605" y="2824" width="155" height="56" fill="#25313a" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="2682.5" y="2852" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">版本</text>
+<rect x="2760" y="2824" width="240" height="56" fill="#25313a" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="2880.0" y="2852" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">VLM 骨干</text>
+<rect x="3000" y="2824" width="270" height="56" fill="#25313a" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="3135.0" y="2852" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">Action Expert 规模</text>
+<rect x="3270" y="2824" width="325" height="56" fill="#25313a" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="3432.5" y="2852" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">时间调制与状态</text>
+<rect x="3595" y="2824" width="320" height="56" fill="#25313a" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="3755.0" y="2852" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">关键升级与视界</text>
+<rect x="2605" y="2880" width="155" height="64" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="2682.5" y="2912.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">π₀ (24.10)</text>
+<rect x="2760" y="2880" width="240" height="64" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="2880.0" y="2912.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">PaliGemma 3B</text>
+<rect x="3000" y="2880" width="270" height="64" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3135.0" y="2912.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">311M (18L, d=1024)</text>
+<rect x="3270" y="2880" width="325" height="64" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3432.5" y="2912.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">concat+MLP · 连续 State</text>
+<rect x="3595" y="2880" width="320" height="64" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3755.0" y="2912.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">首创 MoT + 10步 OT-CFM (50Hz)</text>
+<rect x="2605" y="2944" width="155" height="64" fill="#f4f7fa" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="2682.5" y="2976.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">π₀.₅ (25.04)</text>
+<rect x="2760" y="2944" width="240" height="64" fill="#f4f7fa" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="2880.0" y="2976.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">PaliGemma 3B</text>
+<rect x="3000" y="2944" width="270" height="64" fill="#f4f7fa" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3135.0" y="2976.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">311M (18L, d=1024)</text>
+<rect x="3270" y="2944" width="325" height="64" fill="#f4f7fa" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3432.5" y="2976.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">adaRMSNorm · 文本 State</text>
+<rect x="3595" y="2944" width="320" height="64" fill="#f4f7fa" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3755.0" y="2976.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">KI 停梯度 + 陌生家庭 10-15min</text>
+<rect x="2605" y="3008" width="155" height="64" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="2682.5" y="3040.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">π₀.₆~₀.₇</text>
+<rect x="2760" y="3008" width="240" height="64" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="2880.0" y="3040.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">Gemma3 4B</text>
+<rect x="3000" y="3008" width="270" height="64" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3135.0" y="3040.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">860M Flow Expert</text>
+<rect x="3270" y="3008" width="325" height="64" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3432.5" y="3040.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">adaRMS + MEM + Train-RTC</text>
+<rect x="3595" y="3008" width="320" height="64" fill="#ffffff" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3755.0" y="3040.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">RECAP RL + 14B WM · 视界 39s</text>
+<rect x="2605" y="3072" width="155" height="64" fill="#edf8f3" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="2682.5" y="3104.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">π₁ (26.12)</text>
+<rect x="2760" y="3072" width="240" height="64" fill="#edf8f3" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="2880.0" y="3104.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Qwen3-8B+自研ViT</text>
+<rect x="3000" y="3072" width="270" height="64" fill="#edf8f3" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3135.0" y="3104.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Joint Act+Vid + Value</text>
+<rect x="3270" y="3072" width="325" height="64" fill="#edf8f3" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3432.5" y="3104.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">共享时间投影 + mRoPE</text>
+<rect x="3595" y="3072" width="320" height="64" fill="#edf8f3" stroke="#cfd8e0" stroke-width="1.2" rx="2"/>
+<text x="3755.0" y="3104.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">训练期视频(0ms) · 视界 6分53秒!</text>
+<rect x="340.0" y="3252" width="42" height="30" fill="#899afa" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="396.0" y="3267" font-size="23" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">主干 / 残差 / 投影</text>
+<rect x="750.0" y="3252" width="42" height="30" fill="#f8b654" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="806.0" y="3267" font-size="23" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">Joint MQA / 注意力</text>
+<rect x="1170.0" y="3252" width="42" height="30" fill="#b5d97c" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="1226.0" y="3267" font-size="23" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">Action Expert / SwiGLU / Flow</text>
+<rect x="1725.0" y="3252" width="42" height="30" fill="#66c7ba" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="1781.0" y="3267" font-size="23" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">时间调制 adaRMSNorm / 门控</text>
+<rect x="2260.0" y="3252" width="42" height="30" fill="#c39ef3" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="2316.0" y="3267" font-size="23" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">视觉编码 / 输入嵌入</text>
+<rect x="2700.0" y="3252" width="42" height="30" fill="#f48c8c" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="2756.0" y="3267" font-size="23" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">噪声 / stop_grad / Loss</text>
+<rect x="3180.0" y="3252" width="42" height="30" fill="#85c7eb" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="3236.0" y="3267" font-size="23" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">KV Cache / 物理控制输出</text>
+<text x="2000" y="3338" font-size="22" fill="#586873" font-weight="400" text-anchor="middle" dominant-baseline="central">精确规格核验自 Physical Intelligence 一手论文 (π₀ arXiv:2410.24164 · π₀.₅ 2504.16054 · KI 2505.23705 · π₁ pi1.pdf) 与 openpi 源码 (pi0.py / gemma.py)。</text>
+</svg>
