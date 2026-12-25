@@ -343,6 +343,9 @@ Karras et al.（[`arXiv:2206.00364`](https://arxiv.org/pdf/2206.00364)）直接�
 
 ### 3.3 Flow Matching 整体架构图与速度场网络内部结构
 
+![Flow Matching & Rectified Flow 专属超清模型架构全景（8000×6800）](../figures/diffusion_flow_matching/flow_matching_architecture.png)
+*自绘 Flow Matching 专属电路级结构总图（**8000×6800 超清 PNG** · [打开无限放大矢量 SVG 原图 ↗](../figures/diffusion_flow_matching/flow_matching_architecture.svg)）：精确核验自 Lipman et al. (`2210.02747`)、Liu et al. Rectified Flow (`2209.03003`)、Shortcut (`2410.12557`)、MeanFlow (`2505.13447`)、FPO (`2510.09976`) 与 `openpi` / `Isaac-GR00T` 源码。**中央自下而上**完整展示直线插值输入 → 速度场网络 $v_\theta(x_t, t, c)$（$N$ 层 `adaRMSNorm + QK-Norm + Joint/Cross-Attn + SwiGLU`）→ $K=4\text{–}10$ 步前向欧拉积分环；**左侧 A–D** 放大 OT-CFM 笔直传输几何、单层速度块电路、连续性方程与 CFM 梯度等价证明，以及 Uniform / Logit-Normal / `Beta(1.5,1)` 三大时间步采样分布；**右侧 E–H** 剖析 Rectified Flow 轨迹解交叉与 2-RF 拉直、完整 PyTorch 代码与 **`openpi` vs `GR00T` 时间符号踩坑对照**、Flow Matching vs Diffusion 全维对比表，以及 Shortcut/MeanFlow/FPO/$\pi_1$ 前沿生态。*
+
 #### （1）训练期 vs 推理期端到端架构图（Mermaid）
 
 ```mermaid

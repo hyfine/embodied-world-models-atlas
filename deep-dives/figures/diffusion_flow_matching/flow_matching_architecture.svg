@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4000 3400" width="4000" height="3400" role="img" aria-labelledby="t d" font-family="STHeiti, PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, sans-serif">
+<title id="t">Flow Matching &amp; Rectified Flow 模型架构全景</title>
+<desc id="d">涵盖 OT-CFM 速度场网络 v_θ(x_t,t,c)、连续性方程与 CFM 梯度等价定理、时间步采样分布、Rectified Flow 解交叉拉直、openpi vs GR00T 时间符号对照及前沿单步/RL 生态。</desc>
+<defs>
+  <marker id="arr" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#44515a"/></marker>
+  <marker id="arr-b" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#2b6cb0"/></marker>
+  <marker id="arr-g" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#2c7a5b"/></marker>
+  <marker id="arr-r" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 L3.5 6 z" fill="#b83b3b"/></marker>
+</defs>
+<rect width="4000" height="3400" fill="white"/>
+
+<text x="2000" y="68.0" font-size="54" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Flow Matching &amp; Rectified Flow 模型架构全景（OT-CFM · ICLR 2023 → 2026 VLA 主流）</text>
+<text x="2000" y="134.0" font-size="30" fill="#33434d" font-weight="500" text-anchor="middle" dominant-baseline="central">免模拟直线最优传输路径 x_t = (1−t)x₀ + t·x₁  |  恒定目标速度场 u_t = x₁ − x₀  |  仅需 4–10 步欧拉 ODE 积分</text>
+<text x="2000" y="186.0" font-size="24" fill="#4c5d67" font-weight="400" text-anchor="middle" dominant-baseline="central">起源：Lipman et al. (2210.02747) · Liu et al. Rectified Flow (2209.03003) · Albergo &amp; Vanden-Eijnden (2209.15571) · 广泛用于 SD3 / Flux / π₀~π₁ / GR00T / SmolVLA</text>
+<text x="1985" y="238.0" font-size="24.5" fill="#1b4d45" font-weight="700" text-anchor="middle" dominant-baseline="central">整体架构：自下而上（直线插值输入 → 速度场网络 v_θ(x_t, t, c) → K 步前向欧拉积分环）</text>
+<rect x="1615" y="272" width="740" height="74" fill="#85c7eb" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1985.0" y="309.0" font-size="21" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">最终干净样本 x₁（图像 VAE Decode → 像素  |  具身动作反归一化 → 50Hz 电机控制）</text>
+<line x1="1985" y1="408" x2="1985" y2="350" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1525" y="408" width="920" height="138" fill="#f3fbf6" stroke="#2c7a5b" stroke-width="2.4" rx="10"/>
+<text x="1985" y="438.0" font-size="21.5" fill="#17523b" font-weight="700" text-anchor="middle" dominant-baseline="central">确定性 ODE 数值积分器（循环 K = 4 ~ 10 步 · 100% 共享同一套速度场权重 θ）</text>
+<rect x="1560" y="462" width="850" height="66" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1985.0" y="482.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">前向欧拉步（Euler，Δt = 1/K）：   x_{t + Δt}  =  x_t  +  Δt · v_θ(x_t,  t,  c)</text>
+<text x="1985.0" y="507.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">(可选二阶 Midpoint / Heun 积分；GR00T N1.7 仅 K=4 步，π₀ / SmolVLA 为 K=10 步！)</text>
+<line x1="1985" y1="598" x2="1985" y2="550" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1615" y="598" width="740" height="78" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1985.0" y="623.8" font-size="20" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">Output Head：Final adaRMSNorm(c_t) → Zero-Init Linear(d → D)</text>
+<text x="1985.0" y="650.2" font-size="20" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">输出预测瞬时速度场 v_θ(x_t, t, c)  [与 x_t 严格同形：(B,H,D) 或 (B,C,H,W)]</text>
+<path d="M 2445 476 H 2518 V 2614 H 1742 V 2596" fill="none" stroke="#2c7a5b" stroke-width="3.0" stroke-dasharray="10 6" marker-end="url(#arr-g)"/>
+<rect x="2488" y="1480" width="60" height="290" fill="#ffffff" stroke="#2c7a5b" stroke-width="1.8" rx="8"/>
+<text x="2518" y="1560.7" font-size="19.5" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">第</text>
+<text x="2518" y="1586.4" font-size="19.5" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">k+1</text>
+<text x="2518" y="1612.1" font-size="19.5" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">步</text>
+<text x="2518" y="1637.9" font-size="19.5" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">推</text>
+<text x="2518" y="1663.6" font-size="19.5" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">进</text>
+<text x="2518" y="1689.4" font-size="19.5" fill="#1f6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">x_{t+Δt}</text>
+<rect x="1490" y="720" width="976" height="1690" fill="#fafcff" stroke="#526a85" stroke-width="2.2" rx="12" stroke-dasharray="12 8"/>
+<text x="1978" y="756.0" font-size="23.5" fill="#1c354f" font-weight="700" text-anchor="middle" dominant-baseline="central">核心速度场网络 v_θ(x_t, t, c)：N × Flow Transformer / MoT Block（N = 16 ~ 32 层）</text>
+<text x="1978" y="788.0" font-size="18.5" fill="#9e3535" font-weight="500" text-anchor="middle" dominant-baseline="central">输入是当前中间态粒子位置 x_t，输出不是图片/动作本身，而是“粒子此刻应朝哪个方向以多快速度移动”！</text>
+<rect x="1524" y="828" width="908" height="260" fill="#ffffff" stroke="#7e95ad" stroke-width="1.8" rx="9"/>
+<text x="1978" y="852.0" font-size="20" fill="#1c354f" font-weight="700" text-anchor="middle" dominant-baseline="central">Flow Block N（顶层 · 例 Layer 18 / 24 / 32）</text>
+<rect x="1548" y="876" width="412" height="196" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1754.0" y="938.4" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Sublayer 1：条件化注意力</text>
+<text x="1754.0" y="962.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">adaRMSNorm(c_t) → QK-Norm</text>
+<text x="1754.0" y="985.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ Joint / Cross-Attn (读条件 c KV)</text>
+<text x="1754.0" y="1009.6" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ Zero-Init Gate g₁ ⊙ + 残差</text>
+<rect x="1994" y="876" width="412" height="196" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2200.0" y="938.4" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Sublayer 2：通道混合 FFN</text>
+<text x="2200.0" y="962.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">adaRMSNorm(c_t)</text>
+<text x="2200.0" y="985.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ SwiGLU (W_gate ⊙ W_up → W_down)</text>
+<text x="2200.0" y="1009.6" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ Zero-Init Gate g₂ ⊙ + 残差</text>
+<line x1="1960" y1="970.0" x2="1990" y2="970.0" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1524" y="1124" width="908" height="292" fill="#ffffff" stroke="#7e95ad" stroke-width="1.8" rx="9"/>
+<text x="1978" y="1148.0" font-size="20" fill="#1c354f" font-weight="700" text-anchor="middle" dominant-baseline="central">Flow Block 3 ~ Block N−1（同构堆叠 · 全程保持恒定序列长度与隐藏宽 d）</text>
+<rect x="1548" y="1172" width="412" height="228" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1754.0" y="1250.4" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Sublayer 1：条件化注意力</text>
+<text x="1754.0" y="1274.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">adaRMSNorm(c_t) → QK-Norm</text>
+<text x="1754.0" y="1297.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ Joint / Cross-Attn (读条件 c KV)</text>
+<text x="1754.0" y="1321.6" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ Zero-Init Gate g₁ ⊙ + 残差</text>
+<rect x="1994" y="1172" width="412" height="228" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2200.0" y="1250.4" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Sublayer 2：通道混合 FFN</text>
+<text x="2200.0" y="1274.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">adaRMSNorm(c_t)</text>
+<text x="2200.0" y="1297.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ SwiGLU (W_gate ⊙ W_up → W_down)</text>
+<text x="2200.0" y="1321.6" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ Zero-Init Gate g₂ ⊙ + 残差</text>
+<line x1="1960" y1="1282.0" x2="1990" y2="1282.0" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1524" y="1452" width="908" height="260" fill="#ffffff" stroke="#7e95ad" stroke-width="1.8" rx="9"/>
+<text x="1978" y="1476.0" font-size="20" fill="#1c354f" font-weight="700" text-anchor="middle" dominant-baseline="central">Flow Block 2（例 SmolVLA 奇数层 Cross-Attn / π₀ Joint MQA）</text>
+<rect x="1548" y="1500" width="412" height="196" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1754.0" y="1562.4" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Sublayer 1：条件化注意力</text>
+<text x="1754.0" y="1586.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">adaRMSNorm(c_t) → QK-Norm</text>
+<text x="1754.0" y="1609.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ Joint / Cross-Attn (读条件 c KV)</text>
+<text x="1754.0" y="1633.6" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ Zero-Init Gate g₁ ⊙ + 残差</text>
+<rect x="1994" y="1500" width="412" height="196" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2200.0" y="1562.4" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Sublayer 2：通道混合 FFN</text>
+<text x="2200.0" y="1586.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">adaRMSNorm(c_t)</text>
+<text x="2200.0" y="1609.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ SwiGLU (W_gate ⊙ W_up → W_down)</text>
+<text x="2200.0" y="1633.6" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ Zero-Init Gate g₂ ⊙ + 残差</text>
+<line x1="1960" y1="1594.0" x2="1990" y2="1594.0" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1524" y="1748" width="908" height="260" fill="#ffffff" stroke="#7e95ad" stroke-width="1.8" rx="9"/>
+<text x="1978" y="1772.0" font-size="20" fill="#1c354f" font-weight="700" text-anchor="middle" dominant-baseline="central">Flow Block 1（底层 · 接收带噪插值嵌入 + 位置编码）</text>
+<rect x="1548" y="1796" width="412" height="196" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1754.0" y="1858.4" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Sublayer 1：条件化注意力</text>
+<text x="1754.0" y="1882.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">adaRMSNorm(c_t) → QK-Norm</text>
+<text x="1754.0" y="1905.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ Joint / Cross-Attn (读条件 c KV)</text>
+<text x="1754.0" y="1929.6" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ Zero-Init Gate g₁ ⊙ + 残差</text>
+<rect x="1994" y="1796" width="412" height="196" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2200.0" y="1858.4" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Sublayer 2：通道混合 FFN</text>
+<text x="2200.0" y="1882.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">adaRMSNorm(c_t)</text>
+<text x="2200.0" y="1905.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ SwiGLU (W_gate ⊙ W_up → W_down)</text>
+<text x="2200.0" y="1929.6" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ Zero-Init Gate g₂ ⊙ + 残差</text>
+<line x1="1960" y1="1890.0" x2="1990" y2="1890.0" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1978" y1="1748" x2="1978" y2="1716" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1978" y1="1452" x2="1978" y2="1420" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1978" y1="1124" x2="1978" y2="1092" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1978" y1="828" x2="1978" y2="680" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1524" y="2076" width="442" height="140" fill="#c39ef3" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1745.0" y="2110.4" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输入投影 + 位置编码：</text>
+<text x="1745.0" y="2134.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 图像：Patchify Conv(p×p) + 2D RoPE</text>
+<text x="1745.0" y="2157.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 具身：Linear(D→d) / 本体路由</text>
+<text x="1745.0" y="2181.6" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">  + 1D RoPE / mRoPE → [B, H, d]</text>
+<line x1="1745" y1="2076" x2="1745" y2="2012" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="1988" y="2076" width="444" height="140" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2210.0" y="2110.4" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">连续流时间步调制向量 c_t [B, d]：</text>
+<text x="2210.0" y="2134.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">SinCos(t) → Linear → Swish → Linear</text>
+<text x="2210.0" y="2157.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">→ 经 adaRMSNorm / Global-AdaLN</text>
+<text x="2210.0" y="2181.6" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">  注入全部 N 层（Zero-Init 门控！）</text>
+<path d="M 2432 2146 H 2454 V 958 H 2436" fill="none" stroke="#18786d" stroke-width="2.2" stroke-dasharray="7 4" marker-end="url(#arr)"/>
+<rect x="1524" y="2248" width="908" height="134" fill="#85c7eb" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1978.0" y="2290.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">外部多模态条件 c（全程仅前向编码 1 次，K 步欧拉循环零重算！）：</text>
+<text x="1978.0" y="2315.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 具身 VLA：PaliGemma / Gemma3 / Qwen3-VL / Eagle Prefix KV Cache (训练期加 stop_grad 知识绝缘)</text>
+<text x="1978.0" y="2339.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 图像/视频：MMDiT 双流联合自注意（SD3 / Flux：T5-XXL + CLIP 文本流与图像潜流双向交互）</text>
+<rect x="1510" y="2468" width="465" height="124" fill="#ffeaea" stroke="#b83b3b" stroke-width="1.8" rx="7"/>
+<text x="1742.5" y="2493.4" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">输入 1：当前流位置 x_t</text>
+<text x="1742.5" y="2517.8" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">• 推理起点 (t=0)：x₀ ~ N(0, I)</text>
+<text x="1742.5" y="2542.2" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">• 训练期一步直线插值：</text>
+<text x="1742.5" y="2566.6" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">  x_t = (1 − t)·x₀ + t·x₁</text>
+<rect x="2005" y="2468" width="455" height="124" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="2232.5" y="2493.4" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输入 2：连续流时间 t ∈ [0, 1]</text>
+<text x="2232.5" y="2517.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 推理：等距 0, 1/K, ..., (K−1)/K</text>
+<text x="2232.5" y="2542.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 训练：Logit-Normal (SD3/Flux)</text>
+<text x="2232.5" y="2566.6" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">  或 Beta(1.5, 1.0) (π₀/GR00T)</text>
+<path d="M 1510 2530 H 1468 V 2146 H 1520" fill="none" stroke="#b83b3b" stroke-width="2.4" marker-end="url(#arr-r)"/>
+<path d="M 2460 2530 H 2480 V 2146 H 2436" fill="none" stroke="#18786d" stroke-width="2.4" marker-end="url(#arr)"/>
+<rect x="1510" y="2636" width="950" height="134" fill="#eef3ff" stroke="#5f7ec2" stroke-width="1.8" rx="7"/>
+<text x="1985.0" y="2690.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输入 3：观测/语义条件 c（实时多视角 RGB + 任务指令 + 本体状态 q_t / 文本提示词）</text>
+<text x="1985.0" y="2715.5" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">经冻结/共训 VLM 或文本编码器一次前向编码为条件 KV Cache 供 v_θ 每层读取</text>
+<line x1="1990" y1="2636" x2="1990" y2="2386" stroke="#2b6cb0" stroke-width="2.4" marker-end="url(#arr-b)"/>
+<rect x="1510" y="2826" width="950" height="338" fill="#f4f7f9" stroke="#7c93a6" stroke-width="1.8" rx="7"/>
+<text x="1985.0" y="2932.3" font-size="19" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">一句话读懂 Flow Matching 与 Diffusion 的本质区别：</text>
+<text x="1985.0" y="2957.4" font-size="19" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• Diffusion 先走弯曲的随机微分方程 (SDE) 把数据加噪，再费力绕弯预测噪声 ε 或得分 ∇log p_t；</text>
+<text x="1985.0" y="2982.5" font-size="19" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• Flow Matching 直接在噪声粒子 x₀ 与真实数据 x₁ 之间拉一条笔直线段 x_t = (1−t)x₀ + t·x₁，</text>
+<text x="1985.0" y="3007.5" font-size="19" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  让神经网络直接拟合这条直线的恒定切线速度 u_t = x₁ − x₀！</text>
+<text x="1985.0" y="3032.6" font-size="19" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 轨道越直 ⇒ 数值 ODE 截断误差越小 ⇒ 无需复杂方差日程 β_t、无需 ELBO 权重调参、</text>
+<text x="1985.0" y="3057.7" font-size="19" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  4–10 步简单前向欧拉积分就能生成 50 Hz 极度丝滑的多模态连续机器人动作与 4K 图像！</text>
+<rect x="45" y="260" width="1390" height="750" fill="#fbfdf7" stroke="#9ac955" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="740.0" y="296.0" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">A. 核心物理直觉：OT-CFM 笔直最优传输路径 vs 扩散弯曲路径</text>
+<text x="740.0" y="334.0" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">把噪声分布 p₀ = N(0,I) 想象成粒子云，Flow Matching 学习一个速度场 v_θ 把粒子沿直线搬运成数据雕塑 p₁</text>
+<rect x="95" y="374" width="1290" height="310" fill="#ffffff" stroke="#b8d48c" stroke-width="1.8" rx="10"/>
+<ellipse cx="260" cy="528" rx="110" ry="118" fill="#ffe6e6" stroke="#d16060" stroke-width="2.2" stroke-dasharray="7 4"/>
+<text x="260" y="512.0" font-size="22" fill="#9c2b2b" font-weight="700" text-anchor="middle" dominant-baseline="central">p₀ = N(0, I)</text>
+<text x="260" y="535.8" font-size="18.5" fill="#7a3030" font-weight="500" text-anchor="middle" dominant-baseline="central">标准高斯噪声</text>
+<text x="260" y="560.2" font-size="18.5" fill="#7a3030" font-weight="500" text-anchor="middle" dominant-baseline="central">起点 x₀ (t=0)</text>
+<ellipse cx="1210" cy="450" rx="115" ry="56" fill="#dff5ec" stroke="#2c7a5b" stroke-width="2.2"/>
+<text x="1210" y="438.1" font-size="18" fill="#14543c" font-weight="700" text-anchor="middle" dominant-baseline="central">合法模态 A (左绕)</text>
+<text x="1210" y="461.9" font-size="18" fill="#14543c" font-weight="700" text-anchor="middle" dominant-baseline="central">x₁^(A) (t=1)</text>
+<ellipse cx="1210" cy="606" rx="115" ry="56" fill="#dff5ec" stroke="#2c7a5b" stroke-width="2.2"/>
+<text x="1210" y="594.1" font-size="18" fill="#14543c" font-weight="700" text-anchor="middle" dominant-baseline="central">合法模态 B (右绕)</text>
+<text x="1210" y="617.9" font-size="18" fill="#14543c" font-weight="700" text-anchor="middle" dominant-baseline="central">x₁^(B) (t=1)</text>
+<path d="M 370 486 C 580 370, 860 565, 1090 455" fill="none" stroke="#d98218" stroke-width="3.2" stroke-dasharray="10 6" marker-end="url(#arr)"/>
+<text x="725" y="412.0" font-size="18.5" fill="#a8610c" font-weight="700" text-anchor="middle" dominant-baseline="central">传统 Diffusion (VP-SDE)：弯曲路径 → 需 50–1000 小步才不偏离！</text>
+<line x1="370" y1="515" x2="1090" y2="458" stroke="#1b7a5e" stroke-width="4.0" marker-end="url(#arr-g)"/>
+<line x1="370" y1="558" x2="1090" y2="604" stroke="#1b7a5e" stroke-width="4.0" marker-end="url(#arr-g)"/>
+<circle cx="730" cy="486" r="10" fill="#1b7a5e"/>
+<text x="730" y="524.0" font-size="20" fill="#125c46" font-weight="700" text-anchor="middle" dominant-baseline="central">OT-CFM 笔直插值：x_t = (1−t)x₀ + t·x₁</text>
+<text x="730" y="558.0" font-size="19" fill="#125c46" font-weight="600" text-anchor="middle" dominant-baseline="central">恒定条件速度场：u_t(x_t | x₁) = dx_t/dt = x₁ − x₀</text>
+<text x="730" y="646.0" font-size="19" fill="#1b4d45" font-weight="700" text-anchor="middle" dominant-baseline="central">★ 仅需 K = 4~10 步大跨度前向欧拉即可精准落入多模态合法轨迹！★</text>
+<rect x="95" y="712" width="625" height="266" fill="#f2faea" stroke="#9ac955" stroke-width="1.8" rx="7"/>
+<text x="407.5" y="785.6" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">为什么 Flow Matching 彻底消灭了均值坍塌？</text>
+<text x="407.5" y="809.4" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 相同视觉画面 c 下，随机起点 x₀^(1) 沿速度场流入模态 A（左绕），</text>
+<text x="407.5" y="833.1" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  起点 x₀^(2) 流入模态 B（右绕）；</text>
+<text x="407.5" y="856.9" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 虽然单点条件速度 x₁−x₀ 是直线，但对所有样本取条件期望后的</text>
+<text x="407.5" y="880.6" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  边缘速度场 v*(x,t) = E[x₁−x₀ | x_t=x] 在分叉处平滑分流，</text>
+<text x="407.5" y="904.4" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  精确复现任意复杂的非高斯、多模态机器人动作分布！</text>
+<rect x="755" y="712" width="630" height="266" fill="#ffffff" stroke="#9ac955" stroke-width="1.8" rx="7"/>
+<text x="1070.0" y="773.7" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">学术精确溯源（2022 秋三大同期独立里程碑）：</text>
+<text x="1070.0" y="797.5" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">1. Rectified Flow — Liu, Gong &amp; Liu (UT Austin, 2022.09,</text>
+<text x="1070.0" y="821.2" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   arXiv:2209.03003, ICLR 2023)：直线 ODE + Reflow 解交叉；</text>
+<text x="1070.0" y="845.0" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">2. Stochastic Interpolants — Albergo &amp; Vanden-Eijnden</text>
+<text x="1070.0" y="868.8" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   (NYU, 2022.09, arXiv:2209.15571)：一般随机插值理论；</text>
+<text x="1070.0" y="892.5" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">3. Flow Matching — Lipman et al. (Meta FAIR, 2022.10,</text>
+<text x="1070.0" y="916.3" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   arXiv:2210.02747, ICLR 2023)：正式命名 FM / OT-CFM！</text>
+<rect x="45" y="1042" width="1390" height="783" fill="#f5fcfa" stroke="#59b8ab" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="740.0" y="1078.0" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">B. 速度场网络 v_θ 单层内部电路（现代 Flow DiT / MoT 标准积木）</text>
+<text x="740.0" y="1116.0" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">全面收敛至 adaRMSNorm + QK-Norm + (Joint/Cross) Attention + SwiGLU FFN + 零初始化残差门控</text>
+<rect x="118" y="1752" width="515" height="52" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="375.5" y="1778.0" font-size="20" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">输入 Token 序列 h_in  [B, H, d]</text>
+<line x1="375" y1="1752" x2="375" y2="1712" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="118" y="1654" width="515" height="54" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="375.5" y="1681.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">adaRMSNorm(h_in, c_t)  →  x_1 + 门控 g₁ (Zero-Init)</text>
+<line x1="375" y1="1654" x2="375" y2="1612" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="118" y="1538" width="515" height="70" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="375.5" y="1561.5" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Q / K / V 线性投影  +  ★ QK-Norm (RMSNorm on Q &amp; K) ★</text>
+<text x="375.5" y="1584.5" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">+ RoPE / mRoPE（防深层 Flow Transformer 注意力 logit 爆炸!）</text>
+<line x1="375" y1="1538" x2="375" y2="1496" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="118" y="1406" width="515" height="86" fill="#f8b654" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="375.5" y="1415.3" font-size="17" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">条件融合注意力（三大主流拓扑）：</text>
+<text x="375.5" y="1437.8" font-size="17" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">• π₀~π₁：Joint Self-Attn (拼 VLM Prefix KV, stop_grad)</text>
+<text x="375.5" y="1460.2" font-size="17" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">• GR00T/FLOWER：Action SA → VLM Cross-Attn</text>
+<text x="375.5" y="1482.7" font-size="17" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">• SD3/Flux：MMDiT 双流图文联合自注意</text>
+<line x1="375" y1="1406" x2="375" y2="1366" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="150" y="1312" width="450" height="50" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="375.0" y="1337.0" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">W_O 输出投影  [B, H, d]</text>
+<line x1="375" y1="1312" x2="375" y2="1280" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<circle cx="375" cy="1258" r="20" fill="#66c7ba" stroke="#44515a" stroke-width="2"/>
+<text x="375" y="1258.0" font-size="26" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">×</text>
+<text x="272" y="1258.0" font-size="18" fill="#14695e" font-weight="700" text-anchor="middle" dominant-baseline="central">门控 g₁</text>
+<line x1="375" y1="1238" x2="375" y2="1212" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<circle cx="375" cy="1190" r="20" fill="#ffffff" stroke="#44515a" stroke-width="2"/>
+<text x="375" y="1190.0" font-size="26" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">+</text>
+<path d="M 118 1778 H 72 V 1190 H 351" fill="none" stroke="#4e63b8" stroke-width="2.4" marker-end="url(#arr)"/>
+<path d="M 395 1190 H 705 V 1778 H 762" fill="none" stroke="#44515a" stroke-width="2.4" marker-end="url(#arr)"/>
+<rect x="668" y="1445" width="74" height="94" fill="#f5fcfa" stroke="none" stroke-width="1.8" rx="8"/>
+<text x="705" y="1480.1" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">h_mid</text>
+<text x="705" y="1503.9" font-size="18" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">[B,H,d]</text>
+<rect x="766" y="1752" width="582" height="52" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1057.0" y="1778.0" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">中间态 h_mid = h_in + g₁ ⊙ Attn(·)  [B, H, d]</text>
+<line x1="1057" y1="1752" x2="1057" y2="1712" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="766" y="1654" width="582" height="54" fill="#66c7ba" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1057.0" y="1681.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">Pre-FFN adaRMSNorm(h_mid, c_t)  →  x_2 + 门控 g₂ (Zero-Init)</text>
+<line x1="945" y1="1654" x2="905" y2="1608" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1169" y1="1654" x2="1209" y2="1608" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="768" y="1540" width="265" height="64" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="900.5" y="1560.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">W_gate (SwiGLU)</text>
+<text x="900.5" y="1583.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">d → d_ff (2.67–4×)</text>
+<rect x="1080" y="1540" width="265" height="64" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1212.5" y="1560.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">W_up (SwiGLU)</text>
+<text x="1212.5" y="1583.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">d → d_ff</text>
+<line x1="900" y1="1540" x2="900" y2="1500" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="815" y="1450" width="170" height="46" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="900.0" y="1473.0" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">SiLU</text>
+<line x1="900" y1="1450" x2="1030" y2="1408" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<line x1="1212" y1="1540" x2="1084" y2="1408" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<circle cx="1057" cy="1398" r="22" fill="#b5d97c" stroke="#44515a" stroke-width="2"/>
+<text x="1057" y="1398.0" font-size="29" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">⊙</text>
+<line x1="1057" y1="1376" x2="1057" y2="1344" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="835" y="1290" width="444" height="50" fill="#b5d97c" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1057.0" y="1315.0" font-size="19" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">W_down: d_ff → d</text>
+<line x1="1057" y1="1290" x2="1057" y2="1262" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<circle cx="1057" cy="1240" r="20" fill="#66c7ba" stroke="#44515a" stroke-width="2"/>
+<text x="1057" y="1240.0" font-size="26" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">×</text>
+<text x="1196" y="1240.0" font-size="18" fill="#14695e" font-weight="600" text-anchor="middle" dominant-baseline="central">门控 g₂ (Zero-Init)</text>
+<line x1="1057" y1="1220" x2="1057" y2="1202" stroke="#44515a" stroke-width="2.2" marker-end="url(#arr)"/>
+<rect x="766" y="1152" width="582" height="46" fill="#899afa" stroke="#44515a" stroke-width="1.8" rx="7"/>
+<text x="1057.0" y="1175.0" font-size="19.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">输出 h_out = h_mid + g₂ ⊙ FFN(·)  [B, H, d]</text>
+<path d="M 1348 1778 H 1404 V 1175 H 1352" fill="none" stroke="#4e63b8" stroke-width="2.4" marker-end="url(#arr)"/>
+<rect x="45" y="1858" width="1390" height="662" fill="#fffaf2" stroke="#e8a038" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="740.0" y="1894.0" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">C. 核心数学原理：连续性方程 &amp; CFM 梯度等价定理（为何免模拟？）</text>
+<text x="740.0" y="1932.0" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">为什么我们根本不知道真实边缘速度场 u_t(x)，却只需回归简单的直线速度 x₁−x₀ 就能得到完全相同的最优解？</text>
+<rect x="95" y="1966" width="1290" height="136" fill="#ffffff" stroke="#e8a038" stroke-width="1.8" rx="7"/>
+<text x="740.0" y="2009.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">1. 概率流 ODE 与连续性方程（质量守恒定律，Continuity Equation）：</text>
+<text x="740.0" y="2034.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   d φ_t(x) / dt = v_t(φ_t(x)),   φ_0(x) = x   ⇒   密度演化满足  ∂p_t(x)/∂t  +  ∇_x · (p_t(x)·v_t(x))  =  0</text>
+<text x="740.0" y="2058.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   难点：直接写出的边缘 Flow Matching 损失 L_FM(θ) = E_{t, x~p_t}[ ||v_θ(x,t) − u_t(x)||² ] 中 u_t(x) 不可计算！</text>
+<rect x="95" y="2124" width="1290" height="152" fill="#fff6e0" stroke="#c77a14" stroke-width="1.8" rx="7"/>
+<text x="740.0" y="2174.9" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">2. Lipman et al. 定理 2（Conditional Flow Matching 梯度严格等价定理）：</text>
+<text x="740.0" y="2200.0" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">   令条件损失 L_CFM(θ) = E_{t, x₀~p₀, x₁~p₁} [ || v_θ( (1−t)x₀ + t·x₁,  t )  −  (x₁ − x₀) ||₂² ]</text>
+<text x="740.0" y="2225.1" font-size="19" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">   ★ 数学铁律：  ∇_θ L_FM(θ)  ≡  ∇_θ L_CFM(θ)   （两者仅差一个与参数 θ 无关的常数 C！） ★</text>
+<rect x="95" y="2298" width="1290" height="190" fill="#ffffff" stroke="#e8a038" stroke-width="1.8" rx="7"/>
+<text x="740.0" y="2356.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">3. 三行直觉证明（最小二乘条件期望性质）：</text>
+<text x="740.0" y="2380.8" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   展开 ||v_θ − u_t(x|x₁)||² = ||v_θ||² − 2⟨v_θ, u_t(x|x₁)⟩ + const；对所有经过同一空间点 x 的样本取期望，</text>
+<text x="740.0" y="2405.2" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   交叉项中 E[u_t(x|x₁) | x_t = x] 恰好等于真实边缘速度场 u_t(x)！</text>
+<text x="740.0" y="2429.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   ⇒ 训练时无需解任何 ODE（Simulation-Free）、无需计算雅可比行列式，直接随机采 (x₀, x₁, t) 做 MSE 即可！</text>
+<rect x="45" y="2552" width="1390" height="640" fill="#fcf8ff" stroke="#a982e0" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="740.0" y="2588.0" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">D. 训练期时间步 t 采样分布设计（直接决定收敛速度与真机成功率！）</text>
+<text x="740.0" y="2626.0" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">图像生成（SD3/Flux）与机器人控制（π₀/GR00T）对最难时间区间的重心截然不同</text>
+<rect x="95" y="2662" width="1290" height="152" fill="#ffffff" stroke="#a982e0" stroke-width="1.8" rx="7"/>
+<text x="740.0" y="2725.8" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">① 均匀分布 Uniform： t ~ U(0, 1)  （最早 FM / Rectified Flow 默认）</text>
+<text x="740.0" y="2750.2" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">   特点：实现最简；但在 t→0（纯噪声）和 t→1（近干净）两端浪费了过多样本预算，大规模训练收敛较慢。</text>
+<rect x="95" y="2834" width="1290" height="152" fill="#f6f2ff" stroke="#8a63c9" stroke-width="1.8" rx="7"/>
+<text x="740.0" y="2897.8" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">② Logit-Normal 分布（SD3 / Flux 图像/视频标配，Esser et al., 2024）：</text>
+<text x="740.0" y="2922.2" font-size="18.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">   u ~ N(0, 1),  t = sigmoid(u)  ⇒  概率密度呈钟形集中在 t ≈ 0.5 中段，重点攻克决定全局构图与语义的过渡区！</text>
+<rect x="95" y="3006" width="1290" height="156" fill="#edf9f5" stroke="#2c7a5b" stroke-width="1.8" rx="7"/>
+<text x="740.0" y="3059.6" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">③ ★ 截断偏高噪 Beta(1.5, 1.0)（π₀ / π₀.₅ / GR00T / SmolVLA 具身 VLA 黄金标配）★：</text>
+<text x="740.0" y="3084.0" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">   u ~ Beta(1.5, 1.0),  τ = (1 − u)·0.999（集中在高噪声端 τ→0！）</text>
+<text x="740.0" y="3108.4" font-size="18.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">   物理原因：机器人条件动作预测 E[A | O_t] 在高噪声端最依赖复杂多视角视觉推理，低噪端平滑插值本身很容易！</text>
+<rect x="2565" y="260" width="1390" height="730" fill="#fff7f7" stroke="#e37e7e" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="3260.0" y="296.0" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">E. Rectified Flow：轨迹解交叉（Rewiring）与 Reflow 1 步拉直</text>
+<text x="3260.0" y="334.0" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">独立随机配对 (x₀, x₁) 必然出现连线交叉 → 在交叉点期望速度被迫折弯！Reflow 一次即大幅拉直</text>
+<rect x="2610" y="372" width="625" height="290" fill="#ffffff" stroke="#d97575" stroke-width="1.8" rx="8"/>
+<text x="2922" y="404.0" font-size="19.5" fill="#9c2b2b" font-weight="700" text-anchor="middle" dominant-baseline="central">1-Rectified Flow（独立配对 → 轨迹交叉折弯）</text>
+<line x1="2710" y1="455" x2="3130" y2="610" stroke="#d97575" stroke-width="2.6" stroke-dasharray="7 4" marker-end="url(#arr-r)"/>
+<line x1="2710" y1="610" x2="3130" y2="455" stroke="#d97575" stroke-width="2.6" stroke-dasharray="7 4" marker-end="url(#arr-r)"/>
+<path d="M 2710 455 Q 2922 515 3130 455" fill="none" stroke="#2b6cb0" stroke-width="3.5" marker-end="url(#arr-b)"/>
+<path d="M 2710 610 Q 2922 550 3130 610" fill="none" stroke="#2b6cb0" stroke-width="3.5" marker-end="url(#arr-b)"/>
+<circle cx="2922" cy="532" r="9" fill="#c74e4e"/>
+<text x="2922" y="642.0" font-size="17.5" fill="#6b3232" font-weight="600" text-anchor="middle" dominant-baseline="central">交叉点处 ODE 速度取平均 → 蓝线自动“换轨”但带曲率</text>
+<rect x="3265" y="372" width="645" height="290" fill="#f2faf5" stroke="#2c7a5b" stroke-width="2.0" rx="8"/>
+<text x="3587" y="404.0" font-size="19.5" fill="#17523b" font-weight="700" text-anchor="middle" dominant-baseline="central">2-Rectified Flow（Reflow 重新配对 → 彻底笔直!）</text>
+<line x1="3360" y1="465" x2="3810" y2="465" stroke="#2c7a5b" stroke-width="4.0" marker-end="url(#arr-g)"/>
+<line x1="3360" y1="595" x2="3810" y2="595" stroke="#2c7a5b" stroke-width="4.0" marker-end="url(#arr-g)"/>
+<text x="3587" y="518.1" font-size="18" fill="#14543c" font-weight="700" text-anchor="middle" dominant-baseline="central">用 1-RF 生成配对 (z₀, z₁ = ODE(z₀)) 再训一遍</text>
+<text x="3587" y="541.9" font-size="18" fill="#14543c" font-weight="700" text-anchor="middle" dominant-baseline="central">严格不交叉 ⇒ 传输代价单调降低 ⇒ 几乎 1 步直出！</text>
+<text x="3587" y="642.0" font-size="17.5" fill="#1b6b4e" font-weight="700" text-anchor="middle" dominant-baseline="central">★ Reflow + 蒸馏：无需 GAN 即可实现 1 步高质量生成！★</text>
+<rect x="2610" y="690" width="1300" height="266" fill="#ffffff" stroke="#e37e7e" stroke-width="1.8" rx="7"/>
+<text x="3260.0" y="774.2" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">Reflow 两步极简算法（Liu et al., ICLR 2023）：</text>
+<text x="3260.0" y="798.6" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• Step 1 (1-RF)：从独立分布采样 (x₀ ~ N(0,I), x₁ ~ p_data)，训出第一代速度场 v_θ^{(1)}；</text>
+<text x="3260.0" y="823.0" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• Step 2 (Reflow → 2-RF)：随机采样大量噪声 z₀，用 v_θ^{(1)} 跑 ODE 得到终点 z₁ = Flow^{(1)}(z₀)，</text>
+<text x="3260.0" y="847.4" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  将这批已自然“解交叉”的新配对 (z₀, z₁) 当作新训练集，用完全相同的 OT-CFM Loss 训出 v_θ^{(2)}！</text>
+<text x="3260.0" y="871.8" font-size="18.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• 数学保证（Theorem 3.3）：每次 Reflow 严格保持边缘分布 p₁ 不变，同时严格降低凸传输代价与路径曲率。</text>
+<rect x="2565" y="1022" width="1390" height="808" fill="#f7f9fc" stroke="#6c8ab8" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="3260.0" y="1058.0" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">F. Flow Matching 训练/推理 PyTorch 核心代码 &amp; 源码“时间符号踩坑表”</text>
+<text x="3260.0" y="1096.0" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">⚠️ 复现必看：openpi 与 GR00T / 论文对 t=0 与 t=1 谁是噪声的约定完全相反，混用必崩！</text>
+<rect x="2605" y="1126" width="1310" height="480" fill="#15252b" stroke="#3c5863" stroke-width="2.0" rx="10"/>
+<text x="2628" y="1152.0" font-size="17.5" fill="#9de8c8" font-weight="500" text-anchor="start" dominant-baseline="central"># 1. 训练单步（无 ODE 循环！GR00T / 论文标准约定: t=0 噪声 -&gt; t=1 数据）</text>
+<text x="2628" y="1175.0" font-size="17.5" fill="#ffd28c" font-weight="500" text-anchor="start" dominant-baseline="central">def flow_matching_loss(v_net, x1, cond, mask):</text>
+<text x="2628" y="1198.0" font-size="17.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">    B = x1.shape[0]</text>
+<text x="2628" y="1221.0" font-size="17.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">    u = torch.distributions.Beta(1.5, 1.0).sample((B,)).to(x1.device)</text>
+<text x="2628" y="1244.0" font-size="17.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">    t = (1.0 - u) * 0.999                       # 偏向高噪声区 t -&gt; 0</text>
+<text x="2628" y="1267.0" font-size="17.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">    x0 = torch.randn_like(x1)                   # 标准高斯噪声起点</text>
+<text x="2628" y="1290.0" font-size="17.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">    t_v = t.view(-1, *([1] * (x1.ndim - 1)))</text>
+<text x="2628" y="1313.0" font-size="17.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">    xt = (1.0 - t_v) * x0 + t_v * x1            # 直线最优传输插值</text>
+<text x="2628" y="1336.0" font-size="17.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">    v_pred = v_net(xt, t, cond)                 # 预测恒定速度场</text>
+<text x="2628" y="1359.0" font-size="17.5" fill="#ffd28c" font-weight="500" text-anchor="start" dominant-baseline="central">    return (((v_pred - (x1 - x0))**2) * mask).sum() / (mask.sum() + 1e-6)</text>
+<text x="2628" y="1382.0" font-size="17.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central"></text>
+<text x="2628" y="1405.0" font-size="17.5" fill="#9de8c8" font-weight="500" text-anchor="start" dominant-baseline="central"># 2. 推理期 K 步欧拉积分（K=4~10 步，复用缓存好的条件 cond_kv）</text>
+<text x="2628" y="1428.0" font-size="17.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">@torch.no_grad()</text>
+<text x="2628" y="1451.0" font-size="17.5" fill="#ffd28c" font-weight="500" text-anchor="start" dominant-baseline="central">def flow_sample_euler(v_net, cond_kv, shape, K=10):</text>
+<text x="2628" y="1474.0" font-size="17.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">    x = torch.randn(shape, device=cond_kv.device)</text>
+<text x="2628" y="1497.0" font-size="17.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">    dt = 1.0 / K</text>
+<text x="2628" y="1520.0" font-size="17.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">    for i in range(K):</text>
+<text x="2628" y="1543.0" font-size="17.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        t = torch.full((shape[0],), i * dt, device=x.device)</text>
+<text x="2628" y="1566.0" font-size="17.5" fill="#eaf5f0" font-weight="500" text-anchor="start" dominant-baseline="central">        x = x + dt * v_net(x, t, cond_kv)       # 沿直线速度场步进 +dt</text>
+<text x="2628" y="1589.0" font-size="17.5" fill="#ffd28c" font-weight="500" text-anchor="start" dominant-baseline="central">    return x</text>
+<rect x="2605" y="1626" width="1310" height="176" fill="#fff4ec" stroke="#d16c24" stroke-width="1.8" rx="7"/>
+<text x="3260.0" y="1678.4" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">⚠️ VLA 两大开源代码库时间方向对照（切勿混用！）：</text>
+<text x="3260.0" y="1702.1" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• 论文标准 / Isaac-GR00T (gr00t_n1d7.py)：  t=0 噪声 → t=1 动作  |  x_t=(1−t)ε+t·A  |  目标 u = A−ε  |  欧拉 +dt</text>
+<text x="3260.0" y="1725.9" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">• OpenPI (pi0.py) / LeRobot (SmolVLA)  ：  t=1 噪声 → t=0 动作  |  x_t=t·ε+(1−t)A  |  目标 u = ε−A  |  欧拉 −dt</text>
+<text x="3260.0" y="1749.6" font-size="18" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">  本质完全等价（令 t_openpi = 1 − t_groot），只需保持「插值公式、目标速度符号、欧拉步长符号」三者自洽！</text>
+<rect x="2565" y="1862" width="1390" height="668" fill="#f5fcfa" stroke="#46a89b" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="3260.0" y="1898.0" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">G. Flow Matching vs 经典 Diffusion 全维度工程对照表</text>
+<text x="3260.0" y="1936.0" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">为什么 2025–2026 年新建的图像/视频/具身 VLA 旗舰几乎全面转向 Flow Matching？</text>
+<rect x="2605" y="1966" width="210" height="52" fill="#154c44" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="2710.0" y="1992.0" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">对比维度</text>
+<rect x="2815" y="1966" width="540" height="52" fill="#154c44" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="3085.0" y="1992.0" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">经典 Diffusion (DDPM / Score SDE)</text>
+<rect x="3355" y="1966" width="560" height="52" fill="#154c44" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+<text x="3635.0" y="1992.0" font-size="18.5" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">Flow Matching (OT-CFM / Rectified Flow)</text>
+<rect x="2605" y="2018" width="210" height="80" fill="#ffffff" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="2710.0" y="2058.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">加噪/插值路径</text>
+<rect x="2815" y="2018" width="540" height="80" fill="#ffffff" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="3085.0" y="2058.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">非线性方差日程 √ᾱ_t·x₀ + √(1−ᾱ_t)·ε（弯曲）</text>
+<rect x="3355" y="2018" width="560" height="80" fill="#ffffff" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="3635.0" y="2058.0" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">极简直线插值 (1−t)x₀ + t·x₁（笔直最短路径！）</text>
+<rect x="2605" y="2098" width="210" height="80" fill="#eef8f5" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="2710.0" y="2138.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">网络预测目标</text>
+<rect x="2815" y="2098" width="540" height="80" fill="#eef8f5" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="3085.0" y="2138.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">噪声 ε_θ / 得分 ∇log p_t / 干净 x₀_θ</text>
+<rect x="3355" y="2098" width="560" height="80" fill="#eef8f5" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="3635.0" y="2138.0" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">瞬时速度场 v_θ ≈ x₁ − x₀（全时刻幅值恒定）</text>
+<rect x="2605" y="2178" width="210" height="80" fill="#ffffff" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="2710.0" y="2218.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">训练超参复杂度</text>
+<rect x="2815" y="2178" width="540" height="80" fill="#ffffff" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="3085.0" y="2218.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">需精心设计 β_t 日程、ELBO/SNR 权重或 EDM 4 系数</text>
+<rect x="3355" y="2178" width="560" height="80" fill="#ffffff" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="3635.0" y="2218.0" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">零 β_t 日程、天然单位权重无权 MSE，极其干净！</text>
+<rect x="2605" y="2258" width="210" height="80" fill="#eef8f5" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="2710.0" y="2298.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">默认推理步数</text>
+<rect x="2815" y="2258" width="540" height="80" fill="#eef8f5" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="3085.0" y="2298.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">DDPM 100–1000 步 / DDIM 10–20 步 / EDM 18–35 步</text>
+<rect x="3355" y="2258" width="560" height="80" fill="#eef8f5" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="3635.0" y="2298.0" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">仅 4–10 步一阶前向欧拉（GR00T 4步 / π₀ 5–10步）</text>
+<rect x="2605" y="2338" width="210" height="80" fill="#ffffff" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="2710.0" y="2378.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">任意先验支持</text>
+<rect x="2815" y="2338" width="540" height="80" fill="#ffffff" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="3085.0" y="2378.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">前向 SDE 终点强制绑定标准高斯 N(0, I)</text>
+<rect x="3355" y="2338" width="560" height="80" fill="#ffffff" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="3635.0" y="2378.0" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">支持任意源分布 p₀ → 目标分布 p₁（如历史轨迹→新轨迹）</text>
+<rect x="2605" y="2418" width="210" height="80" fill="#eef8f5" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="2710.0" y="2458.0" font-size="17.5" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">代表旗舰模型</text>
+<rect x="2815" y="2418" width="540" height="80" fill="#eef8f5" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="3085.0" y="2458.0" font-size="17.5" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">SD 1.5/XL · Diffusion Policy · RDT-1B · DIAMOND</text>
+<rect x="3355" y="2418" width="560" height="80" fill="#eef8f5" stroke="#c5ded7" stroke-width="1.2" rx="2"/>
+<text x="3635.0" y="2458.0" font-size="17.5" fill="#25313a" font-weight="600" text-anchor="middle" dominant-baseline="central">SD3 · Flux · Wan2.2 · π₀~π₁ · GR00T N1~1.7 · SmolVLA</text>
+<rect x="2565" y="2562" width="1390" height="630" fill="#f7fcf9" stroke="#55b884" stroke-width="2.2" rx="10" stroke-dasharray="14 9"/>
+<text x="3260.0" y="2598.0" font-size="30" fill="#25313a" font-weight="700" text-anchor="middle" dominant-baseline="central">H. 2025–2026 Flow Matching 前沿突破：迈向 1 步极速直出与在线 RL</text>
+<text x="3260.0" y="2636.0" font-size="21" fill="#4c5c66" font-weight="400" text-anchor="middle" dominant-baseline="central">消除最后 4–10 步迭代延迟（Shortcut / MeanFlow / Drift）+ 突破纯模仿上限（FPO / π₁ Value RL）</text>
+<rect x="2605" y="2668" width="640" height="232" fill="#ffffff" stroke="#55b884" stroke-width="1.8" rx="7"/>
+<text x="2925.0" y="2712.7" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">① 1–2 步极速生成前沿（免迭代）：</text>
+<text x="2925.0" y="2736.5" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• Shortcut Models (ICLR 2025, 2410.12557)：</text>
+<text x="2925.0" y="2760.2" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  增加步长条件 d，用自一致性自举 s(x,t,2d) = ½(s₁+s₂)，</text>
+<text x="2925.0" y="2784.0" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  无教师单阶段支持 1 / 4 / 128 步任意切换！</text>
+<text x="2925.0" y="2807.8" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• MeanFlow (CMU &amp; MIT 2025, 2505.13447)：</text>
+<text x="2925.0" y="2831.5" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  直接学习区间平均速度 u(z_t, r, t) 满足 MeanFlow</text>
+<text x="2925.0" y="2855.3" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  Identity（JVP），单步直出 ImageNet FID 3.43！</text>
+<rect x="3272" y="2668" width="643" height="232" fill="#edf9f4" stroke="#2c7a5b" stroke-width="1.8" rx="7"/>
+<text x="3593.5" y="2712.7" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">② 流策略强化学习后训练（突破 BC 上限）：</text>
+<text x="3593.5" y="2736.5" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• FPO (ICRA 2026, 2510.09976)：</text>
+<text x="3593.5" y="2760.2" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  破解流匹配精确似然 log π 难算难题——用 CFM Loss</text>
+<text x="3593.5" y="2784.0" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  差值近似 PPO 似然比 r_t(θ)，实现流策略在线 RL！</text>
+<text x="3593.5" y="2807.8" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• π*₀.₆ RECAP &amp; π₁ (2025.11 → 2026.12)：</text>
+<text x="3593.5" y="2831.5" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  并行 Value Expert 同训 V/Q，以连续优势分位数</text>
+<text x="3593.5" y="2855.3" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">  q ∈ [0,1] 条件化 Flow 专家，真机吞吐翻倍 (&gt;2×)！</text>
+<rect x="2605" y="2924" width="1310" height="238" fill="#ffffff" stroke="#55b884" stroke-width="1.8" rx="7"/>
+<text x="3260.0" y="2995.5" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">四大主流具身 VLA Flow Matching 实机配方速查：</text>
+<text x="3260.0" y="3019.2" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• π₀ / π₀.₅ / π₁：MoT 共享注意力专家 (311M→860M+) + adaRMSNorm + KI stop_grad + Beta(1.5,1) + 5–10 步欧拉 (50 Hz, ~73 ms)</text>
+<text x="3260.0" y="3043.0" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• Isaac GR00T N1~N1.7：解耦 16L AlternateVLDiT + 32 路本体路由 MLP + 内置 RTC + 仅 4 步欧拉 (TensorRT ~40 Hz)</text>
+<text x="3260.0" y="3066.8" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• SmolVLA (450M)：截半 16L VLM + 100M 奇偶交错 Causal-SA/CA 专家 + 10 步欧拉 + 客户端异步队列 (单消费卡可训)</text>
+<text x="3260.0" y="3090.5" font-size="18" fill="#25313a" font-weight="500" text-anchor="middle" dominant-baseline="central">• FLOWER (947M) / X-VLA (0.9B)：中间层融合 + Global-AdaLN+LoRA (仅 1.85GB 显存) / Soft Prompt 1% (9M) 跨本体微调</text>
+<rect x="310.0" y="3252" width="42" height="30" fill="#899afa" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="366.0" y="3267.0" font-size="22.5" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">速度场输出头 / 残差</text>
+<rect x="740.0" y="3252" width="42" height="30" fill="#c39ef3" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="796.0" y="3267.0" font-size="22.5" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">输入投影 / Patchify</text>
+<rect x="1150.0" y="3252" width="42" height="30" fill="#f8b654" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="1206.0" y="3267.0" font-size="22.5" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">QK-Norm / Joint &amp; Cross-Attn</text>
+<rect x="1695.0" y="3252" width="42" height="30" fill="#b5d97c" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="1751.0" y="3267.0" font-size="22.5" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">SwiGLU FFN / 欧拉 ODE 积分</text>
+<rect x="2240.0" y="3252" width="42" height="30" fill="#66c7ba" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="2296.0" y="3267.0" font-size="22.5" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">连续时间 t / adaRMSNorm</text>
+<rect x="2735.0" y="3252" width="42" height="30" fill="#f48c8c" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="2791.0" y="3267.0" font-size="22.5" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">噪声起点 x₀ / 插值 x_t</text>
+<rect x="3180.0" y="3252" width="42" height="30" fill="#85c7eb" stroke="#44515a" stroke-width="1.5" rx="5"/>
+<text x="3236.0" y="3267.0" font-size="22.5" fill="#25313a" font-weight="500" text-anchor="start" dominant-baseline="central">条件 KV Cache / 干净输出 x₁</text>
+<text x="2000" y="3338.0" font-size="20.5" fill="#586873" font-weight="400" text-anchor="middle" dominant-baseline="central">精确公式与实现核验自 Lipman et al. (2210.02747) · Liu et al. Rectified Flow (2209.03003) · Shortcut (2410.12557) · MeanFlow (2505.13447) · FPO (2510.09976) · openpi &amp; Isaac-GR00T。</text>
+</svg>
