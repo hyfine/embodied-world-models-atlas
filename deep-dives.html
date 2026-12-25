@@ -3,18 +3,18 @@
 <link rel="stylesheet" href="assets/atlas.css?v=4a324a6abe"><link rel="stylesheet" href="assets/research.css?v=aa84850f4e"><link rel="stylesheet" href="assets/knowledge.css?v=e4ca41c48a">
 <script defer src="assets/research.js?v=f53a5e47e4"></script><script defer src="assets/reader.js?v=b01dde2ece"></script>
 <body><header><div class="bar"><a class="wordmark" href="index.html">◉ FIELD ATLAS</a><nav><a href="https://github.com/hyfine/embodied-world-models-atlas">GitHub</a><a href="deep-dives.zh.html">中文</a></nav></div></header>
-<main class="wrap desk"><nav class="desk-tabs" aria-label="Atlas sections"><a href="index.html">Overview</a><a href="convergence.html">WAM: origins & frontier</a><a href="deep-dives.html" aria-current="page">Deep dives</a><a href="repos.html">Open repos</a><a href="research.html">Reading guide</a><a href="runtime.html">Runtime plates</a><a href="perspectives.html">Survey perspectives</a><a href="evidence.html">Evidence ledger</a><a href="shelf.html">PDF shelf</a></nav><div class="kicker">KNOWLEDGE LIBRARY　/　SCALABLE EDITION</div><h1>Paper &amp; Code Deep Dives</h1><p class="lead">In-depth Chinese reading guides (with English filenames, original paper figures, and offline interactive SVG/HTML diagrams) covering 3 flagship 2026 surveys and 29 core VLA / WM / WAM papers & codebases—including World Labs Atlas.</p><div class="dd-stats">
-    <div class="dd-stat"><strong>32</strong><span>Full paper & code deep dives</span></div>
+<main class="wrap desk"><nav class="desk-tabs" aria-label="Atlas sections"><a href="index.html">Overview</a><a href="convergence.html">WAM: origins & frontier</a><a href="deep-dives.html" aria-current="page">Deep dives</a><a href="repos.html">Open repos</a><a href="research.html">Reading guide</a><a href="runtime.html">Runtime plates</a><a href="perspectives.html">Survey perspectives</a><a href="evidence.html">Evidence ledger</a><a href="shelf.html">PDF shelf</a></nav><div class="kicker">KNOWLEDGE LIBRARY　/　SCALABLE EDITION</div><h1>Paper &amp; Code Deep Dives</h1><p class="lead">In-depth Chinese reading guides (with English filenames, original paper figures, and offline interactive SVG/HTML diagrams) covering 3 flagship 2026 surveys and 30 core VLA / WM / WAM papers & codebases—including World Labs Atlas.</p><div class="dd-stats">
+    <div class="dd-stat"><strong>33</strong><span>Full paper & code deep dives</span></div>
     <div class="dd-stat"><strong>3</strong><span>2026 flagship survey deep dives</span></div>
     <div class="dd-stat"><strong>13</strong><span>Offline interactive HTML/SVG diagrams</span></div>
     <div class="dd-stat"><strong>168</strong><span>Cropped primary-paper figures</span></div>
   </div><div class="dd-toolbar" role="region" aria-label="Filter deep dives">
     <div class="dd-pills">
-      <button type="button" class="dd-pill" data-dd-cat="ALL" aria-pressed="true">All (32)</button>
-      <button type="button" class="dd-pill" data-dd-cat="SURVEY" aria-pressed="false">SURVEY (3)</button><button type="button" class="dd-pill" data-dd-cat="VLA" aria-pressed="false">VLA (12)</button><button type="button" class="dd-pill" data-dd-cat="WM" aria-pressed="false">WM (9)</button><button type="button" class="dd-pill" data-dd-cat="WAM" aria-pressed="false">WAM (8)</button>
+      <button type="button" class="dd-pill" data-dd-cat="ALL" aria-pressed="true">All (33)</button>
+      <button type="button" class="dd-pill" data-dd-cat="SURVEY" aria-pressed="false">SURVEY (3)</button><button type="button" class="dd-pill" data-dd-cat="VLA" aria-pressed="false">VLA (13)</button><button type="button" class="dd-pill" data-dd-cat="WM" aria-pressed="false">WM (9)</button><button type="button" class="dd-pill" data-dd-cat="WAM" aria-pressed="false">WAM (8)</button>
     </div>
     <label class="dd-search"><span class="skip">Search deep dives</span><input id="dd-search" type="search" placeholder="Filter by model, arXiv ID, or topic…"></label>
-    <output id="dd-count" class="dd-count" aria-live="polite">32 / 32</output>
+    <output id="dd-count" class="dd-count" aria-live="polite">33 / 33</output>
   </div>
   <p class="locator">Scalable architecture: drop any new <code>deep-dives/&lt;CATEGORY&gt;/*_Deep_Dive.md</code> and run <code>node scripts/build.mjs</code> to index it automatically. · <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/README.md">GitHub <code>deep-dives/</code> ↗</a> · <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/TEMPLATE.md">TEMPLATE.md ↗</a></p>
   <p id="dd-empty" hidden>No matching deep dives. Clear the query or switch category.</p><section data-dd-group="SURVEY">
@@ -64,9 +64,37 @@
       </article></div>
     </section>
 <section data-dd-group="VLA">
-      <div class="dd-section-head"><h2>VLA Deep Dives</h2><small>VLA · 12 articles</small></div>
+      <div class="dd-section-head"><h2>VLA Deep Dives</h2><small>VLA · 13 articles</small></div>
       <p>Code-and-paper deep dives into Vision-Language-Action policies: tokenization, flow matching, real-time chunking, and cross-embodiment training.</p>
-      <div class="dd-grid"><article class="dd-card" data-dd-card data-category="VLA" data-search="vla 具身动作专家（embodied action expert）模型架构深度解析：六代架构演进、训练机制与实时推理原理 embodied_action_expert_architectures_deep_dive.md 2408.11039 2411.04996 2411.19650  一句话主旨：具身动作专家（embodied action expert）的核心使命，是解决“低频离散的语义理解大脑（vlm, 1–5 hz）”与“高频连续多模态的物理运动小脑（motor control, 20–200 hz）”之间的四重阻抗失配；从 2023 到 2026 年，它沿着 无专家纯词表（gen 0）→ 专用视觉运动头（gen 1）→ 解耦独立 dit 专家（gen 2）→ 紧耦合共享注意力 mot 专家（gen 3）→ 多" id="dd-embodied-action-expert-architectures-deep-dive">
+      <div class="dd-grid"><article class="dd-card" data-dd-card data-category="VLA" data-search="vla action expert（动作专家）完全工程与架构精讲：作用、七大族类、逐层模块剖析、输入输出、数据格式、loss 与多阶段训练配方 action_expert_deep_dive.md 2410.24164 2504.16054 2505.23705  - action expert 是什么？ 它是挂载在视觉-语言大模型（vlm，system 2 语义大脑）旁侧或末端的专用高频连续运动生成子网络（system 1 小脑），规模通常在 80m – 1.2b（约为 vlm 的 1/30 至 1/3），专门负责把 vlm 输出的多模态语义/空间上下文，映射为 20 – 200 hz 的连续机器人动作块 $\mathbf{a}_{t:t+h} \in \mathbb{r}^{h \times " id="dd-action-expert-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-VLA">VLA</span><a href="reader.html?doc=deep-dives%2FVLA%2FAction_Expert_Deep_Dive.md"><img src="deep-dives/figures/action_expert_deepdive/fig06_mechanistic_override_rates.png" alt="Action Expert（动作专家）完全工程与架构精讲：作用、七大族类、逐层模块剖析、输入输出、数据格式、Loss 与多阶段训练配方" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2026-12-25</span><span>11 figs</span><span>50.5 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FVLA%2FAction_Expert_Deep_Dive.md">Action Expert（动作专家）完全工程与架构精讲：作用、七大族类、逐层模块剖析、输入输出、数据格式、Loss 与多阶段训练配方</a></h3>
+          <p class="dd-summary">- Action Expert 是什么？ 它是挂载在视觉-语言大模型（VLM，System 2 语义大脑）旁侧或末端的专用高频连续运动生成子网络（System 1 小脑），规模通常在 80M – 1.2B（约为 VLM 的 1/30 至 1/3），专门负责把 VLM 输出的多模态语义/空间上下文，映射为 20 – 200 Hz 的连续机器人动作块 $\mathbf{A}_{t:t+H} \in \mathbb{R}^{H \times </p>
+          
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FVLA%2FAction_Expert_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/VLA/Action_Expert_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2410.24164">arXiv:2410.24164 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="VLA" data-search="vla π₀ ~ π₁ 系列全景深度解析（physical intelligence vla 六代演进全史） pi0_to_pi1_series_deep_dive.md 2410.24164 2501.09747 2504.16054  一句话主旨：在 2024 年 10 月至 2026 年 12 月的 26 个月内，physical intelligence 通过 $\pi_0 \to \pi_0\text{-fast} \to \pi_{0.5}\text{ (+ ki)} \to \pi_{0.6}\text{ / }\pi^_{0.6}\text{ (recap + rtc + mem)} \to \pi_{0.7} \to \pi_1$ 六代跃迁，依次攻克了高" id="dd-pi0-to-pi1-series-deep-dive">
+        <div class="dd-card-media"><span class="dd-badge cat-VLA">VLA</span><a href="reader.html?doc=deep-dives%2FVLA%2FPi0_to_Pi1_Series_Deep_Dive.md"><img src="deep-dives/figures/pi1/fig03_pi1_architecture.png" alt="π₀ ~ π₁ 系列全景深度解析（Physical Intelligence VLA 六代演进全史）" loading="lazy"></a></div>
+        <div class="dd-card-body">
+          <div class="dd-meta"><span>2026-12-25</span><span>8 figs</span><span>8.4 KB</span></div>
+          <h3><a href="reader.html?doc=deep-dives%2FVLA%2FPi0_to_Pi1_Series_Deep_Dive.md">π₀ ~ π₁ 系列全景深度解析（Physical Intelligence VLA 六代演进全史）</a></h3>
+          <p class="dd-summary">一句话主旨：在 2024 年 10 月至 2026 年 12 月的 26 个月内，Physical Intelligence 通过 $\pi_0 \to \pi_0\text{-FAST} \to \pi_{0.5}\text{ (+ KI)} \to \pi_{0.6}\text{ / }\pi^_{0.6}\text{ (RECAP + RTC + MEM)} \to \pi_{0.7} \to \pi_1$ 六代跃迁，依次攻克了高</p>
+          <div class="dd-diagrams"><a href="deep-dives/VLA/Pi0_to_Pi1_Series_Deep_Dive.html">◆ Bilingual HTML Report (ZH/EN)</a></div>
+          <div class="dd-actions">
+            <a class="primary" href="reader.html?doc=deep-dives%2FVLA%2FPi0_to_Pi1_Series_Deep_Dive.md">Read full deep dive →</a>
+            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/VLA/Pi0_to_Pi1_Series_Deep_Dive.md">Markdown ↗</a>
+            <a href="https://arxiv.org/abs/2410.24164">arXiv:2410.24164 ↗</a>
+          </div>
+        </div>
+      </article>
+<article class="dd-card" data-dd-card data-category="VLA" data-search="vla 具身动作专家（embodied action expert）模型架构深度解析：六代架构演进、训练机制与实时推理原理 embodied_action_expert_architectures_deep_dive.md 2408.11039 2411.04996 2411.19650  一句话主旨：具身动作专家（embodied action expert）的核心使命，是解决“低频离散的语义理解大脑（vlm, 1–5 hz）”与“高频连续多模态的物理运动小脑（motor control, 20–200 hz）”之间的四重阻抗失配；从 2023 到 2026 年，它沿着 无专家纯词表（gen 0）→ 专用视觉运动头（gen 1）→ 解耦独立 dit 专家（gen 2）→ 紧耦合共享注意力 mot 专家（gen 3）→ 多" id="dd-embodied-action-expert-architectures-deep-dive">
         <div class="dd-card-media"><span class="dd-badge cat-VLA">VLA</span><a href="reader.html?doc=deep-dives%2FVLA%2FEmbodied_Action_Expert_Architectures_Deep_Dive.md"><img src="deep-dives/figures/action_experts/fig00a_dit_architecture.png" alt="具身动作专家（Embodied Action Expert）模型架构深度解析：六代架构演进、训练机制与实时推理原理" loading="lazy"></a></div>
         <div class="dd-card-body">
           <div class="dd-meta"><span>2026-12-24</span><span>14 figs</span><span>55.9 KB</span></div>
@@ -94,27 +122,13 @@
           </div>
         </div>
       </article>
-<article class="dd-card" data-dd-card data-category="VLA" data-search="vla π₀ ~ π₀.₇ 系列全景深度解析（physical intelligence vla 演进全史） pi0_to_pi07_series_deep_dive.md 2410.24164 2501.09747 2504.16054  一句话主旨：在 2024 年 10 月至 2026 年 4 月的 18 个月内，physical intelligence 通过 $\pi_0 \to \pi_0\text{-fast} \to \pi_{0.5}\text{ (+ ki)} \to \pi_{0.6}\text{ / }\pi^_{0.6}\text{ (recap + rtc + mem)} \to \pi_{0.7}$ 五代跃迁，依次攻克了高频连续灵巧控制、离散语" id="dd-pi0-to-pi07-series-deep-dive">
-        <div class="dd-card-media"><span class="dd-badge cat-VLA">VLA</span><a href="reader.html?doc=deep-dives%2FVLA%2FPi0_to_Pi07_Series_Deep_Dive.md"><img src="deep-dives/figures/pi_series/fig11_pi07_architecture.png" alt="π₀ ~ π₀.₇ 系列全景深度解析（Physical Intelligence VLA 演进全史）" loading="lazy"></a></div>
-        <div class="dd-card-body">
-          <div class="dd-meta"><span>2026-12-23</span><span>19 figs</span><span>9 KB</span></div>
-          <h3><a href="reader.html?doc=deep-dives%2FVLA%2FPi0_to_Pi07_Series_Deep_Dive.md">π₀ ~ π₀.₇ 系列全景深度解析（Physical Intelligence VLA 演进全史）</a></h3>
-          <p class="dd-summary">一句话主旨：在 2024 年 10 月至 2026 年 4 月的 18 个月内，Physical Intelligence 通过 $\pi_0 \to \pi_0\text{-FAST} \to \pi_{0.5}\text{ (+ KI)} \to \pi_{0.6}\text{ / }\pi^_{0.6}\text{ (RECAP + RTC + MEM)} \to \pi_{0.7}$ 五代跃迁，依次攻克了高频连续灵巧控制、离散语</p>
-          <div class="dd-diagrams"><a href="deep-dives/VLA/Pi0_to_Pi07_Series_Deep_Dive.html">◆ Bilingual HTML Report (ZH/EN)</a></div>
-          <div class="dd-actions">
-            <a class="primary" href="reader.html?doc=deep-dives%2FVLA%2FPi0_to_Pi07_Series_Deep_Dive.md">Read full deep dive →</a>
-            <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/VLA/Pi0_to_Pi07_Series_Deep_Dive.md">Markdown ↗</a>
-            <a href="https://arxiv.org/abs/2410.24164">arXiv:2410.24164 ↗</a>
-          </div>
-        </div>
-      </article>
 <article class="dd-card" data-dd-card data-category="VLA" data-search="vla π₁ 深度技术解析：动作原生多模态预训练、双层级异步具身推理与长程物理自主权跃迁 pi1_actionnative_deep_dive.md   一句话主旨：π₁ 彻底告别了 π₀ ~ π₀.₇“拿现成预训练 vlm 微调加动作头”的旧范式，首次提出动作原生多模态预训练（action-native multi-modal pre-training）——从纯语言 8b qwen3 llm 起步，从零训练机器人接地视觉编码器（vit-g/16），将视觉、语言、连续动作块、训练期未来视频预测与并行价值/q 专家（连续优势分位数 q ∈ [0, 1]）在单次预训练中深度融合，并在推理期运" id="dd-pi1-actionnative-deep-dive">
         <div class="dd-card-media"><span class="dd-badge cat-VLA">VLA</span><a href="reader.html?doc=deep-dives%2FVLA%2FPi1_ActionNative_Deep_Dive.md"><img src="deep-dives/figures/pi1/fig01_horizon_overview.png" alt="π₁ 深度技术解析：动作原生多模态预训练、双层级异步具身推理与长程物理自主权跃迁" loading="lazy"></a></div>
         <div class="dd-card-body">
           <div class="dd-meta"><span>2026-12-16</span><span>12 figs</span><span>40.1 KB</span></div>
           <h3><a href="reader.html?doc=deep-dives%2FVLA%2FPi1_ActionNative_Deep_Dive.md">π₁ 深度技术解析：动作原生多模态预训练、双层级异步具身推理与长程物理自主权跃迁</a></h3>
           <p class="dd-summary">一句话主旨：π₁ 彻底告别了 π₀ ~ π₀.₇“拿现成预训练 VLM 微调加动作头”的旧范式，首次提出动作原生多模态预训练（Action-Native Multi-Modal Pre-Training）——从纯语言 8B Qwen3 LLM 起步，从零训练机器人接地视觉编码器（ViT-g/16），将视觉、语言、连续动作块、训练期未来视频预测与并行价值/Q 专家（连续优势分位数 q ∈ [0, 1]）在单次预训练中深度融合，并在推理期运</p>
-          <div class="dd-diagrams"><a href="deep-dives/VLA/Pi0_to_Pi07_Series_Deep_Dive.html">◆ Bilingual HTML Report (ZH/EN)</a></div>
+          <div class="dd-diagrams"><a href="deep-dives/VLA/Pi0_to_Pi1_Series_Deep_Dive.html">◆ Bilingual HTML Report (ZH/EN)</a></div>
           <div class="dd-actions">
             <a class="primary" href="reader.html?doc=deep-dives%2FVLA%2FPi1_ActionNative_Deep_Dive.md">Read full deep dive →</a>
             <a href="https://github.com/hyfine/embodied-world-models-atlas/blob/main/deep-dives/VLA/Pi1_ActionNative_Deep_Dive.md">Markdown ↗</a>

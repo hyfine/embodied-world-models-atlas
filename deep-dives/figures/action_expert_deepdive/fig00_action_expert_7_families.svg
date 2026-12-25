@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 620" role="img" aria-label="Seven Families of Embodied Action Experts">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#15594c"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#9a4618"/>
+    </marker>
+  </defs>
+  <rect width="1240" height="620" rx="14" fill="#f7f6ef" stroke="#cad6c8" stroke-width="1.5"/>
+  <rect x="0" y="0" width="1240" height="58" rx="14" fill="#113235"/>
+  <rect x="0" y="42" width="1240" height="16" fill="#113235"/>
+  <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+    <text x="24" y="28" fill="#9de8c8" font-size="12" font-weight="700" letter-spacing="1.4">EMBODIED ACTION EXPERT TAXONOMY · 2024 — 2026</text>
+    <text x="24" y="48" fill="#ffffff" font-size="17" font-weight="700">具身智能 Action Expert 七大核心族类与 VLM 耦合拓扑全景图</text>
+
+    <!-- Row 1: Families A, B, C, D -->
+    <!-- Family A -->
+    <rect x="20" y="76" width="286" height="252" rx="10" fill="#ffffff" stroke="#1b6b5c" stroke-width="1.6"/>
+    <rect x="20" y="76" width="286" height="32" rx="10" fill="#e1f2ec"/>
+    <text x="32" y="97" fill="#0d4a3f" font-size="13" font-weight="700">A. MoT 逐层共享注意力专家</text>
+    <text x="32" y="126" fill="#3b5a55" font-size="11.5" font-weight="600">代表：π₀ / π₀.₅ / π₀.₇ / π₁ / LingBot-VLA</text>
+    <rect x="34" y="138" width="106" height="54" rx="6" fill="#edf4fb" stroke="#3b78a8"/>
+    <text x="87" y="160" text-anchor="middle" fill="#16446b" font-size="11" font-weight="700">VLM 骨干 (3B–8B)</text>
+    <text x="87" y="178" text-anchor="middle" fill="#3b6384" font-size="10">Prefix KV Cache</text>
+    <rect x="172" y="138" width="120" height="54" rx="6" fill="#e7f5ee" stroke="#1b6b5c"/>
+    <text x="232" y="160" text-anchor="middle" fill="#0d4a3f" font-size="11" font-weight="700">Expert (300M–860M)</text>
+    <text x="232" y="178" text-anchor="middle" fill="#2c6358" font-size="10">独立 QKV/FFN + adaRMS</text>
+    <path d="M140 165 H170" stroke="#9a4618" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#arr-g)"/>
+    <text x="155" y="156" text-anchor="middle" fill="#9a4618" font-size="9" font-weight="700">stop_grad</text>
+    <text x="34" y="214" fill="#1b2f30" font-size="11">• 18–28 层逐层 Joint Self-Attention</text>
+    <text x="34" y="232" fill="#1b2f30" font-size="11">• Block-Causal 掩码 + KI 防语义遗忘</text>
+    <text x="34" y="250" fill="#1b2f30" font-size="11">• OT-CFM 5–10 步欧拉 · 50Hz / ~75ms</text>
+    <text x="34" y="268" fill="#1b2f30" font-size="11">• 优势：逐层细粒度视觉感知最强</text>
+    <text x="34" y="286" fill="#8c321c" font-size="11">• 代价：需与 VLM 层数/头维严格对齐</text>
+    <rect x="34" y="298" width="258" height="20" rx="4" fill="#eef6f2"/>
+    <text x="163" y="312" text-anchor="middle" fill="#145044" font-size="10.5" font-weight="700">Loss: L_FAST-CE + α · L_CFM (Beta 1.5,1)</text>
+
+    <!-- Family B -->
+    <rect x="324" y="76" width="286" height="252" rx="10" fill="#ffffff" stroke="#5c4296" stroke-width="1.6"/>
+    <rect x="324" y="76" width="286" height="32" rx="10" fill="#eee8fb"/>
+    <text x="336" y="97" fill="#3f2774" font-size="13" font-weight="700">B. 奇偶交错 SA/CA 轻量专家</text>
+    <text x="336" y="126" fill="#4f426e" font-size="11.5" font-weight="600">代表：SmolVLA (450M, Expert 100M)</text>
+    <rect x="338" y="138" width="104" height="54" rx="6" fill="#edf4fb" stroke="#3b78a8"/>
+    <text x="390" y="160" text-anchor="middle" fill="#16446b" font-size="11" font-weight="700">截半 VLM (前16层)</text>
+    <text x="390" y="178" text-anchor="middle" fill="#3b6384" font-size="10">64 tok/帧 · 冻结</text>
+    <rect x="470" y="138" width="126" height="54" rx="6" fill="#f3eeff" stroke="#5c4296"/>
+    <text x="533" y="157" text-anchor="middle" fill="#3f2774" font-size="10.5" font-weight="700">偶层: Causal SA</text>
+    <text x="533" y="175" text-anchor="middle" fill="#5c4296" font-size="10.5" font-weight="700">奇层: VLM Cross-Attn</text>
+    <path d="M442 165 H468" stroke="#15594c" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="338" y="214" fill="#1b2f30" font-size="11">• 0.75× 宽度裁剪，单消费级 GPU 可训</text>
+    <text x="338" y="232" fill="#1b2f30" font-size="11">• State 放入 Prefix (+7% 成功率)</text>
+    <text x="338" y="250" fill="#1b2f30" font-size="11">• 偶层因果 SA 防止未来动作信息泄漏</text>
+    <text x="338" y="268" fill="#1b2f30" font-size="11">• 单层消融抗毁性强（19–77% 存活）</text>
+    <text x="338" y="286" fill="#8c321c" font-size="11">• 代价：冻结小 VLM 限制开放长程推理</text>
+    <rect x="338" y="298" width="258" height="20" rx="4" fill="#f2edfc"/>
+    <text x="467" y="312" text-anchor="middle" fill="#3f2774" font-size="10.5" font-weight="700">Loss: Masked OT-CFM (H=50, D=32)</text>
+
+    <!-- Family C -->
+    <rect x="628" y="76" width="286" height="252" rx="10" fill="#ffffff" stroke="#b55b1b" stroke-width="1.6"/>
+    <rect x="628" y="76" width="286" height="32" rx="10" fill="#fcedde"/>
+    <text x="640" y="97" fill="#7d3b0e" font-size="13" font-weight="700">C. 独立解耦 DiT + 跨模态交叉专家</text>
+    <text x="640" y="126" fill="#6e4b34" font-size="11.5" font-weight="600">代表：GR00T N1~1.7 / CogACT / FLOWER / X-VLA</text>
+    <rect x="642" y="138" width="104" height="54" rx="6" fill="#edf4fb" stroke="#3b78a8"/>
+    <text x="694" y="159" text-anchor="middle" fill="#16446b" font-size="11" font-weight="700">任意 VLM 中间层</text>
+    <text x="694" y="177" text-anchor="middle" fill="#3b6384" font-size="10">Eagle/Cosmos/Florence</text>
+    <rect x="774" y="138" width="126" height="54" rx="6" fill="#fff3e6" stroke="#b55b1b"/>
+    <text x="837" y="157" text-anchor="middle" fill="#7d3b0e" font-size="10.5" font-weight="700">独立 DiT (16–32L)</text>
+    <text x="837" y="175" text-anchor="middle" fill="#9a4618" font-size="10">本体路由 / SoftPrompt</text>
+    <path d="M746 165 H772" stroke="#15594c" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="642" y="214" fill="#1b2f30" font-size="11">• 彻底解耦 VLM 与 DiT 尺寸/结构</text>
+    <text x="642" y="232" fill="#1b2f30" font-size="11">• GR00T: CategorySpecificMLP + 4步Flow</text>
+    <text x="642" y="250" fill="#1b2f30" font-size="11">• FLOWER: 截半VLM + Global-AdaLN+LoRA</text>
+    <text x="642" y="268" fill="#1b2f30" font-size="11">• X-VLA: Soft Prompt 仅微调 1% (9M)</text>
+    <text x="642" y="286" fill="#8c321c" font-size="11">• 代价：仅读单层 VL 特征，深层融合弱</text>
+    <rect x="642" y="298" width="258" height="20" rx="4" fill="#fdf1e4"/>
+    <text x="771" y="312" text-anchor="middle" fill="#7d3b0e" font-size="10.5" font-weight="700">Loss: Masked CFM / DDPM / MSE+BCE</text>
+
+    <!-- Family D -->
+    <rect x="932" y="76" width="288" height="252" rx="10" fill="#ffffff" stroke="#1a6e8e" stroke-width="1.6"/>
+    <rect x="932" y="76" width="288" height="32" rx="10" fill="#dff2f9"/>
+    <text x="944" y="97" fill="#0f4c63" font-size="13" font-weight="700">D. 轻量桥接 / 多层门控融合专家</text>
+    <text x="944" y="126" fill="#325968" font-size="11.5" font-weight="600">代表：VLA-Adapter (97M) · APT (20L Gate)</text>
+    <rect x="946" y="138" width="104" height="54" rx="6" fill="#edf4fb" stroke="#3b78a8"/>
+    <text x="998" y="159" text-anchor="middle" fill="#16446b" font-size="11" font-weight="700">VLM 全层特征</text>
+    <text x="998" y="177" text-anchor="middle" fill="#3b6384" font-size="10">Raw + ActionQuery</text>
+    <rect x="1078" y="138" width="128" height="54" rx="6" fill="#e6f5fa" stroke="#1a6e8e"/>
+    <text x="1142" y="157" text-anchor="middle" fill="#0f4c63" font-size="10.5" font-weight="700">Bridge / Gated</text>
+    <text x="1142" y="175" text-anchor="middle" fill="#1a6e8e" font-size="10">tanh(g) 双路桥接</text>
+    <path d="M1050 165 H1076" stroke="#15594c" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="946" y="214" fill="#1b2f30" font-size="11">• VLA-Adapter: 0.5B VLM + 97M 桥接专家</text>
+    <text x="946" y="232" fill="#1b2f30" font-size="11">• 零预训单卡 8h 达 LIBERO 97.3%</text>
+    <text x="946" y="250" fill="#1b2f30" font-size="11">• APT: 先冻结 VLM 训 VA 先验，再门控注语言</text>
+    <text x="946" y="268" fill="#1b2f30" font-size="11">• 极致性价比与 OOD 指令泛化利器</text>
+    <text x="946" y="286" fill="#8c321c" font-size="11">• 代价：跨本体泛化与超长程推理上限较低</text>
+    <rect x="946" y="298" width="260" height="20" rx="4" fill="#e5f4f9"/>
+    <text x="1076" y="312" text-anchor="middle" fill="#0f4c63" font-size="10.5" font-weight="700">Loss: L1 / 2-Stage Bayesian VA→VLA</text>
+
+    <!-- Row 2: Families E, F, G -->
+    <!-- Family E -->
+    <rect x="20" y="346" width="384" height="252" rx="10" fill="#ffffff" stroke="#2d7a46" stroke-width="1.6"/>
+    <rect x="20" y="346" width="384" height="32" rx="10" fill="#e2f5e8"/>
+    <text x="32" y="367" fill="#16522a" font-size="13" font-weight="700">E. 并行连续回归 / MLP 动作头（非扩散极速族）</text>
+    <text x="32" y="396" fill="#325c40" font-size="11.5" font-weight="600">代表：OpenVLA-OFT / OFT+ (7B Llama2 + 2-Block MLPResNet)</text>
+    <rect x="34" y="408" width="150" height="52" rx="6" fill="#edf4fb" stroke="#3b78a8"/>
+    <text x="109" y="429" text-anchor="middle" fill="#16446b" font-size="11" font-weight="700">双向注意力 VLM (1次前向)</text>
+    <text x="109" y="447" text-anchor="middle" fill="#3b6384" font-size="10">末尾 K×D 零嵌入占位槽</text>
+    <rect x="218" y="408" width="172" height="52" rx="6" fill="#e9f7ed" stroke="#2d7a46"/>
+    <text x="304" y="429" text-anchor="middle" fill="#16522a" font-size="11" font-weight="700">MLPResNet Action Head</text>
+    <text x="304" y="447" text-anchor="middle" fill="#2d7a46" font-size="10">直出连续动作块 (1 NFE)</text>
+    <path d="M184 434 H216" stroke="#15594c" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="34" y="482" fill="#1b2f30" font-size="11">• 1 次前向输出整块动作，比原版 OpenVLA 提速 25–50× (109 Hz)</text>
+    <text x="34" y="500" fill="#1b2f30" font-size="11">• FiLM 语言调制双视觉编码器 (SigLIP + DINOv2)，LIBERO 97.1%</text>
+    <text x="34" y="518" fill="#1b2f30" font-size="11">• 无需迭代去噪与噪声调度，微调收敛极快（L1 &lt; 0.01）</text>
+    <text x="34" y="536" fill="#8c321c" font-size="11">• 代价：确定性 L1 在强多模态对称绕障任务中存在均值坍塌风险</text>
+    <rect x="34" y="564" width="356" height="22" rx="4" fill="#e8f6ec"/>
+    <text x="212" y="579" text-anchor="middle" fill="#16522a" font-size="10.5" font-weight="700">Loss: Parallel Chunk L1 = (1/KD) Σ ||â_{t+k} − a_{t+k}||₁</text>
+
+    <!-- Family F -->
+    <rect x="424" y="346" width="388" height="252" rx="10" fill="#ffffff" stroke="#a6364c" stroke-width="1.6"/>
+    <rect x="424" y="346" width="388" height="32" rx="10" fill="#fce4e9"/>
+    <text x="436" y="367" fill="#78182d" font-size="13" font-weight="700">F. 异频快慢双系统 &amp; 实时异步专家</text>
+    <text x="436" y="396" fill="#6b3540" font-size="11.5" font-weight="600">代表：Figure Helix (S2 7B@8Hz + S1 80M@200Hz) · RTC · Async</text>
+    <rect x="438" y="408" width="144" height="52" rx="6" fill="#edf4fb" stroke="#3b78a8"/>
+    <text x="510" y="429" text-anchor="middle" fill="#16446b" font-size="11" font-weight="700">System 2 (7–9 Hz)</text>
+    <text x="510" y="447" text-anchor="middle" fill="#3b6384" font-size="10">输出单潜向量 z_latent</text>
+    <rect x="616" y="408" width="182" height="52" rx="6" fill="#fdeef1" stroke="#a6364c"/>
+    <text x="707" y="429" text-anchor="middle" fill="#78182d" font-size="11" font-weight="700">System 1 (80M @ 200 Hz)</text>
+    <text x="707" y="447" text-anchor="middle" fill="#a6364c" font-size="10">自带高频视觉 + 35-DoF 全身</text>
+    <path d="M582 434 H614" stroke="#9a4618" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#arr-g)"/>
+    <text x="598" y="426" text-anchor="middle" fill="#9a4618" font-size="9" font-weight="700">async</text>
+    <text x="438" y="482" fill="#1b2f30" font-size="11">• System 1 拥有独立高速视觉编码器，无视 S2 延迟持续 200Hz 伺服</text>
+    <text x="438" y="500" fill="#1b2f30" font-size="11">• 端到端联合训练，但部署时彻底解耦推理线程与执行线程</text>
+    <text x="438" y="518" fill="#1b2f30" font-size="11">• RTC / Training-Time RTC 用前缀掩码重绘消除 Chunk 边界顿挫</text>
+    <text x="438" y="536" fill="#8c321c" font-size="11">• 代价：S2→S1 隐向量信息瓶颈压缩了精细空间定位细节</text>
+    <rect x="438" y="564" width="360" height="22" rx="4" fill="#fcebef"/>
+    <text x="618" y="579" text-anchor="middle" fill="#78182d" font-size="10.5" font-weight="700">Loss: E2E Action Loss + Prefix-Conditioned RTC Flow</text>
+
+    <!-- Family G -->
+    <rect x="832" y="346" width="388" height="252" rx="10" fill="#ffffff" stroke="#0c5c52" stroke-width="1.8"/>
+    <rect x="832" y="346" width="388" height="32" rx="10" fill="#d4f2ec"/>
+    <text x="844" y="367" fill="#07423a" font-size="13" font-weight="700">G. 混合 AR+扩散 / 世界模型联合 &amp; 稀疏单步专家</text>
+    <text x="844" y="396" fill="#235750" font-size="11.5" font-weight="600">代表：Motus · Fast-WAM · FLEX-π · π₁ · PSF · Drift-WAM</text>
+    <rect x="846" y="408" width="106" height="52" rx="6" fill="#edf4fb" stroke="#3b78a8"/>
+    <text x="899" y="429" text-anchor="middle" fill="#16446b" font-size="10.5" font-weight="700">VLM / Value</text>
+    <text x="899" y="447" text-anchor="middle" fill="#3b6384" font-size="9.5">理解 + V/Q 价值</text>
+    <rect x="966" y="408" width="118" height="52" rx="6" fill="#fff6e0" stroke="#b37b10"/>
+    <text x="1025" y="429" text-anchor="middle" fill="#6b4804" font-size="10.5" font-weight="700">Video Expert</text>
+    <text x="1025" y="447" text-anchor="middle" fill="#8f6308" font-size="9.5">仅训练期去噪</text>
+    <rect x="1098" y="408" width="108" height="52" rx="6" fill="#dff6f0" stroke="#0c5c52"/>
+    <text x="1152" y="429" text-anchor="middle" fill="#07423a" font-size="10.5" font-weight="700">Action Expert</text>
+    <text x="1152" y="447" text-anchor="middle" fill="#0c5c52" font-size="9.5">稀疏/1步直出</text>
+    <text x="846" y="482" fill="#1b2f30" font-size="11">• 非对称掩码：视频看动作学动力学，动作不看视频→推理 0ms 视频开销</text>
+    <text x="846" y="500" fill="#1b2f30" font-size="11">• PSF (DAAR): 逐层稀疏路由裁剪冗余背景视觉，提速且抗 OOD 干扰</text>
+    <text x="846" y="518" fill="#1b2f30" font-size="11">• Drift-WAM / MeanFlow / Consistency: 将 10 步压缩至 1 步直出 (&lt;45ms)</text>
+    <text x="846" y="536" fill="#8c321c" font-size="11">• 代价：多流预训练数据配比与多损失权重平衡难度最高</text>
+    <rect x="846" y="564" width="360" height="22" rx="4" fill="#ddf5ef"/>
+    <text x="1026" y="579" text-anchor="middle" fill="#07423a" font-size="10.5" font-weight="700">Loss: L_Act-CFM + λ_v L_Vid-CFM + L_TD(V,Q) + L_Drifting</text>
+  </g>
+</svg>

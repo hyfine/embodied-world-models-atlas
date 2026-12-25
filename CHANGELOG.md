@@ -2,6 +2,13 @@
 
 All notable updates to the **Embodied AI × World Models Atlas** are documented here. Dates reflect the verification cutoff of primary sources.
 
+## [2026-12-25] — Dedicated Action Expert Deep Dive & π₀ ~ π₁ Bilingual Report Upgrade
+
+### Added & Upgraded
+- **[Action Expert Deep Dive](deep-dives/VLA/Action_Expert_Deep_Dive.md)** (+ 6 newly cropped figures from `FLOWER 2509.04996`, `X-VLA 2510.10274`, `MechanisticVLA 2603.19233`, and `APT 2606.12366`, plus 2 custom vector SVGs in `deep-dives/figures/action_expert_deepdive/`): complete engineering handbook covering Action Expert purpose & mechanistic override evidence (99.6% trajectory override on π₀.₅), 7 families / 18 versions, 6-layer internals & 4 attention masks, 4 industrial training data formats, 6 loss paradigms with runnable PyTorch code, and 4-stage training playbook. Linked `X-VLA` in `data/open-repos-registry.json`.
+- **Upgraded & Renamed [π₀ ~ π₁ Bilingual Interactive HTML Report](deep-dives/VLA/Pi0_to_Pi1_Series_Deep_Dive.html)** & [Markdown companion](deep-dives/VLA/Pi0_to_Pi1_Series_Deep_Dive.md): extended the 5-generation `π₀ ~ π₀.₇` report to **6 generations** (10 primary papers, 27 cropped figures, 250 symmetric ZH/EN blocks) with full Chapter 6 dissecting **π₁ (Action-Native Pre-Training)**.
+- Deep dives library expanded from 32 → **33 articles** (3 flagship 2026 surveys + 30 model/topic deep dives).
+
 ## [2026-12-24] — π₁ Action-Native & Embodied Action Expert Architectures Deep Dives
 
 ### Added
@@ -15,7 +22,7 @@ All notable updates to the **Embodied AI × World Models Atlas** are documented 
 
 ### Added
 - **[Diffusion & Flow Matching Deep Dive](deep-dives/VLA/Diffusion_and_Flow_Matching_Deep_Dive.md)** (+ 13 cropped original paper figures in `deep-dives/figures/diffusion_flow_matching/`): end-to-end technical monograph spanning DDPM (`2006.11239`), DDIM (`2010.02502`), Score-Based SDE (`2011.13456`), EDM (`2206.00364`), Rectified Flow (`2209.03003`), Flow Matching (`2210.02747`), DiT (`2212.09748`), Diffusion Policy (`2303.04137`), π₀/RDT-1B/GR00T N1/SmolVLA, Consistency Models & Consistency Policy (`2405.07503`), Shortcut Models (`2410.12557`), MeanFlow (`2505.13447`), FPO (`2510.09976`), and Drift-WAM (`2612.29867`).
-- **[π₀ ~ π₀.₇ Series Bilingual Interactive HTML Report](deep-dives/VLA/Pi0_to_Pi07_Series_Deep_Dive.html)** & [Markdown companion](deep-dives/VLA/Pi0_to_Pi07_Series_Deep_Dive.md) (+ 13 cropped original paper figures in `deep-dives/figures/pi_series/`): full-screen figure zoom, sticky TOC, and instant **中文 / English** switching covering all 5 generations (π₀, π₀-FAST, π₀.₅ + Knowledge Insulation, π₀.₆ / π*₀.₆ RECAP + RTC + MEM, and π₀.₇) across problem, training data, architecture, training, inference, and limitations.
+- **[π₀ ~ π₁ Series Bilingual Interactive HTML Report](deep-dives/VLA/Pi0_to_Pi1_Series_Deep_Dive.html)** & [Markdown companion](deep-dives/VLA/Pi0_to_Pi1_Series_Deep_Dive.md) (originally `π₀ ~ π₀.₇`, expanded to `π₁` on 2026-12-25): full-screen figure zoom, sticky TOC, and instant **中文 / English** switching covering Physical Intelligence's VLA generations across problem, training data, architecture, training, inference, and limitations.
 - Updated `deep-dives` library count from 28 → **30 deep dives** (3 flagship 2026 surveys + 27 model/topic deep dives) and linked `π*0.6 / π0.7` in `data/open-repos-registry.json` to the new series deep dive.
 
 ## [2026-12-22] — Late-December 2026 Efficiency, Diagnostics & Ecosystem Refresh

@@ -373,7 +373,7 @@
       "score": 91,
       "summary": "Soft-Prompt 跨本体适配 Flow Matching VLA",
       "paper": "https://arxiv.org/abs/2510.10274",
-      "deepDive": ""
+      "deepDive": "deep-dives/VLA/Action_Expert_Deep_Dive.md"
     },
     {
       "category": "VLA",
@@ -1827,7 +1827,7 @@
       "summary": "π*0.6 提出 RECAP 优势条件经验 RL；π0.7 引入多模态 context conditioning 与 14B BAGEL 世界模型子目标图引导（权重未开源）",
       "link": "https://arxiv.org/abs/2604.15483",
       "dossier": "",
-      "deepDive": "deep-dives/VLA/Pi0_to_Pi07_Series_Deep_Dive.md"
+      "deepDive": "deep-dives/VLA/Pi0_to_Pi1_Series_Deep_Dive.md"
     },
     {
       "category": "VLA",

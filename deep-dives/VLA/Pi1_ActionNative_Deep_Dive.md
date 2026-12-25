@@ -282,7 +282,7 @@ $\pi_1$ 继承并全面升级了 $\pi^*_{0.6}$ 的 RECAP 优势条件离线 RL �
 | **推理抽象层级** | 无推理 | 单级子任务 CoT | 子任务 + MEM 摘要 | 子任务 + 子目标图 | **任务级（1–2s）+ 运动级（~250ms）双级异步 + Effort Token + DFlash** |
 | **50% 物理任务视界** | < 8 s | 8 s | ~十余秒级 | **39 s** | **6 分 53 秒（10.6× $\pi_{0.7}$）** |
 
-> 延伸阅读：关于 $\pi_0 \sim \pi_{0.7}$ 五代前作的逐代源码与论文深潜，参见本目录双语交互报告 [**`Pi0_to_Pi07_Series_Deep_Dive.html`**](./Pi0_to_Pi07_Series_Deep_Dive.html)。
+> 延伸阅读：关于 $\pi_0 \sim \pi_1$ 六代全系列（含 $\pi_1$ 对比专章）的双语交互报告，参见本目录 [**`Pi0_to_Pi1_Series_Deep_Dive.html`**](./Pi0_to_Pi1_Series_Deep_Dive.html)。
 
 ---
 

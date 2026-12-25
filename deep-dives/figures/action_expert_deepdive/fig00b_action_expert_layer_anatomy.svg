@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 540" role="img" aria-label="Action Expert Layer-by-Layer Anatomy and Four Attention Mask Matrices">
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#15594c"/>
+    </marker>
+  </defs>
+  <rect width="1240" height="540" rx="14" fill="#f7f6ef" stroke="#cad6c8" stroke-width="1.5"/>
+  <rect x="0" y="0" width="1240" height="54" rx="14" fill="#113235"/>
+  <rect x="0" y="38" width="1240" height="16" fill="#113235"/>
+  <g font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+    <text x="24" y="25" fill="#9de8c8" font-size="11.5" font-weight="700" letter-spacing="1.3">INSIDE THE ACTION EXPERT · LAYER-BY-LAYER TENSOR PIPELINE &amp; ATTENTION MASK BLUEPRINT</text>
+    <text x="24" y="45" fill="#ffffff" font-size="16" font-weight="700">Action Expert 内部逐层张量流剖析（上）与四大注意力掩码矩阵对比（下）</text>
+
+    <!-- TOP HALF: Layer-by-layer pipeline -->
+    <rect x="20" y="70" width="180" height="175" rx="9" fill="#ffffff" stroke="#3b78a8" stroke-width="1.5"/>
+    <text x="110" y="92" text-anchor="middle" fill="#16446b" font-size="12" font-weight="700">Layer 1 · 输入编码与路由</text>
+    <line x1="32" y1="100" x2="188" y2="100" stroke="#d9e6f0"/>
+    <text x="30" y="118" fill="#1d3538" font-size="10.5">• 带噪动作 x_τ: (B, H, D)</text>
+    <text x="30" y="135" fill="#1d3538" font-size="10.5">• action_in_proj(D→d)</text>
+    <text x="30" y="152" fill="#1d3538" font-size="10.5">• 本体路由 W[emb_id]</text>
+    <text x="30" y="169" fill="#1d3538" font-size="10.5">  或 X-VLA Soft Prompts</text>
+    <text x="30" y="186" fill="#1d3538" font-size="10.5">• + 1D RoPE / mRoPE</text>
+    <rect x="30" y="202" width="160" height="32" rx="5" fill="#edf4fb"/>
+    <text x="110" y="222" text-anchor="middle" fill="#16446b" font-size="10.5" font-weight="700">输出 H₀: (B, H, d_exp)</text>
+
+    <path d="M200 158 H222" stroke="#15594c" stroke-width="2.2" marker-end="url(#a2)"/>
+
+    <rect x="224" y="70" width="212" height="175" rx="9" fill="#ffffff" stroke="#b55b1b" stroke-width="1.5"/>
+    <text x="330" y="92" text-anchor="middle" fill="#7d3b0e" font-size="12" font-weight="700">Layer 2 · 时间步与条件调制</text>
+    <line x1="236" y1="100" x2="424" y2="100" stroke="#f0dfd0"/>
+    <text x="234" y="118" fill="#1d3538" font-size="10.5">• 流时间 τ ∈ [0,1] → SinCos</text>
+    <text x="234" y="135" fill="#1d3538" font-size="10.5">• 2-Layer Swish/SiLU MLP</text>
+    <text x="234" y="152" fill="#1d3538" font-size="10.5">• 生成调制条件 c_τ ∈ R^d</text>
+    <text x="234" y="169" fill="#7d3b0e" font-size="10.5" font-weight="700">三大调制变体：</text>
+    <text x="234" y="186" fill="#1d3538" font-size="10">① adaRMSNorm / adaLN-Zero</text>
+    <text x="234" y="201" fill="#1d3538" font-size="10">② Global-AdaLN + LoRA (省30%参)</text>
+    <text x="234" y="216" fill="#1d3538" font-size="10">③ 1D-UNet / APT FiLM(γ,β)</text>
+
+    <path d="M436 158 H458" stroke="#15594c" stroke-width="2.2" marker-end="url(#a2)"/>
+
+    <rect x="460" y="70" width="380" height="175" rx="9" fill="#eef8f4" stroke="#15594c" stroke-width="1.8"/>
+    <text x="650" y="92" text-anchor="middle" fill="#0d4a3f" font-size="12.5" font-weight="700">Layer 3 · N × Action Expert Transformer Block (N = 12 ~ 32)</text>
+    <line x1="474" y1="100" x2="826" y2="100" stroke="#c3dfd5"/>
+    <rect x="476" y="110" width="166" height="58" rx="6" fill="#ffffff" stroke="#1b6b5c"/>
+    <text x="559" y="129" text-anchor="middle" fill="#0d4a3f" font-size="11" font-weight="700">① Attention 子层</text>
+    <text x="559" y="145" text-anchor="middle" fill="#2c5951" font-size="10">adaRMSNorm → QKNorm</text>
+    <text x="559" y="160" text-anchor="middle" fill="#2c5951" font-size="10">Joint / Cross / Bridge Attn</text>
+    <rect x="658" y="110" width="166" height="58" rx="6" fill="#ffffff" stroke="#1b6b5c"/>
+    <text x="741" y="129" text-anchor="middle" fill="#0d4a3f" font-size="11" font-weight="700">② FFN 通道混合子层</text>
+    <text x="741" y="145" text-anchor="middle" fill="#2c5951" font-size="10">adaRMSNorm → SwiGLU</text>
+    <text x="741" y="160" text-anchor="middle" fill="#2c5951" font-size="10">+ Zero-Init Gate α₂ 残差</text>
+    <path d="M642 139 H656" stroke="#15594c" stroke-width="1.8" marker-end="url(#a2)"/>
+    <rect x="476" y="178" width="348" height="56" rx="6" fill="#fff9eb" stroke="#c48a1c"/>
+    <text x="650" y="197" text-anchor="middle" fill="#734c06" font-size="11" font-weight="700">关键工程加速：VLM Prefix KV Cache 只算 1 次！</text>
+    <text x="650" y="214" text-anchor="middle" fill="#5e4314" font-size="10">10 步去噪循环中仅重复前向轻量 Expert（300M/100M），VLM 零重复计算</text>
+    <text x="650" y="228" text-anchor="middle" fill="#8c321c" font-size="9.5" font-weight="600">训练期在 VLM→Expert 接口插入 stop_gradient（Knowledge Insulation）</text>
+
+    <path d="M840 158 H862" stroke="#15594c" stroke-width="2.2" marker-end="url(#a2)"/>
+
+    <rect x="864" y="70" width="166" height="175" rx="9" fill="#ffffff" stroke="#5c4296" stroke-width="1.5"/>
+    <text x="947" y="92" text-anchor="middle" fill="#3f2774" font-size="12" font-weight="700">Layer 4 · 输出解码头</text>
+    <line x1="876" y1="100" x2="1018" y2="100" stroke="#e2daf5"/>
+    <text x="874" y="118" fill="#1d3538" font-size="10.5">• Final adaRMSNorm</text>
+    <text x="874" y="136" fill="#1d3538" font-size="10.5">• action_out_proj(d→D)</text>
+    <text x="874" y="154" fill="#1d3538" font-size="10.5">  (Zero-Init 或本体路由)</text>
+    <text x="874" y="172" fill="#3f2774" font-size="10.5" font-weight="700">输出预测场 (B, H, D)：</text>
+    <text x="874" y="189" fill="#1d3538" font-size="10">• v_θ (Flow Matching)</text>
+    <text x="874" y="204" fill="#1d3538" font-size="10">• ε_θ / x₀_θ (Diffusion)</text>
+    <text x="874" y="219" fill="#1d3538" font-size="10">• â_{t:t+H} (OFT L1)</text>
+
+    <path d="M1030 158 H1052" stroke="#15594c" stroke-width="2.2" marker-end="url(#a2)"/>
+
+    <rect x="1054" y="70" width="166" height="175" rx="9" fill="#ffffff" stroke="#0c5c52" stroke-width="1.5"/>
+    <text x="1137" y="92" text-anchor="middle" fill="#07423a" font-size="12" font-weight="700">Layer 5 · 积分与反归一</text>
+    <line x1="1066" y1="100" x2="1208" y2="100" stroke="#cdeae3"/>
+    <text x="1064" y="118" fill="#1d3538" font-size="10.5">• K 步欧拉 / Heun ODE</text>
+    <text x="1064" y="135" fill="#1d3538" font-size="10.5">  (GR00T 4步 / π₀ 10步)</text>
+    <text x="1064" y="152" fill="#1d3538" font-size="10.5">• 可选 RTC 前缀平滑</text>
+    <text x="1064" y="169" fill="#1d3538" font-size="10.5">• 切片有效 DoF 维度</text>
+    <text x="1064" y="186" fill="#1d3538" font-size="10.5">• norm_stats 反归一化</text>
+    <rect x="1064" y="202" width="146" height="32" rx="5" fill="#ddf5ef"/>
+    <text x="1137" y="222" text-anchor="middle" fill="#07423a" font-size="10.5" font-weight="700">物理控制指令 A_{t:t+H}</text>
+
+    <!-- BOTTOM HALF: 4 Attention Mask Matrices -->
+    <text x="24" y="274" fill="#113235" font-size="13.5" font-weight="700">四大主流 Action Expert 注意力掩码矩阵对照（绿 = 允许 Attend · 灰 = 屏蔽 Mask · 橙 = stop_grad 跨流只读）</text>
+
+    <!-- Mask 1: π0 / π0.5 Block-Causal MoT -->
+    <rect x="20" y="286" width="286" height="236" rx="9" fill="#ffffff" stroke="#cad6c8"/>
+    <text x="163" y="307" text-anchor="middle" fill="#0d4a3f" font-size="12" font-weight="700">① π₀ / π₀.₅ Block-Causal MoT</text>
+    <text x="163" y="324" text-anchor="middle" fill="#526a65" font-size="10">行 = Query，列 = Key（[VL, State, Act]）</text>
+    <!-- 3x3 grid -->
+    <g transform="translate(82,340)">
+      <text x="26" y="-5" text-anchor="middle" font-size="9.5" fill="#445">VL</text>
+      <text x="78" y="-5" text-anchor="middle" font-size="9.5" fill="#445">State</text>
+      <text x="130" y="-5" text-anchor="middle" font-size="9.5" fill="#445">Act</text>
+      <text x="-8" y="22" text-anchor="end" font-size="9.5" fill="#445">VL</text>
+      <text x="-8" y="62" text-anchor="end" font-size="9.5" fill="#445">State</text>
+      <text x="-8" y="102" text-anchor="end" font-size="9.5" fill="#445">Act</text>
+      <rect x="0" y="0" width="52" height="38" fill="#43a688" stroke="#fff"/>
+      <rect x="52" y="0" width="52" height="38" fill="#e5eae7" stroke="#fff"/>
+      <rect x="104" y="0" width="52" height="38" fill="#e5eae7" stroke="#fff"/>
+      <rect x="0" y="38" width="52" height="38" fill="#e69f4c" stroke="#fff"/>
+      <rect x="52" y="38" width="52" height="38" fill="#43a688" stroke="#fff"/>
+      <rect x="104" y="38" width="52" height="38" fill="#e5eae7" stroke="#fff"/>
+      <rect x="0" y="76" width="52" height="38" fill="#e69f4c" stroke="#fff"/>
+      <rect x="52" y="76" width="52" height="38" fill="#43a688" stroke="#fff"/>
+      <rect x="104" y="76" width="52" height="38" fill="#43a688" stroke="#fff"/>
+      <text x="26" y="23" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700">双向</text>
+      <text x="26" y="99" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">KV(SG)</text>
+      <text x="130" y="99" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700">全双向</text>
+    </g>
+    <text x="34" y="482" fill="#2c4541" font-size="10.5">• VL 不回看动作 → 可 1 次预计算 KV Cache</text>
+    <text x="34" y="500" fill="#2c4541" font-size="10.5">• 动作块内全双向注意力，整段轨迹全局协调</text>
+
+    <!-- Mask 2: SmolVLA Interleaved -->
+    <rect x="324" y="286" width="286" height="236" rx="9" fill="#ffffff" stroke="#cad6c8"/>
+    <text x="467" y="307" text-anchor="middle" fill="#3f2774" font-size="12" font-weight="700">② SmolVLA 偶层因果 SA + 奇层 CA</text>
+    <text x="467" y="324" text-anchor="middle" fill="#526a65" font-size="10">偶数层：动作下三角因果 · 奇数层：跨模态只读</text>
+    <g transform="translate(362,342)">
+      <!-- Even layer causal triangle -->
+      <rect x="0" y="0" width="90" height="90" fill="#e5eae7" stroke="#b9c6be"/>
+      <polygon points="0,0 90,90 0,90" fill="#7758b8"/>
+      <text x="32" y="66" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700">Causal SA</text>
+      <text x="45" y="106" text-anchor="middle" font-size="9.5" fill="#3f2774" font-weight="700">偶层 (0,2,...,14)</text>
+      <!-- Odd layer cross-attn -->
+      <rect x="116" y="0" width="96" height="90" fill="#e69f4c" stroke="#b9c6be"/>
+      <text x="164" y="42" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700">Q: Expert</text>
+      <text x="164" y="58" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700">KV: 冻结 VLM</text>
+      <text x="164" y="106" text-anchor="middle" font-size="9.5" fill="#7d3b0e" font-weight="700">奇层 (1,3,...,15)</text>
+    </g>
+    <text x="338" y="482" fill="#2c4541" font-size="10.5">• 偶层因果掩码防未来动作泄漏（消融最优）</text>
+    <text x="338" y="500" fill="#2c4541" font-size="10.5">• 奇层轻量 CA 减少近一半自注意计算量</text>
+
+    <!-- Mask 3: GR00T / FLOWER External DiT -->
+    <rect x="628" y="286" width="286" height="236" rx="9" fill="#ffffff" stroke="#cad6c8"/>
+    <text x="771" y="307" text-anchor="middle" fill="#7d3b0e" font-size="12" font-weight="700">③ GR00T / FLOWER 独立 DiT 交叉</text>
+    <text x="771" y="324" text-anchor="middle" fill="#526a65" font-size="10">每层顺序：Action 双向 SA → Cross-Attn(VL_mid)</text>
+    <g transform="translate(666,342)">
+      <rect x="0" y="0" width="90" height="90" fill="#43a688" stroke="#b9c6be"/>
+      <text x="45" y="42" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700">State+Act</text>
+      <text x="45" y="58" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700">全双向 SA</text>
+      <text x="45" y="106" text-anchor="middle" font-size="9.5" fill="#0d4a3f" font-weight="700">子层 1: Self-Attn</text>
+      <rect x="116" y="0" width="96" height="90" fill="#d97b29" stroke="#b9c6be"/>
+      <text x="164" y="42" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700">Q: Action</text>
+      <text x="164" y="58" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700">KV: VLM 第L/2层</text>
+      <text x="164" y="106" text-anchor="middle" font-size="9.5" fill="#7d3b0e" font-weight="700">子层 2: Cross-Attn</text>
+    </g>
+    <text x="642" y="482" fill="#2c4541" font-size="10.5">• 中间层截断 VLM (L/2) 比尾层融合更强更快</text>
+    <text x="642" y="500" fill="#2c4541" font-size="10.5">• 完全解耦 VLM 与 DiT 宽度、头数与深度</text>
+
+    <!-- Mask 4: π1 / Fast-WAM Asymmetric Video-Action -->
+    <rect x="932" y="286" width="288" height="236" rx="9" fill="#ffffff" stroke="#cad6c8"/>
+    <text x="1076" y="307" text-anchor="middle" fill="#07423a" font-size="12" font-weight="700">④ π₁ / Fast-WAM 非对称视频-动作掩码</text>
+    <text x="1076" y="324" text-anchor="middle" fill="#526a65" font-size="10">行 = Query，列 = Key（[VL, Act, FutVid]）</text>
+    <g transform="translate(996,340)">
+      <text x="26" y="-5" text-anchor="middle" font-size="9.5" fill="#445">VL</text>
+      <text x="78" y="-5" text-anchor="middle" font-size="9.5" fill="#445">Act</text>
+      <text x="130" y="-5" text-anchor="middle" font-size="9.5" fill="#445">Vid</text>
+      <text x="-8" y="22" text-anchor="end" font-size="9.5" fill="#445">VL</text>
+      <text x="-8" y="62" text-anchor="end" font-size="9.5" fill="#445">Act</text>
+      <text x="-8" y="102" text-anchor="end" font-size="9.5" fill="#445">Vid</text>
+      <rect x="0" y="0" width="52" height="38" fill="#43a688" stroke="#fff"/>
+      <rect x="52" y="0" width="52" height="38" fill="#e5eae7" stroke="#fff"/>
+      <rect x="104" y="0" width="52" height="38" fill="#e5eae7" stroke="#fff"/>
+      <rect x="0" y="38" width="52" height="38" fill="#e69f4c" stroke="#fff"/>
+      <rect x="52" y="38" width="52" height="38" fill="#43a688" stroke="#fff"/>
+      <rect x="104" y="38" width="52" height="38" fill="#c94a38" stroke="#fff"/>
+      <rect x="0" y="76" width="52" height="38" fill="#e69f4c" stroke="#fff"/>
+      <rect x="52" y="76" width="52" height="38" fill="#43a688" stroke="#fff"/>
+      <rect x="104" y="76" width="52" height="38" fill="#43a688" stroke="#fff"/>
+      <text x="130" y="61" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">严禁看!</text>
+      <text x="78" y="99" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">看动作</text>
+      <text x="130" y="99" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">双向</text>
+    </g>
+    <text x="946" y="482" fill="#2c4541" font-size="10.5">• 训练期：视频看动作学动力学、强健表征</text>
+    <text x="946" y="500" fill="#2c4541" font-size="10.5">• 推理期：动作不依赖视频→直接跳过 (0 ms)</text>
+  </g>
+</svg>
