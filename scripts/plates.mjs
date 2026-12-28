@@ -2,7 +2,7 @@ import {layouts} from '../data/method-families.mjs';
 
 const colors={M:'#77e5bd',F:'#7bd5ed',P:'#ffbf78',J:'#fd9cab',E:'#bac0ff',S:'#e8d386'};
 const familyName={M:['想象与规划','Planning'],F:['未来预测','Prediction'],P:['动作策略','Policy'],J:['世界—动作','World-action'],E:['环境与评测','Evaluation'],S:['综述视角','Survey lenses']};
-const short={legged:'Legged Gym',cosmos:'Cosmos',touch:'Feeling of Success',brooks:'Brooks', 'survey-vla':'VLA survey','survey-wm':'WM survey',oxe:'OXE / RT-X',foresight:'Visual Foresight',vjepa2:'V-JEPA 2-AC',r2r:'Room-to-Room',spatialumi:'Spatial-UMI-Dream','atlas-wl':'Atlas (WL)','action-free-trap':'Action-Free Trap'};
+const short={legged:'Legged Gym',cosmos:'Cosmos',touch:'Feeling of Success',brooks:'Brooks', 'survey-vla':'VLA survey','survey-wm':'WM survey',oxe:'OXE / RT-X',foresight:'Visual Foresight',vjepa2:'V-JEPA 2-AC',r2r:'Room-to-Room',spatialumi:'Spatial-UMI-Dream','atlas-wl':'Atlas (WL)','action-free-trap':'Action-Free Trap','wam-vs-vla':'WAM vs VLA'};
 const xml=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const r2=n=>Number(n.toFixed(2));
 const name=r=>xml(short[r.id]||r.name);
@@ -59,20 +59,30 @@ export function treePlate(works,en) {
   for(let i=-4;i<=4;i++) roots+=stroke(`M560 ${rootY} Q${560+i*6} ${r2(rootY+23)} ${560+i*28} ${r2(rootY+25+Math.abs(i)%3*4)}`,'#bca780',r2(1.8+2/(Math.abs(i)+1)));
   const trunk=`<path d="M532 ${r2(488+extraY)}Q560 ${r2(439+extraY)} 551 ${r2(363+extraY*.85)}Q544 ${r2(305+extraY*.65)} 555 ${r2(239+extraY*.45)}Q563 ${r2(193+extraY*.25)} 554 166Q579 ${r2(204+extraY*.25)} 566 ${r2(267+extraY*.45)}Q559 ${r2(331+extraY*.65)} 572 ${r2(389+extraY*.85)}Q578 ${r2(454+extraY)} 592 ${r2(487+extraY)}Q563 ${r2(475+extraY)} 532 ${r2(488+extraY)}Z" fill="#bcb187"/>`;
   const rings=[145,245,340,438].map(r=>`<circle cx="560" cy="${r2(448+extraY)}" r="${r}" fill="none" stroke="#adcbb0" stroke-opacity=".08" stroke-dasharray="2 8"/>`).join('');
-  const supports=['E','S'].map((f,i)=>{
-    const y=r2(546+extraY+i*40),rs=works.filter(r=>r.family===f).sort(chronological);
-    const startX=232, avail=1098-startX;
-    const step=rs.length>1?Math.min(143,avail/rs.length):143;
+  let supportY=r2(546+extraY);
+  const supports=['E','S'].map(f=>{
+    const rs=works.filter(r=>r.family===f).sort(chronological);
+    const startX=232, avail=1098-startX, perRow=Math.min(7,rs.length||1);
+    const rows=Math.ceil(rs.length/perRow);
+    const rowH=24, padY=17, bandH=r2((rows-1)*rowH+padY*2);
+    const topY=r2(supportY-padY), midY=r2(topY+bandH/2+4);
+    const step=perRow>1?Math.min(143,avail/perRow):143;
     const hitW=Math.max(84,Math.round(step-6));
     const fontSize=step<116?11.2:12;
-    return `<g data-layer="${f}"><rect x="14" y="${r2(y-17)}" width="1092" height="34" rx="5" fill="#17332e" stroke="#587369"/>${label(27,r2(y+4),f==='E'?(en?'E · Research infrastructure':'E · 研究基础设施'):(en?'S · Survey perspectives':'S · 综述视角'),13,'start',colors[f])}${rs.map((r,j)=>anchor(r,`<rect class="hit" x="-6" y="-12" width="${hitW}" height="25" rx="3" fill="transparent"/><circle r="3" fill="${colors[f]}"/>${label(8,4,name(r),fontSize)}`,`translate(${Math.round(startX+j*step)} ${y})`)).join('')}</g>`;
+    const nodes=rs.map((r,j)=>{
+      const rowIdx=Math.floor(j/perRow), colIdx=j%perRow;
+      const ny=r2(supportY+rowIdx*rowH);
+      return anchor(r,`<rect class="hit" x="-6" y="-11" width="${hitW}" height="22" rx="3" fill="transparent"/><circle r="3" fill="${colors[f]}"/>${label(8,4,name(r),fontSize)}`,`translate(${Math.round(startX+colIdx*step)} ${ny})`);
+    }).join('');
+    supportY=r2(topY+bandH+23);
+    return `<g data-layer="${f}"><rect x="14" y="${topY}" width="1092" height="${bandH}" rx="5" fill="#17332e" stroke="#587369"/>${label(27,midY,f==='E'?(en?'E · Research infrastructure':'E · 研究基础设施'):(en?'S · Survey perspectives':'S · 综述视角'),13,'start',colors[f])}${nodes}</g>`;
   }).join('');
-  return svg('canopy',Math.round(613+extraY),`${rings}${roots}${trunk}${branches}${headers}${leaves}${label(560,r2(512+extraY),en?'PERCEPTION   /   ACTION':'感知　/　行动',12,'middle','#d5c299')}${supports}`,en?'Four decision routes with separate infrastructure and survey layers':'四条决策路线与独立的资源、综述支撑层');
+  return svg('canopy',Math.round(supportY+4),`${rings}${roots}${trunk}${branches}${headers}${leaves}${label(560,r2(512+extraY),en?'PERCEPTION   /   ACTION':'感知　/　行动',12,'middle','#d5c299')}${supports}`,en?'Four decision routes with separate infrastructure and survey layers':'四条决策路线与独立的资源、综述支撑层');
 }
 
 export function timePlate(works,en,lanes) {
   const fs=Object.keys(layouts), years=[...new Set(works.map(r=>+r.year))].sort((a,b)=>a-b);
-  const xStep=years.length>1?Math.min(84,(1068-228)/(years.length-1)):84;
+  const xStep=years.length>1?Math.min(84,(1052-228)/(years.length-1)):84;
   const x=y=>Math.round(228+years.indexOf(+y)*xStep);
   const yearLine=height=>years.map(y=>`<g data-tick="${y}" data-x="${x(y)}">${stroke(`M${x(y)} 42V${height-19}`,'#39594e',.8)}${label(x(y),28,y,13,'middle')}</g>`).join('');
   let body='', row=0;
@@ -85,19 +95,20 @@ export function timePlate(works,en,lanes) {
       for(const year of years) {
         const rs=family.filter(r=>+r.year===year).sort(chronological);
         if (!rs.length) continue;
-        const px=x(year), half=6+rs.length*3;
+        const px=x(year), half=Math.min(26,6+rs.length*2.2);
         if(previous) {
           const [ax,ah]=previous, mid=(ax+px)/2;
-          body+=`<path ${dated(year,f)} class="river" fill="${ink}" fill-opacity=".35" d="M${ax} ${y-ah} C${mid} ${y-ah} ${mid} ${y-half} ${px} ${y-half} V${y+half} C${mid} ${y+half} ${mid} ${y+ah} ${ax} ${y+ah}Z"/>`;
+          body+=`<path ${dated(year,f)} class="river" fill="${ink}" fill-opacity=".35" d="M${ax} ${r2(y-ah)} C${mid} ${r2(y-ah)} ${mid} ${r2(y-half)} ${px} ${r2(y-half)} V${r2(y+half)} C${mid} ${r2(y+half)} ${mid} ${r2(y+ah)} ${ax} ${r2(y+ah)}Z"/>`;
         }
         previous=[px,half];
-        body+=`<g ${dated(year,f)}>${label(px,y+29,`${rs.length}`,11,'middle',ink)}</g>`;
+        body+=`<g ${dated(year,f)}>${label(px,y+30,`${rs.length}`,11,'middle',ink)}</g>`;
       }
       for(const year of years) {
         const rs=family.filter(r=>+r.year===year).sort(chronological);
+        const dotGap=rs.length>1?Math.min(14,76/(rs.length-1)):0;
         rs.forEach((r,i)=>{
-          const off=(i-(rs.length-1)/2)*14;
-          body+=anchor(r,`<circle class="hit" r="10"/><circle r="5.3" fill="${ink}" stroke="#142f2c" stroke-width="1.3"/>`,`translate(${x(year)+off} ${y})`);
+          const px=r2(Math.min(1096,Math.max(226,x(year)+(i-(rs.length-1)/2)*dotGap)));
+          body+=anchor(r,`<circle class="hit" r="10"/><circle r="5.3" fill="${ink}" stroke="#142f2c" stroke-width="1.3"/>`,`translate(${px} ${y})`);
         });
       }
       body+='</g>';
@@ -109,10 +120,11 @@ export function timePlate(works,en,lanes) {
         let prev;
         for(const r of rs) {
           const same=rs.filter(s=>s.year===r.year);
-          const px=x(r.year)+(same.indexOf(r)-(same.length-1)/2)*18;
+          const gap=same.length>1?Math.min(18,84/(same.length-1)):0;
+          const px=r2(Math.min(1096,Math.max(226,x(r.year)+(same.indexOf(r)-(same.length-1)/2)*gap)));
           const py=y+(years.indexOf(+r.year)%3-1)*4;
           if(prev) {
-            const [ax,ay]=prev, mid=(ax+px)/2;
+            const [ax,ay]=prev, mid=r2((ax+px)/2);
             body+=stroke(`M${ax} ${ay} C${mid} ${ay} ${mid} ${py} ${px} ${py}`,ink,2.6,`${dated(r.year,f)} class="wood" pathLength="1"`);
           }
           prev=[px,py];

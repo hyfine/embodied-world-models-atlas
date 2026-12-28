@@ -7,9 +7,9 @@
 <p align="center">
   <a href="https://github.com/hyfine/embodied-world-models-atlas/actions/workflows/validate.yml"><img src="https://github.com/hyfine/embodied-world-models-atlas/actions/workflows/validate.yml/badge.svg" alt="Validate atlas"></a>
   <a href="https://hyfine.github.io/embodied-world-models-atlas/zh.html"><img src="https://img.shields.io/badge/在线图谱-GitHub_Pages-1b5d50?style=flat" alt="在线图谱"></a>
-  <a href="CATALOG.md"><img src="https://img.shields.io/badge/核心索引-56_篇-184e68?style=flat" alt="56 篇核心条目"></a>
+  <a href="CATALOG.md"><img src="https://img.shields.io/badge/核心索引-61_篇-184e68?style=flat" alt="61 篇核心条目"></a>
   <a href="https://hyfine.github.io/embodied-world-models-atlas/deep-dives.zh.html"><img src="https://img.shields.io/badge/深度精读-33_篇-4c2c72?style=flat" alt="33 篇深度精读"></a>
-  <a href="https://hyfine.github.io/embodied-world-models-atlas/repos.zh.html"><img src="https://img.shields.io/badge/开源仓库-110_个-7a3e1d?style=flat" alt="110 个开源仓库"></a>
+  <a href="https://hyfine.github.io/embodied-world-models-atlas/repos.zh.html"><img src="https://img.shields.io/badge/开源仓库-121_个-7a3e1d?style=flat" alt="121 个开源仓库"></a>
   <a href=".github/skills/atlas-auto-update/SKILL.md"><img src="https://img.shields.io/badge/AI_Skill-atlas--auto--update-0f766e?style=flat" alt="AI 自动更新 Skill"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-334155?style=flat" alt="MIT License"></a>
 </p>
@@ -22,14 +22,13 @@
 
 **按深度进入：** [五个历史转折](docs/convergence.zh-CN.md#origins) · [四条研究路线与经典原作](docs/convergence.zh-CN.md#research-routes) · [2026 年 12 月前沿观察与可推翻预测](docs/convergence.zh-CN.md#frontier) · [术语注解](docs/convergence.zh-CN.md#terms)。
 
-**最新动态（`2026-12-25`，[完整更新日志](CHANGELOG.md)）：**
-- **重磅上新 — [Action Expert（动作专家）完全工程与七大族类精讲](deep-dives/VLA/Action_Expert_Deep_Dive.md)**（[网页直读](https://hyfine.github.io/embodied-world-models-atlas/reader.zh.html?doc=deep-dives%2FVLA%2FAction_Expert_Deep_Dive.md)，附 6 张新论文原图 + 2 张自绘矢量总图）：结合 `FLOWER`、`X-VLA`、`APT`、`MechanisticVLA` 等 4 篇新归档论文，全面拆解 Action Expert 作用与 99.6% 覆写实证、7 大族类 / 18 版本全景、6 层逐模块结构与 4 大注意力掩码、4 种工业训练数据格式、6 大 Loss 公式 + PyTorch 代码与四阶段训练配方。
-- **全面升级 — [π₀ ~ π₁ 全系列六代双语交互 HTML 报告（中/EN）](https://hyfine.github.io/embodied-world-models-atlas/deep-dives/VLA/Pi0_to_Pi1_Series_Deep_Dive.html)**（[Markdown 索引](deep-dives/VLA/Pi0_to_Pi1_Series_Deep_Dive.md)，10 篇一手论文 + 27 张原图）：由 `π₀ ~ π₀.₇` 重命名并扩充完整的 **第 6 章 π₁ 动作原生预训练（6 分 53 秒物理任务视界）**。
-- **近期 VLA 专题精读（`2026-12-24`，累计 33 篇精读）**：[**具身动作专家六代架构 + DiT 全解**](deep-dives/VLA/Embodied_Action_Expert_Architectures_Deep_Dive.md) · [**π₁ 动作原生独立精读**](deep-dives/VLA/Pi1_ActionNative_Deep_Dive.md) · [**Diffusion（DDPM/DDIM/Score SDE/EDM）与 Flow Matching 全解**](deep-dives/VLA/Diffusion_and_Flow_Matching_Deep_Dive.md)。
+**最新动态（`2026-12-28`，[完整更新日志](CHANGELOG.md)）：**
+- **12 月末自动更新与渲染重构（核心索引 56 → 61 篇 · 开源仓库 110 → 121 个全量实时刷新）**：新增 **WAM vs VLA 受控对比**（`2612.41454`）、**ORIGIN-0**（`2612.40796`）、**VoxWAM**（`2612.40194`）、**SwiftRTC**（`2612.39884`）与 **WAM-Guard**（`2612.38068`）5 篇 12 月 22–24 日里程碑，补齐 11 个高星真实代码仓库（`PyRUA-Lean`、`InSpatio-R2S2R`、`SequenceLink`、`NVIDIA Alpamayo 2 Edge`、`InSync`、`SimWAM`、`StarWAM`、`DreamForge`、`Motubrain 2.0`、`Touch in the Loop`、`Adobe ASimpleWAM`），并重构 SVG 冠层与时间轴自适应排版。
+- **超清电路架构图与旗舰 VLA 专题（`2026-12-25`，累计 33 篇精读）**：[**Action Expert 七大族类工程手册**](deep-dives/VLA/Action_Expert_Deep_Dive.md)（附 8K π 系列电路总图）、[**π₀ ~ π₁ 六代双语交互 HTML 报告（中/EN，27 图）**](https://hyfine.github.io/embodied-world-models-atlas/deep-dives/VLA/Pi0_to_Pi1_Series_Deep_Dive.html) 与 [**Diffusion & Flow Matching 深度解析**](deep-dives/VLA/Diffusion_and_Flow_Matching_Deep_Dive.md)（DDPM / DDIM / Score SDE / EDM / 1D U-Net / DiT / Flow Matching 8K/7K 电路总图全覆盖）。
 
 **[第一次来，从阅读导览开始 →](https://hyfine.github.io/embodied-world-models-atlas/research.zh.html#contract)** 先辨认输入与输出，再[比较部署时真正运行的模块](https://hyfine.github.io/embodied-world-models-atlas/research.zh.html#coupling)，最后[设计一个能推翻主张的实验](https://hyfine.github.io/embodied-world-models-atlas/research.zh.html#claim-test)。已有具体方法名或版本问题，再查路线图和书目。
 
-**[探索方法路线图 ↗](https://hyfine.github.io/embodied-world-models-atlas/zh.html#family-tree)**　·　[阅读 33 篇深度精读（综述 + VLA/WM/WAM）](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.zh.html)　·　[浏览 110 个开源仓库榜](https://hyfine.github.io/embodied-world-models-atlas/repos.zh.html)　·　[对照九篇综述的视角](https://hyfine.github.io/embodied-world-models-atlas/perspectives.zh.html)
+**[探索方法路线图 ↗](https://hyfine.github.io/embodied-world-models-atlas/zh.html#family-tree)**　·　[阅读 33 篇深度精读（综述 + VLA/WM/WAM）](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.zh.html)　·　[浏览 121 个开源仓库榜](https://hyfine.github.io/embodied-world-models-atlas/repos.zh.html)　·　[对照九篇综述的视角](https://hyfine.github.io/embodied-world-models-atlas/perspectives.zh.html)
 
 ### 深度精读库与开源仓库榜（可扩展架构版 · 2026-12）
 
@@ -38,7 +37,7 @@
 | 知识库模块 | 在线交互网页 | GitHub 目录与下载 | 核心内容 |
 |---|---|---|---|
 | **深度精读库（`deep-dives/`）** | [在线精读目录（中文）](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.zh.html) · [English](https://hyfine.github.io/embodied-world-models-atlas/deep-dives.html) | [deep-dives/README.md](deep-dives/README.md) · [新增模板 TEMPLATE.md](deep-dives/TEMPLATE.md) | **共 33 篇**：**3 篇 2026 旗舰综述精读**（VLA `2611.18372` / WM `2609.16697` / WAM `2606.20781`）+ **30 篇核心模型与专题深潜**（覆盖 `VLA/` 含最新 **Action Expert 专项工程手册**、**具身动作专家六代架构 + DiT**、**π₁ 动作原生**、**Diffusion & Flow Matching** 与 **π₀ ~ π₁ 六代双语 HTML 报告**、`WM/` 含 World Labs **Atlas** `2612.12474`、`WAM/`），附原论文高清图与多组离线交互 SVG/HTML 图解。 |
-| **开源仓库榜（`open-repos/`）** | [开源仓库浏览器（中文）](https://hyfine.github.io/embodied-world-models-atlas/repos.zh.html) · [English](https://hyfine.github.io/embodied-world-models-atlas/repos.html) | [open-repos/README.md](open-repos/README.md) · [VLA Excel](open-repos/VLA_OpenSource_Repos_2026.xlsx) · [WM Excel](open-repos/WM_OpenSource_Repos_2026.xlsx) · [WAM Excel](open-repos/WAM_OpenSource_Repos_2026.xlsx) | **110 个精选开源仓库**（由 `data/open-repos-registry.json` 驱动，按实时 GitHub Stars 与发布日期综合排序）+ **16 个高影响力闭源里程碑档案**（含最新 **π₁**），与深度精读一一联动。 |
+| **开源仓库榜（`open-repos/`）** | [开源仓库浏览器（中文）](https://hyfine.github.io/embodied-world-models-atlas/repos.zh.html) · [English](https://hyfine.github.io/embodied-world-models-atlas/repos.html) | [open-repos/README.md](open-repos/README.md) · [VLA Excel](open-repos/VLA_OpenSource_Repos_2026.xlsx) · [WM Excel](open-repos/WM_OpenSource_Repos_2026.xlsx) · [WAM Excel](open-repos/WAM_OpenSource_Repos_2026.xlsx) | **121 个精选开源仓库**（由 `data/open-repos-registry.json` 驱动，按实时 GitHub Stars 与发布日期综合排序）+ **16 个高影响力闭源里程碑档案**（含最新 **π₁**），与深度精读一一联动。 |
 
 > **面向持续追加的仓库架构**：后续每新增一篇精读，只需放入 `deep-dives/<CATEGORY>/<Model>_Deep_Dive.md`（参考 [TEMPLATE.md](deep-dives/TEMPLATE.md) 与 [CONTRIBUTING.md](CONTRIBUTING.md)），运行 `npm run build`（即 `node scripts/build.mjs`）即可自动更新注册表（`data/deep-dives-registry.json`）、`open-repos/README.md`、目录卡片与网页阅读器，无需手改 HTML，也无需安装任何 npm 依赖。
 

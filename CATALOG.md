@@ -2,7 +2,7 @@
 
 [中文导读](docs/guide.zh-CN.md) · [English guide](docs/guide.en.md) · [Interactive atlas](https://hyfine.github.io/embodied-world-models-atlas/) · [Selection rules](EVIDENCE.md)
 
-56 entries · 2026-12-25. 年份指早期公开版本，source 指链接或标明的发表版本。Year denotes early public release, not necessarily proceedings year. Missing links mean not indexed, not unavailable.
+61 entries · 2026-12-28. 年份指早期公开版本，source 指链接或标明的发表版本。Year denotes early public release, not necessarily proceedings year. Missing links mean not indexed, not unavailable.
 
 ## M · 想象与规划 / Imagination & planning
 
@@ -127,6 +127,16 @@ Adapt action-conditioned video world models to unfamiliar robots, cameras and co
 Use counterfactual actions and learned interaction feedback to improve action following, not just visual fidelity. Predicted success still needs real-world calibration.
 
 [arXiv](<https://arxiv.org/abs/2610.12468>) · [GitHub](<https://github.com/brave-eai/DreamTrue>)
+
+<a id="swiftrtc"></a>
+
+### 2026 · SwiftRTC
+
+面向 WAM 的免重训实时分块（RTC）加速系统：通过 AutoAct 识别动作无关上下文、FC-VJP 将注意力反传限制在动作查询，并用跨步重叠（XSO）并行跑下一步视频与当前动作更新，较 CUDA-graph RTC 提速 1.71–2.40×，在 30 Hz 双臂 PiPER 传送带抓取上达 86.7%（对比原生异步 53.3% / 推理 RTC 13.3%）。收益依赖模型具备可分离的动作无关前缀与固定张量图结构。
+
+Retraining-free real-time chunking acceleration for WAMs combining AutoAct, Frozen-Context VJP and Cross-Step Overlap: runs 1.71–2.40× faster than CUDA-graph RTC with FP32 bitwise agreement and raises 30 Hz dual-arm conveyor grasping to 86.7% (vs 53.3% naive async and 13.3% inference RTC). Speedups depend on separable action-independent context and static CUDA-graph execution.
+
+[arXiv](<https://arxiv.org/abs/2612.39884v1>)
 
 <a id="cosmos"></a>
 
@@ -362,6 +372,16 @@ Compress control-relevant information, predict a visual future in one step and i
 
 [arXiv](<https://arxiv.org/abs/2609.05588>)
 
+<a id="origin0"></a>
+
+### 2026 · ORIGIN-0
+
+基于无 ViT 的 4D 传感器无关骨干 World Transformer（WoT），在 2.8 万小时驾车/操作/导航/第一视角数据上从零单阶段预训练 1B 物理原生 JEPA 基座（Representation-Action-World 下一潜态预测 + 动作解码，不重建像素、无教师蒸馏）。跨驾车与操作基准表现亮眼，但权重尚未开源，且无像素重建下的细粒度接触与开放指令泛化仍需独立复现。
+
+End-to-end 1B physics-native JEPA foundation model trained from scratch in a single stage on 28,000 hours of driving, manipulation, navigation and egocentric data via Representation-Action-World next-latent prediction and a ViT-free 4D World Transformer without pixel generation or distillation. Checkpoints are not yet public, and fine-grained contact or open-vocabulary generalization needs independent verification.
+
+[arXiv](<https://arxiv.org/abs/2612.40796v1>)
+
 <a id="phoenix"></a>
 
 ### 2026 · Phoenix
@@ -401,6 +421,16 @@ Train first on the world, then jointly predict RGB, metric depth and actions fro
 Study how action learning affects language–video alignment and compare data mixtures at a fixed training budget. The three physical tasks do not establish a universal scaling law.
 
 [arXiv](<https://arxiv.org/abs/2611.12870v2>) · [GitHub](<https://github.com/shaaaaron/SWAM>)
+
+<a id="voxwam"></a>
+
+### 2026 · VoxWAM
+
+纯靠标定多视角 RGB（无硬件深度传感器）构建 2 cm 视角不变 3D 语义占据场、因果 3D 占据 VAE 4D 世界模型与 0.8B 占据原生策略（单次预填、推理免未来解码），用扫描 3D 机器人体积跨构型模拟接触动力学。依赖精确外参标定，2 cm 体素分辨率对极细柔性物或亚毫米插拔仍是瓶颈。
+
+3D-native world-action framework from calibrated multi-view RGB without depth hardware: builds a view-invariant 2 cm 3D semantic occupancy field, a causal 3D Occupancy VAE 4D DiT world model conditioned on swept robot volumes, and a 0.8B occupancy-native policy with future-decoding-free control. Relies on calibrated extrinsics, and 2 cm voxels remain coarse for sub-millimeter insertion or thin deformables.
+
+[arXiv](<https://arxiv.org/abs/2612.40194v1>)
 
 <a id="wm4vla"></a>
 
@@ -493,6 +523,26 @@ Controlled interventions show biased static-future action-free video can drop WA
 Evaluate 156 visuomotor policies against zeroed-camera blind counterparts: blind policies solve 62.5–82.1% of unperturbed LIBERO episodes, yet sighted policies including SmolVLA drop below that floor under appearance or viewpoint shifts. Fixed-layout benchmarks inflate proprioceptive priors relative to unstructured scenes.
 
 [arXiv](<https://arxiv.org/abs/2612.34519v1>)
+
+<a id="wam-guard"></a>
+
+### 2026 · WAM-Guard
+
+用 WAM 自身的三个弱副产物信号（进度增量、想象画面变化量、内部特征分布）归一均值构建闭环失败监控器：在 Cosmos Policy 的 10 项长程任务与 7 种设置下将 AUROC 从最佳单信号 0.725 提至 0.795（10% 误报率捕获 51% 失败），并揭示仅换随机噪声就会令 1/8 回合结果翻转。监控信号在单任务外仍需按新策略校准尺度，且 51% 召回率不足以单独充当安全停机保障。
+
+Closed-loop WAM failure monitor averaging three normalized internal by-products (predicted progress rise, imagined change, internal features): improves Cosmos Policy failure AUROC from 0.725 to 0.795 across 10 long tasks (catching 51% of failures at 10% FAR vs 37%) and documents that changing random noise alone flips 1 in 8 episodes. Thresholds still require per-policy calibration and 51% recall is not a standalone safety guarantee.
+
+[arXiv](<https://arxiv.org/abs/2612.38068v1>)
+
+<a id="wam-vs-vla"></a>
+
+### 2026 · WAM vs VLA (Controlled)
+
+在同等规模基座（Qwen3-VL-8B 对比 Wan2.2-5B + 冻结 UMT5-XXL）与完全一致的 638M 流匹配动作专家和数据日程下受控对比 VLA 与 WAM：W-WAM 在 114 项任务中赢下 62 项（扰动下领先扩大至 +6.4~9.1 分，真机 78% vs 72%），且优势几乎全部来自训练期视频监督（+10.65~16.00 分，去掉视频监督则 6 项全败）。结论限于所选两套基座与操作基准，不能外推至所有语言强推理或开放家庭长程任务。
+
+Controlled head-to-head comparison pairing Qwen3-VL-8B (Q-VLA) and Wan2.2-5B + frozen UMT5-XXL (W-WAM) with an identical 638M flow-matching action expert on matched data: W-WAM wins 62/114 tasks (+6.4–9.1 pts under perturbations; 78% vs 72% real-world), driven entirely by training-time video supervision (+10.65–16.00 pts; trails Q-VLA without it). Findings are bounded by the two tested backbones and manipulation suites rather than all language-heavy long-horizon tasks.
+
+[arXiv](<https://arxiv.org/abs/2612.41454v1>) · [GitHub](<https://github.com/iPPLab/WAM-vs-VLA>)
 
 <a id="droid"></a>
 

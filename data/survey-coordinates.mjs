@@ -71,6 +71,11 @@ export const coordinates = {
   'action-free-trap':'E J|image|continuous|chunk|sim real',
   'blind-floor':'E P|none|continuous|chunk|sim',
   pi1:'J F P|image value|continuous|chunk|sim real',
+  'wam-vs-vla':'E J P|image|continuous|chunk|sim real',
+  origin0:'J F P|state|continuous|chunk|sim real',
+  voxwam:'J F P|geometry state|continuous|chunk|sim real',
+  swiftrtc:'F J|image|continuous|chunk|sim real',
+  'wam-guard':'E J|value state|continuous|chunk|sim',
 };
 // These comparisons apply a survey's question. They are not its own labels or an assertion of citation.
 export const surveyLenses = [

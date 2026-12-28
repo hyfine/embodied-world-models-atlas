@@ -16,7 +16,7 @@ export const layouts = {
   },
   F: {
     branches: [
-      ['视觉未来与干预', 'Future views & interventions', 'foresight genie diamond cosmos dreamtrue atlas-wl dejaworld'],
+      ['视觉未来与干预', 'Future views & interventions', 'foresight genie diamond cosmos dreamtrue atlas-wl dejaworld swiftrtc'],
       ['预测任务特征', 'Predict task features', 'vjepa2'],
       ['局部结果预测', 'Predict a task outcome', 'touch'],
     ],
@@ -47,7 +47,7 @@ export const layouts = {
   },
   J: {
     branches: [
-      ['联合状态与动作建模', 'Joint state & action modeling', 'gr1 uwm dreamzero spatialumi phoenix swam fastwam zeta0 worldmemory act-by-drawing drift-wam pi1'],
+      ['联合状态与动作建模', 'Joint state & action modeling', 'gr1 uwm dreamzero spatialumi phoenix swam fastwam zeta0 worldmemory act-by-drawing drift-wam pi1 origin0 voxwam'],
       ['级联：未来作为接口', 'Cascade: future as interface', 'unipi susie geact wm4vla'],
     ],
     flow: [
@@ -64,7 +64,7 @@ export const layouts = {
       ['轨迹与数据集', 'Trajectories & datasets', 'oxe droid'],
       ['仿真平台', 'Simulation platform', 'habitat'],
       ['任务与基准', 'Tasks & benchmarks', 'r2r libero'],
-      ['仿真与实机校准', 'Sim/real calibration & diagnostics', 'simpler action-free-trap blind-floor'],
+      ['仿真与实机校准', 'Sim/real calibration & diagnostics', 'simpler action-free-trap blind-floor wam-vs-vla wam-guard'],
     ],
     flow: [
       ['任务与重置分布', 'Tasks & reset distribution'],

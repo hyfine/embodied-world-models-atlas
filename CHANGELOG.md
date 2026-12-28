@@ -2,6 +2,23 @@
 
 All notable updates to the **Embodied AI × World Models Atlas** are documented here. Dates reflect the verification cutoff of primary sources.
 
+## [2026-12-28] — End-of-December 2026 Controlled WAM vs VLA, Non-Pixel WAMs & Live Refresh
+
+### Added
+- **5 curated milestone works** in [data/works.tsv](data/works.tsv) (56 → **61** records), integrated into `data/method-families.mjs`, `data/survey-coordinates.mjs`, and [late-December 2026 frontier watch](docs/convergence.en.md#frontier):
+  - **WAM vs VLA (Controlled)** (`arXiv:2612.41454v1`, family `E`, `iPPLab/WAM-vs-VLA`) — Head-to-head matched-scale comparison (`Qwen3-VL-8B` vs `Wan2.2-5B + UMT5-XXL` + identical 638M Flow expert): W-WAM wins 62/114 tasks (+6.4–9.1 pts under perturbations), with gains driven entirely by training-time video supervision (+10.65–16.00 pts).
+  - **ORIGIN-0** (`arXiv:2612.40796v1`, family `J`) — 1B ViT-free physics-native JEPA (`World Transformer`) pretrained from scratch in a single stage across 28,000 hrs without pixel generation.
+  - **VoxWAM** (`arXiv:2612.40194v1`, family `J`) — 3D-native 2 cm 4D semantic occupancy WAM from calibrated multi-view RGB (no depth hardware) with future-decoding-free control.
+  - **SwiftRTC** (`arXiv:2612.39884v1`, family `F`) — Training-free RTC acceleration for WAMs (1.71–2.40× faster than CUDA-graph RTC; 30 Hz conveyor grasping 13.3% → 86.7%).
+  - **WAM-Guard** (`arXiv:2612.38068v1`, family `E`) — Closed-loop WAM failure monitor fusing 3 internal by-products on Cosmos Policy (AUROC 0.795 vs 0.725; documents 1-in-8 noise-seed outcome flips).
+- **11 verified 2026 open-source repositories** in [data/open-repos-registry.json](data/open-repos-registry.json) (110 → **121** open repos, all 121/121 live-refreshed via GitHub API):
+  - VLA (+5): `PyRUA-Lean` (`DAGroup-PKU/PyRUA-Lean`), `InSpatio-R2S2R` (`inspatio/InSpatio-R2S2R`), `SequenceLink` (`General-Sequences/sequence-ai`), `Alpamayo 2 Edge` (`NVlabs/alpamayo2-edge`), `InSync` (`InSync-robotics/InSync`).
+  - WAM (+6): `SimWAM` (`H-EmbodVis/SimWAM`), `StarWAM` (`shaohua-pan/StarWAM`), `DreamForge` (`rzc156/dreamforge`), `Motubrain 2.0` (`shengshu-ai/Motubrain-2.0`), `Touch in the Loop` (`bl9cksheep/touch-in-the-loop-code`), `A Simple WAM / YODO` (`adobe-research/ASimpleWAM`).
+
+### Refactored & Upgraded
+- **SVG canopy & timeline scaling** in [scripts/plates.mjs](scripts/plates.mjs): added automatic multi-row wrapping (`perRow <= 7`) for growing `E`/`S` support bands and bounded horizontal dot jitter in `timePlate` so dense 2026 lanes never clip the 1120px right border.
+- Upgraded all 9 self-drawn Action Expert, Diffusion (DDPM/DDIM/Score SDE/EDM/1D U-Net/DiT) and Flow Matching circuit posters to 2× native ultra-HD PNGs (`8000×6800` & `7200×5100`).
+
 ## [2026-12-25] — Dedicated Action Expert Deep Dive & π₀ ~ π₁ Bilingual Report Upgrade
 
 ### Added & Upgraded
