@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从噪声到动作 · Diffusion & Flow Matching Lab</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#183447;--green:#006f62;--blue:#335ac2;--rust:#ac451f;--line:#cbdcd9;--paper:#f5f8f6}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 system-ui,"PingFang SC",sans-serif}
+header{position:sticky;top:0;z-index:1;background:#123447;color:white}
+header div,main{max-width:1140px;margin:auto;padding:0 24px}
+header div{display:flex;gap:12px;align-items:center;padding-block:10px}
+header a{color:white;font-size:.82rem;letter-spacing:.09em;text-decoration:none}
+select,button{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:8px;background:white;padding:4px 10px;cursor:pointer}
+header select{margin-left:auto;max-width:55%;min-width:0}
+button:hover,select:hover{background:#e4f5ed}
+:focus-visible{outline:3px solid #ed9931;outline-offset:3px}
+a{color:var(--green);text-underline-offset:4px}
+main{padding-bottom:64px}
+section,#start{scroll-margin-top:82px}
+#start{padding:40px 0 16px}
+h1,h2,h3{line-height:1.32;letter-spacing:-.02em;margin:10px 0}
+h1{font-size:clamp(2rem,5vw,3.6rem)}
+h2{font-size:clamp(1.36rem,3vw,1.84rem)}
+p{margin:.72em 0}
+#start p{max-width:880px}
+small,.tag{font-weight:700;color:var(--green);letter-spacing:.08em}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:22px 0}
+nav a{padding:9px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:white;font-size:.92rem}
+nav a:hover{border-color:var(--green)}
+section{margin:22px 0;padding:clamp(16px,3vw,32px);border:1px solid var(--line);border-radius:18px;background:white;box-shadow:0 7px 25px #12344706}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.33fr);gap:26px;align-items:start;margin:16px 0}
+.grid>*{min-width:0}
+figure{margin:0;background:#f3f8fa;border-radius:12px;padding:12px}
+svg{display:block;width:100%;height:auto;font:14px system-ui;fill:var(--ink)}
+figcaption{font-size:.92rem;border-top:1px solid var(--line);padding:9px 4px 0;font-variant-numeric:tabular-nums}
+label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:12px 0;font-size:.94rem;font-weight:600}
+label select{max-width:100%}
+input[type=range]{width:100%;accent-color:var(--green);height:20px;cursor:pointer}
+output{font-variant-numeric:tabular-nums;color:var(--green)}
+.math,pre{background:#eef4f4;padding:12px 16px;border-left:3px solid var(--green);border-radius:4px;margin:12px 0;font:1.1rem/1.85 Georgia,"Times New Roman",serif;overflow-wrap:anywhere}
+pre{font: .92rem/1.7 ui-monospace,monospace;white-space:pre-wrap}
+.try{color:var(--rust);font-weight:600}
+details{border-top:1px solid var(--line);padding:12px 0 0;margin-top:12px}
+details p{max-width:84ch}
+summary{cursor:pointer;color:var(--green);font-weight:650}
+.refs{font-size:.9rem;margin-top:12px}
+.refs a{display:inline-block;margin-right:14px}
+footer{padding:16px 0}
+@media(max-width:800px){.grid{grid-template-columns:1fr;gap:10px}nav{grid-template-columns:1fr 1fr}main,header div{padding-inline:12px}header a{font-size:0}header a:after{content:"↑ VLA";font-size:.82rem}figure{padding:6px}svg{font-size:16px}}
+@media(max-width:460px){nav{grid-template-columns:1fr}header select{max-width:54%}header div{gap:6px}button{font-size:.92rem}}
+@media print{header,nav,button{display:none}.grid{display:block}figure{max-width:500px;break-inside:avoid}section{box-shadow:none}}
+</style>
+<header><div><a href="#start">◉ FIELD ATLAS / VLA</a><select id="jump" aria-label="章节 / Chapters"></select><button id="language">English</button></div></header>
+<main>
+<noscript>请启用 JavaScript 运行本地实验。Enable JavaScript to run these offline experiments.</noscript>
+<div id="start"></div>
+<div id="lessons"></div>
+<footer></footer>
+</main>
+<script>
+'use strict';
+let en = new URLSearchParams(location.search).get('lang') === 'en';
+const t = (zh,eng) => en ? eng : zh;
+const $ = selector => document.querySelector(selector);
+const fmt = (x,d=3) => Number(x.toFixed(d)).toString();
+const math = text => `<div class="math">${text}</div>`;
+const green='#00796b', blue='#345ec7', rust='#bf5026', muted='#92aab4';
+const line = (x,y,X,Y,c=muted,dash='',w=2) =>
+  `<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash}"/>`;
+const dot = (x,y,c,r=4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const text = (x,y,s,c='#183447',anchor='middle') =>
+  `<text x="${x}" y="${y}" fill="${c}" text-anchor="${anchor}">${s}</text>`;
+const curve = (points,c=green,dash='',w=2.6) =>
+  `<polyline points="${points.join(' ')}" fill="none" stroke="${c}" stroke-dasharray="${dash}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const seq = (n,fn) => Array.from({length:n+1},(_,i)=>fn(i/n,i));
+const X = u => 34+412*u;
+const plot = (fn,Y,c,dash='',n=120) => curve(seq(n,u=>[X(u),Y(fn(u))]),c,dash);
+const axes = (left,right,y=213) => line(34,y,446,y)+line(34,22,34,213)+text(34,237,left,undefined,'start')+text(446,237,right,undefined,'end');
+const arrow = (x,y,dx,c) => line(x,y,x+dx,y,c)+
+  (Math.abs(dx)<4 ? dot(x,y,c,2) : `<path d="M${x+dx} ${y}l${-6*Math.sign(dx)} -4v8z" fill="${c}"/>`);
+function gaussian(seed){
+  const uniform=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)+.5)/4294967296;
+  return ()=>Math.sqrt(-2*Math.log(uniform()))*Math.cos(2*Math.PI*uniform());
+}
+const range = (key,label,min,max,step,value) => ({key,label,min,max,step,value});
+const choice = (key,label,options,value=0) => ({key,label,options,value});
+const saved = {};
+let chapters;
+function lesson(id,name,title,intro,controls,draw,tip,derivation,question,answer,refs=[]){
+  const num=String(chapters.length+1).padStart(2,'0');
+  chapters.push({id,name:`${num} · ${name}`});
+  const state=saved[id] ??= Object.fromEntries(controls.map(o=>[o.key,o.value]));
+  const section=document.createElement('section');
+  section.id=id;
+  section.innerHTML=`<small>${num} / ${name}</small><h2>${title}</h2>
+    <div class="grid"><div>${intro}
+    ${controls.map(o=>`<label>${o.label}${o.options
+      ? `<select data-key="${o.key}">${o.options.map((label,i)=>`<option value="${i}">${label}</option>`).join('')}</select>`
+      : `<output></output><input type="range" data-key="${o.key}" min="${o.min}" max="${o.max}" step="${o.step}">`}</label>`).join('')}
+    <p class="try">${t('动手试：','Try: ')}${tip}</p></div>
+    <figure><svg viewBox="0 0 480 250" role="img" aria-label="${title}"></svg><figcaption aria-live="polite"></figcaption></figure></div>
+    <details><summary>${t('慢读公式 · 逐步推导','Walk through the math')}</summary>${derivation}</details>
+    <details><summary>${t('自测 · ','Check · ')}${question}</summary><p>${answer}</p></details>
+    <div class="refs">${refs.map(([label,paper,page])=>`<a href="https://arxiv.org/pdf/${paper}#page=${page}">${label} · p.${page} ↗</a>`).join('')}</div>`;
+  $('#lessons').append(section);
+  const inputs=section.querySelectorAll('[data-key]');
+  function redraw(){
+    for(const el of inputs){
+      state[el.dataset.key]=+el.value;
+      if(el.type==='range') el.previousElementSibling.value=el.value;
+    }
+    const [image,caption]=draw(state);
+    section.querySelector('svg').innerHTML=image;
+    section.querySelector('figcaption').innerHTML=caption;
+  }
+  for(const el of inputs){
+    el.value=state[el.dataset.key];
+    el.oninput=redraw;
+  }
+  redraw();
+}
+const ddpm=['DDPM','2006.11239',3], score=['Score SDE','2011.13456',4], fm=['Flow Matching','2210.02747',4];
+function render(){
+  document.documentElement.lang=en?'en':'zh-CN';
+  document.title=t('从噪声到动作','From noise to action')+' · Diffusion & Flow Matching Lab';
+  $('#language').textContent=t('English','中文');
+  $('#lessons').replaceChildren();
+  chapters=[];
+  $('#start').innerHTML=`<small>VLA / 00　·　DIFFUSION × FLOW MATCHING</small>
+  <h1>${t('从一团噪声，到一段动作','From noise to an action chunk')}</h1>
+  <p>${t('桌上有一只杯子，前面挡着盒子。机器人看到了画面，听懂了“拿杯子”。还缺什么？一段具体的手该怎么动的数字。我们先只研究一个数：绕行时手往左还是往右偏。','A box blocks a cup. The robot sees the scene and understands “pick up the cup.” What is missing? Numbers telling the hand how to move. Start with just one: how far left or right to detour.')}</p>
+  <p>${t('<b>第一遍</b>只动滑块、读图下数字，先猜再看答案。<b>第二遍</b>展开推导，按 07 → 10 串起流匹配。所有图都在本机计算，用解析小模型代替真实网络，不是机器人实测。','<b>First pass:</b> move sliders and read captions; predict before checking. <b>Second pass:</b> open the math, especially 07–10 for flow matching. All plots run locally on analytic toys, not robot measurements.')}</p>
+  <details><summary>${t('第一次遇到这些符号？展开随身字典','New to the symbols? Pocket glossary')}</summary>
+  ${t(`<p>x 是当前猜测；下标是时刻，帽子表示估计。c 是已知线索（图、指令、机器人状态）。p(x|c) 是给定线索后的密度；一段区间下的面积才是概率。∼ 读作“从……抽样”。</p>
+  <p>N(μ, σ²) 是钟形分布，μ 管中心，标准差 σ 管宽度，方差 σ² 是平方偏差的平均。ε 或 z 常是中心 0、方差 1 的随机数。I 表示各维方差 1 且互不相关的单位矩阵。E 是按概率加权求平均；‖a‖² 是各分量平方和；MSE 是均方误差。</p>
+  <p>Δx 是变化量；dx/dt 是把时间间隔缩到极小时的变化率；∂ 只改变指定变量；∫ 把很多小变化加起来；∇ 是各方向偏导排成的向量。θ 是网络中可调的数。负梯度指向损失局部下降的方向。log 是自然对数，exp 是它的逆运算。</p>`,
+  `<p>x is a current guess; a subscript marks time, a hat an estimate. c is context (images, instruction, state). p(x|c) is a conditional density; area over an interval is probability. ∼ means “sample from”.</p>
+  <p>N(μ, σ²) is a bell curve with center μ and width σ (standard deviation); variance σ² averages squared deviations. ε or z often has mean zero and unit variance. I is the identity covariance. E is a probability-weighted average; ‖a‖² sums squared components. MSE means mean squared error.</p>
+  <p>Δx is a change; dx/dt is its rate in the limit of tiny intervals. ∂ varies one argument; ∫ accumulates small contributions; ∇ collects partial derivatives. θ means adjustable network parameters. Negative gradient points downhill locally. log is natural logarithm, exp its inverse.</p>`)}</details><nav></nav>`;
+
+  lesson('action',t('动作分布','Action distribution'),t('两条好路线，平均后还好吗？','Can two good routes average to a bad one?'),
+    t('同一画面有两种示范：中途横向偏移 A 为 −2 或 +2。蓝、绿线是示范，橙色虚线是只报一个数的平方误差最优解。灰块是障碍物。','Two demonstrations have midpoint offset A = −2 or +2. Blue and green show them; orange dashes are the best single squared-error prediction. Gray is the obstacle.'),
+    [range('p',t('右绕示范占比 (%)','Right detours (%)'),0,100,5,50)],
+    ({p})=>{
+      const mean=4*p/100-2;
+      const path=(a,c,d)=>curve(seq(50,u=>[240+78*a*Math.sin(Math.PI*u),217-181*u]),c,d);
+      return [`<rect x="190" y="97" width="100" height="58" rx="6" fill="#c4d1d9"/>`+
+        path(-2,blue)+path(2,green)+path(mean,rust,'6 4')+text(240,22,t('杯子','Cup'))+text(240,241,t('起点','Start'))+
+        text(70,96,'−2',blue)+text(407,96,'+2',green)+text(240,132,t('盒子','Box')),
+        `E[A] = ${100-p}% × (−2) + ${p}% × 2 = <b>${fmt(mean)}</b>. `+
+        t('示范有多种合理答案。生成模型试图每次抽出一条，而不是把所有示范叠成一条；不自动保证避障。','Generative models aim to draw one plausible route at a time, not superpose all demonstrations. Collision avoidance is not guaranteed.')];
+    },t('在 50% 和 90% 间切换，看看哪条线会穿过盒子。','Compare 50% and 90%. Which line crosses the box?'),
+    math('E[(A−b)² | c] = Var(A | c) + (E[A | c]−b)²')+
+    t('把 A−b 拆成 (A−均值)+(均值−b)。展开平方后，第一项的平均是方差，交叉项为零。只有第二项随预测 b 改变，所以取均值最优。绝对误差 L1 则取中位数，左右等概率时 [−2,2] 内都最优。','Split A−b at the mean. The squared residual averages to the variance and the cross term vanishes. Only the last square depends on b, so the mean wins. Absolute error instead selects a median: any point in [−2,2] for equal weights.'),
+    t('同一指令能输出不同结果吗？','Can identical instructions produce different results?'),
+    t('能。初始噪声也是输入。固定条件和初始噪声后，确定性采样器才给出固定结果。','Yes. Initial noise is another input. A deterministic sampler repeats its result only when context and initial noise are fixed.'),[['Diffusion Policy','2303.04137',3]]);
+
+  lesson('markov',t('加噪与马尔可夫链','Markov chain'),t('每次擦掉一点，多久看不清原动作？','How long before the action fades?'),
+    t('从干净 A=2 开始。每格把上次的数缩小一点，再加一粒新噪声。蓝线是一条随机记录，绿线是重复很多次的平均，浅色带是平均上下一个标准差。','Start at clean A=2. Shrink the last value, then add fresh noise. Blue is one random history, green the mean over repetitions. Shading spans one standard deviation.'),
+    [range('k',t('查看第 k 格','Inspect step k'),0,100,1,35),range('b',t('每步方差 β','Variance β per step'),.01,.15,.01,.06),range('seed',t('随机种子','Random seed'),1,30,1,4)],
+    ({k,b,seed})=>{
+      const rand=gaussian(seed),a=1-b,M=i=>2*a**(i/2),S=i=>Math.sqrt(1-a**i);
+      const xs=[2];
+      for(let i=1;i<=100;i++) xs.push(Math.sqrt(a)*xs[i-1]+Math.sqrt(b)*rand());
+      const Y=x=>117-93*x/Math.max(3,...xs.map(Math.abs));
+      const band=sign=>seq(100,(u,i)=>[X(u),Y(M(i)+sign*S(i))]);
+      return [axes('0','k = 100')+`<polygon fill="#cce8e0" points="${band(1).concat(band(-1).reverse()).join(' ')}"/>`+
+        line(34,Y(0),446,Y(0),muted,'3 4')+curve(xs.map((x,i)=>[X(i/100),Y(x)]),blue,'',1.6)+plot(u=>M(100*u),Y,green)+
+        line(X(k/100),22,X(k/100),213,rust,'4 4')+dot(X(k/100),Y(xs[k]),rust),
+        `x${k} = ${fmt(xs[k])} · ᾱ = ${fmt(a**k,5)}<br>μ = ${fmt(M(k))} · σ = ${fmt(S(k))}. `+
+        t('换种子只换蓝线。马尔可夫指已知当前值和时刻后，下一步不必再查更早的记录。','Changing seeds only changes blue. Markov means the current state and time suffice to sample the next step without earlier history.')];
+    },t('把 β 调小，再把 k 拉到末尾。100 步一定变成纯噪声吗？','Lower β and go to the last step. Is 100 always enough?'),
+    math('αₖ = 1−βₖ　　ᾱₖ = α₁⋯αₖ　　ᾱ₀ = 1<br>xₖ = √αₖ xₖ₋₁ + √βₖ zₖ　　zₖ ∼ N(0,1)')+
+    t('先看两步：把第一步代进第二步，得到 √(α₂α₁) A + √(α₂β₁) z₁ + √β₂ z₂。独立噪声的方差相加为 α₂β₁+β₂ = 1−α₂α₁。重复这个代换：','Substitute step one into step two: √(α₂α₁) A + √(α₂β₁) z₁ + √β₂ z₂. Independent variances add to α₂β₁+β₂ = 1−α₂α₁. Repeat the substitution:')+
+    math('q(xₖ | A) = N(√ᾱₖ A, 1−ᾱₖ)　⇒　xₖ = √ᾱₖ A + √(1−ᾱₖ) ε')+
+    t('训练可随机抽 k，一次造出该时刻的输入；ε 是合并后的噪声，不是最后的 zₖ。这个捷径只保证单时刻分布，不是用同一个 ε 重建整条马尔可夫链。','During training draw k and synthesize the input directly. ε aggregates the noise; it is not the last zₖ. This shortcut gives one marginal, not a whole Markov history by reusing one ε.'),
+    t('为什么噪声乘 √β 而非 β？','Why √β instead of β?'),t('数乘会让方差乘系数的平方。末端接近标准正态还要求 ᾱ 足够小。','Variance scales quadratically. Approaching a standard normal also requires a sufficiently small ᾱ.'),[ddpm]);
+
+  lesson('elbo',t('ELBO 与训练','ELBO & training'),t('为什么猜噪声也能学会动作？','Why does predicting noise teach actions?'),
+    t('造题时知道加了多少噪声，便有标准答案。这里真值 ε=1，固定每步 β=0.05。看同样的预测误差在不同时间被打多少分。','When we make the noisy example, we know the answer. Here ε=1 and β=0.05 per step. See how the same mistake is scored at different times.'),
+    [range('k',t('中间步 k','Interior step k'),2,100,1,4),range('pred',t('网络猜的 ε','Predicted ε'),-1,2,.1,.4)],
+    ({k,pred})=>{
+      const a=.95,w=.05/(2*a*(1-a**k)),err=(1-pred)**2;
+      const bar=(v,y,c,label)=>text(24,y,label,c,'start')+`<rect x="24" y="${y+12}" width="${100*v}" height="25" rx="4" fill="${c}"/>`;
+      return [bar(err,42,blue,`MSE = ${fmt(err)}`)+bar(w*err,130,green,`wₖ × MSE = ${fmt(w*err,5)}`)+text(24,222,t('同一标尺 · 满宽 = 4','Same scale · full bar = 4'),undefined,'start'),
+        `wₖ = ${fmt(w,5)} · ${t('固定反向方差为 β。绿色只画单项 KL 中与均值有关的部分，不是完整下界。','Reverse variance fixed to β. Green shows only the mean-dependent part of one KL, not the whole bound.')}`];
+    },t('保持预测不动，把 k 从 2 拉到 100。','Keep the prediction fixed. Move k from 2 to 100.'),
+    t('想让示范在模型下更可能，即让 log pθ(A) 更大。中间变量链 X=x₁:ₜ 看不见，把积分改写成对已知加噪链 q 的平均。对数曲线向下弯，所以“平均后取对数”不小于“先取对数再平均”（Jensen）。','We want high log probability for demonstrations. The hidden chain X=x₁:ₜ is integrated out. Rewrite the integral as an average over the known forward chain q. The log curve bends down, so log of an average dominates average log (Jensen).')+
+    math('log pθ(A) = log E<sub>q(X|A)</sub>[pθ(A,X)/q(X|A)]<br>≥ E<sub>q</sub>[log pθ(A,X) − log q(X|A)] = ELBO')+
+    t('ELBO 是证据下界。KL(q‖p)=E_q log(q/p) 衡量用 p 代替 q 的代价。按反向顺序拆开两个联合概率，负下界就是三张账单：','ELBO means evidence lower bound. KL(q‖p)=E_q log(q/p) measures the cost of replacing q by p. Factor both joints in reverse order. The negative bound has three bills:')+
+    math('−ELBO = KL(q(x<sub>T</sub>|A) ‖ p(x<sub>T</sub>))<br>+ Σ<sub>k=2…T</sub> E<sub>q</sub> KL(q(xₖ₋₁|xₖ,A) ‖ pθ(xₖ₋₁|xₖ))<br>− E<sub>q</sub> log pθ(A|x₁)')+
+    t('首项检查终点像不像先验；中间比较每一步倒放；最后重建动作。中间项两个高斯的均值差平方除以 2 倍模型方差。将真实均值和预测均值中的 ε 相减即可得到权重。','First match the prior, then each reverse transition, finally reconstruct the action. The Gaussian KL charges squared mean error divided by twice model variance. Subtract the two means parameterized by noise to obtain the weight.')+
+    math('μ(ε) = (xₖ − βₖ ε / √(1−ᾱₖ)) / √αₖ<br>wₖ = βₖ² / [2σₖ² αₖ (1−ᾱₖ)]　　σₖ² = βₖ'),
+    t('去掉权重后，MSE 还等于负 ELBO 吗？','Is unweighted MSE the negative ELBO?'),
+    t('不是。简化目标改变了各时间的相对权重，也没有逐项保留首尾两项。推理不知道真 ε，网络学到的是给定输入后的条件均值。','No. The simple objective changes relative weights and does not retain both boundary terms explicitly. At inference the true ε is hidden; squared loss learns its conditional mean.'),[ddpm]);
+
+  lesson('skip',t('DDPM → DDIM','DDPM → DDIM'),t('从 1000 步跳到 10 步，跳过了什么？','What do we skip going from 1000 steps to 10?'),
+    t('现在倒着走。蓝线每格都调用一次去噪器，绿线只在选中的格子调用。纵轴是动作猜测，虚线是左右两团示范的中心。固定起点，单独改变途中随机数。','Now go backwards. Blue calls a denoiser at every tick; green only at selected ticks. Height is the action guess. Dashed lines mark the two demonstration centers. Keep the start fixed and vary only the random draws on the way.'),
+    [choice('grid',t('DDPM 总步数 T','DDPM steps T'),['50','100','1000'],2),
+     choice('steps',t('DDIM 调用数 S','DDIM calls S'),['1','2','5','10','20','50'],3),
+     range('eta','DDIM η',0,1,.1,0),range('start',t('初始噪声','Initial noise'),-2,2,.1,.7),
+     range('seed',t('途中随机种子','Transition seed'),1,30,1,6)],
+    ({grid,steps,eta,start,seed})=>{
+      const T=[50,100,1000][grid],S=[1,2,5,10,20,50][steps];
+      const ab=k=>Math.exp(-9*(k/T)**2);
+      function sample(n,e){
+        const rand=gaussian(seed),points=[[0,start]];
+        let x=start;
+        for(let j=0;j<n;j++){
+          const k=Math.round(T*(1-j/n)),s=Math.round(T*(1-(j+1)/n));
+          const a=ab(k),b=ab(s),variance=1-a+.09*a;
+          // Exact E[ε | xₖ] for equally weighted N(±2, 0.3²) demonstrations.
+          const m=2*Math.sqrt(a),eps=Math.sqrt(1-a)*(x-m*Math.tanh(m*x/variance))/variance;
+          const clean=(x-Math.sqrt(1-a)*eps)/Math.sqrt(a);
+          const sigma=e*Math.sqrt((1-b)/(1-a)*(1-a/b));
+          x=Math.sqrt(b)*clean+Math.sqrt(Math.max(0,1-b-sigma**2))*eps+sigma*rand();
+          points.push([1-s/T,x]);
+        }
+        return points;
+      }
+      const full=sample(T,1),skip=sample(S,eta),Y=x=>117-x*92/Math.max(3,...full.concat(skip).map(p=>Math.abs(p[1])));
+      const trace=(points,c,w)=>curve(points.map(([u,x])=>[X(u),Y(x)]),c,'',w);
+      return [axes(`k = ${T}`,'k = 0')+[-2,2].map(x=>line(34,Y(x),446,Y(x),muted,'4 4')+text(16,Y(x)+5,x)).join('')+
+        trace(full,blue,1.6)+trace(skip,green,3)+skip.map(([u,x])=>dot(X(u),Y(x),green,3)).join(''),
+        `DDPM (${T}) → ${fmt(full.at(-1)[1])}　DDIM (${S}) → ${fmt(skip.at(-1)[1])}<br>`+
+        t('两者共用同一解析噪声预测器。一次结果不同不代表谁更好，应比较许多次采样的分布。','Both use the same analytic noise predictor. Different endpoints do not rank quality; compare distributions over many samples.')];
+    },t('设 η=0 换种子，再改成 1。最后设 S=1，观察是否落在两团之间。','Change seeds with η=0, then 1. Set S=1 and check for a landing between modes.'),
+    t('T 是日程的格数，不是训练每个样本的调用数。原始逐格 DDPM 用当前 xₖ 猜噪声、算上一格均值，再加随机扰动，最后一格不加。DDIM 改的是转移公式。令 s<k，a=ᾱₖ，b=ᾱₛ，先分离干净部分，再按目标格重新混合：','T counts schedule ticks, not training calls per example. Ancestral DDPM predicts noise, computes the previous mean, then adds randomness except on the final step. DDIM changes the transition. For s<k write a=ᾱₖ, b=ᾱₛ. Separate the clean estimate and remix at the destination:')+
+    math('Â = (xₖ − √(1−a) ε̂) / √a<br>σ² = η² (1−b)/(1−a) · (1−a/b)<br>xₛ = √b Â + √(1−b−σ²) ε̂ + σ z')+
+    t('三项依次为信号、沿用的噪声方向、新随机数。η=0 固定起点即确定；η=1 且每次只走一格，等价于后验方差版 DDPM。跳步会少做途中修正。DDIM 的“非马尔可夫”说的是构造的前向联合分布，并非采样必须记住全部历史。','The terms carry signal, reused noise direction and fresh randomness. η=0 is deterministic given a start. η=1 with adjacent ticks recovers posterior-variance DDPM. Skips mean fewer corrections. “Non-Markovian” describes the constructed forward joint, not a need to store all past samples.')+
+    math('ᾱₖ = exp(−9(k/T)²)　　A ∼ ½ N(−2,0.09) + ½ N(2,0.09)<br>m = 2√a,　V = 1−a+0.09a<br>ε̂ = √(1−a) [xₖ−m tanh(m xₖ/V)] / V')+
+    t('最后一行是本图的理想预测器：两团加噪后中心为 ±m、方差 V，用它们在 xₖ 的相对密度加权，正负权重之差就是 tanh。','The last line is the ideal predictor here. Noisy modes have centers ±m and variance V. Weight them by their density at xₖ; the difference of their normalized weights is tanh.'),
+    t('把原来的循环每次减 100 就行吗？','Can we just decrement the old loop by 100?'),
+    t('不行。相邻一步的系数走不到那个噪声水平。要用两端的累计量，或采用与模型匹配的专用求解器。','No. Adjacent coefficients do not reach that noise level. Use both cumulative endpoints or a compatible solver.'),[ddpm,['DDIM','2010.02502',5]]);
+
+  lesson('sde',t('SDE 与概率流 ODE','SDE & probability flow'),t('去噪时还加随机数，为何也能去噪？','Why add randomness while denoising?'),
+    t('想象纸上许多墨点。常微分方程 ODE 给每点一个方向；随机微分方程 SDE 还让它抖一下。这里从同一个点倒放：蓝色是三次随机倒放，绿色是确定路线，灰虚线是人群均值，浅带是理论均值 ± 一个标准差。','An ordinary differential equation (ODE) gives each ink dot a direction. A stochastic differential equation (SDE) also shakes it. From one fixed start, blue shows three random reversals, green the deterministic path. The dashed mean and shaded ±1 standard deviation describe the whole population.'),
+    [choice('kind',t('加噪家族','Forward family'),['VP','sub-VP','VE']),range('n',t('离散步数','Steps'),10,200,10,80),
+     range('z',t('起点相对均值偏几倍标准差','Start in standard deviations'),-1.5,1.5,.1,.6),range('seed',t('随机种子','Random seed'),1,25,1,3)],
+    ({kind,n,z,seed})=>{
+      function params(s){
+        const a=Math.exp(-4*s),ve=kind===2;
+        const mean=ve?1:Math.sqrt(a),V=ve ? .25+3*s : .25*a+(kind===0?1-a:(1-a)**2);
+        return {mean,V,g2:ve?3:kind===0?4:4*(1-a*a),drift:ve?0:-2};
+      }
+      const first=params(1),x0=first.mean+z*Math.sqrt(first.V);
+      function solve(random,index){
+        const rand=gaussian(seed+index*7919),xs=[x0];
+        for(let i=0;i<n;i++){
+          const {mean,V,g2,drift}=params(1-i/n),x=xs[i],sc=-(x-mean)/V;
+          xs.push(x-(drift*x-(random?1:.5)*g2*sc)/n+(random?Math.sqrt(g2/n)*rand():0));
+        }
+        return xs;
+      }
+      const ode=solve(false,0),paths=[1,2,3].map(i=>solve(true,i));
+      const Y=x=>118-92*x/Math.max(3,...paths.flat().concat(ode).map(Math.abs));
+      const band=sign=>seq(100,u=>{const {mean,V}=params(1-u);return [X(u),Y(mean+sign*Math.sqrt(V))]});
+      const trace=(xs,c,w)=>curve(xs.map((x,i)=>[X(i/n),Y(x)]),c,'',w);
+      return [axes(t('s=1 加噪端','s=1 noisy'),t('s=0 数据端','s=0 data'))+
+        `<polygon fill="#dbe7ed" points="${band(1).concat(band(-1).reverse()).join(' ')}"/>`+plot(u=>params(1-u).mean,Y,muted,'5 4')+
+        paths.map(xs=>trace(xs,blue,1.3)).join('')+trace(ode,green,3),
+        `ODE → ${fmt(ode[n])}　${t('精确解','Exact')} ${fmt(1+.5*z)}<br>SDE → ${paths.map(xs=>fmt(xs[n])).join(' / ')}<br>`+
+        t('同边缘分布指从整个正确先验抽样、精确得分和连续极限下，每一刻人群的直方图一致；不是固定起点的几条线重合。','Equal marginals mean matching population histograms at each time with the full correct prior, exact scores and continuous integration. Fixed-start paths need not match.')];
+    },t('换种子，绿线动吗？再比较 VP 和 VE 的灰线。','Change the seed. Does green move? Compare the VP and VE mean lines.'),
+    t('① 从 DDPM 到 SDE。令小时间 h 内 βₖ=β(s)h，用 √(1−βh)≈1−βh/2。把旧值移到左边：','① From DDPM to an SDE. Set βₖ=β(s)h for a tiny interval h. Use √(1−βh)≈1−βh/2 and subtract the old value:')+
+    math('Δx ≈ −½β(s)x h + √β(s) √h z　→　dx = f ds + g dW')+
+    t('f 是漂移，g 是噪声幅度，W 是布朗运动。独立增量 ΔW∼N(0,h)，所以用 √h 而不是 h；两个半步方差才加回一整步。上式极限就是 VP。以下仅讨论各向同性、g 只随时间变的 Itô SDE。','f is drift, g noise amplitude, W Brownian motion. Independent increments ΔW∼N(0,h) scale as √h so two half-step variances sum to one full step. This limit is VP. We assume isotropic Itô noise with g depending only on time.')+
+    math('B(s)=∫₀ˢ β(r)dr　　a=exp(−B)<br>VP: f=−βx/2, g²=β<br>sub-VP: f=−βx/2, g²=β(1−a²)<br>VE: f=0, g²=dσ²/ds')+
+    t('VP 让单位方差输入维持单位方差；sub-VP 同样收缩信号但早期更少加噪；VE 不缩信号，只增加方差。图中数据 N(1,¼)，β=4，前两种均值 √a、方差分别为 a/4+1−a 和 a/4+(1−a)²；VE 取 σ²=3s，均值 1、方差 ¼+3s。起点使用各自真实末端分布，不硬套标准正态。','VP preserves unit variance for unit-variance data. Sub-VP shrinks the signal equally with less early noise. VE adds variance without shrinking. Here data are N(1,¼), β=4. The first two means are √a, variances a/4+1−a and a/4+(1−a)². VE uses σ²=3s, mean 1 and variance ¼+3s. Each starts from its actual terminal law.')+
+    t('<p>② 得分 S 是“往哪里挪一点，密度上升最快”，不是打分好坏。高斯取对数再求导得 S=−(x−μ)/V。加噪核的条件得分是 −ε/σ；按当前 x 对所有可能原样本平均，才得到边缘得分 −E[ε|x]/σ。这就是噪声网络接入方程的位置。</p>','<p>② The score S points uphill in log density. Differentiating a Gaussian gives S=−(x−μ)/V. The conditional corruption score is −ε/σ; averaging over possible clean samples given x gives the marginal score −E[ε|x]/σ. This is where the noise network enters.</p>')+
+    math('S=∇ log pₛ　　ds=−h, h>0<br>Reverse SDE: Δx ≈ −h(f−g²S) + g√h z<br>Probability flow ODE: Δx ≈ −h(f−½g²S)')+
+    t('③ 为什么差一半？前向密度满足 Fokker–Planck 方程。利用 pS=∇p，把扩散项写回通量：','③ Why half? The forward density obeys Fokker–Planck. With pS=∇p, rewrite diffusion as flux:')+
+    math('∂ₛp = −∇·(fp) + ½g² Δp = −∇·[(f−½g²S)p]')+
+    t('Δp 在这里表示空间二阶导之和。右端正是第 08 课的守恒式。倒放时密度变化要反号；若还加噪，又多出正的半份扩散，漂移就需完整一份得分来抵消并反转。ODE 没有新噪声，只需半份。','Here Δp sums spatial second derivatives. The right side is the conservation law in lesson 08. Reversing time must negate the density change. Fresh noise adds another positive half-diffusion, requiring a full score correction. The ODE adds none and needs only half.'),
+    t('直接删掉逆向 SDE 的噪声就是概率流 ODE 吗？','Can we just delete the reverse SDE noise?'),
+    t('不行，得分系数也要减半。图中蓝线用 Euler–Maruyama，绿线用欧拉；有限步数仍有误差。','No. Halve the score coefficient too. Blue uses Euler–Maruyama and green Euler; both retain finite-step error.'),[score,['VP / VE / sub-VP','2011.13456',5],['PF-ODE','2011.13456',6]]);
+
+  lesson('euler',t('一阶前向欧拉','Forward Euler'),t('知道当下的方向，怎么走完一段路？','How do we turn a local direction into a trip?'),
+    t('从 1 出发，每时每刻的变化率恰好等于当前值：x′=x。绿线是精确解，橙色折线是求解器。方程规定怎么变，求解器决定怎么近似。','Start at 1 with rate equal to current value: x′=x. Green is exact, orange is numerical. The equation defines change; a solver approximates it.'),
+    [choice('method',t('求解器','Solver'),['Euler','Midpoint','Heun']),range('n',t('步数 N','Steps N'),1,32,1,3)],
+    ({method,n})=>{
+      const h=1/n,xs=[1],Y=x=>195-(x-1)*92;
+      for(let i=0;i<n;i++){
+        const x=xs[i],v=method===0?x:method===1?x+h*x/2:(x+(x+h*x))/2;
+        xs.push(x+h*v);
+      }
+      return [axes('t = 0','t = 1')+plot(Math.exp,Y,green)+curve(xs.map((x,i)=>[X(i/n),Y(x)]),rust)+
+        xs.map((x,i)=>dot(X(i/n),Y(x),rust,3)).join('')+text(20,Y(1),1)+text(20,Y(Math.E),'e'),
+        `h = ${fmt(h)} · NFE = ${n*(method?2:1)}<br>x(1) ≈ ${fmt(xs[n],6)} · ${t('绝对误差','Absolute error')} ${fmt(Math.E-xs[n],6)}<br>`+
+        t('NFE 是查询速度场的次数；若每次都靠网络，就是网络调用次数。','NFE counts field evaluations, i.e. network calls when a network supplies each rate.')];
+    },t('比较 8 步 Euler 和 4 步 Heun，相同调用预算下谁更准？','Compare 8 Euler steps to 4 Heun steps at equal cost.'),
+    math('x(t+h) = x(t) + ∫<sub>t</sub><sup>t+h</sup> v(x(s),s) ds<br>Euler: k₁=v(x,t),　x<sub>next</sub>= x+h k₁')+
+    t('用左端高度乘宽度 h 近似曲线下面积。N=2 时：1 → 1+0.5×1=1.5 → 1.5+0.5×1.5=2.25；真值 e≈2.71828。光滑、稳定时，单步遗漏 O(h²)，累积约 1/h 步，整体 O(h)，故称一阶。','Approximate area by left height times width h. For N=2: 1 → 1.5 → 2.25 versus e≈2.71828. Under smooth stable conditions, O(h²) local error over about 1/h steps becomes O(h) global error: first order.')+
+    math('Midpoint: x<sub>next</sub>=x+h v(x+h k₁/2,t+h/2)<br>Heun: k₂=v(x+h k₁,t+h),　x<sub>next</sub>=x+h(k₁+k₂)/2')+
+    t('中点法问半程的斜率；Heun 先试走，再平均首尾斜率。两者通常全局二阶。自适应 RK 方法用误差估计调步长。它们是求解器，不是新的训练目标。自治 ODE 只看 x，非自治还看 t；概率流与神经 ODE 描述速度来源。','Midpoint queries halfway; Heun predicts and averages endpoint slopes. Both are generally second order. Adaptive RK methods adjust step size using error estimates. These are solvers, not training losses. Autonomous ODEs depend only on x; nonautonomous ones also use t. Probability flow and neural ODEs describe where rates come from.'),
+    t('为什么这里中点法和 Heun 重合？','Why do midpoint and Heun coincide here?'),
+    t('此线性例子二者都乘 1+h+h²/2，一般非线性场不一定。加步也无法修复错误的速度场。','Both multiply by 1+h+h²/2 in this linear case, not generally. More steps cannot fix an incorrect field.'),[['EDM','2206.00364',4]]);
+
+  lesson('pair',t('流匹配 · 造一道题','FM · Make a label'),t('给定一对起终点，速度标签从哪里来？','Where does a training velocity come from?'),
+    t('换表了！现在 t=0 是噪声 Z，t=1 是示范 A。把总路程当成一小时的行程。横轴是生成进度，纵轴是动作猜测。蓝线是为训练临时画的路，橙色切线给出那一刻要学的变化率。','New clock! t=0 is noise Z and t=1 a demonstration A. Imagine a one-hour trip. Horizontal is generation progress, vertical the action guess. Blue is a temporary training path; its orange tangent gives the target rate.'),
+    [range('z',t('噪声 Z','Noise Z'),-2,2,.1,-1),range('a',t('示范 A','Action A'),-2,2,.1,2),
+     range('u',t('抽到的时刻 t','Sampled t'),0,1,.01,.25),choice('path',t('插值日程','Schedule'),[t('线性','Linear'),t('三角','Trigonometric')])],
+    ({z,a,u,path})=>{
+      const angle=Math.PI/2,pos=s=>path?Math.cos(angle*s)*z+Math.sin(angle*s)*a:z+s*(a-z);
+      const v=path?angle*(a*Math.cos(angle*u)-z*Math.sin(angle*u)):a-z;
+      const Y=x=>118-x*30,l=Math.max(0,u-.18),r=Math.min(1,u+.18);
+      return [axes('Z · 0','1 · A')+line(34,Y(0),446,Y(0),muted,'4 4')+plot(pos,Y,blue)+
+        line(X(l),Y(pos(u)+v*(l-u)),X(r),Y(pos(u)+v*(r-u)),rust,'',4)+dot(X(u),Y(pos(u)),rust,6)+
+        dot(34,Y(z),blue)+dot(446,Y(a),blue)+text(240,18,`t = ${u}`),
+        `Xₜ = ${fmt(pos(u))}　U = ${fmt(v)}<br>`+
+        t('网络看见 (Xₜ, t, c)，答案 U 只给损失函数。推理时没有示范 A 可抄。','The model sees (Xₜ, t, c); only the loss sees U. At inference there is no demonstration A to copy.')];
+    },t('固定起终点拖动 t。哪种日程的切线不变？','Keep endpoints fixed and scrub t. Which tangent stays constant?'),
+    math('Xₜ = b(t)Z + a(t)A　⇒　U = b′(t)Z + a′(t)A<br>Linear: b=1−t, a=t　⇒　U=A−Z<br>Trig: b=cos(πt/2), a=sin(πt/2)　⇒　U=(π/2)(bA−aZ)')+
+    t('对直线，时间多走 h，位置增量是 h(A−Z)，除以 h 就是 U。默认例子 Z=−1、A=2，四分之一处 X=−0.25，目标 +3。若模型答 +2，平方损失 (2−3)²=1。抽下一条示范、下一粒噪声、下一个时间，反复练习。这里不需要跑一次完整生成。','For a line the change over h is h(A−Z); divide by h for U. With Z=−1, A=2, the quarter point is −0.25 and the target +3. Predicting +2 costs (2−3)²=1. Draw another demonstration, noise and time. No full generation is needed during this training.')+
+    math('Xₜ | A ∼ N(tA,(1−t)²I)　　U = (A−Xₜ)/(1−t), t&lt;1')+
+    t('这是高斯条件路径取末端噪声为零的版本。靠近 1 时别做小数除法，训练直接用 A−Z。FM 允许其他可微路径；三角例子的条件方差与信号系数平方相加为 1，可联系 VP，但同边缘不等于同一条随机轨迹。','This Gaussian conditional path has zero terminal noise. Avoid division near 1 by training with A−Z. FM allows other differentiable paths. The trigonometric example has noise variance plus squared signal scale equal to one, linking it to VP, not to an identical random path.'),
+    t('训练只抽一个时刻，推理也只需一步吗？','Does one training time imply one inference step?'),
+    t('不。一个样本教的是局部方向。不同配对在这里可能给出不同方向，下一课来看网络怎么选择。','No. A training example teaches a local direction. Other pairs may disagree here; the next lesson explains how the model chooses.'),[fm]);
+
+  lesson('field',t('速度场与密度守恒','Field & conservation'),t('两群人迎面相遇，路标该指哪边？','Which way should the sign point when crowds meet?'),
+    t('先把示范简化为 A=±2，等概率。图横轴是当前猜测 x，纵轴是密度；蓝绿是两群各自贡献，深线是总和。下排箭头就是这一刻的速度场：每个位置各有一个路标。','Use equally likely A=±2. Horizontal is the current guess x, height is density. Blue and green are the two contributions; the dark line is their sum. The bottom arrows form a velocity field: one sign per location at this time.'),
+    [range('u',t('进度 t','Progress t'),0,.9,.01,.4),range('x',t('检查位置 x','Inspect x'),-2.5,2.5,.05,.15)],
+    ({u,x})=>{
+      const s=1-u,P=x=>1/(1+Math.exp(-4*u*x/s**2)),v=x=>(4*P(x)-2-x)/s;
+      const density=(x,a)=>.5*Math.exp(-.5*((x-u*a)/s)**2)/(s*Math.sqrt(2*Math.PI));
+      const Y=p=>158-120*p*s*Math.sqrt(2*Math.PI),map=x=>X((x+3)/6);
+      const f=x=>density(x,-2)+density(x,2);
+      const left=x-.4,right=x+.4,J=q=>f(q)*v(q);
+      const mass=seq(80,i=>[map(left+.8*i),Y(f(left+.8*i))]);
+      const shade=`<polygon fill="#f8dbb4" points="${map(left)},158 ${mass.join(' ')} ${map(right)},158"/>`;
+      let area=0;
+      for(let i=0;i<80;i++) area+=.01*f(left+.01*(i+.5));
+      const arrows=seq(14,i=>{const q=5.6*i-2.8;return arrow(map(q),196,22*Math.tanh(v(q)/2),green)}).join('');
+      return [axes('−3','+3',158)+shade+plot(i=>density(6*i-3,-2),Y,blue)+plot(i=>density(6*i-3,2),Y,green)+
+        plot(i=>f(6*i-3),Y,'#183447','',240)+arrows+line(map(x),22,map(x),210,rust,'4 3')+
+        dot(map(x),Y(f(x)),rust)+text(240,236,'x = 0'),
+        `P(A=+2 | x,t) = ${fmt(100*P(x),2)}%<br>U₋ = ${fmt((-2-x)/s)}　U₊ = ${fmt((2-x)/s)}　<b>v = ${fmt(v(x))}</b><br>`+
+        t('橙色区间','Orange interval')+` [${fmt(left)}, ${fmt(right)}] · P ≈ ${fmt(100*area,2)}%<br>`+
+        `dP/dt = ${fmt(J(left))} − (${fmt(J(right))}) ≈ <b>${fmt(J(left)-J(right))}</b><br>`+
+        t('固定 x 拖动 t。左边界通量减右边界通量，正值表示区间内概率正在增加。箭头和峰高已缩放。','Hold x fixed and vary t. Left flux minus right flux is positive when probability inside is growing. Arrows and heights are rescaled.')];
+    },t('设 x=0，再向右挪 0.05。比较 t=0.1 和 0.8 时右绕概率的变化。','Set x=0, then move right by 0.05. Compare the right-mode probability at t=0.1 and 0.8.'),
+    t('① 每个终点都有一群可能的噪声。越能解释当前 x 的配对，投票权重越大。令 φ 是标准正态密度，s=1−t，w 是右绕的后验概率（看见 x 后更新的概率）：','① Each endpoint admits many noise draws. Pairs that explain x better get more votes. Let φ be standard normal density, s=1−t, and w the posterior probability of going right after seeing x:')+
+    math('p±(x) = φ((x∓2t)/s) / (2s)　　p=p₊+p₋<br>w=p₊/p = 1/[1+exp(−4tx/s²)]<br>v(x,t) = E[U | Xₜ=x,t,c] = (1−w)U₋ + wU₊ = (4w−2−x)/s')+
+    t('② 为什么平均路标能运送整群人？固定区间 [l,r]，一小段时间内左端流入约 p(l)v(l)Δt，右端流出约 p(r)v(r)Δt。负速度自动反转方向。两者相减就是区间内概率的变化。','② Why do averaged signs move the whole population? Over a tiny time, about p(l)v(l)Δt enters [l,r] on the left and p(r)v(r)Δt exits on the right. Negative rates reverse directions. Their difference changes the probability inside.')+
+    math('J = pv = p₋ U₋ + p₊ U₊<br>d/dt ∫<sub>l</sub><sup>r</sup> p dx = J(l)−J(r)<br>∂ₜp = −∂ₓJ　→　∂ₜp + ∇·(pv) = 0')+
+    t('把区间缩小就得到连续性方程。散度 ∇· 是每个方向净流出的总和。分组守恒式相加，通量恰好变成 pv，所以混合密度也守恒。实际学到的场要足够准确，积分也要可靠。图止于 0.9，因为点状目标在 1 没有普通密度。','Shrink the interval to get the continuity equation. Divergence sums net outflow in each direction. Adding the group equations gives flux pv, so the mixture obeys conservation. In practice we need accurate fields and integration. The display stops at 0.9 since point targets have no ordinary density at 1.'),
+    t('为什么对称中心速度是零，左右却能分开？','If center velocity is zero, how do the modes split?'),
+    t('恰在中心的连续噪声概率为零。近中心的点在后期会向两侧分流；若从 t=0 只走一步，v=−x，反而全部落到均值零。','Exactly zero has probability zero under continuous noise. Nearby points separate later. With just one step from t=0, v=−x instead sends everything to zero.'),[['FM · Theorem 1','2210.02747',3]]);
+
+  lesson('cfm',t('CFM 梯度等价','CFM gradients'),t('每次答案不同，为什么还能学对？','Why can contradictory labels teach the right field?'),
+    t('固定同一输入。假设老师给 −1 或 +3 两个速度标签。蓝线用平均答案算损失，绿线分别算损失再平均。横轴是网络报出的数 b，橙线是你当前的选择。','Fix one input. The teacher gives rates −1 or +3. Blue scores against the mean label. Green scores each label then averages. Horizontal is prediction b. Orange marks your current choice.'),
+    [range('p',t('+3 的权重 (%)','Weight on +3 (%)'),0,100,5,75),range('b',t('预测 b','Prediction b'),-2,4,.1,1)],
+    ({p,b})=>{
+      const w=p/100,m=4*w-1,L=x=>(x-m)**2,C=x=>(1-w)*(x+1)**2+w*(x-3)**2;
+      const Y=l=>213-l*7.2,q=x=>X((x+2)/6);
+      return [axes('−2','4')+plot(u=>L(6*u-2),Y,blue)+plot(u=>C(6*u-2),Y,green)+
+        line(q(b),24,q(b),213,rust,'4 4')+dot(q(b),Y(L(b)),blue)+dot(q(b),Y(C(b)),green)+
+        text(240,20,`b* = ${fmt(m)}`)+text(q(m),234,'▲',rust),
+        `FM = ${fmt(L(b))}　CFM = ${fmt(C(b))}　Δ = ${fmt(C(b)-L(b))}<br>`+
+        t('两条曲线在此的斜率','Both slopes here')+` = ${fmt(2*(b-m))} · `+t('单个 +3 样本的斜率','Single +3 slope')+` = ${fmt(2*(b-3))}`];
+    },t('先只拖 b，观察差值。再改权重，寻找两条曲线共同的最低点横坐标。','Vary b alone and watch the gap. Change the weight and find the shared minimizing coordinate.'),
+    t('CFM 的“条件”指造题时知道终点或配对，不是说要把正确答案喂给网络。记 Y=(Xₜ,t,c)，U 是配对的速度，m=E[U|Y]，b=vθ(Y)。在固定 Y 的小组中，b 和 m 不变。','“Conditional” refers to knowing an endpoint or pair when constructing labels, not showing the answer to the network. Let Y=(Xₜ,t,c), U be the pair velocity, m=E[U|Y], b=vθ(Y). At fixed Y both b and m are fixed.')+
+    math('b−U = (b−m) + (m−U)<br>E[‖b−U‖² | Y] = ‖b−m‖² + E[‖U−m‖² | Y]<br>+ 2(b−m)·(m−E[U|Y])')+
+    t('最后一项为零。再对 Y 求平均，右边第二项只是同一输入下标签的分歧，和模型参数无关。固定采样分布、可交换求导与期望时：','The cross term vanishes. Average over Y. The second term is label disagreement at a fixed input and does not involve model parameters. With fixed sampling and differentiation allowed under the expectation:')+
+    math('L<sub>CFM</sub> = L<sub>FM</sub> + E‖U−m‖²<br>∇θ L<sub>CFM</sub> = E[2 Jθ(vθ)ᵀ (vθ−m)] = ∇θ L<sub>FM</sub>')+
+    t('Jθ 是输出对每个参数的偏导表。默认 w=0.75，m=2，b=1：蓝损失 1、绿损失 4，斜率都为 −2；单样本斜率却是 +4 或 −4。用可抽取的标签换掉难算的后验平均，就是免模拟训练的关键。','Jθ tabulates output derivatives with respect to parameters. At w=0.75, m=2, b=1, losses are 1 and 4 with slope −2, yet individual slopes are +4 or −4. Sampled labels replace an expensive posterior average; no training rollout is needed.'),
+    t('为什么第 01 课批评平均，这里却用平均？','Why average here but not in lesson 01?'),
+    t('第 01 课只给 c 就平均最终动作。这里给 c、当前位置和时刻，平均局部速度；不同噪声沿各自位置的路标行进。等价的是期望梯度，不是每个小批次。','Lesson 01 averaged final actions given c alone. Here we average local rates given c, position and time; different seeds follow different signs. Expected gradients agree, not every minibatch.'),[fm]);
+
+  lesson('reflow',t('Rectified Flow 与 Reflow','Rectified Flow & Reflow'),t('训练画直线，为何生成却会拐弯？','Straight training lines, curved samples?'),
+    t('蓝色虚线是一组随机配对，绿色是学到理想平均速度后从同一起点出发的轨迹，橙色是用这条轨迹的两个端点重新配对后的直线。这里换成一个能算出精确解的钟形目标。','Dashed blue is a random training pair. Green follows the ideal averaged field from the same start. Orange reconnects the two endpoints of that green path. We use a bell-shaped target with an exact solution.'),
+    [range('z',t('起始噪声 Z','Initial noise Z'),-2,2,.1,1.6),range('a',t('独立配对的示范','Independently paired action'),-1,3,.1,.2),
+     range('n',t('Euler 步数','Euler steps'),1,20,1,1)],
+    ({z,a,n})=>{
+      const s=u=>Math.hypot(1-u,.5*u),exact=u=>1.5*u+s(u)*z,end=exact(1);
+      const Y=x=>140-34*x;
+      let x=z;
+      const points=[[X(0),Y(z)]];
+      for(let i=0;i<n;i++){
+        const u=i/n;
+        x+=(1.5+(1.25*u-1)*(x-1.5*u)/s(u)**2)/n;
+        points.push([X((i+1)/n),Y(x)]);
+      }
+      return [axes('Z · 0','1 · A')+plot(u=>z+u*(a-z),Y,blue,'6 5')+plot(exact,Y,green)+plot(u=>z+u*(end-z),Y,rust,'8 4')+
+        points.map(([x,y])=>dot(x,y,'#183447',3.5)).join('')+dot(446,Y(end),green,5),
+        t('黑点：原场 Euler','Black: original Euler')+` → ${fmt(x)}　${t('精确终点','Exact endpoint')} ${fmt(end)}<br>`+
+        t('原场误差','Original error')+` ${fmt(Math.abs(end-x))} · `+t('理想重配后一步误差 0（仅此例）。','Ideal reflow one-step error: 0 in this example only.')];
+    },t('设 N=1，改变 Z。黑点为什么总到 1.5？再增加步数。','Set N=1 and vary Z. Why does black always land at 1.5? Then increase N.'),
+    t('Rectified Flow 用配对端点间的直线速度做回归，和线性 CFM 有交集。不同配对在同一时空点可能要求相反方向。具有唯一解的光滑 ODE 不能让两条轨迹在同一时刻相撞再分开，平均路标改变了谁走向哪个终点。','Rectified Flow regresses velocities along straight endpoint pairs, overlapping linear CFM. Pairs may disagree at the same place and time. A smooth ODE with unique solutions cannot merge and then split there. Averaged signs rewire which endpoint goes with which start.')+
+    math('Z ∼ N(0,1), A ∼ N(1.5,0.5²), Z ⟂ A<br>s(t) = √[(1−t)² + 0.25t²]　　Xₜ ∼ N(1.5t,s²)<br>x(t) = 1.5t+s(t)Z<br>v(x,t) = 1.5 + [(1.25t−1)/s²](x−1.5t)')+
+    t('独立配对的插值方差是两项之和。固定标准化位置 Z 可得到同边缘的有序轨迹；对它求导，再把 Z 换成 (x−1.5t)/s，就得上式。t=0 时速度为 1.5−Z，一步刚好抹掉所有差异。','Independent interpolation adds variances. Fixing standardized position Z gives ordered trajectories with those marginals. Differentiate and replace Z by (x−1.5t)/s. At t=0 the rate is 1.5−Z: one step erases every difference.')+
+    math('Reflow: Z → A* = 1.5+0.5Z　　X*ₜ=(1−t)Z+tA*　　U*=1.5−0.5Z')+
+    t('先用旧场多步生成配对，再用新配对训练另一个场，不是把旧图画直就完成训练。本例重配后任意中间点可反推出 Z，速度沿轨迹恒定。一般高维情形不保证一步精确；独立配对也不等于全局最优传输。','Generate pairs with the old solver, then train a new field on those pairs. Redrawing a line alone does not train it. Here every new intermediate uniquely determines Z, so the rate along each path is constant. In higher dimensions one step need not be exact, and independent pairing is not global optimal transport.'),
+    t('改变蓝线终点为什么绿线不变？','Why does moving the blue endpoint leave green fixed?'),
+    t('蓝线只是一道训练题。绿色取决于整个配对分布，而不是这一次抽到的示范。','Blue is a single training example. Green depends on the entire pair distribution.'),[['Rectified Flow','2209.03003',4]]);
+
+  lesson('one',t('从少步到单步','From few steps to one'),t('问“现在往哪走”还是“这段路怎么跨”？','Ask for a tangent or a whole jump?'),
+    t('采用噪声在 1 的时间方向，从右往左读。绿线是示意轨迹 x(t)=t²；橙色虚线沿起点切线退一步，蓝线直接连接两点。切换学习目标，看同一条路可以怎么教。','Use noise at 1 and read right to left. Green is the illustrative path x(t)=t². Orange dashes step backward along the tangent; blue connects the endpoints. Change the learning target for the same path.'),
+    [choice('mode',t('学习对象','Target'),['MeanFlow','Shortcut','Consistency']),
+     range('u',t('起点 t','Start t'),.1,1,.05,1),range('fraction',t('向前倒回的比例 (%)','Fraction to rewind (%)'),10,100,5,100)],
+    ({mode,u,fraction})=>{
+      $('#one [data-key="fraction"]').disabled=mode===2;
+      const r=mode===2?0:u*(1-fraction/100),d=u-r,m=(r+u)/2,Y=x=>119-88*x;
+      const end=r*r,tangent=u*u-2*u*d;
+      const answers=[`ū = (t²−r²)/(t−r) = ${fmt(u+r)}`,
+        `s = (${fmt(u+m)} + ${fmt(m+r)}) / 2 = ${fmt(u+r)}`,
+        `F(xₜ,t) = F(x${fmt(m)}, ${fmt(m)}) = 0`];
+      return [axes('0','1')+line(34,Y(0),446,Y(0),muted,'4 4')+plot(q=>q*q,Y,green)+
+        line(X(u),Y(u*u),X(r),Y(tangent),rust,'6 4')+dot(X(r),Y(tangent),rust)+
+        (mode===1?curve([[X(u),Y(u*u)],[X(m),Y(m*m)],[X(r),Y(end)]],blue):line(X(u),Y(u*u),X(r),Y(end),blue))+
+        dot(X(u),Y(u*u),blue)+dot(X(r),Y(end),blue)+
+        (mode?dot(X(m),Y(m*m),green,5):'')+text(240,20,`r = ${fmt(r)} ← t = ${u}`),
+        `${answers[mode]}<br>Euler → ${fmt(tangent)} · ${t('真实目标','True target')} ${fmt(end)} · ${t('切线误差','Tangent error')} ${fmt(d*d)}<br>`+
+        (mode===2?t('一致性映射固定回到边界 r=0，不使用区间比例。','Consistency always targets r=0, ignoring interval fraction.'):t('图用已知解展示理想标签，并非已经训练好的单步模型。','Known solutions illustrate ideal labels, not a trained one-step model.'))];
+    },t('先跨 10%，再跨 100%。为什么最后一步误差不只放大十倍？','Jump 10%, then 100%. Why does error grow more than tenfold?'),
+    t('切线只知道当前斜率。这里精确值 (t−d)²=t²−2td+d²，Euler 正好漏了 d²。要把长段压成一次调用，可以改变监督对象：','A tangent knows only the current slope. Here (t−d)²=t²−2td+d², so Euler misses exactly d². One-call jumps can instead change what is supervised:')+
+    math('Consistency: F(xₜ,t)=F(xₘ,m)=x₀　　F(x₀,0)=x₀')+
+    t('① 一致性模型让同一条概率流轨迹上的点报同一终点。用教师求相邻点再对齐输出是蒸馏做法，也有直接训练。实际常停在小正数而非零。边界约束防止所有输入都报同一个常数。','① Consistency maps points on one probability-flow path to its endpoint. Distillation uses teacher-generated neighbors; direct training also exists. Practice often stops at a small positive time. The boundary condition rules out a universal constant.')+
+    math('Shortcut: m=t−h,　xₘ=xₜ−h s₁<br>s₁=s(xₜ,t,h),　s₂=s(xₘ,m,h)<br>s(xₜ,t,2h) ≈ stopgrad[(s₁+s₂)/2]')+
+    t('② 步长也喂给网络。两个半步的总位移是 −h(s₁+s₂)，除以 −2h 得平均速度。零步长端用瞬时速度锚定；stopgrad 表示更新预测时把右侧当固定答案。这里把原论文方向改写成倒着走。','② Supply step size too. Two half displacements sum to −h(s₁+s₂); divide by −2h. Anchor zero step size with instantaneous velocity. Stopgrad treats the target as fixed for this update. We rewrote the forward convention for decreasing time.')+
+    math('MeanFlow: (t−r)ū(xₜ,r,t) = ∫ᵣᵗ v(xₛ,s)ds = xₜ−xᵣ<br>ū + (t−r)(∂ₜū + Jₓū · v) = v<br>xᵣ ≈ xₜ−(t−r)ūθ(xₜ,r,t)')+
+    t('③ 固定 r，对 t 求导。左边乘积法则产生两项，沿轨迹的全导数还要计入 x 的变化；右边是积分上端的瞬时速度。把第二项移到右边即可构造平均速度目标。JVP 沿 (v,0,1) 计算方向导数，无需显式存整个雅可比矩阵。','③ Hold r fixed and differentiate in t. Product rule gives two terms; total differentiation includes changing x. The integral derivative is the instantaneous rate at the upper limit. Move the second term right to form the target. A JVP along (v,0,1) evaluates that directional derivative without storing the full Jacobian.'),
+    t('DDIM 设为一步和训练单步模型一样吗？','Is one DDIM step equivalent to training for one step?'),
+    t('不同。前者删掉了中间修正；后者专门学长区间或终点。一次网络调用也不等于一次电机控制，更不保证任务成功。','No. The first drops corrections; the second learns intervals or endpoints. One network call is not one motor command and does not guarantee success.'),[['Consistency','2303.01469',3],['Shortcut','2410.12557',3],['MeanFlow','2505.13447',4]]);
+
+  lesson('expert',t('动作经验 → 动作专家','Experience → expert'),t('十次去噪，到底执行了几次动作？','How many actions did ten denoising calls execute?'),
+    t('从示范日志取连续 8 帧，每帧两个量：横向目标和夹爪闭合度。每次网络调用同时更新整张 8×2 表。上图看横向，下图看夹爪。灰线是初始噪声，蓝线是当前猜测，绿色点是生成完毕后准备执行的前缀。','Slice 8 frames from a demonstration log, each with lateral target and gripper closure. Each call updates the entire 8×2 table. Top: lateral; bottom: grip. Gray is initial noise, blue the current guess, green the execution prefix once generation finishes.'),
+    [choice('side',t('指令条件','Instruction'),[t('左绕取杯','Reach left'),t('右绕取杯','Reach right')]),
+     choice('reverse',t('时间约定','Clock'),['FM · 0 → 1','OpenPI · 1 → 0'],1),
+     range('i',t('已完成的采样步','Completed solver steps'),0,10,1,5),
+     range('k',t('每次计划下发 K 帧','Planned prefix K'),1,8,1,3)],
+    ({side,reverse,i,k})=>{
+      const rand=gaussian(21),Z=Array.from({length:16},rand),A=Z.map((_,j)=>j%2?(j>=13?1:0):(side?1:-1)*Math.sin(Math.PI*(j/2)/7));
+      const u=i/10,values=Z.map((z,j)=>z+u*(A[j]-z)),dt=reverse?-.1:.1;
+      const v=(A[6]-Z[6])*(reverse?-1:1);
+      let image='';
+      for(const d of [0,1]){
+        const Y=x=>64+119*d-39*x/Math.max(1,...Z.map(Math.abs));
+        const series=xs=>seq(7,(u,j)=>[X(u),Y(xs[j*2+d])]);
+        image+=text(34,18+119*d,d?t('夹爪','Grip'):t('横向','Lateral'),undefined,'start')+
+          line(34,Y(0),446,Y(0),muted,'2 4')+curve(series(Z),muted,'4 4')+curve(series(values),blue)+
+          series(values).map(([x,y],j)=>dot(x,y,i===10&&j<k?green:blue,i===10&&j<k?6:3)).join('');
+      }
+      return [image+seq(7,(u,j)=>text(X(u),244,j+1)).join(''),
+        `${t('第 4 帧横向','Frame 4 lateral')} = ${fmt(values[6])} · t = ${fmt(reverse?1-u:u)}<br>Δt = ${dt} · v = ${fmt(v)} · Δt v = ${fmt(dt*v)}<br>`+
+        (i<10?t('采样未结束，不下发。','Still generating; nothing dispatched.'):t(`按 20 Hz 执行 ${k} 帧占 ${50*k} ms，再看新画面重规划。`,`At 20 Hz the first ${k} frames cover ${50*k} ms. Observe again and replan.`))];
+    },t('切换两种时钟，检查位移不变。拖到第 10 步，再调 K。','Flip clocks and verify identical displacements. Reach step 10, then adjust K.'),
+    t('① 动作经验（action experience）是记录：对齐相机、文字、关节状态与带时间戳的控制指令。按回合切窗，不跨回合；分清绝对位置、增量、关节或末端坐标。只用训练集统计量归一化。缺失维度和尾部补齐不要算进损失。','① Action experience means records: align images, language, joint state and timestamped commands. Slice within episodes. Distinguish absolute and delta commands, joint and end-effector coordinates. Normalize with training statistics only. Mask missing dimensions and padded tail frames.')+
+    math('A, Z, M ∈ ℝ<sup>B×H×D</sup>　　X = (1−t)Z+tA<br>L = Σ Mᵢ(vθ(X,t,c)ᵢ−(Aᵢ−Zᵢ))² / Σ Mᵢ')+
+    t('B 是一次训练几条，H 是每条几帧，D 是每帧几个数。M 是有效位置取 1 的掩码；全空窗口应排除。比如仅前两项有效，误差 [1,−2,9]，损失是 (1+4)/2=2.5。','B counts examples, H frames, D numbers per frame. M is 1 for valid entries. Exclude entirely empty windows. For errors [1,−2,9] with only the first two valid, the loss is (1+4)/2=2.5.')+
+    t('<p>② 动作专家（Action Expert）是模块：图像和指令经视觉语言模型编码；带噪动作投影为 H 个向量，加上生成时刻信息，通过注意力读条件，再投影回 H×D。这里用每条明确指令只有一条目标的理想场演示，真实网络只能看到条件和带噪输入，不能偷看真实动作。若前缀不依赖动作，可缓存。</p>','<p>② The Action Expert is a module. Encode image and instruction with a vision-language model. Project noisy actions to H vectors, inject generation time, attend to context, then project back to H×D. This toy uses an ideal field with one target per explicit instruction. Real networks see context and noisy input, not the true action. Cache a prefix only if independent of changing actions.</p>')+
+    `<pre>c = encode(image, instruction, state)
+X = randn(H, D)
+for j = 0 … N−1:
+    t = 1 − j/N
+    X = X − expert(X, t, c)/N
+plan = denormalize(X)[:K]</pre>`+
+    t('③ 这是 OpenPI 方向的伪代码。若 t=1−τ，则 dx/dt=−dx/dτ，步长也反号。真正执行前还需检查关节限位、碰撞和时延。VLA 在这里生成动作；WM 可以用动作预测未来；WAM 联合建模两者。不要把模型内部生成进度当成环境中的时间。','③ This pseudocode uses the OpenPI direction. If t=1−τ, dx/dt=−dx/dτ and the step also flips. Check limits, collisions and latency before real execution. Here a VLA generates actions, a WM can predict futures given actions, and a WAM models both. Generation progress is not physical time.'),
+    t('N=10、H=8、K=3，分别是什么？','What do N=10, H=8 and K=3 mean?'),
+    t('10 次专家调用，得到 8 帧候选，计划执行 3 帧后再观察。20 Hz 是控制频率，不能由 N 推算。','Ten expert calls produce eight candidate frames; execute three then observe again. The 20 Hz control rate cannot be inferred from N.'),[['π₀','2410.24164',4],['Diffusion Policy','2303.04137',4]]);
+
+  $('#jump').innerHTML=`<option value="start">${t('课程地图','Course map')}</option>`+chapters.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  $('nav').innerHTML=chapters.map(c=>`<a href="#${c.id}">${c.name}</a>`).join('');
+  $('footer').innerHTML=`<h2>${t('回到真实模型','Back to real models')}</h2>
+    <p>${t('读源码时，依次找输入、预测目标、时间方向、更新公式、实际执行前缀。Octo 看噪声预测，RDT 看干净动作预测，OpenPI 看速度预测。','Trace inputs, prediction target, clock, update and execution prefix. Look for noise in Octo, clean actions in RDT, and velocity in OpenPI.')}</p>
+    <div class="refs"><a href="https://hyfine.github.io/embodied-world-models-atlas/reader.zh.html?doc=deep-dives%2FVLA%2FDiffusion_and_Flow_Matching_Deep_Dive.md">${t('扩散与流匹配精读','Diffusion & FM notes')} (中文)</a>
+    <a href="https://hyfine.github.io/embodied-world-models-atlas/reader.zh.html?doc=deep-dives%2FVLA%2FAction_Expert_Deep_Dive.md">Action Expert (中文)</a>
+    <a href="https://github.com/Physical-Intelligence/openpi/blob/215abfb217dbac7d5f1273282331b9b1866c0479/src/openpi/models/pi0.py#L197">OpenPI · pi0.py ↗</a>
+    <a href="#start">↑ ${t('回到目录','Course map')}</a></div>`;
+}
+function syncJump(){
+  $('#jump').value=chapters.some(c=>location.hash==='#'+c.id)?location.hash.slice(1):'start';
+}
+$('#jump').onchange=e=>{location.hash=e.target.value;document.getElementById(e.target.value).scrollIntoView()};
+addEventListener('hashchange',syncJump);
+$('#language').onclick=()=>{
+  const current=[...document.querySelectorAll('section')].find(el=>el.getBoundingClientRect().bottom>90);
+  const atTop=$('#start').getBoundingClientRect().bottom>90;
+  const open=Array.from(document.querySelectorAll('details'),el=>el.open);
+  en=!en;
+  render();
+  document.querySelectorAll('details').forEach((el,i)=>el.open=open[i]);
+  if(current&&!atTop) document.getElementById(current.id).scrollIntoView();
+  syncJump();
+};
+render();
+syncJump();
+</script>
+</html>

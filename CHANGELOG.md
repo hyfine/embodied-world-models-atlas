@@ -2,6 +2,10 @@
 
 All notable updates to the **Embodied AI × World Models Atlas** are documented here. Dates reflect the verification cutoff of primary sources.
 
+## [2026-12-29] — VLA teaching supplement
+
+- Added a [bilingual, offline diffusion and flow matching lab](deep-dives/VLA/Diffusion_Flow_Lab.html) to the [existing VLA chapter](deep-dives/VLA/Diffusion_and_Flow_Matching_Deep_Dive.md). Twelve interactive examples connect sampling, differential equations, conditional regression and one-step targets to action chunks. The research snapshot is unchanged.
+
 ## [2026-12-28] — End-of-December 2026 Controlled WAM vs VLA, Non-Pixel WAMs & Live Refresh
 
 ### Added

@@ -75,6 +75,7 @@ function extractDate(md, filename) {
 
 function diagramLabel(htmlPath) {
   const base = pathPosix.basename(htmlPath, '.html');
+  if (base === 'Diffusion_Flow_Lab') return ['从噪声到动作 · 零基础交互实验', 'From noise to action · Interactive lab'];
   if (/series_deep_dive/i.test(base)) return ['双语交互 HTML 报告 (中/EN)', 'Bilingual HTML Report (ZH/EN)'];
   if (/family-tree/i.test(base)) return ['家族树交互图', 'Family tree'];
   if (/timeline|swimlane/i.test(base)) return ['时间泳道图', 'Swimlane'];
@@ -218,7 +219,7 @@ export function renderDeepDivesPage(registry, { en, asset, tabNav, local }) {
         ? `<div class="dd-card-media"><span class="dd-badge cat-${item.category}">${item.category}</span><a href="${readerPage}?doc=${encodeURIComponent(item.path)}"><img src="${esc(item.heroImage)}" alt="${esc(item.title)}" loading="lazy"></a></div>`
         : '';
       const diagLinks = item.diagrams.length
-        ? `<div class="dd-diagrams">${item.diagrams.map(d => `<a href="${esc(d.path)}">◆ ${esc(en ? d.en : d.zh)}</a>`).join('')}</div>`
+        ? `<div class="dd-diagrams">${item.diagrams.map(d => `<a href="${esc(d.path)}${en && d.path.endsWith('/Diffusion_Flow_Lab.html') ? '?lang=en' : ''}">◆ ${esc(en ? d.en : d.zh)}</a>`).join('')}</div>`
         : '';
       const arxivPill = item.arxiv[0] ? `<a href="https://arxiv.org/abs/${esc(item.arxiv[0])}">arXiv:${esc(item.arxiv[0])} ↗</a>` : '';
       return `<article class="dd-card" data-dd-card data-category="${item.category}" data-search="${esc(searchBlob)}" id="dd-${item.slug}">

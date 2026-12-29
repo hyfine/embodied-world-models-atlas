@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "counts": {
     "total": 33,
-    "interactiveDiagrams": 13,
+    "interactiveDiagrams": 14,
     "embeddedFigures": 177,
     "byCategory": {
       "SURVEY": 3,
@@ -140,7 +140,7 @@
       "heroImage": "deep-dives/figures/action_expert_deepdive/fig06_mechanistic_override_rates.png",
       "figureCount": 12,
       "diagrams": [],
-      "sizeKB": 77.6
+      "sizeKB": 78.1
     },
     {
       "slug": "pi0-to-pi1-series-deep-dive",
@@ -199,11 +199,17 @@
         "2303.04137"
       ],
       "github": [],
-      "summary": "一句话主旨：在具身智能 VLA（Vision-Language-Action）中，Diffusion 与 Flow Matching 解决的不是“画更逼真的图”，而是如何稳定、高精度、高频实时地从多模态连续动作分布 $p(\\mathbf{A}_{t:t+H} \\mid \\mathbf{O}_t, \\ell_t)$ 中采样出物理可执行轨迹；二者在连续时间下通过 Probability Flow ODE（概率流常微分方程） 深度统一，而 F",
+      "summary": "一句话主旨：机器人绕盒子取杯，左右都可能合理。Diffusion 和 Flow Matching 学的是如何根据画面、指令和状态，从许多可能的动作块中生成一个候选。扩散可以学去噪，再推导采样方向；流匹配可以直接学方向。路线是否安全、来不来得及执行，还要单独检查。",
       "heroImage": "deep-dives/figures/diffusion_flow_matching/fig06_diffusion_policy_representations.png",
       "figureCount": 21,
-      "diagrams": [],
-      "sizeKB": 113.6
+      "diagrams": [
+        {
+          "path": "deep-dives/VLA/Diffusion_Flow_Lab.html",
+          "zh": "从噪声到动作 · 零基础交互实验",
+          "en": "From noise to action · Interactive lab"
+        }
+      ],
+      "sizeKB": 120
     },
     {
       "slug": "pi1-actionnative-deep-dive",

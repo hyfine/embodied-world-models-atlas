@@ -38,6 +38,8 @@
 
 ### 1. VLA 方向（13 篇，[VLA/](./VLA)）
 
+**零基础起点**：[从噪声到动作 · 12 个双语交互实验](./VLA/Diffusion_Flow_Lab.html)（[Pages 在线打开](https://hyfine.github.io/embodied-world-models-atlas/deep-dives/VLA/Diffusion_Flow_Lab.html)）→ [Diffusion 与 Flow Matching 数学精读](./VLA/Diffusion_and_Flow_Matching_Deep_Dive.md) → [Action Expert 工程手册](./VLA/Action_Expert_Deep_Dive.md)。先试左右绕行，再比较 1000 步、跳步与单步，最后看动作块如何执行。
+
 | # | 文档（英文文件名） | 对应算法与源码 / 资料 | 核心算法亮点 |
 |---:|---|---|---|
 | 1 | [Action_Expert_Deep_Dive.md](./VLA/Action_Expert_Deep_Dive.md) | $\pi_0\sim\pi_1$ / GR00T N1~N1.7 / SmolVLA / FLOWER / X-VLA / OpenVLA-OFT / VLA-Adapter / APT / Helix / MechanisticVLA | **Action Expert 专项工程手册**：机制可解释性铁证、7 大族类 / 18 版本全景、6 层逐模块内部解剖与 4 大注意力掩码、4 种工业数据格式、6 大 Loss + PyTorch 代码与四阶段训练配方（附 8 张新原图 + 自绘矢量图） |

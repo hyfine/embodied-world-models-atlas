@@ -22,7 +22,8 @@
 
 **按深度进入：** [五个历史转折](docs/convergence.zh-CN.md#origins) · [四条研究路线与经典原作](docs/convergence.zh-CN.md#research-routes) · [2026 年 12 月前沿观察与可推翻预测](docs/convergence.zh-CN.md#frontier) · [术语注解](docs/convergence.zh-CN.md#terms)。
 
-**最新动态（`2026-12-28`，[完整更新日志](CHANGELOG.md)）：**
+**最新动态（`2026-12-29`，[完整更新日志](CHANGELOG.md)）：**
+- [**从噪声到动作 · 12 个零基础交互实验**](https://hyfine.github.io/embodied-world-models-atlas/deep-dives/VLA/Diffusion_Flow_Lab.html)（中文 / EN，可离线）：对比千步采样与 DDIM 跳步，推导概率流 ODE，验证 CFM 梯度等价，理解动作块如何执行。配套[数学精读](deep-dives/VLA/Diffusion_and_Flow_Matching_Deep_Dive.md)。
 - **12 月末自动更新与渲染重构（核心索引 56 → 61 篇 · 开源仓库 110 → 121 个全量实时刷新）**：新增 **WAM vs VLA 受控对比**（`2612.41454`）、**ORIGIN-0**（`2612.40796`）、**VoxWAM**（`2612.40194`）、**SwiftRTC**（`2612.39884`）与 **WAM-Guard**（`2612.38068`）5 篇 12 月 22–24 日里程碑，补齐 11 个高星真实代码仓库（`PyRUA-Lean`、`InSpatio-R2S2R`、`SequenceLink`、`NVIDIA Alpamayo 2 Edge`、`InSync`、`SimWAM`、`StarWAM`、`DreamForge`、`Motubrain 2.0`、`Touch in the Loop`、`Adobe ASimpleWAM`），并重构 SVG 冠层与时间轴自适应排版。
 - **超清电路架构图与旗舰 VLA 专题（`2026-12-25`，累计 33 篇精读）**：[**Action Expert 七大族类工程手册**](deep-dives/VLA/Action_Expert_Deep_Dive.md)（附 8K π 系列电路总图）、[**π₀ ~ π₁ 六代双语交互 HTML 报告（中/EN，27 图）**](https://hyfine.github.io/embodied-world-models-atlas/deep-dives/VLA/Pi0_to_Pi1_Series_Deep_Dive.html) 与 [**Diffusion & Flow Matching 深度解析**](deep-dives/VLA/Diffusion_and_Flow_Matching_Deep_Dive.md)（DDPM / DDIM / Score SDE / EDM / 1D U-Net / DiT / Flow Matching 8K/7K 电路总图全覆盖）。
 

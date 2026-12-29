@@ -22,7 +22,8 @@ Imagine a robot opening a drawer. A predictor can show the drawer opening withou
 
 **Choose a depth:** [Origins in five stops](docs/convergence.en.md#origins) · [Four research routes with primary papers](docs/convergence.en.md#research-routes) · [December 2026 findings and falsifiable forecasts](docs/convergence.en.md#frontier) · [Glossary](docs/convergence.en.md#terms).
 
-**What's new (`2026-12-28`, [full changelog](CHANGELOG.md)):**
+**What's new (`2026-12-29`, [full changelog](CHANGELOG.md)):**
+- [**From noise to action · 12 interactive experiments**](https://hyfine.github.io/embodied-world-models-atlas/deep-dives/VLA/Diffusion_Flow_Lab.html?lang=en) (EN / 中文, offline): compare a 1,000-step chain with DDIM skips, derive the probability flow ODE, test CFM gradients and follow an action chunk to execution. [Math companion](deep-dives/VLA/Diffusion_and_Flow_Matching_Deep_Dive.md).
 - **End-of-December 2026 Refresh (56 → 61 works · 110 → 121 live-refreshed open repos)**: added **WAM vs VLA Controlled** (`2612.41454`), **ORIGIN-0** (`2612.40796`), **VoxWAM** (`2612.40194`), **SwiftRTC** (`2612.39884`), and **WAM-Guard** (`2612.38068`) plus 11 verified repos (`PyRUA-Lean`, `InSpatio-R2S2R`, `SequenceLink`, `NVIDIA Alpamayo 2 Edge`, `InSync`, `SimWAM`, `StarWAM`, `DreamForge`, `Motubrain 2.0`, `Touch in the Loop`, `Adobe ASimpleWAM`).
 - **Ultra-HD Circuit Posters & Flagship VLA Monographs (`2026-12-25`, 33 deep dives)**: [**Action Expert Deep Dive**](deep-dives/VLA/Action_Expert_Deep_Dive.md) (7 families, 8K π-series circuit diagram), [**π₀ ~ π₁ Bilingual HTML Report (ZH / EN, 27 figures)**](https://hyfine.github.io/embodied-world-models-atlas/deep-dives/VLA/Pi0_to_Pi1_Series_Deep_Dive.html), and [**Diffusion & Flow Matching**](deep-dives/VLA/Diffusion_and_Flow_Matching_Deep_Dive.md) (8K/7K circuit posters for DDPM, DDIM, Score SDE, EDM, 1D U-Net, DiT, and Flow Matching).
 

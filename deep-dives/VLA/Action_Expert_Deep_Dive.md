@@ -397,6 +397,8 @@ flowchart TB
 
 ## 6. Action Expert 全族类 Loss 计算与可运行 PyTorch 核心代码
 
+> **第一次读损失函数？** 先做[扩散与流匹配前导课](./Diffusion_and_Flow_Matching_Deep_Dive.md)的 07–12 实验。动作经验（action experience）是观测、指令、状态与动作的对齐记录；动作专家（Action Expert）是从这些记录学习的模块。先从同一回合切出 $H$ 帧动作，再给补齐的时间步和无效维度打掩码。一次专家前向改的是**整块**动作的猜测，不是让机器人走一帧。
+
 不同族类的 Action Expert 拥有各自最匹配的训练 Loss，下面按 **6 大主流损失范式** 精确展开：
 
 ### 6.1 范式 1：掩码最优传输条件流匹配损失（Masked OT-CFM — $\pi_0 / \pi_{0.5} / \text{GR00T} / \text{SmolVLA} / \text{FLOWER}$ 行业第一主流）
