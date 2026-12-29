@@ -75,7 +75,7 @@ function extractDate(md, filename) {
 
 function diagramLabel(htmlPath) {
   const base = pathPosix.basename(htmlPath, '.html');
-  if (base === 'Diffusion_Flow_Lab') return ['从噪声到动作 · 零基础交互实验', 'From noise to action · Interactive lab'];
+  if (base === 'Diffusion_Flow_Lab') return ['从噪声到动作 · 15 个零基础双语交互实验', 'From noise to action · 15 interactive labs'];
   if (/series_deep_dive/i.test(base)) return ['双语交互 HTML 报告 (中/EN)', 'Bilingual HTML Report (ZH/EN)'];
   if (/family-tree/i.test(base)) return ['家族树交互图', 'Family tree'];
   if (/timeline|swimlane/i.test(base)) return ['时间泳道图', 'Swimlane'];

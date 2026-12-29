@@ -2,9 +2,11 @@
 
 All notable updates to the **Embodied AI × World Models Atlas** are documented here. Dates reflect the verification cutoff of primary sources.
 
-## [2026-12-29] — VLA teaching supplement
+## [2026-12-29] — VLA Diffusion & Flow Matching Zero-to-Mastery Teaching Lab
 
-- Added a [bilingual, offline diffusion and flow matching lab](deep-dives/VLA/Diffusion_Flow_Lab.html) to the [existing VLA chapter](deep-dives/VLA/Diffusion_and_Flow_Matching_Deep_Dive.md). Twelve interactive examples connect sampling, differential equations, conditional regression and one-step targets to action chunks. The research snapshot is unchanged.
+- Upgraded the single-file offline bilingual lab [Diffusion_Flow_Lab.html](deep-dives/VLA/Diffusion_Flow_Lab.html) (4 stages · 15 interactive experiments) and enriched [Diffusion_and_Flow_Matching_Deep_Dive.md](deep-dives/VLA/Diffusion_and_Flow_Matching_Deep_Dive.md) + [Action_Expert_Deep_Dive.md](deep-dives/VLA/Action_Expert_Deep_Dive.md):
+  - Added discrete→continuous differential equation bridge ($\sqrt{\Delta t}$ Brownian variance proof), complete 7-variant SDE & 8-variant ODE taxonomies, full zero-skip derivations of ELBO, Fokker–Planck → PF-ODE, Continuity Equation flux check, and Lipman Theorems 1 & 2 (with live mini-batch SGD gradient simulation & $\pi_0$ Beta timestep sampling).
+  - Added animated 2D Flow Matching particle transport & live velocity vector field grid, 2D Rectified Flow crossing → 1-RF rewiring → 2-RF Reflow straightening, a 5-generation sampling evolution race arena (1000-step Markov DDPM → DDIM skip → Heun/EDM → OT-CFM/Reflow → 1-step Consistency/Shortcut/MeanFlow), and a perturbable 2D closed-loop VLA Action Experience → Action Expert simulator. The research snapshot (`works.tsv`) is unchanged.
 
 ## [2026-12-28] — End-of-December 2026 Controlled WAM vs VLA, Non-Pixel WAMs & Live Refresh
 

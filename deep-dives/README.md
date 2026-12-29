@@ -38,7 +38,7 @@
 
 ### 1. VLA 方向（13 篇，[VLA/](./VLA)）
 
-**零基础起点**：[从噪声到动作 · 12 个双语交互实验](./VLA/Diffusion_Flow_Lab.html)（[Pages 在线打开](https://hyfine.github.io/embodied-world-models-atlas/deep-dives/VLA/Diffusion_Flow_Lab.html)）→ [Diffusion 与 Flow Matching 数学精读](./VLA/Diffusion_and_Flow_Matching_Deep_Dive.md) → [Action Expert 工程手册](./VLA/Action_Expert_Deep_Dive.md)。先试左右绕行，再比较 1000 步、跳步与单步，最后看动作块如何执行。
+**零基础起点**：[从噪声到动作 · 15 个零基础双语交互实验（含 2D 粒子流、SDE/ODE 变体、五代竞速与机械臂闭环）](./VLA/Diffusion_Flow_Lab.html)（[Pages 在线打开](https://hyfine.github.io/embodied-world-models-atlas/deep-dives/VLA/Diffusion_Flow_Lab.html)）→ [Diffusion 与 Flow Matching 数学精读](./VLA/Diffusion_and_Flow_Matching_Deep_Dive.md) → [Action Expert 工程手册](./VLA/Action_Expert_Deep_Dive.md)。先看 2D 粒子绕障与左右分流，再对比 1000 步随机马尔可夫、DDIM 跳步、Flow Matching、Rectified Flow 与单步直出，最后用可扰动杯子模拟器看动作块如何闭环执行。
 
 | # | 文档（英文文件名） | 对应算法与源码 / 资料 | 核心算法亮点 |
 |---:|---|---|---|

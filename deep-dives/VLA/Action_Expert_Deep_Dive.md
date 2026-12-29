@@ -397,7 +397,7 @@ flowchart TB
 
 ## 6. Action Expert 全族类 Loss 计算与可运行 PyTorch 核心代码
 
-> **第一次读损失函数？** 先做[扩散与流匹配前导课](./Diffusion_and_Flow_Matching_Deep_Dive.md)的 07–12 实验。动作经验（action experience）是观测、指令、状态与动作的对齐记录；动作专家（Action Expert）是从这些记录学习的模块。先从同一回合切出 $H$ 帧动作，再给补齐的时间步和无效维度打掩码。一次专家前向改的是**整块**动作的猜测，不是让机器人走一帧。
+> **第一次读损失函数？** 先打开零基础双语交互实验室 [从噪声到动作 · Lab 08–15](./Diffusion_Flow_Lab.html#flow2d)（先看 2D 粒子流与 CFM 梯度等价，再到 [Lab 15 动作经验 → 动作专家闭环模拟器](./Diffusion_Flow_Lab.html#expert) 亲手扰动杯子！），配套完整推导见 [Diffusion 与 Flow Matching 数学精读](./Diffusion_and_Flow_Matching_Deep_Dive.md)。动作经验（action experience）是观测、指令、状态与动作的对齐记录；动作专家（Action Expert）是从这些记录学习的模块。先从同一回合切出 $H$ 帧动作，再给补齐的时间步和无效维度打掩码。一次专家前向改的是**整块**动作的猜测，不是让机器人走一帧。
 
 不同族类的 Action Expert 拥有各自最匹配的训练 Loss，下面按 **6 大主流损失范式** 精确展开：
 
