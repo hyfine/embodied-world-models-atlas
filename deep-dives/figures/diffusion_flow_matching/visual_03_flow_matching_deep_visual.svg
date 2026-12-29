@@ -1,0 +1,623 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1320" width="1920" height="1320" font-family="PingFang SC, Hiragino Sans GB, STHeiti, Microsoft YaHei, Helvetica Neue, sans-serif">
+<title>Flow Matching 与 Rectified Flow 极其细致六步可视化</title>
+<desc>条件直线路径、2D 边缘速度场、连续性方程水箱通量、CFM 平行抛物线梯度等价、前向欧拉 N=1 vs N=10、Rectified Flow 解交叉与 Reflow</desc>
+<defs>
+  <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M1 1.5 L9 5 L1 8.5 L3 5 z" fill="#132a36"/>
+  </marker>
+  <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M1 1.5 L9 5 L1 8.5 L3 5 z" fill="#007264"/>
+  </marker>
+  <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M1 1.5 L9 5 L1 8.5 L3 5 z" fill="#2d58c6"/>
+  </marker>
+  <marker id="arr-rust" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M1 1.5 L9 5 L1 8.5 L3 5 z" fill="#c14b20"/>
+  </marker>
+  <marker id="arr-plum" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M1 1.5 L9 5 L1 8.5 L3 5 z" fill="#6b389d"/>
+  </marker>
+  <marker id="arr-gold" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M1 1.5 L9 5 L1 8.5 L3 5 z" fill="#b4730b"/>
+  </marker>
+  <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M1 1.5 L9 5 L1 8.5 L3 5 z" fill="#b83232"/>
+  </marker>
+  <marker id="arr-axis" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M1 1.5 L9 5 L1 8.5 L3 5 z" fill="#7d96a1"/>
+  </marker>
+</defs>
+<rect width="1920" height="1320" fill="#ffffff"/>
+
+<rect x="0" y="0" width="1920" height="104" fill="#102a36"/>
+<text x="960.0" y="42" text-anchor="middle" fill="#ffffff" font-size="30" font-weight="700">图解 ③ · Flow Matching &amp; Rectified Flow 极其细致六步可视化全景</text>
+<text x="960.0" y="79" text-anchor="middle" fill="#a8e8d4" font-size="17" font-weight="500">从条件速度标签 → 边缘后验投票 → 连续性方程守恒 → CFM 梯度等价 → 前向欧拉绕障 → Rectified Flow 轨迹拉直</text>
+
+<rect x="36" y="120" width="596" height="575" rx="14" fill="#f8fbfa" stroke="#c5d8d3" stroke-width="1.8"/>
+<rect x="52" y="134" width="66" height="26" rx="13" fill="#e1f3ee"/>
+<text x="85" y="152" text-anchor="middle" fill="#007264" font-size="13.5" font-weight="700">STEP 1</text>
+<text x="128" y="152" fill="#132a36" font-size="19" font-weight="700">训练瞬间：条件直线路径与解析速度标签</text>
+<line x1="52" y1="170" x2="616" y2="170" stroke="#dde8e5" stroke-width="1.3"/>
+
+<rect x="62" y="192" width="544" height="310" rx="10" fill="#ffffff" stroke="#c5d8d3"/>
+<rect x="274.3" y="295.3" width="119.3" height="103.3" rx="6" fill="#fdecec" stroke="#b83232" stroke-dasharray="5 3"/>
+<text x="334.0" y="352.0" text-anchor="middle" fill="#b83232" font-size="13" font-weight="700">障碍盒</text>
+<circle cx="158.5" cy="347.0" r="34" fill="#e1f3ee" stroke="#007264" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="158.5" y="397.0" text-anchor="middle" fill="#0a4c43" font-size="12.5" font-weight="700">左绕示范簇</text>
+<circle cx="509.5" cy="347.0" r="34" fill="#e1f3ee" stroke="#007264" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="509.5" y="397.0" text-anchor="middle" fill="#0a4c43" font-size="12.5" font-weight="700">右绕示范簇</text>
+<line x1="285.7" y1="239.7" x2="513.9" y2="335.1" stroke="#2d58c6" stroke-width="2.5" stroke-dasharray="7 4"/>
+<line x1="377.0" y1="277.8" x2="456.8" y2="311.2" stroke="#c14b20" stroke-width="4" marker-end="url(#arr-rust)"/>
+<circle cx="285.7" cy="239.7" r="8" fill="#6b389d"/>
+<text x="273.7" y="227.7" text-anchor="end" fill="#6b389d" font-size="13" font-weight="700">随机噪声 x₀</text>
+<circle cx="513.9" cy="335.1" r="8" fill="#007264"/>
+<text x="517.9" y="361.1" text-anchor="middle" fill="#0a4c43" font-size="13" font-weight="700">真值动作 x₁</text>
+<circle cx="377.0" cy="277.8" r="9" fill="#2d58c6" stroke="#fff" stroke-width="2"/>
+<text x="391.0" y="255.8" fill="#2d58c6" font-size="13" font-weight="700">中间态 x_t (t=0.4)</text>
+<rect x="414.8" y="271.2" width="142" height="24" rx="5" fill="#ffffff" fill-opacity="0.92" stroke="#c14b20" stroke-width="1"/>
+<text x="485.8" y="287.2" text-anchor="middle" fill="#c14b20" font-size="13" font-weight="700">标签 u_t = x₁ − x₀</text>
+<rect x="60" y="518" width="548" height="156" rx="10" fill="#ffffff" stroke="#007264" stroke-width="1.5"/>
+<text x="76" y="544" fill="#0a4c43" font-size="14.5" font-weight="700">训练 1 步完全免解 ODE（和普通监督回归一样快）：</text>
+<text x="76" y="570" fill="#132a36" font-size="13.5" font-family="Menlo, Consolas, ui-monospace, monospace">① x_t = (1 − t)·x₀ + t·x₁   (按比例连直线)</text>
+<text x="76" y="594" fill="#c14b20" font-size="13.5" font-family="Menlo, Consolas, ui-monospace, monospace" font-weight="700">② u_t = dx_t/dt = x₁ − x₀   (恒定目标速度)</text>
+<text x="76" y="618" fill="#2d58c6" font-size="13.5" font-family="Menlo, Consolas, ui-monospace, monospace" font-weight="700">③ Loss = ‖ v_θ(x_t, t, c) − (x₁ − x₀) ‖²</text>
+<text x="76" y="648" fill="#516b76" font-size="13">网络输入 (x_t, t, c)，只需预测“此刻往哪走、走多快”！</text>
+<rect x="662" y="120" width="596" height="575" rx="14" fill="#f8fbfa" stroke="#c5d8d3" stroke-width="1.8"/>
+<rect x="678" y="134" width="66" height="26" rx="13" fill="#e8effd"/>
+<text x="711" y="152" text-anchor="middle" fill="#2d58c6" font-size="13.5" font-weight="700">STEP 2</text>
+<text x="754" y="152" fill="#132a36" font-size="19" font-weight="700">边缘速度场 = 局部后验投票平均（不是平均动作！）</text>
+<line x1="678" y1="170" x2="1242" y2="170" stroke="#dde8e5" stroke-width="1.3"/>
+
+<rect x="688" y="192" width="544" height="310" rx="10" fill="#ffffff" stroke="#c5d8d3"/>
+<rect x="900.3" y="295.3" width="119.3" height="103.3" rx="6" fill="#fdecec" stroke="#b83232" stroke-dasharray="5 3"/>
+<circle cx="784.5" cy="347.0" r="28" fill="#e1f3ee" stroke="#007264" stroke-width="1.5"/>
+<circle cx="1135.5" cy="347.0" r="28" fill="#e1f3ee" stroke="#007264" stroke-width="1.5"/>
+<line x1="718.7" y1="466.2" x2="726.5" y2="445.6" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="726.5,445.6 727.5,453.0 720.8,450.5" fill="#6b389d" opacity="0.85"/>
+
+<line x1="718.7" y1="426.5" x2="727.1" y2="411.6" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="727.1,411.6 727.0,419.1 720.8,415.6" fill="#6b389d" opacity="0.85"/>
+
+<line x1="718.7" y1="386.7" x2="727.1" y2="379.3" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="727.1,379.3 725.3,384.4 721.9,380.5" fill="#6b389d" opacity="0.85"/>
+
+<line x1="718.7" y1="347.0" x2="727.1" y2="347.0" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="727.1,347.0 723.6,348.9 723.6,345.1" fill="#6b389d" opacity="0.85"/>
+
+<line x1="718.7" y1="307.3" x2="727.1" y2="314.7" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="727.1,314.7 721.9,313.5 725.3,309.6" fill="#6b389d" opacity="0.85"/>
+
+<line x1="718.7" y1="267.5" x2="727.1" y2="282.4" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="727.1,282.4 720.8,278.4 727.0,274.9" fill="#6b389d" opacity="0.85"/>
+
+<line x1="718.7" y1="227.8" x2="726.5" y2="248.4" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="726.5,248.4 720.8,243.5 727.5,241.0" fill="#6b389d" opacity="0.85"/>
+
+<line x1="767.0" y1="466.2" x2="767.2" y2="444.2" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="767.2,444.2 770.7,450.8 763.5,450.7" fill="#6b389d" opacity="0.85"/>
+
+<line x1="767.0" y1="426.5" x2="767.2" y2="411.6" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="767.2,411.6 770.5,417.9 763.7,417.8" fill="#6b389d" opacity="0.85"/>
+
+<line x1="767.0" y1="386.7" x2="767.2" y2="379.3" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="767.2,379.3 768.8,382.5 765.4,382.4" fill="#6b389d" opacity="0.85"/>
+
+<circle cx="767.0" cy="347.0" r="1.8" fill="#6b389d" opacity="0.85"/>
+
+<line x1="767.0" y1="307.3" x2="767.2" y2="314.7" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="767.2,314.7 765.4,311.6 768.8,311.5" fill="#6b389d" opacity="0.85"/>
+
+<line x1="767.0" y1="267.5" x2="767.2" y2="282.4" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="767.2,282.4 763.7,276.2 770.5,276.1" fill="#6b389d" opacity="0.85"/>
+
+<line x1="767.0" y1="227.8" x2="767.2" y2="249.8" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="767.2,249.8 763.5,243.3 770.7,243.2" fill="#6b389d" opacity="0.85"/>
+
+<line x1="815.2" y1="466.2" x2="807.8" y2="445.5" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="807.8,445.5 813.4,450.4 806.6,452.8" fill="#6b389d" opacity="0.85"/>
+
+<line x1="815.2" y1="426.5" x2="807.3" y2="411.6" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="807.3,411.6 813.5,415.7 807.2,419.1" fill="#6b389d" opacity="0.85"/>
+
+<line x1="815.2" y1="386.7" x2="807.3" y2="379.3" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="807.3,379.3 812.3,380.6 808.9,384.3" fill="#6b389d" opacity="0.85"/>
+
+<line x1="815.2" y1="347.0" x2="807.3" y2="347.0" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="807.3,347.0 810.6,345.2 810.6,348.8" fill="#6b389d" opacity="0.85"/>
+
+<line x1="815.2" y1="307.3" x2="807.3" y2="314.7" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="807.3,314.7 808.9,309.7 812.3,313.4" fill="#6b389d" opacity="0.85"/>
+
+<line x1="815.2" y1="267.5" x2="807.3" y2="282.4" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="807.3,282.4 807.2,274.9 813.5,278.3" fill="#6b389d" opacity="0.85"/>
+
+<line x1="815.2" y1="227.8" x2="807.8" y2="248.5" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="807.8,248.5 806.6,241.2 813.4,243.6" fill="#6b389d" opacity="0.85"/>
+
+<line x1="863.5" y1="466.2" x2="850.6" y2="448.4" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="850.6,448.4 857.3,451.6 851.5,455.8" fill="#6b389d" opacity="0.85"/>
+
+<line x1="863.5" y1="426.5" x2="847.4" y2="411.6" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="847.4,411.6 854.6,413.4 849.7,418.7" fill="#6b389d" opacity="0.85"/>
+
+<line x1="863.5" y1="386.7" x2="847.4" y2="379.3" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="847.4,379.3 854.8,378.8 851.8,385.3" fill="#6b389d" opacity="0.85"/>
+
+<line x1="863.5" y1="347.0" x2="847.4" y2="347.0" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="847.4,347.0 853.9,343.4 853.9,350.6" fill="#6b389d" opacity="0.85"/>
+
+<line x1="863.5" y1="307.3" x2="847.4" y2="314.7" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="847.4,314.7 851.8,308.7 854.8,315.2" fill="#6b389d" opacity="0.85"/>
+
+<line x1="863.5" y1="267.5" x2="847.4" y2="282.4" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="847.4,282.4 849.7,275.3 854.6,280.6" fill="#6b389d" opacity="0.85"/>
+
+<line x1="863.5" y1="227.8" x2="850.6" y2="245.6" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="850.6,245.6 851.5,238.2 857.3,242.4" fill="#6b389d" opacity="0.85"/>
+
+<line x1="911.7" y1="466.2" x2="895.7" y2="451.1" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="895.7,451.1 902.9,453.0 898.0,458.2" fill="#6b389d" opacity="0.85"/>
+
+<line x1="911.7" y1="426.5" x2="893.1" y2="414.8" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="893.1,414.8 900.5,415.2 896.7,421.3" fill="#6b389d" opacity="0.85"/>
+
+<line x1="911.7" y1="386.7" x2="890.8" y2="380.1" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="890.8,380.1 898.0,378.7 895.9,385.5" fill="#6b389d" opacity="0.85"/>
+
+<line x1="911.7" y1="347.0" x2="889.7" y2="347.0" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="889.7,347.0 896.2,343.4 896.2,350.6" fill="#6b389d" opacity="0.85"/>
+
+<line x1="911.7" y1="307.3" x2="890.8" y2="313.9" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="890.8,313.9 895.9,308.5 898.0,315.3" fill="#6b389d" opacity="0.85"/>
+
+<line x1="911.7" y1="267.5" x2="893.1" y2="279.2" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="893.1,279.2 896.7,272.7 900.5,278.8" fill="#6b389d" opacity="0.85"/>
+
+<line x1="911.7" y1="227.8" x2="895.7" y2="242.9" stroke="#6b389d" stroke-width="1.5" opacity="0.85"/>
+<polygon points="895.7,242.9 898.0,235.8 902.9,241.0" fill="#6b389d" opacity="0.85"/>
+
+<line x1="960.0" y1="466.2" x2="960.0" y2="444.2" stroke="#b4730b" stroke-width="1.5" opacity="0.85"/>
+<polygon points="960.0,444.2 963.6,450.7 956.4,450.7" fill="#b4730b" opacity="0.85"/>
+
+<line x1="960.0" y1="426.5" x2="960.0" y2="411.6" stroke="#b4730b" stroke-width="1.5" opacity="0.85"/>
+<polygon points="960.0,411.6 963.4,417.9 956.6,417.9" fill="#b4730b" opacity="0.85"/>
+
+<line x1="960.0" y1="386.7" x2="960.0" y2="379.3" stroke="#b4730b" stroke-width="1.5" opacity="0.85"/>
+<polygon points="960.0,379.3 961.7,382.4 958.3,382.4" fill="#b4730b" opacity="0.85"/>
+
+<circle cx="960.0" cy="347.0" r="1.8" fill="#b4730b" opacity="0.85"/>
+
+<line x1="960.0" y1="307.3" x2="960.0" y2="314.7" stroke="#b4730b" stroke-width="1.5" opacity="0.85"/>
+<polygon points="960.0,314.7 958.3,311.6 961.7,311.6" fill="#b4730b" opacity="0.85"/>
+
+<line x1="960.0" y1="267.5" x2="960.0" y2="282.4" stroke="#b4730b" stroke-width="1.5" opacity="0.85"/>
+<polygon points="960.0,282.4 956.6,276.1 963.4,276.1" fill="#b4730b" opacity="0.85"/>
+
+<line x1="960.0" y1="227.8" x2="960.0" y2="249.8" stroke="#b4730b" stroke-width="1.5" opacity="0.85"/>
+<polygon points="960.0,249.8 956.4,243.3 963.6,243.3" fill="#b4730b" opacity="0.85"/>
+
+<line x1="1008.3" y1="466.2" x2="1024.3" y2="451.1" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1024.3,451.1 1022.0,458.2 1017.1,453.0" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1008.3" y1="426.5" x2="1026.9" y2="414.8" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1026.9,414.8 1023.3,421.3 1019.5,415.2" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1008.3" y1="386.7" x2="1029.2" y2="380.1" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1029.2,380.1 1024.1,385.5 1022.0,378.7" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1008.3" y1="347.0" x2="1030.3" y2="347.0" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1030.3,347.0 1023.8,350.6 1023.8,343.4" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1008.3" y1="307.3" x2="1029.2" y2="313.9" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1029.2,313.9 1022.0,315.3 1024.1,308.5" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1008.3" y1="267.5" x2="1026.9" y2="279.2" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1026.9,279.2 1019.5,278.8 1023.3,272.7" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1008.3" y1="227.8" x2="1024.3" y2="242.9" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1024.3,242.9 1017.1,241.0 1022.0,235.8" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1056.5" y1="466.2" x2="1069.4" y2="448.4" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1069.4,448.4 1068.5,455.8 1062.7,451.6" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1056.5" y1="426.5" x2="1072.6" y2="411.6" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1072.6,411.6 1070.3,418.7 1065.4,413.4" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1056.5" y1="386.7" x2="1072.6" y2="379.3" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1072.6,379.3 1068.2,385.3 1065.2,378.8" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1056.5" y1="347.0" x2="1072.6" y2="347.0" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1072.6,347.0 1066.1,350.6 1066.1,343.4" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1056.5" y1="307.3" x2="1072.6" y2="314.7" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1072.6,314.7 1065.2,315.2 1068.2,308.7" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1056.5" y1="267.5" x2="1072.6" y2="282.4" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1072.6,282.4 1065.4,280.6 1070.3,275.3" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1056.5" y1="227.8" x2="1069.4" y2="245.6" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1069.4,245.6 1062.7,242.4 1068.5,238.2" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1104.8" y1="466.2" x2="1112.2" y2="445.5" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1112.2,445.5 1113.4,452.8 1106.6,450.4" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1104.8" y1="426.5" x2="1112.7" y2="411.6" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1112.7,411.6 1112.8,419.1 1106.5,415.7" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1104.8" y1="386.7" x2="1112.7" y2="379.3" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1112.7,379.3 1111.1,384.3 1107.7,380.6" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1104.8" y1="347.0" x2="1112.7" y2="347.0" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1112.7,347.0 1109.4,348.8 1109.4,345.2" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1104.8" y1="307.3" x2="1112.7" y2="314.7" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1112.7,314.7 1107.7,313.4 1111.1,309.7" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1104.8" y1="267.5" x2="1112.7" y2="282.4" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1112.7,282.4 1106.5,278.3 1112.8,274.9" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1104.8" y1="227.8" x2="1112.2" y2="248.5" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1112.2,248.5 1106.6,243.6 1113.4,241.2" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1153.0" y1="466.2" x2="1152.8" y2="444.2" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1152.8,444.2 1156.5,450.7 1149.3,450.8" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1153.0" y1="426.5" x2="1152.8" y2="411.6" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1152.8,411.6 1156.3,417.8 1149.5,417.9" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1153.0" y1="386.7" x2="1152.8" y2="379.3" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1152.8,379.3 1154.6,382.4 1151.2,382.5" fill="#2d58c6" opacity="0.85"/>
+
+<circle cx="1153.0" cy="347.0" r="1.8" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1153.0" y1="307.3" x2="1152.8" y2="314.7" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1152.8,314.7 1151.2,311.5 1154.6,311.6" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1153.0" y1="267.5" x2="1152.8" y2="282.4" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1152.8,282.4 1149.5,276.1 1156.3,276.2" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1153.0" y1="227.8" x2="1152.8" y2="249.8" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1152.8,249.8 1149.3,243.2 1156.5,243.3" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1201.3" y1="466.2" x2="1193.5" y2="445.6" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1193.5,445.6 1199.2,450.5 1192.5,453.0" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1201.3" y1="426.5" x2="1192.9" y2="411.6" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1192.9,411.6 1199.2,415.6 1193.0,419.1" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1201.3" y1="386.7" x2="1192.9" y2="379.3" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1192.9,379.3 1198.1,380.5 1194.7,384.4" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1201.3" y1="347.0" x2="1192.9" y2="347.0" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1192.9,347.0 1196.4,345.1 1196.4,348.9" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1201.3" y1="307.3" x2="1192.9" y2="314.7" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1192.9,314.7 1194.7,309.6 1198.1,313.5" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1201.3" y1="267.5" x2="1192.9" y2="282.4" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1192.9,282.4 1193.0,274.9 1199.2,278.4" fill="#2d58c6" opacity="0.85"/>
+
+<line x1="1201.3" y1="227.8" x2="1193.5" y2="248.4" stroke="#2d58c6" stroke-width="1.5" opacity="0.85"/>
+<polygon points="1193.5,248.4 1192.5,241.0 1199.2,243.5" fill="#2d58c6" opacity="0.85"/>
+
+<polyline points="929.3,247.6 930.5,251.8 931.4,255.9 932.0,260.0 932.2,264.1 932.0,268.1 931.2,272.2 929.5,276.2 926.8,280.1 922.4,284.0 916.3,287.9 908.5,291.7 899.6,295.4 890.5,299.0 881.3,302.5 872.2,305.9 863.3,309.0 854.4,311.9 845.7,314.5 837.2,316.7 829.0,318.4 821.1,319.6 813.5,320.1 806.2,319.9 799.4,319.1" fill="none" stroke="#6b389d" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+
+<circle cx="929.3" cy="247.6" r="4.5" fill="#6b389d"/>
+<circle cx="799.4" cy="319.1" r="5.5" fill="#007264" stroke="#fff" stroke-width="1.5"/>
+<polyline points="990.7,247.6 989.5,251.8 988.6,255.9 988.0,260.0 987.8,264.1 988.0,268.1 988.8,272.2 990.5,276.2 993.2,280.1 997.6,284.0 1003.7,287.9 1011.5,291.7 1020.4,295.4 1029.5,299.0 1038.7,302.5 1047.8,305.9 1056.7,309.0 1065.6,311.9 1074.3,314.5 1082.8,316.7 1091.0,318.4 1098.9,319.6 1106.5,320.1 1113.8,319.9 1120.6,319.1" fill="none" stroke="#2d58c6" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+
+<circle cx="990.7" cy="247.6" r="4.5" fill="#2d58c6"/>
+<circle cx="1120.6" cy="319.1" r="5.5" fill="#007264" stroke="#fff" stroke-width="1.5"/>
+<polyline points="935.4,446.4 936.4,442.2 937.1,438.1 937.6,434.0 937.8,429.9 937.6,425.9 936.9,421.8 935.6,417.8 933.2,413.9 929.5,410.0 923.9,406.1 916.3,402.3 907.3,398.6 897.7,395.0 888.0,391.5 878.4,388.1 868.9,385.0 859.6,382.1 850.6,379.5 841.7,377.3 833.3,375.6 825.2,374.4 817.5,373.9 810.3,374.1 803.5,374.9" fill="none" stroke="#6b389d" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+
+<circle cx="935.4" cy="446.4" r="4.5" fill="#6b389d"/>
+<circle cx="803.5" cy="374.9" r="5.5" fill="#007264" stroke="#fff" stroke-width="1.5"/>
+<polyline points="984.6,446.4 983.6,442.2 982.9,438.1 982.4,434.0 982.2,429.9 982.4,425.9 983.1,421.8 984.4,417.8 986.8,413.9 990.5,410.0 996.1,406.1 1003.7,402.3 1012.7,398.6 1022.3,395.0 1032.0,391.5 1041.6,388.1 1051.1,385.0 1060.4,382.1 1069.4,379.5 1078.3,377.3 1086.7,375.6 1094.8,374.4 1102.5,373.9 1109.7,374.1 1116.5,374.9" fill="none" stroke="#2d58c6" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+
+<circle cx="984.6" cy="446.4" r="4.5" fill="#2d58c6"/>
+<circle cx="1116.5" cy="374.9" r="5.5" fill="#007264" stroke="#fff" stroke-width="1.5"/>
+<rect x="696" y="200" width="215" height="24" rx="5" fill="#ffffff" fill-opacity="0.9" stroke="#dde8e5"/>
+<text x="704" y="216" fill="#132a36" font-size="12" font-weight="700">精确 2D 边缘速度场快照 (t = 0.52)</text>
+<rect x="686" y="518" width="548" height="156" rx="10" fill="#ffffff" stroke="#2d58c6" stroke-width="1.5"/>
+<text x="702" y="544" fill="#2d58c6" font-size="14.5" font-weight="700">同一个 (x, t) 被左/右直线同时穿过，网络学到什么？</text>
+<text x="702" y="570" fill="#132a36" font-size="13.5" font-family="Menlo, Consolas, ui-monospace, monospace" font-weight="700">v(x, t) = w₁(x,t)·v_左(x,t) + w₂(x,t)·v_右(x,t)</text>
+<text x="702" y="598" fill="#132a36" font-size="13.2">• 权重 w_m 是贝叶斯后验占比：靠左的粒子 w₁→1 被拉向左簇，</text>
+<text x="702" y="620" fill="#132a36" font-size="13.2">  靠右的粒子 w₂→1 被拉向右簇，自动在障碍盒两侧丝滑分流！</text>
+<text x="702" y="646" fill="#0a4c43" font-size="13" font-weight="700">✓ 平均的是【局部瞬间速度】，绝不是把左右最终动作平均！</text>
+<rect x="1288" y="120" width="596" height="575" rx="14" fill="#f8fbfa" stroke="#c5d8d3" stroke-width="1.8"/>
+<rect x="1304" y="134" width="66" height="26" rx="13" fill="#f1eafb"/>
+<text x="1337" y="152" text-anchor="middle" fill="#6b389d" font-size="13.5" font-weight="700">STEP 3</text>
+<text x="1380" y="152" fill="#132a36" font-size="19" font-weight="700">连续性方程：概率质量守恒“水箱模型”</text>
+<line x1="1304" y1="170" x2="1868" y2="170" stroke="#dde8e5" stroke-width="1.3"/>
+
+<rect x="1314" y="192" width="544" height="310" rx="10" fill="#ffffff" stroke="#c5d8d3"/>
+<polygon points="1538.8,458.0 1538.8,343.9 1544.0,342.2 1549.3,340.8 1554.5,339.7 1559.8,338.9 1565.0,338.2 1570.3,337.8 1575.5,337.4 1580.8,337.0 1586.0,336.7 1591.2,336.3 1596.5,335.8 1601.7,335.1 1607.0,334.3 1612.2,333.3 1617.5,332.1 1622.7,330.8 1628.0,329.3 1633.2,327.8 1638.4,326.3 1641.1,458.0" fill="#6b389d" fill-opacity="0.25" stroke="none" stroke-width="0"/>
+
+<rect x="1538.8" y="228" width="102.3" height="230.0" fill="none" stroke="#6b389d" stroke-width="2.2" stroke-dasharray="6 4"/>
+<polyline points="1350.0,454.5 1355.2,453.9 1360.5,453.1 1365.7,452.1 1371.0,451.1 1376.2,449.8 1381.5,448.4 1386.7,446.9 1392.0,445.1 1397.2,443.1 1402.4,440.9 1407.7,438.5 1412.9,435.8 1418.2,432.9 1423.4,429.7 1428.7,426.3 1433.9,422.7 1439.2,418.9 1444.4,414.8 1449.6,410.5 1454.9,406.1 1460.1,401.6 1465.4,396.9 1470.6,392.2 1475.9,387.5 1481.1,382.8 1486.4,378.1 1491.6,373.6 1496.8,369.2 1502.1,365.0 1507.3,361.1 1512.6,357.4 1517.8,354.0 1523.1,351.0 1528.3,348.2 1533.6,345.9 1538.8,343.9 1544.0,342.2 1549.3,340.8 1554.5,339.7 1559.8,338.9 1565.0,338.2 1570.3,337.8 1575.5,337.4 1580.8,337.0 1586.0,336.7 1591.2,336.3 1596.5,335.8 1601.7,335.1 1607.0,334.3 1612.2,333.3 1617.5,332.1 1622.7,330.8 1628.0,329.3 1633.2,327.8 1638.4,326.3 1643.7,324.8 1648.9,323.4 1654.2,322.3 1659.4,321.4 1664.7,321.0 1669.9,321.0 1675.2,321.5 1680.4,322.7 1685.6,324.4 1690.9,326.9 1696.1,330.0 1701.4,333.7 1706.6,338.1 1711.9,343.1 1717.1,348.5 1722.4,354.5 1727.6,360.7 1732.8,367.3 1738.1,373.9 1743.3,380.7 1748.6,387.4 1753.8,394.1 1759.1,400.5 1764.3,406.7 1769.6,412.5 1774.8,418.0 1780.0,423.1 1785.3,427.8 1790.5,432.1 1795.8,435.9 1801.0,439.3 1806.3,442.3 1811.5,444.9 1816.8,447.2 1822.0,449.1" fill="none" stroke="#132a36" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+
+<line x1="1350" y1="458" x2="1822" y2="458" stroke="#7d96a1" stroke-width="1.6" marker-end="url(#arr-axis)"/>
+<text x="1538.8" y="480" text-anchor="middle" fill="#6b389d" font-size="13.5" font-weight="700">左壁 l</text>
+<text x="1641.1" y="480" text-anchor="middle" fill="#6b389d" font-size="13.5" font-weight="700">右壁 r</text>
+<text x="1589.9" y="218" text-anchor="middle" fill="#6b389d" font-size="13.5" font-weight="700">控制盒 [l, r] 内概率质量 ∫ p_t dx</text>
+<line x1="1456.8" y1="392" x2="1534.8" y2="392" stroke="#007264" stroke-width="4.5" marker-end="url(#arr-green)"/>
+<rect x="1404.8" y="336" width="118" height="42" rx="6" fill="#ffffff" fill-opacity="0.93" stroke="#007264" stroke-width="1"/>
+<text x="1463.8" y="354" text-anchor="middle" fill="#0a4c43" font-size="12.5" font-weight="700">流入通量 J(l)</text>
+<text x="1463.8" y="372" text-anchor="middle" fill="#007264" font-size="11.5" font-family="Menlo, Consolas, ui-monospace, monospace">p_t(l)·v_t(l)</text>
+<line x1="1645.1" y1="392" x2="1697.1" y2="392" stroke="#c14b20" stroke-width="3" marker-end="url(#arr-rust)"/>
+<rect x="1661.1" y="336" width="118" height="42" rx="6" fill="#ffffff" fill-opacity="0.93" stroke="#c14b20" stroke-width="1"/>
+<text x="1720.1" y="354" text-anchor="middle" fill="#c14b20" font-size="12.5" font-weight="700">流出通量 J(r)</text>
+<text x="1720.1" y="372" text-anchor="middle" fill="#c14b20" font-size="11.5" font-family="Menlo, Consolas, ui-monospace, monospace">p_t(r)·v_t(r)</text>
+<line x1="1589.9" y1="426" x2="1589.9" y2="354" stroke="#6b389d" stroke-width="3.2" marker-end="url(#arr-plum)"/>
+<rect x="1513.9" y="238" width="152" height="24" rx="6" fill="#ffffff" fill-opacity="0.94" stroke="#6b389d" stroke-width="1"/>
+<text x="1589.9" y="255" text-anchor="middle" fill="#6b389d" font-size="12.2" font-weight="700">水位上涨 ∂p_t/∂t &gt; 0</text>
+<rect x="1312" y="518" width="548" height="156" rx="10" fill="#ffffff" stroke="#6b389d" stroke-width="1.5"/>
+<text x="1328" y="544" fill="#6b389d" font-size="14.5" font-weight="700">为什么叫“连续性方程”？—— 概率质量绝不凭空生灭！</text>
+<text x="1328" y="570" fill="#132a36" font-size="13.5" font-family="Menlo, Consolas, ui-monospace, monospace" font-weight="700">d/dt ∫_l^r p_t dx = J(l) − J(r) = −∫_l^r ∂J/∂x dx</text>
+<text x="1328" y="598" fill="#6b389d" font-size="14.5" font-family="Menlo, Consolas, ui-monospace, monospace" font-weight="700">⇒  ∂p_t / ∂t  +  ∇ · ( p_t · v_t )  =  0</text>
+<text x="1328" y="626" fill="#516b76" font-size="13">• 散度 ∇·(p_t v_t) = “净流出率”：流出 &gt; 流入则密度下降，反之上升。</text>
+<text x="1328" y="650" fill="#516b76" font-size="13">• Lipman 定理 1 对条件方程求积分 → 严格证明后验平均场生成目标 p₁！</text>
+<rect x="36" y="715" width="596" height="575" rx="14" fill="#f8fbfa" stroke="#c5d8d3" stroke-width="1.8"/>
+<rect x="52" y="729" width="66" height="26" rx="13" fill="#fdf4e1"/>
+<text x="85" y="747" text-anchor="middle" fill="#b4730b" font-size="13.5" font-weight="700">STEP 4</text>
+<text x="128" y="747" fill="#132a36" font-size="19" font-weight="700">CFM 梯度等价定理：两条严格平行的抛物线</text>
+<line x1="52" y1="765" x2="616" y2="765" stroke="#dde8e5" stroke-width="1.3"/>
+
+<rect x="62" y="785" width="546" height="330" rx="10" fill="#ffffff" stroke="#c5d8d3"/>
+<line x1="104" y1="1087" x2="604" y2="1087" stroke="#7d96a1" stroke-width="1.6" marker-end="url(#arr-axis)"/>
+<line x1="104" y1="1087" x2="104" y2="795" stroke="#7d96a1" stroke-width="1.6" marker-end="url(#arr-axis)"/>
+<polyline points="114.0,947.8 118.8,953.3 123.6,958.7 128.4,964.0 133.2,969.1 138.0,974.2 142.8,979.2 147.6,984.0 152.4,988.8 157.2,993.4 162.0,997.9 166.8,1002.3 171.6,1006.6 176.4,1010.8 181.2,1014.8 186.0,1018.8 190.8,1022.6 195.6,1026.3 200.4,1030.0 205.2,1033.5 210.0,1036.9 214.8,1040.2 219.6,1043.3 224.4,1046.4 229.2,1049.3 234.0,1052.2 238.8,1054.9 243.6,1057.5 248.4,1060.0 253.2,1062.4 258.0,1064.7 262.8,1066.9 267.6,1069.0 272.4,1070.9 277.2,1072.7 282.0,1074.5 286.8,1076.1 291.6,1077.6 296.4,1079.0 301.2,1080.3 306.0,1081.4 310.8,1082.5 315.6,1083.4 320.4,1084.3 325.2,1085.0 330.0,1085.6 334.8,1086.1 339.6,1086.5 344.4,1086.8 349.2,1086.9 354.0,1087.0 358.8,1086.9 363.6,1086.8 368.4,1086.5 373.2,1086.1 378.0,1085.6 382.8,1085.0 387.6,1084.3 392.4,1083.4 397.2,1082.5 402.0,1081.4 406.8,1080.3 411.6,1079.0 416.4,1077.6 421.2,1076.1 426.0,1074.5 430.8,1072.7 435.6,1070.9 440.4,1069.0 445.2,1066.9 450.0,1064.7 454.8,1062.4 459.6,1060.0 464.4,1057.5 469.2,1054.9 474.0,1052.2 478.8,1049.3 483.6,1046.4 488.4,1043.3 493.2,1040.2 498.0,1036.9 502.8,1033.5 507.6,1030.0 512.4,1026.3 517.2,1022.6 522.0,1018.8 526.8,1014.8 531.6,1010.8 536.4,1006.6 541.2,1002.3 546.0,997.9 550.8,993.4 555.6,988.8 560.4,984.0 565.2,979.2 570.0,974.2 574.8,969.1 579.6,964.0 584.4,958.7 589.2,953.3 594.0,947.8" fill="none" stroke="#007264" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+
+<polyline points="114.0,851.1 118.8,856.6 123.6,862.0 128.4,867.3 133.2,872.5 138.0,877.5 142.8,882.5 147.6,887.3 152.4,892.1 157.2,896.7 162.0,901.2 166.8,905.6 171.6,909.9 176.4,914.1 181.2,918.1 186.0,922.1 190.8,925.9 195.6,929.7 200.4,933.3 205.2,936.8 210.0,940.2 214.8,943.5 219.6,946.6 224.4,949.7 229.2,952.7 234.0,955.5 238.8,958.2 243.6,960.8 248.4,963.3 253.2,965.7 258.0,968.0 262.8,970.2 267.6,972.3 272.4,974.2 277.2,976.0 282.0,977.8 286.8,979.4 291.6,980.9 296.4,982.3 301.2,983.6 306.0,984.7 310.8,985.8 315.6,986.7 320.4,987.6 325.2,988.3 330.0,988.9 334.8,989.4 339.6,989.8 344.4,990.1 349.2,990.2 354.0,990.3 358.8,990.2 363.6,990.1 368.4,989.8 373.2,989.4 378.0,988.9 382.8,988.3 387.6,987.6 392.4,986.7 397.2,985.8 402.0,984.7 406.8,983.6 411.6,982.3 416.4,980.9 421.2,979.4 426.0,977.8 430.8,976.0 435.6,974.2 440.4,972.3 445.2,970.2 450.0,968.0 454.8,965.7 459.6,963.3 464.4,960.8 469.2,958.2 474.0,955.5 478.8,952.7 483.6,949.7 488.4,946.6 493.2,943.5 498.0,940.2 502.8,936.8 507.6,933.3 512.4,929.7 517.2,925.9 522.0,922.1 526.8,918.1 531.6,914.1 536.4,909.9 541.2,905.6 546.0,901.2 550.8,896.7 555.6,892.1 560.4,887.3 565.2,882.5 570.0,877.5 574.8,872.5 579.6,867.3 584.4,862.0 589.2,856.6 594.0,851.1" fill="none" stroke="#2d58c6" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+
+<line x1="354.0" y1="1087.0" x2="354.0" y2="990.3" stroke="#b4730b" stroke-width="2.4" stroke-dasharray="5 3"/>
+<circle cx="354.0" cy="1087.0" r="6" fill="#007264"/>
+<circle cx="354.0" cy="990.3" r="6" fill="#2d58c6"/>
+<rect x="364.0" y="1018.7" width="182" height="40" rx="6" fill="#fdf4e1" stroke="#b4730b" stroke-width="1.1"/>
+<text x="455.0" y="1034.7" text-anchor="middle" fill="#b4730b" font-size="12" font-weight="700">常数差 Δ = Var(U|Y) = 4.0</text>
+<text x="455.0" y="1051.7" text-anchor="middle" fill="#516b76" font-size="11.2">（与参数 θ 无关，求导消零!）</text>
+<text x="354.0" y="1106" text-anchor="middle" fill="#0a4c43" font-size="12.5" font-weight="700">共同最优解 v* = m = 1.0</text>
+<line x1="144.0" y1="990.6" x2="274.0" y2="1081.7" stroke="#c14b20" stroke-width="2.4"/>
+<circle cx="209.0" cy="1036.2" r="5.5" fill="#c14b20"/>
+<line x1="144.0" y1="893.9" x2="274.0" y2="985.0" stroke="#c14b20" stroke-width="2.4"/>
+<circle cx="209.0" cy="939.5" r="5.5" fill="#c14b20"/>
+<rect x="223.0" y="905.5" width="136" height="24" rx="5" fill="#ffffff" fill-opacity="0.93" stroke="#c14b20" stroke-width="1"/>
+<text x="291.0" y="921.5" text-anchor="middle" fill="#c14b20" font-size="12" font-weight="700">同一点斜率完全平行!</text>
+<rect x="448" y="801" width="144" height="26" rx="6" fill="#e8effd" stroke="#2d58c6" stroke-width="1"/>
+<text x="520" y="819" text-anchor="middle" fill="#2d58c6" font-size="13" font-weight="700">L_CFM(θ)（可算）</text>
+<rect x="118" y="1041" width="160" height="26" rx="6" fill="#e1f3ee" stroke="#007264" stroke-width="1"/>
+<text x="198" y="1059" text-anchor="middle" fill="#0a4c43" font-size="12.5" font-weight="700">L_FM(θ)（不可算真值）</text>
+<rect x="60" y="1113" width="548" height="156" rx="10" fill="#ffffff" stroke="#b4730b" stroke-width="1.5"/>
+<text x="76" y="1139" fill="#b4730b" font-size="14.5" font-weight="700">2 样本手算秒懂为什么“噪声标签”等价于“上帝真值”：</text>
+<text x="76" y="1163" fill="#132a36" font-size="13.2">设穿过某点有 2 条样本：U₁=−1、U₂=+3 → 不可算均值 m = +1.0。</text>
+<text x="76" y="1187" fill="#2d58c6" font-size="13.2" font-family="Menlo, Consolas, ui-monospace, monospace">L_CFM = ½[(v+1)² + (v−3)²] = (v−1)² + 4 = L_FM + 4</text>
+<text x="76" y="1213" fill="#0a4c43" font-size="13.8" font-family="Menlo, Consolas, ui-monospace, monospace" font-weight="700">⇒ ∇_θ L_CFM(θ) ≡ ∇_θ L_FM(θ)  （差常数，梯度完全相同！）</text>
+<text x="76" y="1241" fill="#516b76" font-size="12.8">注意：严格等价指【期望梯度】，单个 mini-batch 仍有采样方差。</text>
+<rect x="662" y="715" width="596" height="575" rx="14" fill="#f8fbfa" stroke="#c5d8d3" stroke-width="1.8"/>
+<rect x="678" y="729" width="66" height="26" rx="13" fill="#fcece5"/>
+<text x="711" y="747" text-anchor="middle" fill="#c14b20" font-size="13.5" font-weight="700">STEP 5</text>
+<text x="754" y="747" fill="#132a36" font-size="19" font-weight="700">推理前向欧拉：为何 N=1 必撞盒，N=10 丝滑绕障？</text>
+<line x1="678" y1="765" x2="1242" y2="765" stroke="#dde8e5" stroke-width="1.3"/>
+
+<rect x="686" y="787" width="264" height="310" rx="10" fill="#ffffff" stroke="#b83232" stroke-width="1.8"/>
+<rect x="686" y="787" width="264" height="32" rx="10" fill="#fdecec"/>
+<text x="818.0" y="808" text-anchor="middle" fill="#b83232" font-size="13.5" font-weight="700">✗ N = 1 步欧拉 (Δt = 1.0)</text>
+<rect x="789.5" y="908.5" width="56.9" height="72.9" rx="5" fill="#fdecec" stroke="#b83232" stroke-dasharray="4 3"/>
+<circle cx="736.7" cy="945.0" r="20" fill="#e1f3ee" stroke="#007264" stroke-width="1.3"/>
+<circle cx="899.3" cy="945.0" r="20" fill="#e1f3ee" stroke="#007264" stroke-width="1.3"/>
+<polyline points="813.0,1001.0 818.0,945.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="813.0" cy="1001.0" r="3" fill="#516b76"/>
+<circle cx="818.0" cy="945.0" r="4.2" fill="#b83232"/>
+<polyline points="828.9,921.9 818.0,945.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="828.9" cy="921.9" r="3" fill="#516b76"/>
+<circle cx="818.0" cy="945.0" r="4.2" fill="#b83232"/>
+<polyline points="852.0,984.3 818.0,945.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="852.0" cy="984.3" r="3" fill="#516b76"/>
+<circle cx="818.0" cy="945.0" r="4.2" fill="#b83232"/>
+<polyline points="828.6,988.3 818.0,945.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="828.6" cy="988.3" r="3" fill="#516b76"/>
+<circle cx="818.0" cy="945.0" r="4.2" fill="#b83232"/>
+<polyline points="772.8,881.1 818.0,945.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="772.8" cy="881.1" r="3" fill="#516b76"/>
+<circle cx="818.0" cy="945.0" r="4.2" fill="#b83232"/>
+<polyline points="839.9,926.4 818.0,945.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="839.9" cy="926.4" r="3" fill="#516b76"/>
+<circle cx="818.0" cy="945.0" r="4.2" fill="#b83232"/>
+<polyline points="797.6,990.4 818.0,945.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="797.6" cy="990.4" r="3" fill="#516b76"/>
+<circle cx="818.0" cy="945.0" r="4.2" fill="#b83232"/>
+<polyline points="805.5,893.7 818.0,945.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="805.5" cy="893.7" r="3" fill="#516b76"/>
+<circle cx="818.0" cy="945.0" r="4.2" fill="#b83232"/>
+<polyline points="856.6,968.2 818.0,945.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="856.6" cy="968.2" r="3" fill="#516b76"/>
+<circle cx="818.0" cy="945.0" r="4.2" fill="#b83232"/>
+<polyline points="777.7,889.0 818.0,945.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="777.7" cy="889.0" r="3" fill="#516b76"/>
+<circle cx="818.0" cy="945.0" r="4.2" fill="#b83232"/>
+<polyline points="786.1,966.1 818.0,945.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="786.1" cy="966.1" r="3" fill="#516b76"/>
+<circle cx="818.0" cy="945.0" r="4.2" fill="#b83232"/>
+<polyline points="851.0,987.7 818.0,945.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="851.0" cy="987.7" r="3" fill="#516b76"/>
+<circle cx="818.0" cy="945.0" r="4.2" fill="#b83232"/>
+<polyline points="831.4,956.2 818.0,945.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="831.4" cy="956.2" r="3" fill="#516b76"/>
+<circle cx="818.0" cy="945.0" r="4.2" fill="#b83232"/>
+<polyline points="800.2,961.5 818.0,945.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="800.2" cy="961.5" r="3" fill="#516b76"/>
+<circle cx="818.0" cy="945.0" r="4.2" fill="#b83232"/>
+<polyline points="846.8,916.5 818.0,945.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="846.8" cy="916.5" r="3" fill="#516b76"/>
+<circle cx="818.0" cy="945.0" r="4.2" fill="#b83232"/>
+<polyline points="823.0,1037.0 818.0,945.0" fill="none" stroke="#b83232" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="823.0" cy="1037.0" r="3" fill="#516b76"/>
+<circle cx="818.0" cy="945.0" r="4.2" fill="#b83232"/>
+<text x="818.0" y="1085" text-anchor="middle" fill="#b83232" font-size="12" font-weight="700">100% 全部坍缩到原点 (0,0) 撞毁！</text>
+<rect x="970" y="787" width="264" height="310" rx="10" fill="#ffffff" stroke="#0a4c43" stroke-width="1.8"/>
+<rect x="970" y="787" width="264" height="32" rx="10" fill="#e1f3ee"/>
+<text x="1102.0" y="808" text-anchor="middle" fill="#0a4c43" font-size="13.5" font-weight="700">✓ N = 10 步欧拉 (Δt = 0.1)</text>
+<rect x="1073.5" y="908.5" width="56.9" height="72.9" rx="5" fill="#fdecec" stroke="#b83232" stroke-dasharray="4 3"/>
+<circle cx="1020.7" cy="945.0" r="20" fill="#e1f3ee" stroke="#007264" stroke-width="1.3"/>
+<circle cx="1183.3" cy="945.0" r="20" fill="#e1f3ee" stroke="#007264" stroke-width="1.3"/>
+<polyline points="1097.0,1001.0 1097.5,995.4 1097.7,989.9 1097.6,984.4 1096.7,979.0 1093.9,973.8 1085.8,968.9 1071.8,964.4 1058.6,960.7 1047.1,958.3 1038.3,957.8" fill="none" stroke="#6b389d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="1097.0" cy="1001.0" r="3" fill="#516b76"/>
+<circle cx="1038.3" cy="957.8" r="4.2" fill="#6b389d"/>
+<polyline points="1112.9,921.9 1111.8,924.2 1111.3,926.5 1111.6,928.8 1113.4,931.0 1118.8,933.1 1129.6,935.2 1141.7,937.0 1153.1,938.5 1163.4,939.5 1172.0,939.7" fill="none" stroke="#2d58c6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="1112.9" cy="921.9" r="3" fill="#516b76"/>
+<circle cx="1172.0" cy="939.7" r="4.2" fill="#2d58c6"/>
+<polyline points="1136.0,984.3 1132.6,980.4 1130.9,976.5 1131.6,972.6 1135.6,968.9 1142.8,965.2 1150.9,961.8 1159.0,958.6 1167.2,956.0 1175.3,954.4 1183.4,954.0" fill="none" stroke="#2d58c6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="1136.0" cy="984.3" r="3" fill="#516b76"/>
+<circle cx="1183.4" cy="954.0" r="4.2" fill="#2d58c6"/>
+<polyline points="1112.6,988.3 1111.6,983.9 1111.0,979.7 1111.3,975.4 1113.1,971.3 1118.4,967.3 1129.2,963.5 1141.4,960.0 1152.9,957.1 1163.2,955.3 1171.8,954.9" fill="none" stroke="#2d58c6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="1112.6" cy="988.3" r="3" fill="#516b76"/>
+<circle cx="1171.8" cy="954.9" r="4.2" fill="#2d58c6"/>
+<polyline points="1056.8,881.1 1061.4,887.4 1063.6,893.8 1063.0,900.0 1058.9,906.1 1052.7,912.1 1046.0,917.7 1039.2,922.8 1032.2,927.1 1024.8,929.8 1016.8,930.4" fill="none" stroke="#6b389d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="1056.8" cy="881.1" r="3" fill="#516b76"/>
+<circle cx="1016.8" cy="930.4" r="4.2" fill="#6b389d"/>
+<polyline points="1123.9,926.4 1121.7,928.3 1120.6,930.1 1121.1,931.9 1124.4,933.7 1131.8,935.4 1141.7,937.1 1151.5,938.5 1161.1,939.8 1170.1,940.6 1178.5,940.8" fill="none" stroke="#2d58c6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="1123.9" cy="926.4" r="3" fill="#516b76"/>
+<circle cx="1178.5" cy="940.8" r="4.2" fill="#2d58c6"/>
+<polyline points="1081.6,990.4 1083.6,985.9 1084.6,981.4 1084.1,976.9 1081.0,972.6 1073.7,968.4 1063.6,964.4 1053.5,960.7 1043.8,957.7 1034.6,955.8 1026.2,955.4" fill="none" stroke="#6b389d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="1081.6" cy="990.4" r="3" fill="#516b76"/>
+<circle cx="1026.2" cy="955.4" r="4.2" fill="#6b389d"/>
+<polyline points="1089.5,893.7 1090.8,898.8 1091.4,903.9 1091.1,908.9 1089.0,913.8 1083.1,918.6 1072.2,923.1 1060.5,927.2 1049.4,930.6 1039.4,932.8 1030.8,933.3" fill="none" stroke="#6b389d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="1089.5" cy="893.7" r="3" fill="#516b76"/>
+<circle cx="1030.8" cy="933.3" r="4.2" fill="#6b389d"/>
+<polyline points="1140.6,968.2 1136.7,965.9 1134.8,963.6 1135.5,961.3 1139.6,959.1 1146.5,957.0 1153.9,954.9 1161.5,953.1 1169.1,951.5 1177.0,950.5 1185.0,950.3" fill="none" stroke="#2d58c6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="1140.6" cy="968.2" r="3" fill="#516b76"/>
+<circle cx="1185.0" cy="950.3" r="4.2" fill="#2d58c6"/>
+<polyline points="1061.7,889.0 1065.7,894.6 1067.7,900.2 1067.1,905.6 1062.9,911.0 1056.2,916.2 1049.0,921.1 1041.6,925.6 1034.1,929.3 1026.4,931.7 1018.4,932.2" fill="none" stroke="#6b389d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="1061.7" cy="889.0" r="3" fill="#516b76"/>
+<circle cx="1018.4" cy="932.2" r="4.2" fill="#6b389d"/>
+<polyline points="1070.1,966.1 1073.3,963.9 1074.9,961.9 1074.3,959.8 1070.3,957.8 1062.9,955.8 1054.5,954.0 1046.1,952.3 1037.8,950.9 1029.5,950.0 1021.4,949.8" fill="none" stroke="#6b389d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="1070.1" cy="966.1" r="3" fill="#516b76"/>
+<circle cx="1021.4" cy="949.8" r="4.2" fill="#6b389d"/>
+<polyline points="1135.0,987.7 1131.7,983.4 1130.0,979.2 1130.7,975.0 1134.7,971.0 1142.0,967.0 1150.2,963.2 1158.5,959.8 1166.7,957.0 1174.9,955.2 1183.0,954.8" fill="none" stroke="#2d58c6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="1135.0" cy="987.7" r="3" fill="#516b76"/>
+<circle cx="1183.0" cy="954.8" r="4.2" fill="#2d58c6"/>
+<polyline points="1115.4,956.2 1114.1,955.1 1113.4,954.0 1113.8,952.9 1116.0,951.8 1122.1,950.8 1133.0,949.8 1144.5,948.9 1155.4,948.1 1165.3,947.7 1173.8,947.6" fill="none" stroke="#2d58c6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="1115.4" cy="956.2" r="3" fill="#516b76"/>
+<circle cx="1173.8" cy="947.6" r="4.2" fill="#2d58c6"/>
+<polyline points="1084.2,961.5 1086.0,959.8 1086.9,958.2 1086.4,956.6 1083.6,955.0 1076.6,953.5 1066.2,952.0 1055.6,950.7 1045.5,949.6 1036.0,948.9 1027.6,948.8" fill="none" stroke="#6b389d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="1084.2" cy="961.5" r="3" fill="#516b76"/>
+<circle cx="1027.6" cy="948.8" r="4.2" fill="#6b389d"/>
+<polyline points="1130.8,916.5 1127.9,919.4 1126.5,922.2 1127.1,925.0 1130.9,927.7 1138.4,930.3 1147.3,932.9 1156.1,935.1 1164.7,937.0 1173.2,938.2 1181.4,938.5" fill="none" stroke="#2d58c6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="1130.8" cy="916.5" r="3" fill="#516b76"/>
+<circle cx="1181.4" cy="938.5" r="4.2" fill="#2d58c6"/>
+<polyline points="1107.0,1037.0 1106.5,1027.8 1106.3,1018.7 1106.4,1009.7 1107.3,1000.9 1110.1,992.4 1118.2,984.3 1132.2,976.9 1145.4,970.8 1156.9,966.9 1165.7,966.0" fill="none" stroke="#2d58c6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+
+<circle cx="1107.0" cy="1037.0" r="3" fill="#516b76"/>
+<circle cx="1165.7" cy="966.0" r="4.2" fill="#2d58c6"/>
+<text x="1102.0" y="1085" text-anchor="middle" fill="#0a4c43" font-size="12" font-weight="700">实时重算权重 w_m → 左右全数安全命中！</text>
+<rect x="686" y="1113" width="548" height="156" rx="10" fill="#ffffff" stroke="#c14b20" stroke-width="1.5"/>
+<text x="702" y="1139" fill="#c14b20" font-size="14.5" font-weight="700">一行代数揭开 N=1 撞障碍的真相（对称双峰解析解）：</text>
+<text x="702" y="1165" fill="#132a36" font-size="13.5" font-family="Menlo, Consolas, ui-monospace, monospace" font-weight="700">t = 0 时：w₁ = w₂ = ½  ⇒  v(x₀, 0) = −x₀</text>
+<text x="702" y="1191" fill="#b83232" font-size="13.5" font-family="Menlo, Consolas, ui-monospace, monospace" font-weight="700">N=1 欧拉一步：x₁ = x₀ + 1·(−x₀) = 0  （全部撞盒子！）</text>
+<text x="702" y="1219" fill="#132a36" font-size="13">• N=10 每步仅迈 Δt=0.1，一旦 x 稍微偏左/偏右，下一步后验权重 w_m</text>
+<text x="702" y="1241" fill="#0a4c43" font-size="13" font-weight="700">  立刻失衡，把粒子推向左绕或右绕目标团（这就是为何 π₀ 需 4–10 步）！</text>
+<rect x="1288" y="715" width="596" height="575" rx="14" fill="#f8fbfa" stroke="#c5d8d3" stroke-width="1.8"/>
+<rect x="1304" y="729" width="66" height="26" rx="13" fill="#e1f3ee"/>
+<text x="1337" y="747" text-anchor="middle" fill="#007264" font-size="13.5" font-weight="700">STEP 6</text>
+<text x="1380" y="747" fill="#132a36" font-size="19" font-weight="700">Rectified Flow：随机交叉 → 1-RF 解交叉 → 2-RF 拉直</text>
+<line x1="1304" y1="765" x2="1868" y2="765" stroke="#dde8e5" stroke-width="1.3"/>
+
+<rect x="1312" y="787" width="174" height="310" rx="10" fill="#ffffff" stroke="#b83232" stroke-width="1.7"/>
+<text x="1399.0" y="810" text-anchor="middle" fill="#b83232" font-size="13" font-weight="700">① 随机配对 (交叉)</text>
+<text x="1399.0" y="829" text-anchor="middle" fill="#516b76" font-size="11.5">独立抽 (X₀,X₁)</text>
+<text x="1399.0" y="845" text-anchor="middle" fill="#516b76" font-size="11.5">连线严重打架</text>
+<text x="1322" y="867" fill="#516b76" font-size="10.5">t=0 噪声</text>
+<text x="1322" y="1089" fill="#516b76" font-size="10.5">t=1 动作</text>
+<line x1="1340" y1="873" x2="1458" y2="1073" stroke="#b83232" stroke-width="2.4" opacity="0.82"/>
+<line x1="1370" y1="873" x2="1428" y2="1073" stroke="#c14b20" stroke-width="2.4" opacity="0.82"/>
+<line x1="1428" y1="873" x2="1370" y2="1073" stroke="#2d58c6" stroke-width="2.4" opacity="0.82"/>
+<line x1="1458" y1="873" x2="1340" y2="1073" stroke="#6b389d" stroke-width="2.4" opacity="0.82"/>
+<circle cx="1399.0" cy="973.0" r="14" fill="#fdecec" stroke="#b83232" stroke-width="2"/>
+<text x="1399.0" y="977.0" text-anchor="middle" fill="#b83232" font-size="11" font-weight="700">冲突!</text>
+<circle cx="1340" cy="873" r="4.5" fill="#132a36"/>
+<circle cx="1340" cy="1073" r="4.5" fill="#007264"/>
+<circle cx="1370" cy="873" r="4.5" fill="#132a36"/>
+<circle cx="1370" cy="1073" r="4.5" fill="#007264"/>
+<circle cx="1428" cy="873" r="4.5" fill="#132a36"/>
+<circle cx="1428" cy="1073" r="4.5" fill="#007264"/>
+<circle cx="1458" cy="873" r="4.5" fill="#132a36"/>
+<circle cx="1458" cy="1073" r="4.5" fill="#007264"/>
+<rect x="1499" y="787" width="174" height="310" rx="10" fill="#ffffff" stroke="#b4730b" stroke-width="1.7"/>
+<text x="1586.0" y="810" text-anchor="middle" fill="#b4730b" font-size="13" font-weight="700">② 1-RF 自动解交叉</text>
+<text x="1586.0" y="829" text-anchor="middle" fill="#516b76" font-size="11.5">ODE 解唯一不交叉</text>
+<text x="1586.0" y="845" text-anchor="middle" fill="#516b76" font-size="11.5">交点处被迫拐弯</text>
+<text x="1509" y="867" fill="#516b76" font-size="10.5">t=0 噪声</text>
+<text x="1509" y="1089" fill="#516b76" font-size="10.5">t=1 动作</text>
+<path d="M 1527 873 Q 1569 973.0 1527 1073" fill="none" stroke="#6b389d" stroke-width="2.5"/>
+<path d="M 1557 873 Q 1581 973.0 1557 1073" fill="none" stroke="#c14b20" stroke-width="2.5"/>
+<path d="M 1615 873 Q 1591 973.0 1615 1073" fill="none" stroke="#2d58c6" stroke-width="2.5"/>
+<path d="M 1645 873 Q 1603 973.0 1645 1073" fill="none" stroke="#007264" stroke-width="2.5"/>
+<rect x="1540.0" y="961.0" width="92" height="24" rx="12" fill="#ffffff" fill-opacity="0.94" stroke="#b4730b" stroke-width="1.3"/>
+<text x="1586.0" y="977.0" text-anchor="middle" fill="#b4730b" font-size="11" font-weight="700">解交叉但拐弯</text>
+<circle cx="1527" cy="873" r="4.5" fill="#132a36"/>
+<circle cx="1527" cy="1073" r="4.5" fill="#007264"/>
+<circle cx="1557" cy="873" r="4.5" fill="#132a36"/>
+<circle cx="1557" cy="1073" r="4.5" fill="#007264"/>
+<circle cx="1615" cy="873" r="4.5" fill="#132a36"/>
+<circle cx="1615" cy="1073" r="4.5" fill="#007264"/>
+<circle cx="1645" cy="873" r="4.5" fill="#132a36"/>
+<circle cx="1645" cy="1073" r="4.5" fill="#007264"/>
+<rect x="1686" y="787" width="174" height="310" rx="10" fill="#ffffff" stroke="#0a4c43" stroke-width="1.7"/>
+<text x="1773.0" y="810" text-anchor="middle" fill="#0a4c43" font-size="13" font-weight="700">③ 2-RF Reflow</text>
+<text x="1773.0" y="829" text-anchor="middle" fill="#516b76" font-size="11.5">用 1-RF 端点重训</text>
+<text x="1773.0" y="845" text-anchor="middle" fill="#516b76" font-size="11.5">彻底拉直→1–2步!</text>
+<text x="1696" y="867" fill="#516b76" font-size="10.5">t=0 噪声</text>
+<text x="1696" y="1089" fill="#516b76" font-size="10.5">t=1 动作</text>
+<line x1="1714" y1="873" x2="1714" y2="1073" stroke="#6b389d" stroke-width="2.8"/>
+<line x1="1744" y1="873" x2="1744" y2="1073" stroke="#c14b20" stroke-width="2.8"/>
+<line x1="1802" y1="873" x2="1802" y2="1073" stroke="#2d58c6" stroke-width="2.8"/>
+<line x1="1832" y1="873" x2="1832" y2="1073" stroke="#007264" stroke-width="2.8"/>
+<rect x="1731.0" y="961.0" width="84" height="24" rx="12" fill="#ffffff" fill-opacity="0.94" stroke="#007264" stroke-width="1.3"/>
+<text x="1773.0" y="977.0" text-anchor="middle" fill="#0a4c43" font-size="11.5" font-weight="700">笔直高速!</text>
+<circle cx="1714" cy="873" r="4.5" fill="#132a36"/>
+<circle cx="1714" cy="1073" r="4.5" fill="#007264"/>
+<circle cx="1744" cy="873" r="4.5" fill="#132a36"/>
+<circle cx="1744" cy="1073" r="4.5" fill="#007264"/>
+<circle cx="1802" cy="873" r="4.5" fill="#132a36"/>
+<circle cx="1802" cy="1073" r="4.5" fill="#007264"/>
+<circle cx="1832" cy="873" r="4.5" fill="#132a36"/>
+<circle cx="1832" cy="1073" r="4.5" fill="#007264"/>
+<rect x="1312" y="1113" width="548" height="156" rx="10" fill="#ffffff" stroke="#007264" stroke-width="1.5"/>
+<text x="1328" y="1139" fill="#0a4c43" font-size="14.5" font-weight="700">Rectified Flow 核心定理（Liu et al., ICLR 2023）：</text>
+<text x="1328" y="1165" fill="#132a36" font-size="13.2">• <tspan font-weight="700">为什么 1-RF 自动解交叉？</tspan>光滑 ODE 经过同一点只能有唯一一条轨</text>
+<text x="1328" y="1187" fill="#132a36" font-size="13.2">  迹（Picard–Lindelöf 唯一性），交点速度平均迫使两股粒子“换终点”。</text>
+<text x="1328" y="1213" fill="#132a36" font-size="13.2">• <tspan font-weight="700">Reflow 怎么拉直？</tspan>收集 1-RF 因果配对 (Z₀, Z₁=φ₁(Z₀)) 重新线性训</text>
+<text x="1328" y="1235" fill="#0a4c43" font-size="13.2" font-weight="700">  练 → 凸传输代价单调下降，弯曲度 S(Z)→0，1–2 步欧拉即精准！</text>
+</svg>

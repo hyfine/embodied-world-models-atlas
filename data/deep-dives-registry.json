@@ -3,7 +3,7 @@
   "counts": {
     "total": 33,
     "interactiveDiagrams": 15,
-    "embeddedFigures": 177,
+    "embeddedFigures": 181,
     "byCategory": {
       "SURVEY": 3,
       "VLA": 13,
@@ -207,7 +207,7 @@
       "github": [],
       "summary": "一句话主旨：机器人绕盒子取杯，左右都可能合理。Diffusion 和 Flow Matching 学的是如何根据画面、指令和状态，从许多可能的动作块中生成一个候选。扩散可以学去噪，再推导采样方向；流匹配可以直接学方向。路线是否安全、来不来得及执行，还要单独检查。",
       "heroImage": "deep-dives/figures/diffusion_flow_matching/fig06_diffusion_policy_representations.png",
-      "figureCount": 21,
+      "figureCount": 25,
       "diagrams": [
         {
           "path": "deep-dives/VLA/Diffusion_Flow_Lab.html",
@@ -215,7 +215,7 @@
           "en": "From noise to action · 15 interactive labs"
         }
       ],
-      "sizeKB": 137.5
+      "sizeKB": 153.3
     },
     {
       "slug": "pi1-actionnative-deep-dive",
